@@ -2,8 +2,8 @@
 tur: modul
 id: MOD-LISTINGS
 durum: onayli
-rev: 1
-son_karar: null
+rev: 2
+son_karar: D-003
 guncelleme: 2026-12-20
 ---
 
@@ -57,7 +57,7 @@ FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-071, FR-075
 ## 6. Backend iletişimi
 
 - İlan ve favori işlemleri: RLS ile korunan tablo sorguları.
-- Arama: metin, kategori, tür, yapılış şekli, üniversite ve fiyat aralığı. Yalnız `active` ilanlar, en yeni üstte, 20'şer.
+- Listeler: `get_listed_listings(search)`; görünürlük kuralları ve metin araması bu fonksiyondadır. Kategori, tür, yapılış şekli, üniversite ve fiyat aralığı sorguya süzgeç olarak eklenir; en yeni üstte, 20'şer.
 - Başkasının ilanındaki dolu yer sayısı: `get_listing_active_count(listing_id)`; yalnız sayı döner.
 - İlan durumu yalnız fonksiyonla değişir: `set_listing_status(listing_id, status)`. Kaldırma, şikâyet kararıyla yapılır (MOD-MODERATION).
 

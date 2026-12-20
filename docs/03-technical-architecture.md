@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 3
+son_karar: D-008
 guncelleme: 2026-12-20
 ---
 
@@ -59,6 +59,7 @@ frontend/                  Flutter uygulaması
 ├── lib/
 │   ├── main.dart          başlangıç ve Supabase bağlantısı
 │   ├── app.dart           tema ve ilk ekran
+│   ├── config.dart        Supabase adresi ve herkese açık anahtar
 │   ├── models/            veri sınıfları (fromJson)
 │   ├── services/          Supabase çağrıları
 │   ├── state/             ekranların paylaştığı durum (ChangeNotifier)
@@ -72,7 +73,7 @@ supabase/
 ├── migrations/            tablolar, yetki kuralları, fonksiyonlar, trigger'lar, ilk veriler
 ├── functions/             Edge Function (günlük bulmaca)
 └── tests/                 pgTAP testleri
-tool/                      ilk admin ve test hesaplarını ekleyen kurulum betiği
+tool/                      ilk admin ve test hesaplarını ekleyen kurulum betiği (Dart, paketsiz)
 ```
 
 ## 3. Mimari kurallar
@@ -130,6 +131,11 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta ve mesaj metni loglanmaz.
 
+### ARCH-012 — Uygulama kimliği ve bağlantı bilgisi
+
+- Android uygulama kimliği `com.kampusmentor.app`, telefonda görünen ad "KampüsMentör", ilk sürüm 1.0.0'dır.
+- Supabase proje adresi ve herkese açık anahtar `frontend/lib/config.dart` dosyasında iki sabit olarak durur ve depoya yazılır. Gizli anahtar bu dosyaya girmez (SEC-102).
+
 ## 5. İşlevsel olmayan gereksinimler
 
 ### NFR-001 — Dil, yön ve sürüm
@@ -155,6 +161,8 @@ Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30
 | Statik analiz | `flutter analyze` |
 | Test | `flutter test` |
 | Veritabanı testi | `npx supabase test db` |
+| Kurulum dosyası (APK) | `flutter build apk --release` |
+| Test hesaplarını ekleme | `dart tool/create_accounts.dart` |
 
 - **Uygulama:** Supabase'in ücretsiz bulut projesine bağlanır. Proje bir hafta az kullanılırsa duraklatılır; gösterimden önce panelden kontrol edilir.
 - **Veritabanı testleri:** pgTAP ile yazılır ve bilgisayardaki yerel Supabase'de çalışır. Docker'ın açık olması gerekir.

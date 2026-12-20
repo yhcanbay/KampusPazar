@@ -2,8 +2,8 @@
 tur: modul
 id: MOD-ADMIN
 durum: onayli
-rev: 1
-son_karar: null
+rev: 2
+son_karar: D-003
 guncelleme: 2026-12-20
 ---
 
@@ -47,7 +47,7 @@ FR-080, FR-081
 - Uygulamadan yalnız `moderator` rolü verilir ve geri alınır.
 - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.
 - Kullanıcılar ekranını moderatör de açar; yalnız öğrencileri ve askı işlemini görür, yalnız ad soyadla arar ve e-postaları görmez.
-- Arama en az 2 harfle başlar; sonuçlar ada göre sıralı, 20'şer gelir.
+- Arama en az 2 harfle başlar, büyük ve küçük harf ayırmaz; sonuçlar ada göre sıralı, 20'şer gelir.
 - Hiç kimse kendi rolünü ya da hesap durumunu değiştiremez.
 
 ## 6. Backend iletişimi

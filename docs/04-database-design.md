@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 3
+son_karar: D-006
 guncelleme: 2026-12-20
 ---
 
@@ -437,8 +437,11 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `get_dispute_messages(booking_id, before)` | itirazın tarafı olmayan moderatör ya da admin | İtirazlı rezervasyonun sohbetini, silinen metinlerle birlikte 30'ar döner (FR-044) |
 | `get_reported_message(report_id)` | şikâyetle ilgisi olmayan moderatör ya da admin | Yalnız şikâyet edilen mesajı, silinmişse metniyle döner (FR-073) |
 | `get_open_reports()` | moderatör, admin | Açık şikâyetleri en eskisi üstte döner; aynı içeriğin şikâyetlerini birleştirir. Her satırda içeriğin başlığı ya da sahibinin adı, nedenler, şikâyet sayısı ve ilk şikâyetin tarihi bulunur. Çağıranın kendisi hakkındaki şikâyetler gelmez (FR-073) |
+| `get_conversations(before)` | giriş yapmış herkes | Çağıranın sohbetlerini son mesaja göre en yeni üstte, 20'şer döner: karşı taraf, son mesaj ve okunmamış sayısı (FR-054) |
+| `get_unread_message_count()` | giriş yapmış herkes | Çağıranın bütün sohbetlerindeki okunmamış mesajların toplamını döner (FR-054) |
 | `mark_conversation_read(conversation_id)` | sohbetin katılımcısı | Çağıranın son okuma zamanını yazar ve o sohbetin `new_message` bildirimini okundu yapar (FR-054, FR-070) |
 | `is_conversation_blocked(conversation_id)` | sohbetin katılımcısı | Sohbetin engelleme nedeniyle kapalı olup olmadığını döner; engeli kimin koyduğunu söylemez (FR-052) |
+| `get_listed_listings(search)` | giriş yapmış herkes | Listelerde görünebilecek ilanları döner: `active`, sahibi askıda olmayan ve çağıranla sahibi arasında engelleme bulunmayan ilanlar. `search` doluysa başlıkta ve açıklamada arar. İlanlar, Favoriler ve Defter ekranları listelerini bundan alır; diğer süzgeçler ve sıralama sorguya eklenir (FR-035, FR-071, FR-075) |
 | `get_listing_active_count(listing_id)` | ilanı görebilen herkes | İlanın dolu yer sayısını döner; kimlerin başvurduğunu söylemez (FR-031) |
 
 `resolve_report` kararları:

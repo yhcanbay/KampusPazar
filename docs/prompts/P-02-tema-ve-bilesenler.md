@@ -1,0 +1,138 @@
+---
+id: P-02
+baslik: Tema ve ortak bileşenler
+durum: taslak
+rev: 2
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/03-technical-architecture.md@3
+  - docs/05-ui-ux-guidelines.md@9
+kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002]
+onkosul: [P-01]
+cikti_dosyalari: []
+---
+
+# P-02 — Tema ve ortak bileşenler
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+P-00'daki tasarım tokenlarını, yazı tipini ve bütün `CMP-` bileşenlerini kodla; P-01'deki kabuğu bu görünüşe geçir; uygulama simgesini üret. Bitince sonraki promptlar ekranları yalnız bu parçalarla kurar.
+
+## 2. Bağlam
+
+Görünüş bir okul defteridir: kareli kâğıt, mavi mürekkep, solda kırmızı kenar çizgisi. Renk, ölçü ve davranışların tanımı P-00'dadır; burada sınıf adları ve P-00'da yazmayan uygulama ayrıntıları vardır.
+
+## 3. Veri modeli
+
+Bu promptta tablo yok.
+
+## 4. İş kuralları
+
+1. **Tokenlar:** `theme/app_colors.dart` (`AppColors.primary`…), `theme/app_text.dart` (`AppText.item`…), `theme/app_sizes.dart` (`AppSpace.lg`, `AppRadius.sm`, `AppSize.grid`…). Token adındaki nokta sınıfa, tire büyük harfe dönüşür: `color.text-secondary` → `AppColors.textSecondary`.
+2. **Tema:** `theme/app_theme.dart`, `buildTheme()`. Material 3; `ColorScheme`'in bütün renkleri tokenlardan gelir, `ColorScheme.fromSeed` kullanılmaz. Dokunma dalgası `color.grid`, imleç ve metin seçimi `color.primary` tonundadır. Bileşenlerde gölge ve yükseklik tonu (`surfaceTint`) yoktur.
+3. **Yazı tipi:** `AtkinsonHyperlegibleNext-Regular.ttf` (400) ve `AtkinsonHyperlegibleNext-Bold.ttf` (700), `googlefonts/atkinson-hyperlegible-next` deposunun `fonts/ttf` klasöründen indirilir ve `frontend/assets/fonts/` altına, lisans metni `OFL.txt` ile birlikte konur. Aile adı `AtkinsonHyperlegibleNext`.
+4. **Tarih yazımı** (`theme` değil, `widgets/format.dart`): aylar "Oca, Şub, Mar, Nis, May, Haz, Tem, Ağu, Eyl, Eki, Kas, Ara"; saat "14.30".
+
+| Fonksiyon | Örnek sonuç |
+|---|---|
+| `marginDate(DateTime)` | bugün: "Bugün" ve ikinci satırda "14.30" · dün: "Dün" · daha eski: "18 Ara" · önceki yıllar: "18 Ara 2025" |
+| `inlineDate(DateTime)` | aynı kural, tek satırda: "Bugün 14.30", "Dün", "18 Ara" |
+| `dateTimeText(DateTime)` | "22 Ara 16.20" |
+| `ratingText(double)` | "4,8"; tam sayıda "5,0" |
+| `creditText(int)` | "30 kredi" (basamak ayırıcı yoktur) |
+| `turkeyNow()` · `turkeyToday()` | Türkiye saatiyle (UTC+3) şu an ve bugünün tarihi |
+
+5. **[NFR-002]** Yalnız simgeden oluşan düğmenin `tooltip` değeri doludur ve ekran okuyucu onu okur. Yazı boyutu %130 iken hiçbir bileşende metin kesilmez ve taşma uyarısı çıkmaz.
+6. **[UX-003]** Token dışında renk kullanılmaz.
+
+## 5. Ekranlar
+
+Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
+
+**Bileşen sınıfları** (`lib/widgets/`):
+
+| Bileşen | Sınıf ve başlıca değerleri | Not |
+|---|---|---|
+| CMP-PAPER | `PaperBackground(child)` | `CustomPainter`; kaydırınca sabit kalır |
+| — | `PageScaffold(title, actions, body, bottom, floatingButton)` | CMP-TOP-BAR, CMP-PAPER ve altta sabit düğme alanını birleştiren sayfa iskeleti; `title` boşsa üst çubuk yoktur |
+| CMP-MARGIN-ROW | `MarginRow(date, child)`; `MarginRow.icon(icon, color, child)`; `MarginRow.empty(child)` | Kenar çizgisi satırlar arasında kesilmez; liste kısa olsa da ekranın altına kadar iner |
+| CMP-LIST-ITEM | `ListItem(title, lines, trailing, onTap, titleStyle)` | `lines`: ikincil satırlar; satırlar arası 2 birim |
+| CMP-CREDIT | `CreditCircle(amount)`; `CreditCircle.text("+2")` | |
+| CMP-BUTTON-PRIMARY · SECONDARY | `PrimaryButton(label, onPressed, loading)` · `SecondaryButton(...)` | `onPressed` boşsa pasif; pasif görünüş %40 saydamlık |
+| CMP-BOTTOM-NAV | `AppBottomNav(index, onSelected, unreadMessages)` | `NavigationBar` üzerine kurulur; seçim göstergesi (hap) yoktur |
+| CMP-BADGE | `CountBadge(count)`; `CountBadge.over(count, child)` | |
+| CMP-TOP-BAR | `TopBar(title, actions)`; geri simgesi kendiliğinden gelir | sekme ekranlarında geri simgesi yoktur |
+| CMP-INPUT | `AppInput(label, controller, hint, helper, maxLength, error, obscure, keyboardType, maxLines, onSubmitted)` | `maxLength` verilince sayaç görünür ve fazlası yazılamaz; `obscure` verilince göz simgesi |
+| CMP-SELECT | `AppSelect<T>(label, options, value, onChanged, enabled, error, sheetTitle)` | seçenek: `SelectOption(value, label, indent)`; `indent` alt kategori girintisi (`space.xl`) |
+| CMP-SEGMENT | `AppSegment<T>(options, value, onChanged)` | dar ekranda metin sığmazsa küçülür, kesilmez |
+| CMP-OPTION-LIST | `OptionList<T>(title, options, value, onChanged)` | seçenek: `ListOption(value, label, description, enabled)`; pasif seçenek `color.text-secondary` |
+| CMP-AVATAR | `AppAvatar(name, photo, size)` | `photo`: `Future<Uint8List?>?`; yüklenirken ve hata olursa baş harfler. Baş harfler ad ve soyadın ilk harfleridir (en çok iki) |
+| CMP-SHEET | `showAppSheet<T>(context, builder)`; `confirmAction(context, question, confirmLabel, detail)` → `Future<bool>` | `confirmAction` UX-006 onayıdır; klavye açılınca pencere yukarı kayar |
+| CMP-MESSAGE | `showMessage(context, text)`; `showError(context, AppException)` | `showError` UX-007 metinlerini kullanır |
+| UX-001 | `LoadingView()`, `EmptyView(icon, text, actionLabel, onAction)`, `ErrorView(error, onRetry)` | `ErrorView` metni UX-007'den, simgesi `error_outline` |
+| UX-008 | `PagedList<T>(load, itemBuilder, empty, header)`; `ReloadOnReturn` | `load(int offset)` sayfa döner; sayfa boyutundan az satır gelince son sayfadır; sona 300 birim kala sonraki sayfa yüklenir; aynı `id` iki kez gösterilmez |
+
+**Uygulama simgesi:** `color.surface` zemin üzerinde `color.grid` kareli çizgiler, ortada `color.primary` 700 "K". Uyarlanabilir simge (`mipmap-anydpi-v26`): arka plan kareli kâğıt, ön plan "K" (108 birimlik alanın ortadaki 66 birimine sığar). Android 7 için beş yoğunlukta (48, 72, 96, 144, 192 piksel) kare PNG. PNG'ler, uygulamanın yazı tipiyle çizen `frontend/tool/render_launcher_icon.dart` dosyasıyla üretilir (`flutter test tool/render_launcher_icon.dart`); üretilen dosyalar depoya girer, resim paketi eklenmez.
+
+**Açılış görüntüsü** beyaz (`color.surface`) zemindir; karanlık kip ayarı olan telefonda da beyaz kalır (`values-night` aynı renkleri kullanır).
+
+## 6. Yetkilendirme
+
+Bu promptta yetki kuralı yok.
+
+## 7. Backend iletişimi
+
+Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; baytları çağıran ekran verir.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** P-01'dekiler; yeni paket yok. Yazı tipi ve simge için paket eklenmez.
+- Bileşenler Supabase'i, servisleri ve `AppState`'i bilmez (ARCH-007); değerlerini kurucudan alır.
+- Ekrandaki sabit metinler bu promptta ve P-00'da yazanlardır.
+
+## 9. Kapsam dışı
+
+- Ekranlar; onları ilgili promptlar yazar.
+- Queensguard'ın tacı (P-19).
+- Bildirim zili: düğme ve sayısı P-13'te eklenir.
+- Koyu tema, tablet düzeni.
+
+## 10. Çıktı
+
+- `lib/theme/` (4 dosya), `lib/widgets/` (bileşen başına bir dosya), `assets/fonts/`, `tool/render_launcher_icon.dart`, `android/app/src/main/res/` altında simge ve açılış renkleri
+- `lib/app.dart` ve `lib/screens/home/home_shell.dart` güncellenir
+- Testler: `test/widgets/` altında her bileşen için; `test/widgets/format_test.dart`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | `marginDate`: bugün 14.30 → "Bugün" ve "14.30"; dün → "Dün"; bu yılın 18 Aralık'ı → "18 Ara"; geçen yılın 18 Aralık'ı → "18 Ara 2025" | birim testi |
+| 2 | Bugünün kenar notu `color.note`, diğerleri `color.text-secondary` rengindedir | widget testi |
+| 3 | 1250 kredilik dairede sayı sığar; daire yana uzar, yüksekliği 38 kalır | widget testi |
+| 4 | Yükleniyor durumundaki düğmeye ikinci dokunuş işlemi yeniden çağırmaz | widget testi |
+| 5 | Rozet 0'da görünmez, 99'da "99", 100'de "99+" yazar | widget testi |
+| 6 | 11 seçenekli seçim penceresinde "Ara" alanı vardır ve liste yazdıkça süzülür; uyan yoksa "Sonuç yok." yazar; 10 seçenekte alan yoktur | widget testi |
+| 7 | 45 kayıtlı listede sona yaklaşınca 20, 20 ve 5 kayıt yüklenir; ikinci sayfa hata verirse ilk 20 satır kalır ve altta "Tekrar dene" çıkar | widget testi |
+| 8 | [NFR-002] Yazı boyutu %130 iken bütün bileşenler 360 birim genişlikte taşmadan çizilir | widget testi |
+| 9 | [NFR-002] Yalnız simgeden oluşan her düğmenin ekran okuyucu adı vardır | widget testi |
+| 10 | "İĞÜŞÖÇ ığüşöç" metni uygulamanın yazı tipiyle doğru görünür; simge telefonda kareli zeminde mavi "K"dir | elle |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-009 | Tam sayı puanın yazımı; kısa mesajın süresi P-00'da |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

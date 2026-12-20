@@ -1,6 +1,6 @@
 ---
 tur: sema
-proje: "KampüsPazar"
+proje: "KampüsMentör"
 dil: Türkçe
 # İsteğe bağlı. Projenin "en az şu kadar" türünde bir şartı varsa altına
 # min_<ÖN EK>: <sayı> satırı eklenir (ön ekler: 3. bölüm); lint sayımı denetler.

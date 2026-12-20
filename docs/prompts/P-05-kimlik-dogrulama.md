@@ -1,0 +1,294 @@
+---
+id: P-05
+baslik: Kayıt, giriş, şifre ve test hesapları
+durum: taslak
+rev: 1
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/03-technical-architecture.md@3
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/auth.md@1
+kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102]
+onkosul: [P-02, P-04]
+cikti_dosyalari: []
+---
+
+# P-05 — Kayıt, giriş, şifre ve test hesapları
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Okul e-postasıyla kayıt, 6 haneli kodla doğrulama, giriş, oturumun korunması ve şifre sıfırlamayı uçtan uca yaz: `auth.users` trigger'ı, `AuthService`, `AppState`'in oturum bölümü, beş ekran, e-posta şablonları ve test hesaplarını ekleyen kurulum betiği. P-02'deki bileşenler ile P-04'teki yetki kuralları hazır kabul edilir.
+
+## 2. Bağlam
+
+Uygulamaya yalnız doğrulanmış okul e-postası olan öğrenciler girer. Oturum yoksa uygulama giriş ekranıyla, oturum varsa beş sekmeli kabukla başlar.
+
+- **Kayıt akışı:** Kayıt (SCR-002) → kod e-postayla gelir → E-postanı doğrula (SCR-003) → oturum açılır → kabuk, Defter sekmesi.
+- **Giriş akışı:** Giriş (SCR-001) → hesap doğrulanmamışsa SCR-003, askıdaysa SCR-001'de askı metni, değilse kabuk.
+- **Şifre akışı:** SCR-001 → Şifremi unuttum (SCR-004) → Yeni şifre (SCR-005) → SCR-001.
+
+## 3. Veri modeli
+
+Alanlar P-03'tedir. Bu prompt şunları kullanır: `universities`, `departments` (okuma, oturumsuz), `profiles`, `user_roles`, `wallets` (trigger ekler; uygulama okur).
+
+Kayıt isteğinin `data` alanında gönderilen bilgiler (`auth.users.raw_user_meta_data`):
+
+| Anahtar | Tür | Kural |
+|---|---|---|
+| `full_name` | metin | 2–60 karakter |
+| `university_id` | uuid | etkin bir üniversite |
+| `department_id` | uuid | o üniversitenin bölümü |
+| `class_year` | tam sayı | 1–6 |
+
+**Dart sınıfları** (`lib/models/`): `University(id, name, emailDomain)`, `Department(id, name)`, `Profile(id, fullName, university, department, classYear, bio, avatarUrl, ratingAvg, ratingCount, currentStreak, lastPlayDate, signupBonusGiven)`.
+
+## 4. İş kuralları
+
+### [FR-001] Okul e-postasıyla kayıt
+
+Öğrenci ad soyad, e-posta, şifre, üniversite, bölüm ve sınıf bilgileriyle kaydolur.
+
+- E-posta, seçilen üniversitenin alan adıyla biter: `@` + `email_domain` (ör. `@ogr.ornekuni.edu.tr`).
+- Şifre en az 8 karakterdir; en az bir harf ve bir rakam içerir. Kural Supabase Auth tarafında da zorlanır.
+- Pasif üniversite (`is_active = false`) ile kayıt yapılamaz.
+- Bölüm, seçilen üniversitenin bölümlerinden biridir.
+- Kayıtta `student` rolü otomatik atanır ve bakiyesi 0 olan bir cüzdan oluşturulur.
+- Doğrulanmış hesabı olan bir e-postayla yeniden kayıt olunamaz; kullanıcıya bu söylenir ve e-posta gönderilmez.
+
+### [FR-002] E-posta uzantısı backend'de de kontrol edilir
+
+Uzantı kontrolü istemcide yapılır ve ayrıca Supabase Auth tarafında zorlanır.
+
+- Backend kontrolünü `auth.users` tablosundaki trigger yapar. Trigger e-posta uzantısını, üniversitenin aktif olduğunu ve bölümün o üniversiteye ait olduğunu denetler; profili, `student` rolünü ve cüzdanı da aynı işlemde oluşturur.
+- Kurallardan biri tutmazsa hesap hiç oluşmaz.
+
+### [FR-003] E-posta doğrulaması zorunlu
+
+E-postasını doğrulamamış hesap giriş yapamaz. Hesap, e-postayla gelen 6 haneli kod uygulamaya yazılarak doğrulanır.
+
+- Kod 1 saat geçerlidir. Doğru kod girilince hesap doğrulanır ve oturum açılır; ayrıca giriş yapılmaz.
+- Doğrulanmamış hesapla giriş denendiğinde "E-postanı doğrula" ekranı açılır; ekranda "Tekrar gönder" seçeneği vardır.
+- "Tekrar gönder" yeni bir kod gönderir ve her kullanımdan sonra 60 saniye pasif kalır.
+- E-postanın konusu: "KampüsMentör doğrulama kodun". Metni: "KampüsMentör hesabını doğrulamak için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
+
+### [FR-004] Giriş, çıkış ve oturum
+
+Kullanıcı e-posta ve şifreyle giriş yapar; oturumu cihazda korunur; çıkış yapabilir.
+
+- Oturumun süre sınırı yoktur; kullanıcı çıkış yapana ya da askıya alınana kadar (FR-074) açık kalır.
+
+### [FR-005] Şifremi unuttum
+
+Kullanıcı e-postasına gelen 6 haneli kodla yeni şifre belirler.
+
+- Kod 1 saat geçerlidir. Kullanıcı kodu ve yeni şifresini aynı ekranda yazar.
+- Yeni şifre FR-001'deki şifre kuralına uyar ve eskisinden farklıdır.
+- E-postanın hesabı olup olmadığı kullanıcıya söylenmez.
+- E-postanın konusu: "KampüsMentör şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
+
+**Kayıt trigger'ı:** `private.handle_new_user()`, `auth.users` tablosunda `after insert`. E-postanın `@`'ten sonrası (küçük harfle) üniversitenin `email_domain` değerine eşit değilse, üniversite etkin değilse, bölüm o üniversiteden değilse ya da alan kurallarından biri tutmuyorsa `raise exception 'invalid_input'`; böylece hesap hiç oluşmaz. Kurallar tutarsa `profiles`, `student` rolü ve bakiyesi 0 olan `wallets` satırını aynı işlemde ekler.
+
+**Oturumun açılması** (`AppState.openSession()`; girişten, doğrulamadan ve uygulama açılışında kayıtlı oturum varsa çağrılır):
+
+1. Profil (üniversite ve bölüm adıyla) ve rol kodları okunur. Bu ilk istek askıdaki hesapta `account_suspended` ile reddedilir: oturum kapatılır ve SCR-001 askı metniyle açılır; başka hiçbir ekran görünmez.
+2. Okuma bağlantı yüzünden olmazsa oturum kapatılmaz; hata görünümü ve "Tekrar dene" gösterilir.
+3. Başarılıysa durum `signedIn` olur ve kabuk Defter sekmesiyle açılır.
+
+`AppState`'e eklenenler: `SessionStatus status` (`loading`, `signedOut`, `signedIn`, `failed`), `Profile? profile`, `Set<String> roles`, `bool get isAdmin`, `bool get isStaff`, `String? loginNotice`, `openSession()`, `signOut()`, `refreshProfile()`. `signOut()` Supabase oturumunu kapatır ve bütün alanları başlangıç değerine döndürür.
+
+**E-posta gönderimi.** Kodlar proje için açılan Gmail hesabından gider. Uygulama şifresi yalnız Supabase paneline girilir. `supabase/config.toml` yerel ortam için, panel bulut projesi için aynı değerlerle ayarlanır:
+
+| Ayar | `config.toml` | Değer |
+|---|---|---|
+| E-posta doğrulaması zorunlu | `[auth.email] enable_confirmations` | `true` |
+| Kod uzunluğu ve süresi | `[auth.email] otp_length`, `otp_expiry` | 6, 3600 saniye |
+| İki kod arasındaki süre | `[auth.email] max_frequency` | `"1m"` |
+| Şifre kuralı | `[auth] minimum_password_length`, `password_requirements` | 8, `"letters_digits"` |
+| Doğrulama e-postası | `[auth.email.template.confirmation] subject`, `content_path` | FR-003'teki konu ve metin |
+| Şifre e-postası | `[auth.email.template.recovery] subject`, `content_path` | FR-005'teki konu ve metin |
+
+Şablonlar `supabase/templates/confirmation.html` ve `supabase/templates/recovery.html` dosyalarıdır; düz metin tek paragraftır, kodun yerinde `{{ .Token }}` bulunur, bağlantı içermez. Yerelde e-postalar Supabase'in yerel posta kutusuna düşer, Gmail kullanılmaz.
+
+**Kurulum betiği:** `tool/create_accounts.dart`; yalnız Dart'ın kendi kütüphaneleriyle (`dart:io`, `dart:convert`) yazılır, depo kökünden `dart tool/create_accounts.dart` ile çalışır.
+
+| E-posta | Ad soyad | Bölüm, sınıf | Roller |
+|---|---|---|---|
+| `admin@ogr.ornekuni.edu.tr` | Deniz Arslan | Bilgisayar Mühendisliği, 4. sınıf | `student`, `admin` |
+| `moderator@ogr.ornekuni.edu.tr` | Can Demir | Fizik, 2. sınıf | `student`, `moderator` |
+| `selin@ogr.ornekuni.edu.tr` | Selin Koç | Matematik, 4. sınıf | `student` |
+| `kerem@ogr.ornekuni.edu.tr` | Kerem Tunç | Matematik, 2. sınıf | `student` |
+
+- Hepsi Örnek Üniversitesi'ndedir; gerçek posta kutusu gerekmez.
+- `tool/.env` dosyasını okur: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `MODERATOR_PASSWORD`, `SELIN_PASSWORD`, `KEREM_PASSWORD`. Eksik olan varsa hangisi olduğunu yazar ve durur. Dosya depoya girmez; örneği `tool/.env.example` boş değerlerle depoya girer.
+- Hesabı `POST /auth/v1/admin/users` ile, `email_confirm: true` ve yukarıdaki kayıt bilgileriyle açar; profil, `student` rolü ve cüzdan trigger'la oluşur. `admin` ve `moderator` rollerini `user_roles` tablosuna REST ile ekler.
+- Gizli anahtar yalnız `apikey` başlığıyla gönderilir. Anahtar ve şifreler ekrana yazılmaz.
+- Yeniden çalıştırılınca var olan hesabı ikinci kez eklemez, eksik rolü tamamlar; sonunda her hesap için "eklendi" ya da "zaten var" yazar.
+
+## 5. Ekranlar
+
+Bu ekranlar oturum istemez. Hepsi `PageScaffold` ile kurulur; içerik klavye açılınca kayar. Formlarda gönderme sürerken ana düğme yükleniyor durumundadır ve alanlar değiştirilemez.
+
+### Giriş (SCR-001)
+
+- **Yerleşim:** "KampüsMentör" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
+- **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın."
+- **Davranış:** Doğrulanmamış hesapla girişte SCR-003 açılır. Hesap ilk kez oturum açınca Defter ekranında mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." Tutar `signup_bonus` ayarından gelir; 0 ise mesaj gösterilmez.
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Giriş yap] | iki alan da dolu; boşsa altında "Bu alanı doldur." | `signInWithPassword` → `openSession()` | kabuk açılır | yanlış bilgi: şifre alanının altında "E-posta ya da şifre yanlış." · doğrulanmamış: SCR-003 · askıda: düğmenin üstünde, hata simgesiyle "Hesabın askıya alındı. Giriş yapamazsın." · diğer: UX-007 |
+| "Şifremi unuttum" | — | — | SCR-004; e-posta alanındaki değer taşınır | — |
+| "Kayıt ol" | — | — | SCR-002 | — |
+
+Açık oturum askı yüzünden kapandıysa ekran aynı askı metniyle açılır; metin yeni giriş denemesinde kalkar.
+
+### Kayıt (SCR-002)
+
+- **Yerleşim:** Üst çubuk "Kayıt ol" · Ad soyad · Üniversite (seçim) · Okul e-postası · Bölüm (seçim) · Sınıf (seçim) · Şifre (göz simgesi; altında "En az 8 karakter; en az bir harf ve bir rakam.") · [Kayıt ol] · "Zaten hesabın var mı? Giriş yap".
+- **Davranış:** Üniversite seçilmeden Bölüm pasiftir. Bölümler ada göre sıralanır, "Diğer" en sondadır. Sınıf seçenekleri: "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "Yüksek lisans / diğer". Şifre bir kez yazılır.
+- **Hatalar:** "Bu alanı doldur." · "Ad soyad 2–60 karakter olmalı." · "E-postan @ogr.ornekuni.edu.tr ile bitmeli." (seçilen üniversitenin alan adıyla) · "Bu e-postayla bir hesap var. Giriş yap." ("Giriş yap" SCR-001'i açar) · "Şifren en az 8 karakter olmalı; en az bir harf ve bir rakam içermeli."
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| ekran açılışı | — | `is_active` üniversiteler ada göre | Üniversite listesi dolar | UX-001 hata görünümü |
+| Üniversite seçimi | — | o üniversitenin bölümleri | Bölüm etkinleşir; önceki bölüm seçimi silinir | mesaj: UX-007 |
+| [Kayıt ol] | bütün alan kuralları | `signUp(email, password, data)` | SCR-003, e-posta taşınır | var olan hesap: e-posta alanının altında "Bu e-postayla bir hesap var. Giriş yap." · diğer: UX-007; form korunur |
+
+Alan adları sırasıyla: "Ad soyad", "Üniversite", "Okul e-postası", "Bölüm", "Sınıf", "Şifre". Supabase, doğrulanmış hesabı olan e-postada hata yerine `identities` listesi boş bir kullanıcı döndürür; bu durum "hesap var" sayılır.
+
+### E-postanı doğrula (SCR-003)
+
+- **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
+- **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir.
+- **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş."
+- **Yeniden gönderme:** [Tekrar gönder] sonrası mesaj: "Yeni kod gönderildi." Düğme 60 saniye pasif kalır ve geri sayar: "Tekrar gönder (45)".
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Doğrula] | kod 6 rakam | `verifyOTP(type: signup)` → `openSession()` | kabuk açılır; geri tuşu bu ekrana dönmez | "Kod yanlış ya da süresi dolmuş." |
+| [Tekrar gönder] | geri sayım bitmiş | `resend(type: signup)` | mesaj; 60 saniye geri sayım | UX-007; geri sayım başlamaz |
+
+Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönderilmiştir); girişten gelindiyse düğme hemen kullanılabilir.
+
+### Şifremi unuttum (SCR-004)
+
+- **Yerleşim:** Üst çubuk "Şifremi unuttum" · "Okul e-postanı yaz. Yeni şifre belirlemen için sana 6 haneli bir kod gönderelim." · Okul e-postası · [Kod gönder].
+- **Davranış:** Gönderince SCR-005 açılır. Hesabın var olup olmadığı söylenmez.
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Kod gönder] | alan dolu; boşsa "Bu alanı doldur." | `resetPasswordForEmail` | SCR-005, e-posta taşınır; hesap yoksa da aynıdır | yalnız UX-007 |
+
+### Yeni şifre (SCR-005)
+
+- **Yerleşim:** Üst çubuk "Yeni şifre" · "**{e-posta}** adresiyle bir hesap varsa 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · Yeni şifren (göz simgesi; altında şifre kuralı) · [Kaydet] · ikincil [Tekrar gönder] (SCR-003'teki gibi) · "Gelmediyse istenmeyen klasörüne bak."
+- **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez.
+- **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · SCR-002'deki şifre hatası · "Yeni şifren eskisinden farklı olmalı."
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Kaydet] | kod 6 rakam, şifre kurala uygun | `verifyOTP(type: recovery)` → `updateUser(password)` → `signOut()` | SCR-001 ve mesaj | kod: "Kod yanlış ya da süresi dolmuş." · eskisiyle aynı: "Yeni şifren eskisinden farklı olmalı." · diğer: UX-007 |
+| [Tekrar gönder] | geri sayım bitmiş | `resetPasswordForEmail` | SCR-003'teki gibi; geri sayım ekran açılınca başlar | UX-007 |
+
+- Kod kabul edilip şifre kaydedilemezse ekran bunu hatırlar: kod alanı kapanır, sonraki [Kaydet] yalnız `updateUser` çağırır.
+- Kod kabul edilince Supabase bir oturum açar; bu oturum uygulamanın kabuğunu açmaz. Şifre kaydedilmeden ekrandan çıkılırsa oturum kapatılır.
+
+## 6. Yetkilendirme
+
+| İşlem | Oturumsuz | Oturum açmış |
+|---|---|---|
+| Üniversite ve bölüm listesini okuma (SEC-017) | ✓ | ✓ |
+| Kayıt, giriş, doğrulama, şifre sıfırlama | ✓ | gerekmez |
+| Diğer bütün ekranlar (SEC-101) | ✗ | ✓, hesap `active` ise |
+
+- **İstemci:** `app.dart`, `AppState.status` değerine göre giriş ekranını ya da kabuğu gösterir.
+- **Backend (zorunlu):** e-posta uzantısı, üniversite ve bölüm kuralı trigger'da; doğrulama ve şifre kuralı Supabase Auth ayarlarında; askı `check_request()` ile her istekte.
+- **[SEC-102]** Gizli anahtar, Gmail uygulama şifresi ve hesap şifreleri istemci kodunda, depoda ve README'de bulunmaz.
+
+## 7. Backend iletişimi
+
+`AuthService` (`lib/services/auth_service.dart`); bütün çağrılar `guard()` ile yapılır.
+
+| İşlem | Çağrı | Hata eşlemesi |
+|---|---|---|
+| `signUp(...)` | `auth.signUp(email, password, data)` | `identities` boş ya da `user_already_exists` → `emailTaken` |
+| `signIn(email, password)` | `auth.signInWithPassword` | `invalid_credentials` → `invalidCredentials`; `email_not_confirmed` → `emailNotConfirmed` |
+| `verifySignup(email, code)` | `auth.verifyOTP(type: OtpType.signup)` | `otp_expired` → `invalidCode` |
+| `resendSignup(email)` | `auth.resend(type: OtpType.signup)` | — |
+| `requestReset(email)` | `auth.resetPasswordForEmail` | — |
+| `verifyReset(email, code)`, `saveNewPassword(password)` | `auth.verifyOTP(type: OtpType.recovery)`, `auth.updateUser` | `otp_expired` → `invalidCode`; `same_password` → `samePassword` |
+| `signOut()` | `auth.signOut()` | hata yok sayılır; oturum telefondan silinir |
+| `fetchUniversities()` · `fetchDepartments(universityId)` | tablo okuma, ada göre; "Diğer" en sonda (Türkçe sıralama istemcide yapılır) | — |
+| `fetchProfile()` · `fetchRoles()` | `profiles` (üniversite ve bölümle), `user_roles` → `roles.code` | — |
+
+`AppErrorCode`'a eklenenler: `emailTaken`, `invalidCredentials`, `emailNotConfirmed`, `invalidCode`, `samePassword`. E-posta küçük harfe çevrilip kırpılarak gönderilir.
+
+Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, String b)` eklenir (ç, ğ, ı, i, ö, ş, ü doğru yerlerinde).
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter` (oturum ve sorgu). Yeni paket yok; kurulum betiği paket kullanmaz.
+- Migration dosyası: `20261228000100_auth.sql`.
+- Şifre, kod ve e-posta loglanmaz (ARCH-011).
+
+## 9. Kapsam dışı
+
+- Başlangıç bonusu ve "Hoş geldin!" mesajı (P-06); profil ekranları ve [Çıkış yap] satırı (P-07); askıya alma işlemi (P-14).
+- Google ya da başka bir sağlayıcıyla giriş; e-posta ya da üniversite değiştirme; hesap silme; "beni hatırla" seçeneği.
+
+**Adı geçen ama burada ya da önkoşullarda açıklanmayan kimlikler:**
+
+- FR-074: İlan kaldırma, askıya alma ve askıyı kaldırma (P-14, P-15)
+
+## 10. Çıktı
+
+- `supabase/migrations/20261228000100_auth.sql`, `supabase/templates/`, güncellenmiş `supabase/config.toml`
+- `lib/models/university.dart`, `department.dart`, `profile.dart`; `lib/services/auth_service.dart`; güncellenmiş `app_state.dart`, `app_exception.dart`, `app_services.dart`, `app.dart`, `main.dart`; `lib/screens/auth/` (5 dosya)
+- `tool/create_accounts.dart`, `tool/.env.example`
+- Testler: `supabase/tests/030_auth.sql`, `test/screens/auth/` (her ekran), `test/state/app_state_test.dart`
+- Bitince: analiz ve test sonuçları, varsayımlar ve **kullanıcının Supabase panelinde elle yapacağı adımların listesi** (SMTP: `smtp.gmail.com`, 465, Gmail adresi ve uygulama şifresi; gönderen adı "KampüsMentör"; yukarıdaki tablodaki ayarlar; iki e-posta şablonu).
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-001 AC1] Alan adı seçilen üniversiteyle eşleşen e-postayla kayıt oluşur ve doğrulama e-postası gönderilir. | elle |
+| 2 | [FR-001 AC2] Alan adı eşleşmeyen e-postayla kayıt oluşmaz. | widget testi, pgTAP |
+| 3 | [FR-001 AC3] Pasif üniversiteyle kayıt oluşmaz. | widget testi, pgTAP |
+| 4 | [FR-001 AC4] `abc12345` şifresiyle kayıt oluşur; `abc1234`, `abcdefgh` ve `12345678` ile oluşmaz. | widget testi |
+| 5 | [FR-001 AC5] Doğrulanmış bir e-postayla yeniden kayıt denemesi yeni hesap oluşturmaz ve "Bu e-postayla bir hesap var. Giriş yap." gösterilir. | widget testi, elle |
+| 6 | [FR-002 AC1] İstemci atlanıp doğrudan Supabase Auth'a gönderilen, uzantısı uymayan kayıt isteği reddedilir ve kullanıcı oluşmaz. | pgTAP |
+| 7 | [FR-002 AC2] Başka bir üniversitenin bölümüyle gönderilen kayıt isteği reddedilir; kullanıcı, profil ve cüzdan oluşmaz. | pgTAP |
+| 8 | [FR-003 AC1] Doğrulanmamış hesap doğru şifreyle giriş denediğinde oturum açılmaz ve "E-postanı doğrula" ekranı görünür. | widget testi, elle |
+| 9 | [FR-003 AC3] Doğru kod girilince oturum açılır ve Defter ekranı görünür. | widget testi, elle |
+| 10 | [FR-003 AC4] Yanlış ya da süresi dolmuş kodla hesap doğrulanmaz ve oturum açılmaz. | widget testi, elle |
+| 11 | [FR-003 AC2] "Tekrar gönder" yeni bir doğrulama e-postası gönderir. | elle |
+| 12 | [FR-004 AC1] Giriş yapan kullanıcı uygulamayı kapatıp açtığında oturumu açık kalır. | elle |
+| 13 | [FR-004 AC2] Çıkış yapan kullanıcı uygulamayı yeniden açtığında oturumu kapalıdır. | elle |
+| 14 | [FR-005 AC1] Doğru kod ve kurala uyan yeni şifreyle kaydedince şifre değişir; yanlış ya da süresi dolmuş kodla değişmez. | widget testi, elle |
+| 15 | [FR-005 AC2] Yeni şifre kaydedildikten sonra eski şifreyle giriş yapılamaz. | widget testi, elle |
+| 16 | [T17] ROLE-STUDENT: Askıya alındıktan sonra açık oturumuyla istek gönderir → reddedilir | pgTAP (`check_request()`) |
+| 17 | [T24] Oturumsuz: Üniversite ve bölüm listesini okur → izin verilir | pgTAP (`check_request()`) |
+| 18 | Kayıtla birlikte profil, `student` rolü ve bakiyesi 0 olan cüzdan oluşur | pgTAP |
+| 19 | [Tekrar gönder] düğmesi basıldıktan sonra "Tekrar gönder (59)"dan geriye sayar ve 60 saniye pasif kalır | widget testi |
+| 20 | Kurulum betiği iki kez çalıştırılınca dört hesap vardır; rolleri tablodaki gibidir | elle |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

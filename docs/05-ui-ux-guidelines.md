@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 9
+son_karar: D-010
 guncelleme: 2026-12-20
 ---
 
@@ -100,7 +100,13 @@ Flutter'ın hazır Material 3 bileşenleri kullanılır ve yukarıdaki tokenlarl
 
 ### CMP-BOTTOM-NAV — Alt menü
 
-- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`.
+- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür.
+
+### CMP-BADGE — Sayı rozeti
+
+- **Görünüm:** En az 18 × 18 birim, uçları yuvarlak; zemin `color.primary`, sayı `text.nav` 700 `color.on-primary`. Simgenin sağ üst köşesine biner; sohbet satırında sağda tek başına durur.
+- **Davranış:** Sayı 0 ise görünmez, 99'dan büyükse "99+" yazar.
+- **Kullanım:** bildirim zili, Sohbet sekmesi, filtre düğmesi, sohbet satırı.
 
 ### CMP-TOP-BAR — Üst çubuk
 
@@ -108,8 +114,14 @@ Flutter'ın hazır Material 3 bileşenleri kullanılır ve yukarıdaki tokenlarl
 
 ### CMP-INPUT — Giriş alanı
 
-- **Görünüm:** Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`.
+- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`, en az 48 birim yükseklik. Örnek metin ve sayaç ("0/80") `color.text-secondary`; sayaç alanın altında, sağdadır. Arama alanlarında ad yerine örnek metin bulunur.
 - **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (çerçeve `color.error`; hata metni alanın altında, UX-002).
+
+### CMP-SELECT — Seçim alanı
+
+- **Görünüm:** CMP-INPUT ile aynı; sağda aşağı ok simgesi. Seçim yapılmadıysa "Seç" (`color.text-secondary`).
+- **Durumlar:** normal · pasif (metin ve ok `color.text-secondary`, dokunulmaz) · hatalı (CMP-INPUT'taki gibi).
+- **Davranış:** Dokununca CMP-SHEET açılır: üstte alanın adı (`text.section`), altında en az 48 birim yüksekliğinde satırlar; seçili satırın sağında onay simgesi. Satıra dokununca seçilir ve pencere kapanır. 10'dan çok seçenek varsa listenin üstünde "Ara" alanı bulunur ve yazdıkça liste süzülür; uyan yoksa "Sonuç yok." yazar.
 
 ### CMP-SEGMENT — Yan yana seçim düğmeleri
 
@@ -132,14 +144,14 @@ Flutter'ın hazır Material 3 bileşenleri kullanılır ve yukarıdaki tokenlarl
 
 ### CMP-MESSAGE — Kısa mesaj
 
-- **Görünüm:** Ekranın altında kısa süre görünen şerit; zemin `color.primary`, metin `color.on-primary`. Hata bildiriyorsa metnin başında `color.on-primary` hata simgesi bulunur.
+- **Görünüm:** Ekranın altında 4 saniye görünen şerit; zemin `color.primary`, metin `color.on-primary`. Hata bildiriyorsa metnin başında `color.on-primary` hata simgesi bulunur.
 
 ## 3. Arayüz kuralları
 
 ### UX-001 — Yükleniyor, boş ve hata durumları
 
 - **Yükleniyor:** Ekranın ortasında dönen gösterge.
-- **Boş:** Simge, kısa açıklama ve ilgili eylem düğmesi.
+- **Boş:** Simge (UX-009), kısa açıklama ve varsa ilgili eylem düğmesi.
 - **Hata:** Hata mesajı ve "Tekrar dene" düğmesi.
 
 ### UX-002 — Form hataları
@@ -152,7 +164,7 @@ Yukarıdaki renk tokenları dışında renk kullanılmaz. Hata rengi kenar notla
 
 ### UX-004 — Platform
 
-Hedef yalnız Android telefondur. Düzen 360 birim ve üzeri genişlik için yapılır. Uygulama adı, logo yerine "KampüsPazar" yazısıyla gösterilir (`color.primary`, 700).
+Hedef yalnız Android telefondur. Düzen 360 birim ve üzeri genişlik için yapılır. Uygulama adı, logo yerine "KampüsMentör" yazısıyla gösterilir (`color.primary`, 700).
 
 ### UX-005 — Kenar çizgisinin kullanıldığı ekranlar
 
@@ -172,6 +184,44 @@ Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle 
 | Beklenmeyen sunucu hatası | "Bir şeyler ters gitti. Tekrar dene." | işlem yapılmaz |
 | Kayıt işlem sırasında değişmiş (ör. ilan sahibi kabul ederken başvuran vazgeçmiş) | "Bu arada durum değişti. Ekran yenilendi." | işlem yapılmaz; ekran güncel hâliyle yeniden yüklenir |
 
+### UX-008 — Yenileme ve sayfalama
+
+- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
+- Sayfalı listelerde sona yaklaşınca sonraki sayfa kendiliğinden yüklenir; bu sırada listenin altında dönen gösterge bulunur. Yüklenemezse yerinde "Tekrar dene" düğmesi çıkar, yüklenmiş satırlar kalır.
+- Bakiye ve okunmamış sayıları ayrıca uygulama öne gelince, alt menüde sekme değişince ve kullanıcının bu bilgileri değiştiren her işleminden sonra yenilenir.
+- Kendiliğinden güncellenen tek ekran açık sohbettir (FR-053).
+
+### UX-009 — Simgeler
+
+Simgeler Flutter'ın `Icons` sınıfındandır. Seçili ve seçili olmayan sekmede aynı simge kullanılır, yalnız rengi değişir. Boş durum simgesi 48 birim ve `color.text-secondary`, diğerleri 24 birimdir.
+
+| Yer | Simge |
+|---|---|
+| Sekmeler: Defter · İlanlar · Rezervasyon · Sohbet · Profil | `menu_book_outlined` · `search` · `handshake_outlined` · `chat_bubble_outline` · `person_outline` |
+| Bildirim zili · üç nokta · geri · sağ ok · seçim alanının oku | `notifications_outlined` · `more_vert` · `arrow_back` · `chevron_right` · `expand_more` |
+| Hata · onay · yapılmış adım · yapılmamış adım | `error_outline` · `check` · `check_circle` · `radio_button_unchecked` |
+| Seçenek listesi: seçili değil · seçili | `radio_button_unchecked` · `radio_button_checked` |
+| Filtre · ekle · gönder · yenile · hepsini okundu işaretle | `tune` · `add` · `send` · `refresh` · `done_all` |
+| Şifreyi göster · gizle | `visibility_outlined` · `visibility_off_outlined` |
+| Favori: değil · favoride | `favorite_border` · `favorite` |
+| Yıldız: boş · dolu | `star_border` · `star` |
+| E-postanı doğrula · fotoğraf seç · rezervasyondan sohbete geçiş | `mail_outline` · `photo_camera_outlined` · `chat_bubble_outline` |
+| Günün bulmacası · Sudoku · Mini Sudoku · rakam silme tuşu | `extension_outlined` · `grid_on` · `grid_view` · `backspace_outlined` |
+| Profil menüsü: Kredi hareketleri · İlanlarım · Favoriler · Değerlendirmelerim · Engellenenler | `receipt_long_outlined` · `list_alt` · `favorite_border` · `star_border` · `block` |
+| Profil menüsü: Şikâyetler ve itirazlar · Kullanıcılar · Ekonomi ayarları · İstatistikler · Çıkış yap | `flag_outlined` · `group_outlined` · `tune` · `bar_chart` · `logout` |
+| Boş durum: Defter · İlanlar ve İlanlarım · Rezervasyonlarım · Sohbetler · Bildirimler | `menu_book_outlined` · `search_off` · `handshake_outlined` · `chat_bubble_outline` · `notifications_none` |
+| Boş durum: Favoriler · Kredi hareketleri · Engellenenler · Şikâyetler ve itirazlar · Kullanıcılar · değerlendirmeler | `favorite_border` · `receipt_long_outlined` · `block` · `flag_outlined` · `person_search_outlined` · `star_border` |
+
+Queensguard'ın tacı hazır simge değildir; uygulamada çizilir ve oyun listesinde de kullanılır.
+
+**Uygulama simgesi:** `color.surface` zemin üzerinde `color.grid` kareli çizgiler ve ortada `color.primary` 700 "K" harfi.
+
+### UX-010 — Metin, saat ve puan biçimi
+
+- Girilen metnin başındaki ve sonundaki boşluklar kaydedilmez; uzunluk sınırı kalan metne uygulanır. Şifreye dokunulmaz.
+- Tarih ve saatler telefonun yerel saatiyle gösterilir. Günün bulmacası, seri ve bu hafta yardım edilen kişi sayısı Türkiye saatine göre hesaplanır.
+- Puan ortalaması her zaman tek ondalıkla ve virgülle yazılır: "4,8", "5,0".
+
 ## 4. Navigasyon
 
 Alt menüde beş sekme vardır; adlar sırasıyla: Defter (SCR-028), İlanlar (SCR-006), Rezervasyon (SCR-011), Sohbet (SCR-013), Profil (SCR-018). Giriş yapan kullanıcı Defter ekranıyla başlar.
@@ -179,6 +229,8 @@ Alt menüde beş sekme vardır; adlar sırasıyla: Defter (SCR-028), İlanlar (S
 - Oyunlar (SCR-015) Defter ekranındaki günün bulmacası satırından açılır.
 - Bildirimler (SCR-022) üstteki zil simgesinden açılır; zilde okunmamış sayısı görünür.
 - Moderasyon ve yönetim ekranları Profil'den açılır. "Moderasyon" bölümünü (Şikâyetler ve itirazlar, Kullanıcılar) moderatör ve admin, "Yönetim" bölümünü (Ekonomi ayarları, İstatistikler) yalnız admin görür. Öğrenci hiçbirini görmez.
+- Android geri tuşu, başka bir sekmedeyken Defter'e döner; Defter'deyken uygulamadan çıkar.
+- Sekme değişince ekranlardaki seçimler korunur (ör. İlanlar'daki filtreler).
 
 ```mermaid
 flowchart LR
@@ -262,7 +314,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Giriş (SCR-001)
 
-- **Yerleşim:** "KampüsPazar" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
+- **Yerleşim:** "KampüsMentör" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
 - **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın."
 - **Davranış:** Doğrulanmamış hesapla girişte SCR-003 açılır. Hesap ilk kez oturum açınca Defter ekranında mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." Tutar `signup_bonus` ayarından gelir; 0 ise mesaj gösterilmez.
 
@@ -274,7 +326,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### E-postanı doğrula (SCR-003)
 
-- **Yerleşim:** Üst çubuk "KampüsPazar" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
+- **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
 - **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş."
 - **Yeniden gönderme:** [Tekrar gönder] sonrası mesaj: "Yeni kod gönderildi." Düğme 60 saniye pasif kalır ve geri sayar: "Tekrar gönder (45)".
@@ -301,13 +353,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "İlanlar" ve zil · arama alanı "İlanlarda ara", yanında filtre düğmesi (seçili filtre sayısı rozetle) · CMP-SEGMENT: Hepsi / İstekler / Teklifler · CMP-LIST-ITEM listesi · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Uzaktan", altında "Selin Koç · ★ 4,8". Puanı olmayan kullanıcıda yalnız ad.
-- **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste) · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hata: "En az kredi, en çok krediden büyük olamaz."
+- **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste; başlangıçta "Bütün kategoriler") · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hata: "En az kredi, en çok krediden büyük olamaz."
+- **Arama:** klavyedeki ara tuşuna basınca çalışır; alan boşken basılırsa arama kalkar. Seçili filtrelerle birlikte uygulanır.
 - **Boş:** sonuç yoksa "Aramana uyan ilan yok." ve [Filtreleri temizle]; hiç ilan yoksa "Henüz ilan yok." ve [İlan ver].
 
 ### İlan detayı (SCR-007)
 
 - **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
-- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan.
+- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
+- **Durum adı:** duraklatılmış ve kapalı ilanda ilk satırın sonuna eklenir: "Teklif · Bugün 12.10 · Kapalı".
 
 | Kim bakıyor | Ana düğme | Üç nokta menüsü |
 |---|---|---|
@@ -329,20 +383,23 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "İlan ver" ya da "İlanı düzenle" · CMP-SEGMENT: Yardım istiyorum (`request`) / Yardım ediyorum (`offer`) · Başlık, 0/80 · Kategori (seçim) · Açıklama, 0/2000 · Kredi · Kontenjan (yalnız teklifte): "Aynı anda kaç kişiye yardım edebilirsin?" · Yapılış şekli (Uzaktan / Yüz yüze / İkisi de) · Konum, örnek metin "Ör. Merkez kütüphane, 2. kat" · [Yayınla]; düzenlerken [Kaydet].
 - **Kredi alanının altı:** istekte "Birini kabul ettiğinde bakiyenden ayrılır."; teklifte "Her iş tamamlanınca %10 kesintiyle hesabına geçer." (oran `platform_fee_percent`).
+- **Başlangıç değerleri:** yeni ilanda "Yardım istiyorum" ve "Uzaktan" seçili, kontenjan 1'dir.
 - **Davranış:** "Uzaktan" seçilince Konum gizlenir. Düzenlerken tür değiştirilemez. Kategori listesinde ana kategori ve altında girintili alt kategorileri durur; ikisi de seçilebilir. Seçilen alt kategori "Dersler › Matematik" diye yazılır.
-- **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Konumu yaz." · "Bu alanı doldur."
+- **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan 1 ya da daha büyük bir tam sayı olmalı." · "Konumu yaz." · "Bu alanı doldur."
 - **Mesajlar:** "İlanın yayında." · "İlanın güncellendi."
+- **Yayınlanınca** formun yerine yeni ilanın detayı (SCR-007) açılır.
 
 ### İlanlarım (SCR-009)
 
-- **Yerleşim:** Üst çubuk "İlanlarım" · CMP-LIST-ITEM listesi · sağ altta sabit [+ İlan ver].
+- **Yerleşim:** Üst çubuk "İlanlarım" · CMP-LIST-ITEM listesi, en yeni ilan üstte, 20'şer · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Yayında", altında varsa "2 başvuru bekliyor" ve teklifte "Kontenjan: 3 kişi, 2 yer dolu".
 - **Davranış:** Satır SCR-007'yi açar; düzenleme ve durum değiştirme oradadır.
 - **Boş:** "Henüz ilanın yok." ve [İlan ver].
 
 ### Favoriler (SCR-010)
 
-- **Yerleşim:** Üst çubuk "Favoriler" · satırlar SCR-006 ile aynıdır.
+- **Yerleşim:** Üst çubuk "Favoriler" · satırlar SCR-006 ile aynıdır; en yeni ilan üstte, 20'şer.
+- **Davranış:** Satır SCR-007'yi açar. İlan favoriden yalnız orada çıkarılır; listede çıkarma düğmesi yoktur.
 - **Boş:** kalp simgesi, "Henüz favori ilanın yok. Beğendiğin ilanda kalbe dokun, burada görünsün." ve [İlanlara göz at].
 
 ### Rezervasyonlarım (SCR-011)
@@ -363,18 +420,19 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | `completed` · `rejected` · `cancelled` · `refunded` | iki taraf | Geçmiş | Tamamlandı · Reddedildi · İptal edildi · İade edildi |
 
 - **Geçmiş:** Kullanıcının değerlendirmediği tamamlanmış işte durum adının yanında "Değerlendir" yazar.
+- **Yükleme:** Süren işler hepsi birden, Geçmiş 20'şer yüklenir.
 - **Boş:** Süren: "Süren bir işin yok." ve [İlanlara göz at]. Geçmiş: "Henüz biten bir işin yok."
 
 ### Rezervasyon detayı (SCR-012)
 
 - **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-018'i açar) · Başvuru notu (varsa) · Adımlar · altta sabit düğmeler.
-- **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire.
-- **Açıklama metinleri:**
+- **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
+- **Açıklama metinleri** (burada metni olmayan durumda yalnız durum adı görünür):
   - Yeni başvuru, istek: "Kerem Tunç yardım etmek istiyor. Kabul edersen bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." İlan satırında "Kabulden sonra bakiyen 220 kredi".
   - Yeni başvuru, teklif: "Elif Aydın senden yardım istiyor. 30 kredisi emanette bekliyor."
   - Onayını bekliyor: "Selin Koç işi tamamladığını bildirdi. 22 Ara 16.20 tarihine kadar yanıt vermezsen iş kendiliğinden tamamlanır." (teslim anı + `auto_complete_hours`)
   - Yardım edene, iş bitene kadar: "Tamamlanınca 27 kredi alırsın (30 kredi, %10 kesinti)."
-  - İtirazda iki tarafa itiraz nedeni, karardan sonra moderatörün gerekçesi de gösterilir (FR-044).
+  - İtirazda iki tarafa "İtiraz nedeni" başlığıyla itiraz nedeni, karardan sonra "Moderatörün gerekçesi" başlığıyla gerekçe de gösterilir (FR-044).
 
 | Durum | Kim | Düğmeler |
 |---|---|---|
@@ -388,15 +446,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | diğer | | yok |
 
 - **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor."
-- **Onay soruları (UX-006):** "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
+- **Onay soruları (UX-006):** "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
 - **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor." · "Kredi aktarıldı."
 - **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
 - **İtiraz penceresi:** "İtiraz et" · "Karar verilene kadar 30 kredi emanette kalır. Kararı veren moderatör, **bu kişiyle sohbetinin tamamını okuyabilir.**" · "Ne oldu?", 0/500 · [İtirazı gönder]. Hata: "Ne olduğunu yaz." Mesaj: "İtirazın alındı."
 
 ### Sohbetler (SCR-013)
 
-- **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste; kenar notu son mesajın tarihidir.
-- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı, yoksa ad `color.text` 400.
+- **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste, en yeni üstte, 20'şer; kenar notu son mesajın tarihidir.
+- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400.
 - **Boş:** "Henüz sohbetin yok. İlk başvuruyla birlikte sohbet açılır." ve [İlanlara göz at].
 
 ### Sohbet (SCR-014)
@@ -434,15 +492,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
 - **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
-- **Davranış:** Aynı satır, sütun ya da kutuda tekrar eden rakam kırmızı ve altı çizilidir. Not seçiliyken hücreye küçük aday rakamlar yazılır. Süre, ipucu ve geri alma yoktur.
-- **Gönderme:** Tahta dolunca ve tekrar eden rakam yoksa çözüm kendiliğinden gönderilir. Sunucu kabul etmezse mesaj: "Henüz doğru değil. Rakamlarını kontrol et." Bağlantı yoksa UX-007'deki mesaj çıkar, tahta korunur ve altında [Tekrar gönder] görünür.
+- **Davranış:** Aynı satır, sütun ya da kutuda tekrar eden rakam kırmızı ve altı çizilidir. Not seçiliyken hücreye küçük aday rakamlar yazılır. Hücredeki rakamın tuşuna yeniden basınca rakam silinir. Süre, ipucu ve geri alma yoktur.
+- **Gönderme:** Tahta dolunca ve tekrar eden rakam yoksa çözüm kendiliğinden gönderilir. Sunucu kabul etmezse mesaj: "Henüz doğru değil. Rakamlarını kontrol et." Bu tahta, bir hücresi değişmeden yeniden gönderilmez. Bağlantı yoksa UX-007'deki mesaj çıkar, tahta korunur ve altında [Tekrar gönder] görünür.
 - **Mini Sudoku:** 6 × 6 tahta, 1–6 tuşları, 3 sütun × 2 satır kutular; metinde "1–6".
 
 ### Queensguard (SCR-017)
 
 - **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
-- **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?"
+- **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
 ### Kazanma penceresi (SCR-016 ve SCR-017)
 
@@ -512,13 +570,13 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Engellenenler (SCR-021)
 
-- **Yerleşim:** Üst çubuk "Engellenenler" · satırlar: ad, altında bölüm, sağda ikincil [Kaldır]. Kenar notu engellediğin tarihtir.
+- **Yerleşim:** Üst çubuk "Engellenenler" · satırlar: ad, altında bölüm, sağda ikincil [Kaldır]. Kenar notu engellediğin tarihtir; en son engellenen üstte, 20'şer.
 - **Davranış:** [Kaldır] onay sormaz. Mesaj: "Engel kaldırıldı."
 - **Boş:** "Engellediğin kimse yok."
 
 ### Şikâyetler ve itirazlar (SCR-023)
 
-- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte.
+- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
 - **Şikâyet satırı:** "İlan: {başlık}", "Mesaj: {yazanın adı}", "Değerlendirme: {yazanın adı}" ya da "Kullanıcı: {ad}"; ikincil satırda neden; birden çok şikâyet varsa altında "2 şikâyet"; sağda sağ ok. Kenar notu ilk şikâyetin tarihidir. Satır SCR-024'ü açar.
 - **İtiraz satırı:** ilanın başlığı; ikincil satırlarda "Yardım alan: Elif Aydın" ve altında "Yardım eden: Selin Koç"; sağda emanetteki kredi (CMP-CREDIT). Kenar notu itirazın açıldığı tarihtir (`status_changed_at`). Satır SCR-024'ü açar.
 - **Davranış:** Aynı içerik hakkındaki açık şikâyetler tek satırdır. Kullanıcı, kendisiyle ilgili şikâyeti ve taraf olduğu itirazı bu listede görmez.
@@ -538,7 +596,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Moderatör, başka bir moderatör hakkındaki askı seçeneğini pasif görür: "Bu hesabı yalnız admin askıya alabilir." Admin hesabında bu seçenek iki rolde de pasiftir: "Admin hesabı askıya alınamaz."
 - **Kaldırma onayları (UX-006):** "İlan kaldırılsın mı? Bekleyen başvurular reddedilir ve ilan yeniden açılamaz." · [İlanı kaldır]. "Mesaj kaldırılsın mı? Yerinde 'Bu mesaj kaldırıldı' yazar." · [Mesajı kaldır]. "Değerlendirme kaldırılsın mı? Puan ortalamasından da çıkar." · [Değerlendirmeyi kaldır]. Şikâyeti reddetmek onay sormaz; aynı içerik yeniden şikâyet edilebilir.
-- **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in oturumu kapanır. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır.
+- **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in oturumu kapanır. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır; bu durumda yalnız askı onayı sorulur, kaldırma onayı ayrıca sorulmaz.
 - **İçerik bu arada kalktıysa:** "Bu içerik artık yok." ve yalnız [Şikâyeti kapat]. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa "Bu hesap zaten askıda." ve yalnız [Şikâyeti kapat]. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
 - **Mesaj:** "Karar kaydedildi."
 
@@ -577,12 +635,12 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "Kullanıcılar" · arama alanı "Ad soyad ya da e-posta" · CMP-SEGMENT: Hepsi / Moderatörler / Askıdakiler · liste, ada göre sıralı, 20'şer.
 - **Satır:** CMP-AVATAR, ad, "Fizik, 2. sınıf"; sağda hesap askıdaysa "Askıda", değilse ve kullanıcı moderatör ya da adminse rolünün adı.
-- **Davranış:** Arama en az 2 harfle başlar. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
+- **Davranış:** Arama, klavyedeki ara tuşuna basınca ve en az 2 harfle çalışır; alan boşken basılırsa bütün liste gelir. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
 - **Boş:** "Bu aramaya uyan kullanıcı yok."
 - **Kullanıcı penceresi (admin):** ad · e-posta, bölüm, sınıf, üniversite · Bakiye, Rol, Hesap ("Açık" ya da "Askıda") satırları · ikincil [Kredi düzelt] · ikincil [Moderatör yap] ya da [Moderatörlüğü geri al] · ikincil [Askıya al] ya da [Askıyı kaldır].
 - **Kullanıcı penceresi (moderatör):** ad, bölüm, sınıf, Hesap satırı ve askı düğmesi.
 - **Görünmeyen düğmeler:** kendi hesabında rol ve askı düğmeleri; admin hesabında askı düğmesi.
-- **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
+- **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" (düğmesi [Geri al]) · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
 - **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı."
 - **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
 

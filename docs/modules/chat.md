@@ -2,8 +2,8 @@
 tur: modul
 id: MOD-CHAT
 durum: onayli
-rev: 1
-son_karar: null
+rev: 3
+son_karar: D-009
 guncelleme: 2026-12-20
 ---
 
@@ -41,7 +41,8 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 ## 5. İş kuralları
 
 - İki kişi arasında her zaman tek sohbet vardır.
-- Sistem mesajlarını yalnız backend yazar; okunmamış sayısına girmezler.
+- Sistem mesajlarını yalnız backend yazar. Sistem mesajları, silinen ve kaldırılan mesajlar okunmamış sayısına girmez.
+- Okunmamış sayısı sohbet satırında, bütün sohbetlerin toplamı Sohbet sekmesinde görünür.
 - Sohbet okununca okunmamış sayısı sıfırlanır ve o sohbetin mesaj bildirimi okundu olur.
 - Engelleme olunca sohbet iki taraf için de salt okunur olur; engel kalkınca yeniden açılır.
 - Gönderenin sildiği mesajın yerinde "Bu mesaj silindi", moderatörün kaldırdığının yerinde "Bu mesaj kaldırıldı" görünür. Metin taraflara gönderilmez; moderatör itirazda ve şikâyette görür.
@@ -52,7 +53,7 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 - Mesaj okuma ve yazma: RLS ile yalnız katılımcılar.
 - Canlı mesajlar: Supabase Realtime (Postgres Changes).
 - Son mesaj zamanını ve yeni mesaj bildirimini `messages` trigger'ı yazar.
-- Fonksiyonlar: `delete_message(message_id)`, `mark_conversation_read(conversation_id)`, `is_conversation_blocked(conversation_id)`; itiraz incelemesinde `get_dispute_messages(booking_id, before)`.
+- Fonksiyonlar: `delete_message(message_id)`, `get_conversations(before)`, `get_unread_message_count()`, `mark_conversation_read(conversation_id)`, `is_conversation_blocked(conversation_id)`; itiraz incelemesinde `get_dispute_messages(booking_id, before)`.
 - Sohbet açılınca en yeni 30 mesaj gelir; eskiler 30'ar yüklenir.
 
 ## 7. Yetki

@@ -1,0 +1,248 @@
+---
+id: P-12
+baslik: Günlük oyunlar ve Sudoku
+durum: taslak
+rev: 2
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/03-technical-architecture.md@3
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/games.md@1
+kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003]
+onkosul: [P-06]
+cikti_dosyalari: []
+---
+
+# P-12 — Günlük oyunlar ve Sudoku
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Günün bulmacalarını çeken Edge Function'ı ve zamanlamasını, çözümü doğrulayan `submit_game` fonksiyonunu, Oyunlar ekranını ve Sudoku ekranını (9×9 ve 6×6) yaz. `submit_game` üç oyunu da doğrular; Queensguard'ın ekranı P-19'dadır.
+
+## 2. Bağlam
+
+Amaç, öğrencinin her gün uygulamaya girip kısa bir bulmaca çözmesidir: gir, oyna, çık. Kaybetme, süre baskısı ve deneme sınırı yoktur. Günlük ödül küçüktür; asıl ödül seri bonusudur. Bulmacalar Coronet'in (`https://playcoronet.com`) herkese açık günlük dosyalarından gelir. Oyunlar ekranına Defter'deki bulmaca satırından (P-13) girilir.
+
+## 3. Veri modeli
+
+Tablolar P-03'tedir: `games`, `daily_puzzles`, `private.puzzle_solutions`, `game_plays`, `profiles.current_streak`, `profiles.last_play_date`.
+
+**Kaynak dosyalar** (adres = `https://playcoronet.com` + `games.source_path`, `{tarih}` yerine `2026-12-20` biçiminde tarih). Anahtar istemez; bilinmeyen alanlar yok sayılır.
+
+| Oyun | Örnek |
+|---|---|
+| `sudoku` | `{"id":"sudoku-daily-2026-12-20","difficulty":"medium","givens":[81 sayı; 0 = boş],"solution":[81 sayı], …}` |
+| `sudoku_mini` | `{"id":"sudoku-mini-daily-2026-12-20","givens":[36 sayı],"solution":[36 sayı],"difficulty":"easy", …}` |
+| `queensguard` | `{"id":"daily-2026-12-20","size":10,"regions":[100 sayı],"solution":[3,0,6,4,7,5,2,8,1,9],"difficulty":"easy", …}` |
+
+- Tahta dizileri düz ve satır satırdır: sıra = satır × boyut + sütun. Queensguard'da `solution[satır]` = taç sütunudur.
+- `puzzle_data`: Sudoku'larda `{"givens": […]}`, Queensguard'da `{"size": n, "regions": […]}`. `solution` yalnız `private.puzzle_solutions`'a yazılır.
+- Kaydetmeden önce denetlenir: dizi uzunlukları (81, 36 ya da `size`²), `size` 5–12, rakamlar 0–9 (mini 0–6), `difficulty` `easy`, `medium`, `hard` ya da `expert`. Uymayan dosya, alınamamış sayılır.
+
+**Telefonda saklanan yarım tahta** (`shared_preferences`): anahtar `puzzle_{kullanıcı kimliği}_{bulmaca kimliği}`, değer JSON: `{"cells": […], "notes": [[…], …]}`.
+
+## 4. İş kuralları
+
+### [FR-060] Bulmaca sunucuda çekilir ve gece yarısı yenilenir
+
+Günün üç bulmacası sunucu tarafından alınır ve Türkiye saatiyle 00:00'da yenilenir.
+
+- Coronet her tarih için ayrı bir bulmaca yayımlar ve oyuncuya kendi takvim gününün bulmacasını gösterir. Uygulama da aynı düzeni izler: gün, Türkiye saatine göre takvim günüdür.
+- Zamanlanmış bir Edge Function her gün 23:00'te ertesi günün üç dosyasını çekip `daily_puzzles`'a yazar. Alınamayan dosya için 00:05'te yeniden dener. (Dosyalar bir önceki gün 13:00'ten beri yayındadır.)
+- Ertesi günün bulmacası 00:00'dan önce istemciye görünmez.
+- Yalnız bugünün bulmacası oynanır. 00:00'dan sonra önceki günün bulmacası için gönderilen çözüm kabul edilmez; kullanıcı yeni bulmacaya yönlendirilir.
+- İstemci Coronet API'sini hiçbir zaman doğrudan çağırmaz.
+- Dosya yoksa (404) o oyun o gün oynanamaz.
+
+### [FR-061] Çözüm gizli
+
+Bulmacanın çözümü istemciye gönderilmez.
+
+- Çözüm, istemcinin okuyamadığı ayrı bir şemada tutulur.
+- İstemciye yalnız `givens` ya da `size` + `regions` ile zorluk bilgisi gider.
+- Kaynak dosyalar herkese açıktır. Çözümün uygulama dışından görülebilmesi kabul edilen bir risktir; buna karşı ek önlem alınmaz.
+
+### [FR-062] Oynama ve doğrulama
+
+Kullanıcı bulmacayı doğru çözene kadar oynar; kaybetme yoktur. Doğru çözüm sunucuda doğrulanır.
+
+- Süre, deneme sayısı ve hata sayısı sonucu etkilemez ve saklanmaz.
+- Yanlış çözüm hiçbir kayıt oluşturmaz; kullanıcı kaldığı yerden devam eder.
+- Yarım kalan bulmaca telefonda saklanır; kullanıcı gün bitene kadar kaldığı yerden devam eder. Gün değişince silinir. Başka telefona taşınmaz.
+- Tahta kurallara uygun biçimde dolunca çözüm kendiliğinden gönderilir; ayrı bir gönderme düğmesi yoktur.
+- Açılmış bulmaca bağlantısız da çözülebilir. Çözüm gönderilemezse tahta korunur ve kullanıcı yeniden gönderir.
+- Sunucunun yanlış bulduğu dolu Sudoku tahtası, kullanıcı bir hücreyi değiştirmeden yeniden gönderilmez.
+- Kazanılan bulmaca yeniden açılmaz.
+- Doğru çözüm gönderilince kullanıcı o bulmacayı kazanmış olur ve `game_plays`'e tek bir satır yazılır.
+- Sudoku ve Mini Sudoku: gönderilen dizi `solution` ile aynıdır ve bütün `givens` korunmuştur.
+- Queensguard: her satırda, her sütunda ve her bölgede tam bir taç vardır; hiçbir iki taç çapraz dahil komşu değildir.
+
+### [FR-063] Günlük ödül
+
+Kazanılan her bulmaca küçük bir ödül, `game_reward` (2) kredi getirir.
+
+- Bir kullanıcı bir bulmacadan bir kez ödül alır.
+- Günde en çok `daily_game_reward_limit` (3) bulmaca ödül getirir. Sınır dolduktan sonra oynanabilir, ödül yazılmaz.
+- Çözüm süresi ödülü etkilemez.
+
+### [FR-064] Seri
+
+En az bir bulmaca kazanılan ardışık günler seriyi oluşturur. Seri bonusu oyunların asıl ödülüdür; kullanıcıyı her gün gelip oynamaya özendirir.
+
+- Günün ilk kazanılan bulmacası seriyi bir artırır; süre ve günlük ödül sınırı seriyi etkilemez.
+- Seri `streak_days` (7) güne ulaştığında `streak_bonus` (50) kredi yazılır ve sayaç sıfırlanır.
+- Bir gün hiç bulmaca kazanılmazsa seri bozulur; sonraki kazanılan bulmaca yeni serinin ilk günüdür.
+
+**Bulmacayı çekme**
+
+| Parça | Davranış |
+|---|---|
+| `private.request_puzzles(p_date date)` | `net.http_post` ile Edge Function'ı çağırır; gövde `{"date": "2026-12-21"}`, başlık `x-cron-secret`. Proje adresi ve gizli değer Supabase Vault'tan okunur (`project_url`, `cron_secret`); değerler girilmemişse istek göndermeden biter |
+| `pg_cron` 23.00 (Türkiye) | `0 20 * * *` (UTC): yarının tarihiyle |
+| `pg_cron` 00.05 (Türkiye) | `5 21 * * *` (UTC): bugünün tarihiyle; yalnız eksik kalanlar çekilir |
+| Edge Function `fetch-daily-puzzles` | `x-cron-secret` başlığı `CRON_SECRET` ortam değeriyle aynı değilse 401. Etkin oyunlardan o tarihte kaydı olmayanların dosyasını çeker (oyun başına tek istek, 10 saniye sınır); geçerliyse `store_daily_puzzle` çağırır. Bir oyunun hatası ötekini durdurmaz. Yanıt: `{"stored": […], "failed": […]}` |
+| `public.store_daily_puzzle(p_code, p_date, p_external_id, p_difficulty, p_puzzle_data, p_solution)` | Yalnız `service_role` çağırır. Bulmacayı ve çözümünü aynı işlemde ekler; kayıt varsa hiçbir şey değiştirmez |
+
+Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına REST ile yazar. Supabase'in fonksiyon ortamına kendiliğinden koyduğu gizli anahtar kullanılır; `sb_secret_` ile başlıyorsa yalnız `apikey`, değilse ayrıca `Authorization: Bearer` başlığıyla gönderilir. `config.toml`: `[functions.fetch-daily-puzzles] verify_jwt = false`.
+
+**`public.submit_game(p_puzzle_id uuid, p_solution jsonb)` → jsonb**
+
+1. Bulmaca yoksa `forbidden`; `puzzle_date` Türkiye gününden farklıysa `puzzle_expired`. Gönderilen değer doğru uzunlukta bir tam sayı dizisi değilse `invalid_input`.
+2. Çağıranın `profiles` satırı kilitlenir. Bulmaca zaten kazanıldıysa hiçbir şey yazılmaz ve ilk kazanmanın sonucu döner; böylece yanıtı kaybolan gönderim güvenle yinelenir.
+3. Çözüm denetlenir. Sudoku'lar: dizi `solution` ile aynı ve bütün `givens` korunmuş. Queensguard: gönderilen dizi satır başına taç sütunudur; her satır, sütun ve bölgede tam bir taç, çapraz dahil komşu taç yok. Yanlışsa `{"correct": false}` döner ve kayıt oluşmaz.
+4. Doğruysa `game_plays` satırı eklenir. O gün ödüllü satır sayısı `daily_game_reward_limit`'ten az ve `game_reward` 0'dan büyükse ödül yazılır, `rewarded = true`, `ledger_id` dolar.
+5. Seri: `last_play_date` bugünse değişmez; dünse `current_streak + 1`; değilse 1. `last_play_date` bugün olur. Seri `streak_days`'e ulaştıysa `streak_bonus` yazılır (0 ise defter satırı yazılmaz), `current_streak` 0 olur ve `streak_bonus` bildirimi eklenir: `{"days": 7, "amount": 50}` (bonus 0 ise bildirim yok).
+6. Dönen değer: `{"correct": true, "rewarded": bool, "reward_amount": int, "limit_reached": bool, "streak": int, "streak_completed": bool, "streak_bonus": int, "streak_days": int}`.
+
+**Serinin gösterilmesi:** `last_play_date` dünden eskiyse `current_streak` ekranda 0 sayılır (seri bozulmuştur; sayaç bir sonraki kazanmada düzelir).
+
+**İstemci**
+
+- Gün `turkeyToday()` ile hesaplanır; yalnız bugünün bulmacaları istenir.
+- Yarım tahta her değişiklikten sonra saklanır. Oyunlar ekranı açılınca bugünün bulmacalarına ait olmayan bütün `puzzle_` anahtarları silinir. Kazanılan bulmacanın anahtarı da silinir.
+- Bağlantı yokken gönderim başarısız olursa tahta korunur ve [Tekrar gönder] aynı çözümü gönderir.
+
+## 5. Ekranlar
+
+### Oyunlar (SCR-015)
+
+- **Yerleşim:** Üst çubuk "Günün bulmacaları" · "Serin 5 gün" (`text.title`) ve "2 gün daha oyna, 50 kredi kazan." · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
+- **Seri kareleri:** `streak_days` kadar 40 × 40 bitişik kare; geçen günler `color.primary` zemin ve onay simgesi, kalanlar gün sayısı. Sığmayan kareler alt satıra geçer. Seri yoksa "Serin yok" ve "7 gün üst üste oyna, 50 kredi kazan."
+- **Oyun satırı:** simge, ad, "Orta · 2 kredi" ya da "Orta · Yarım kaldı" ya da "Orta · Çözüldü". Zorluk adları: "Kolay" (`easy`), "Orta" (`medium`), "Zor" (`hard`), "Uzman" (`expert`).
+- **Davranış:** Çözülen bulmaca yeniden açılmaz. Günün dosyası olmayan oyunun satırı pasiftir: "Bugün bu bulmaca yok."
+
+- **Sınıf:** `GamesScreen`. Oyunların sırası: Sudoku, Mini Sudoku, Queensguard; etkin olmayan (`is_active = false`) oyun gösterilmez. Queensguard satırı P-19'a kadar gösterilmez.
+- Tutar `game_reward`, gün `streak_days`, bonus `streak_bonus` ayarından gelir. "Yarım kaldı": saklanan tahtada kullanıcının en az bir rakamı ya da notu vardır.
+- Seri kareleri 1'den başlar; "geçen günler" serideki gün sayısı kadar ilk karedir.
+
+### Sudoku ve Mini Sudoku (SCR-016)
+
+- **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
+- **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
+- **Davranış:** Aynı satır, sütun ya da kutuda tekrar eden rakam kırmızı ve altı çizilidir. Not seçiliyken hücreye küçük aday rakamlar yazılır. Hücredeki rakamın tuşuna yeniden basınca rakam silinir. Süre, ipucu ve geri alma yoktur.
+- **Gönderme:** Tahta dolunca ve tekrar eden rakam yoksa çözüm kendiliğinden gönderilir. Sunucu kabul etmezse mesaj: "Henüz doğru değil. Rakamlarını kontrol et." Bu tahta, bir hücresi değişmeden yeniden gönderilmez. Bağlantı yoksa UX-007'deki mesaj çıkar, tahta korunur ve altında [Tekrar gönder] görünür.
+- **Mini Sudoku:** 6 × 6 tahta, 1–6 tuşları, 3 sütun × 2 satır kutular; metinde "1–6".
+
+- **Sınıf:** `SudokuScreen(puzzle)`; boyut `givens` uzunluğundan anlaşılır (81 → 9, kutu 3×3; 36 → 6, kutu 3 sütun × 2 satır).
+- Tahta ekranın genişliğine sığan karedir. Rakam boyutu hücreyle orantılıdır. Verilen hücre seçilebilir ama değiştirilemez; aynı rakamların ayrıca vurgulanması yoktur.
+- Rakam tuşu: Rakam kipinde hücreye yazar ve o hücrenin notlarını siler; hücrede aynı rakam varsa siler. Not kipinde aday rakamı ekler ya da kaldırır; hücrede rakam varken not yazılmaz. Silme tuşu hücrenin rakamını ve notlarını siler. Tuşlar en az 48 × 48 birimdir.
+- Gönderme sürerken tahta kilitlidir ve üst çubuğun altında ince ilerleme çizgisi görünür. "Henüz doğru değil…" mesajından sonra tahta yeniden açılır.
+
+### Kazanma penceresi (SCR-016 ve SCR-017)
+
+- **Yerleşim:** "Çözdün!" · "+2" dairesi · "2 kredi hesabına geçti." · "Serin 5 gün. 2 gün daha oyna, 50 kredi kazan." · [Diğer bulmacalar] (SCR-015).
+- **Durumlar:** seri tamamlandıysa "7 günlük seri tamam! 50 kredi daha kazandın."; günlük ödül sınırı dolduysa "Bugünün ödül sınırı doldu, ama serin sürüyor."
+- **Gece yarısı geçtiyse** kazanma yerine: "Yeni gün başladı. Bu bulmacanın süresi doldu." ve [Yeni bulmacalar].
+
+- CMP-SHEET olarak açılır; geri tuşuyla kapatılırsa SCR-015'e dönülür. "+2" dairesi CMP-CREDIT'tir.
+- Ödül yazılmadıysa daire ve "hesabına geçti" cümlesi yoktur; `limit_reached` ise sınır cümlesi yazar. Seri tamamlandıysa seri cümlesinin yerine "7 günlük seri tamam! 50 kredi daha kazandın." yazar.
+- `puzzle_expired` gelirse ya da oyun açıkken gün değişip gönderim reddedilirse aynı pencerede gece yarısı metni ve [Yeni bulmacalar] görünür; düğme SCR-015'i yeniden yükler, eski tahta silinir.
+- Kazanınca `AppState` bakiyeyi ve profili yeniler.
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-013] Bulmaca çözümü okuma | ✗ | ✗ | ✗ |
+| [SEC-024] Oyun oynama | yalnız kendi adına | yalnız kendi adına | yalnız kendi adına |
+
+- **Backend (zorunlu):** çözüm `private` şemasındadır; ödül ve seriyi yalnız `submit_game` yazar; `store_daily_puzzle` istemciye kapalıdır; yarının bulmacasını P-04'teki `daily_puzzles` politikası gizler.
+- **[ARCH-003]** İstemci Coronet'e hiçbir zaman bağlanmaz.
+
+## 7. Backend iletişimi
+
+`GameService` (`lib/services/game_service.dart`):
+
+| İşlem | Çağrı / sorgu |
+|---|---|
+| `fetchToday()` | `games` (etkin) + bugünün `daily_puzzles` satırları + kendi `game_plays` satırları |
+| `submit(puzzleId, solution)` | `rpc submit_game` |
+
+`PuzzleStore` (`lib/services/puzzle_store.dart`): `load`, `save`, `remove`, `removeOthers(todayIds)`; `shared_preferences` kullanır.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`; `shared_preferences` (yarım tahta).
+- Migration dosyası: `20261230000200_games.sql`. Postgres eklentileri: `pg_cron`, `pg_net`.
+- Sudoku kuralları (tekrar denetimi, dolu tahta, not silme) ekrandan ayrı `lib/models/sudoku_board.dart` dosyasındadır.
+- `CRON_SECRET` ve Vault değerleri depoya yazılmaz.
+
+## 9. Kapsam dışı
+
+- Süre, ipucu, geri alma, sıralama tablosu, geçmiş günlerin bulmacaları.
+- Queensguard ekranı ve tacı (P-19), Defter'deki bulmaca satırı (P-13).
+
+## 10. Çıktı
+
+- `supabase/functions/fetch-daily-puzzles/index.ts`, `supabase/migrations/20261230000200_games.sql`, `supabase/tests/090_games.sql`, güncellenmiş `supabase/config.toml`
+- `lib/models/daily_puzzle.dart`, `game_result.dart`, `sudoku_board.dart`; `lib/services/game_service.dart`, `puzzle_store.dart`; `lib/screens/games/` (`games_screen.dart`, `sudoku_screen.dart`, `sudoku_board_view.dart`, `win_sheet.dart`); güncellenmiş `app_services.dart`
+- Testler: `test/models/sudoku_board_test.dart`, `test/screens/games/`
+- Bitince: analiz ve test sonuçları, varsayımlar ve **kullanıcının elle yapacağı adımlar**: `CRON_SECRET` değerini Edge Function ortamına, `project_url` ve `cron_secret` değerlerini Vault'a girmek, fonksiyonu yayımlamak, ilk gün için `select private.request_puzzles(bugünün tarihi)` çalıştırmak.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-060 AC1] Görev aynı gün iki kez çalışırsa oyun başına tek bulmaca kaydı bulunur. | pgTAP (`store_daily_puzzle`) |
+| 2 | [FR-060 AC2] Bir dosya 404 dönerse diğer iki oyunun bulmacası yine kaydedilir. | elle (Edge Function, yanlış adresle) |
+| 3 | [FR-060 AC3] 23:30'da istemci ertesi günün bulmacasını okuyamaz; 00:00'da okuyabilir. | pgTAP |
+| 4 | [FR-060 AC4] 20 Aralık bulmacası için 21 Aralık 00:01'de gönderilen doğru çözüm reddedilir; ödül yazılmaz ve seri ilerlemez. | pgTAP |
+| 5 | [FR-061 AC1] İstemcinin aldığı bulmaca verisinde `solution` alanı yoktur. | pgTAP |
+| 6 | [FR-061 AC2] Admin dahil hiçbir rol çözüm tablosunu istemciden okuyamaz. | pgTAP |
+| 7 | [FR-062 AC1] Tek hücresi yanlış Sudoku çözümü kabul edilmez ve `game_plays`'te satır oluşmaz. | pgTAP |
+| 8 | [FR-062 AC2] Çapraz komşu iki taç içeren Queensguard çözümü kabul edilmez. | pgTAP |
+| 9 | [FR-062 AC3] Önce yanlış, ardından doğru çözüm gönderen kullanıcı bulmacayı kazanır ve ödülü tam alır. | pgTAP |
+| 10 | [FR-062 AC4] Yarım bırakılan bulmaca, uygulama kapatılıp aynı gün açıldığında dolu hücreleriyle gelir; ertesi gün yeni bulmaca boş gelir. | widget testi, elle |
+| 11 | [FR-062 AC5] Bağlantı yokken tamamlanan doğru çözüm, bağlantı gelince yeniden gönderildiğinde kabul edilir ve ödül yazılır. | widget testi, elle |
+| 12 | [FR-063 AC1] 10 saniyede de 40 dakikada da kazanılan bulmaca 2 kredi yazar. | pgTAP |
+| 13 | [FR-063 AC2] Sınır 2 iken günün üçüncü bulmacasını kazanan kullanıcıya ödül yazılmaz; `rewarded = false` kaydedilir. | pgTAP |
+| 14 | [FR-063 AC3] Kazanılmış bulmaca için yeniden gönderilen çözüm ödül yazmaz. | pgTAP |
+| 15 | [FR-064 AC1] Yedinci ardışık günün ilk kazanılan bulmacasında 2 kredi ödül ile 50 kredi bonus ayrı defter satırları olarak yazılır ve `current_streak` 0 olur. | pgTAP |
+| 16 | [FR-064 AC2] Aynı gün kazanılan ikinci bulmaca seriyi artırmaz. | pgTAP |
+| 17 | [FR-064 AC3] Serisi 4 olan kullanıcı bir gün oynamayıp ertesi gün kazanırsa serisi 1 olur. | pgTAP |
+| 18 | [T11] ROLE-ADMIN: Bulmaca çözümünü istemciden okur → reddedilir | pgTAP |
+| 19 | Kazanılmış bulmaca için ikinci `submit_game` çağrısı ilk sonucu döner; bakiye ve seri değişmez | pgTAP |
+| 20 | Aynı satırdaki iki 5 kırmızı ve altı çizili görünür; tekrar varken dolu tahta gönderilmez | birim testi, widget testi |
+| 21 | Yanlış `x-cron-secret` ile çağrılan Edge Function 401 döner | elle |
+| 22 | Serisi 4 olup iki gündür oynamayan kullanıcıda "Serin yok" yazar | widget testi |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-009 | Rakam tuşuna yeniden basma, yanlış tahtanın yeniden gönderilmemesi |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

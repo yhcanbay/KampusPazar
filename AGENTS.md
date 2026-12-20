@@ -1,6 +1,6 @@
 # Ajan talimatları
 
-## Proje: KampüsPazar
+## Proje: KampüsMentör
 
 Üniversite öğrencilerinin birbirine yardım ederek kredi kazandığı, bu krediyle başkalarından yardım aldığı mobil uygulama. Bu bir okul projesidir ve hocaya sunulacaktır.
 

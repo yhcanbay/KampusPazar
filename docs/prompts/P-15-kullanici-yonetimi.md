@@ -1,0 +1,178 @@
+---
+id: P-15
+baslik: Kullanıcı yönetimi
+durum: taslak
+rev: 2
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/admin.md@2
+kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031]
+onkosul: [P-14]
+cikti_dosyalari: []
+---
+
+# P-15 — Kullanıcı yönetimi
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Kullanıcılar ekranını ve pencerelerini yaz: arama, moderatör rolü verme ve geri alma, kredi düzeltme, askıya alma ve askıyı kaldırma. `admin_adjust_balance` P-06'da, `set_user_suspension` P-14'te hazırdır; bu promptta `search_users` ve `set_moderator_role` yazılır.
+
+## 2. Bağlam
+
+Ekrana Profil'deki "Moderasyon" bölümünden girilir. Admin bütün kullanıcıları ve bütün işlemleri, moderatör yalnız öğrencileri ve askı işlemini görür. Askı yalnız buradan kaldırılır.
+
+## 3. Veri modeli
+
+Tablolar P-03'tedir: `profiles`, `user_roles`, `roles`, `wallets`; e-posta yalnız `auth.users`'tadır.
+
+**Dart sınıfı:** `ManagedUser(id, fullName, email, departmentName, classYear, universityName, avatarUrl, suspended, roles, balance)`; `email` ve `balance` yalnız admine dolu gelir.
+
+## 4. İş kuralları
+
+### [FR-080] Moderatör rolü verme ve geri alma
+
+Admin bir öğrenciyi moderatör yapar ya da moderatörlüğünü geri alır.
+
+- Admin kullanıcıyı ad soyad ya da e-posta ile arar. Moderatör yalnız öğrencileri ve yalnız ad soyadla arar; e-postaları görmez.
+- Arama en az 2 harfle başlar; büyük ve küçük harf ayırmaz. Sonuçlar ada göre sıralı, 20'şer gelir; admin yalnız moderatörleri, iki rol de yalnız askıdaki kullanıcıları listeleyebilir.
+- Hiç kimse kendi rolünü değiştiremez.
+- Uygulamadan yalnız `moderator` rolü verilir ve geri alınır. `admin` rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir.
+- Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.
+
+### [FR-025] Admin kredi düzeltmesi
+
+Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkarır.
+
+- Hareket deftere `admin_adjust` türüyle yazılır; gerekçe `note` alanında saklanır, zorunludur ve 1–200 karakterdir. Kullanıcı gerekçeyi kredi hareketlerinde görür.
+- Düzeltme bakiyeyi sıfırın altına düşüremez (FR-020).
+- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz (ARCH-010).
+
+**[FR-074] Askı:** Moderatör yalnız öğrencileri askıya alır ve askıdan çıkarır; moderatör hesapları için bunu yalnız admin yapar. Admin hesabı askıya alınamaz; hiç kimse kendi hesabının durumunu değiştiremez. Askı kalkınca ilanlar önceki durumlarıyla yeniden görünür; iptal edilen rezervasyonlar geri gelmez.
+
+**Fonksiyonlar**
+
+| Fonksiyon | Davranış |
+|---|---|
+| `public.search_users(p_query text, p_filter text, p_page int)` | `is_staff()` değilse `forbidden`. `p_filter`: `all`, `moderators`, `suspended`; başka değer ya da moderatörün `moderators` isteği `invalid_input`. Boş arama bütün listeyi getirir; 1 harfli arama `invalid_input`. Arama, `private.tr_lower` ile adın içinde; adminde ayrıca e-postanın içinde. Moderatöre yalnız `moderator` ve `admin` rolü olmayan kullanıcılar döner, `email` ve `balance` boş gelir. Ada göre Türkçe sıralı (`collate "tr-TR-x-icu"`), eşitlikte kimliğe göre; `p_page` 0'dan başlar, 20 satır |
+| `public.set_moderator_role(p_user_id uuid, p_is_moderator bool)` | Çağıran `admin` değilse ya da hedef kendisiyse `forbidden`. Rolü ekler (`granted_by` çağıran) ya da siler; rol zaten istenen durumdaysa `state_changed`. Başka hiçbir rol verilemez ve geri alınamaz |
+
+Doğrulanmamış hesaplar da listede görünür.
+
+**Kredi düzeltme:** pencere açıldığında `newUuid()` ile bir işlem anahtarı üretilir; aynı penceredeki yeniden denemeler aynı anahtarı kullanır. "Çıkar" seçiliyse tutar eksi gönderilir.
+
+## 5. Ekranlar
+
+### Kullanıcılar (SCR-027)
+
+- **Yerleşim:** Üst çubuk "Kullanıcılar" · arama alanı "Ad soyad ya da e-posta" · CMP-SEGMENT: Hepsi / Moderatörler / Askıdakiler · liste, ada göre sıralı, 20'şer.
+- **Satır:** CMP-AVATAR, ad, "Fizik, 2. sınıf"; sağda hesap askıdaysa "Askıda", değilse ve kullanıcı moderatör ya da adminse rolünün adı.
+- **Davranış:** Arama, klavyedeki ara tuşuna basınca ve en az 2 harfle çalışır; alan boşken basılırsa bütün liste gelir. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
+- **Boş:** "Bu aramaya uyan kullanıcı yok."
+- **Kullanıcı penceresi (admin):** ad · e-posta, bölüm, sınıf, üniversite · Bakiye, Rol, Hesap ("Açık" ya da "Askıda") satırları · ikincil [Kredi düzelt] · ikincil [Moderatör yap] ya da [Moderatörlüğü geri al] · ikincil [Askıya al] ya da [Askıyı kaldır].
+- **Kullanıcı penceresi (moderatör):** ad, bölüm, sınıf, Hesap satırı ve askı düğmesi.
+- **Görünmeyen düğmeler:** kendi hesabında rol ve askı düğmeleri; admin hesabında askı düğmesi.
+- **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" (düğmesi [Geri al]) · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
+- **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı."
+- **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
+
+- **Sınıf:** `UsersScreen` · **Giriş noktası:** Profil menüsünde "Moderasyon" başlığı altında, "Şikâyetler ve itirazlar"ın altındaki "Kullanıcılar" satırı; bu prompt ekler.
+- Satırın sağındaki rol adı: adminse "Admin", değilse moderatörse "Moderatör". Arama metni ve CMP-SEGMENT seçimi birlikte uygulanır. 1 harfle ara tuşuna basılırsa istek gönderilmez ve liste değişmez.
+- Boş durum simgesi `person_search_outlined`.
+- Bakiye satırı "85 kredi", Rol satırı kullanıcının en yetkili rolünün adıdır ("Admin", "Moderatör", "Öğrenci").
+
+| Tetikleyici | Onay · düğmesi | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| satır | — | — | kullanıcı penceresi | — |
+| [Moderatör yap] | "Can Demir moderatör yapılsın mı?" · [Moderatör yap] | `set_moderator_role(true)` | "Moderatör yapıldı." | UX-007 |
+| [Moderatörlüğü geri al] | "Moderatörlük geri alınsın mı?" · [Geri al] | `set_moderator_role(false)` | "Moderatörlük geri alındı." | UX-007 |
+| [Askıya al] | "Kullanıcı askıya alınsın mı?" ve altında "Can Demir'in oturumu kapanır. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." (adın eki `possessive()` ile) · [Askıya al] | `set_user_suspension(true)` | "Hesap askıya alındı." | UX-007 |
+| [Askıyı kaldır] | "Askı kaldırılsın mı?" · [Askıyı kaldır] | `set_user_suspension(false)` | "Askı kaldırıldı." | UX-007 |
+| [Kredi düzelt] → [Kaydet] | kredi düzeltme penceresi | `admin_adjust_balance` | "Kredi düzeltildi." | alan hataları · `insufficient_balance`: bakiye yenilenir ve "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." |
+
+- Başarılı işlemden sonra kullanıcı penceresi güncel bilgiyle açık kalır, liste arkada yenilenir. Admin kendi kredisini düzelttiyse `AppState` bakiyesi de yenilenir.
+- Kredi düzeltme penceresinde alan adları "Kredi" ve "Gerekçe"dir; "Bakiyesi … krediye çıkar" satırı tutar geçerli bir sayı olunca görünür.
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-009] Moderatör rolü verme ve geri alma | ✓ kendisi dışında | ✗ | ✗ |
+| [SEC-010] Kullanıcıyı askıya alma ve askıdan çıkarma | ✓ öğrenci ve moderatör; kendisi ve admin hesapları değil | ✓ yalnız öğrenci | ✗ |
+| [SEC-014] Kredi düzeltme (`admin_adjust`) | ✓ | ✗ | ✗ |
+| [SEC-028] Kullanıcı arama (Kullanıcılar ekranı) | ✓ tümü; ad soyad ya da e-posta | ✓ yalnız öğrenciler, yalnız ad soyad; e-posta görünmez | ✗ |
+| [SEC-031] Kullanıcı rollerini okuma | tümü | tümü | yalnız kendi |
+
+- **İstemci:** kendi hesabında rol ve askı düğmeleri, admin hesabında askı düğmesi görünmez; moderatör kredi ve rol düğmelerini hiç görmez.
+- **Backend (zorunlu):** bütün denetimler fonksiyonların içindedir. `admin` rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir.
+
+## 7. Backend iletişimi
+
+`AdminService` (`lib/services/admin_service.dart`): `searchUsers(query, filter, page)`, `setModerator(userId, value)`, `setSuspension(userId, value)`, `adjustBalance(userId, amount, note, requestId)`; her biri aynı işi yapan fonksiyonu çağırır. Sayfalama 20'şer, ada göre.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
+- Migration dosyası: `20261231000200_users.sql`. E-posta, fonksiyonun dışında hiçbir yoldan istemciye verilmez.
+
+## 9. Kapsam dışı
+
+- Uygulamadan admin rolü verme, hesap silme, kullanıcı adına işlem yapma.
+- Üniversite, bölüm, kategori ve oyun listelerini düzenleme: Supabase panelinden yapılır.
+- İstatistikler (P-17).
+
+## 10. Çıktı
+
+- `supabase/migrations/20261231000200_users.sql`, `supabase/tests/110_users.sql`
+- `lib/models/managed_user.dart`; `lib/services/admin_service.dart`; `lib/screens/admin/` (`users_screen.dart`, `user_sheet.dart`, `adjust_balance_sheet.dart`); güncellenmiş `app_services.dart`, `profile_screen.dart`
+- Testler: `test/screens/admin/`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-080 AC1] Moderatör yapılan öğrenci şikâyet çözebilir; rolü geri alınınca çözme denemesi reddedilir. | pgTAP |
+| 2 | [FR-080 AC2] Uygulamadan `admin` rolü verme denemesi, admin yapsa bile reddedilir. | pgTAP |
+| 3 | [FR-080 AC3] Moderatörün rol verme denemesi reddedilir. | pgTAP |
+| 4 | [FR-080 AC4] Moderatörün arama sonucunda e-posta alanı dönmez; e-posta ile araması sonuç getirmez. | pgTAP |
+| 5 | [FR-025 AC1] Gerekçesiz düzeltme reddedilir. | widget testi, pgTAP (P-06) |
+| 6 | [FR-025 AC2] Bakiyesi 10 olan kullanıcıdan 15 kredi çıkarma denemesi reddedilir. | widget testi, pgTAP (P-06) |
+| 7 | [FR-025 AC4] Aynı işlem anahtarıyla iki kez gönderilen 25 kredilik düzeltme bakiyeyi yalnız 25 artırır. | widget testi, pgTAP (P-06) |
+| 8 | [FR-074 AC5] Moderatörün başka bir moderatörü ya da admini askıya alma denemesi reddedilir. | pgTAP |
+| 9 | [FR-074 AC6] Askıya alınan kullanıcının `active` ilanı aramada görünmez; askı kalkınca yeniden görünür. | pgTAP |
+| 10 | [FR-074 AC7] Moderatörün kullanıcı aramasında moderatör ve admin hesapları gelmez. | pgTAP |
+| 11 | [FR-074 AC8] Adminin bir admin hesabını askıya alma denemesi reddedilir. | pgTAP |
+| 12 | [T9] ROLE-ADMIN: Gerekçe yazarak kredi düzeltir → izin verilir | pgTAP |
+| 13 | [T21] ROLE-MODERATOR: Başka bir moderatörü askıya alır → reddedilir (fonksiyon) | pgTAP |
+| 14 | [T22] ROLE-MODERATOR: Bir öğrenciyi askıdan çıkarır → izin verilir | pgTAP |
+| 15 | [T28] ROLE-ADMIN: Uygulamadan `admin` rolü verir → reddedilir (fonksiyon) | pgTAP |
+| 16 | [T29] ROLE-MODERATOR: Kullanıcı arar → yalnız öğrenciler döner (fonksiyon) | pgTAP |
+| 17 | [T30] ROLE-STUDENT: Kullanıcı arar → reddedilir (fonksiyon) | pgTAP |
+| 18 | [T31] ROLE-MODERATOR: E-posta adresiyle kullanıcı arar → sonuç dönmez (fonksiyon) | pgTAP |
+| 19 | [T34] ROLE-ADMIN: Kendisini ya da başka bir admini askıya alır → reddedilir (fonksiyon) | pgTAP |
+| 20 | Moderatörde arama alanı "Ad soyad" yazar, Moderatörler seçeneği ve kredi ile rol düğmeleri yoktur | widget testi |
+| 21 | Admin kendi satırını açınca yalnız [Kredi düzelt] görünür | widget testi |
+| 22 | Bakiyesi 85 olan kullanıcıdan 25 çıkarırken "Bakiyesi 85 krediden 60 krediye iner." yazar; 90 yazılıp [Kaydet]'e basılınca hata görünür ve istek gönderilmez | widget testi |
+| 23 | [Kaydet] zaman aşımına uğrayıp yeniden denenince bakiye bir kez değişir | widget testi (aynı anahtar), pgTAP |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-010 | Moderatörlüğü geri alma onayının düğmesi |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

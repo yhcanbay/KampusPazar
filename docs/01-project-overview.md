@@ -1,20 +1,20 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 2
+son_karar: D-001
 guncelleme: 2026-12-20
 ---
 
 # Proje Genel Bakış
 
-> KampüsPazar, üniversite öğrencilerinin birbirine ders, ödev ve benzeri konularda yardım ederek **kredi** kazandığı, kazandığı krediyle başkalarından yardım aldığı bir yardımlaşma ve sosyalleşme platformudur.
+> KampüsMentör, üniversite öğrencilerinin birbirine ders, ödev ve benzeri konularda yardım ederek **kredi** kazandığı, kazandığı krediyle başkalarından yardım aldığı bir yardımlaşma ve sosyalleşme platformudur.
 
 ## 1. Problem
 
 Bir derste zorlanan öğrenci yardımı arkadaşlarından, sınıf mesaj gruplarından ya da ücretli özel dersten arıyor. Çevresi dar olan yardım bulamıyor, gruptaki mesajlar kayboluyor, özel ders pahalı geliyor. Yardım edenin emeği de karşılıksız kalıyor.
 
-KampüsPazar'da yardım eden kredi kazanır ve bu krediyle kendi ihtiyacı için yardım alır.
+KampüsMentör'de yardım eden kredi kazanır ve bu krediyle kendi ihtiyacı için yardım alır.
 
 ## 2. Hedef ve başarı ölçütleri
 

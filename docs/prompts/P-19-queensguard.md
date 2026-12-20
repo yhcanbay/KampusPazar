@@ -1,0 +1,110 @@
+---
+id: P-19
+baslik: Queensguard ekranı
+durum: taslak
+rev: 2
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/modules/games.md@1
+kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017]
+onkosul: [P-12]
+cikti_dosyalari: []
+---
+
+# P-19 — Queensguard ekranı
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Queensguard oyununun ekranını, tahta kurallarını ve çizilen taç simgesini yaz; oyunu Oyunlar ekranına ekle. Bulmacanın çekilmesi, `submit_game`, kazanma penceresi ve yarım tahtanın saklanması P-12'de hazırdır.
+
+## 2. Bağlam
+
+Queensguard, renkli bölgelere ayrılmış bir tahtaya taç yerleştirme oyunudur. Ödülü ve seriye etkisi Sudoku ile aynıdır.
+
+## 3. Veri modeli
+
+Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` uzunluğunda düz dizi (sıra = satır × n + sütun), aynı sayı aynı bölgedir.
+
+- Gönderilen çözüm: `n` uzunluğunda dizi, `solution[satır]` = taç sütunu (0'dan başlar).
+- Saklanan yarım tahta: `{"cells": […]}`; 0 boş, 1 çarpı, 2 taç. Anahtar P-12'deki gibidir.
+
+## 4. İş kuralları
+
+**[FR-062]** Kazanma kuralı: her satırda, her sütunda ve her bölgede tam bir taç vardır; hiçbir iki taç çapraz dahil komşu değildir. Süre, deneme ve hata sayısı sonucu etkilemez; yanlış çözüm kayıt oluşturmaz. Yarım kalan tahta gün bitene kadar telefonda saklanır; açılmış bulmaca bağlantısız çözülebilir ve çözüm sonra yeniden gönderilir. Kazanılan bulmaca yeniden açılmaz.
+
+**[FR-063]** Kazanılan bulmaca `game_reward` (2) kredi getirir; günde en çok `daily_game_reward_limit` (3) bulmaca ödüllüdür.
+
+- **Hatalı taç:** aynı satırda, sütunda ya da bölgede birden çok taç varsa o taçların hepsi; çapraz dahil komşu taçların ikisi de.
+- **Kendiliğinden gönderme:** taç sayısı `n` olunca ve hatalı taç yoksa.
+- Çarpı yalnız oyuncunun notudur; doğruluğu etkilemez. Çarpılar kendiliğinden konmaz.
+
+## 5. Ekranlar
+
+### Queensguard (SCR-017)
+
+- **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
+- **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
+- **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
+
+- **Sınıf:** `QueensguardScreen(puzzle)`. Tahta, ekranın genişliğine sığan karedir; 12 karede her kare en az 26 birimdir.
+- **Bölge tonları:** dört ton, komşu bölgeler farklı olacak biçimde bölge sırasıyla atanır; dört tonla çözülemezse komşuluğu en çok olan bölgeler arasında tekrar edilir, kalın çizgi ayrımı korur.
+- **Taç:** `CrownIcon(size, color)`, `CustomPainter` ile çizilen üç sivri uçlu dolu taç; tahtada `color.primary`, hatalıysa `color.note` ve altı çizilidir. Çarpı, `color.text-secondary` ince iki çizgidir.
+- Her karenin ekran okuyucu adı konumunu ve durumunu söyler: "3. satır, 5. sütun, taç".
+- Gönderme sırasında tahtanın kilitlenmesi, gece yarısı ve bağlantı hatası davranışı P-12'deki Sudoku ekranıyla aynıdır. Kazanma penceresi P-12'deki bileşendir.
+- İstemci ile sunucu aynı kuralları denetlediği için sunucunun "yanlış" yanıtı beklenmez; gelirse UX-007'deki beklenmeyen hata gösterilir ve tahta yeniden açılır.
+
+**Oyunlar ekranı (SCR-015):** üçüncü satır olarak Queensguard eklenir; simgesi `CrownIcon`'dur, metni ve durumları öteki satırlarla aynıdır.
+
+## 6. Yetkilendirme
+
+Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
+
+## 7. Backend iletişimi
+
+`GameService.submit(puzzleId, solution)`; yeni sorgu yok.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** yeni paket yok. Taç için simge paketi ya da resim dosyası eklenmez.
+- Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır. Migration yazılmaz.
+
+## 9. Kapsam dışı
+
+- Süre, ipucu, geri alma, sürükleyerek çarpı koyma.
+
+## 10. Çıktı
+
+- `lib/models/queensguard_board.dart`, `lib/screens/games/queensguard_screen.dart`, `lib/screens/games/queensguard_board_view.dart`, `lib/widgets/crown_icon.dart`; güncellenmiş `games_screen.dart`
+- Testler: `test/models/queensguard_board_test.dart`, `test/screens/games/queensguard_screen_test.dart`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-062 AC2] Çapraz komşu iki taç içeren Queensguard çözümü kabul edilmez. | birim testi, pgTAP (P-12) |
+| 2 | [FR-062 AC4] Yarım bırakılan bulmaca, uygulama kapatılıp aynı gün açıldığında dolu hücreleriyle gelir; ertesi gün yeni bulmaca boş gelir. | widget testi, elle |
+| 3 | Boş kareye bir dokunuş çarpı, ikinci dokunuş taç koyar, üçüncü dokunuş temizler | widget testi |
+| 4 | Çapraz komşu iki taç kırmızı ve altı çizili görünür ve çözüm gönderilmez | widget testi |
+| 5 | 10 karelik örnek bulmacada `[3,0,6,4,7,5,2,8,1,9]` dizilişi gönderilir ve kazanma penceresi açılır | widget testi |
+| 6 | 5 ve 12 karelik tahtalar 360 birim genişlikte taşmadan çizilir | widget testi |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-010 | Temizleme onayının düğmesi ve boş tahta; kural ekran tanımında |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

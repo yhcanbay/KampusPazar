@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 2
+son_karar: D-008
 guncelleme: 2026-12-20
 ---
 
@@ -30,6 +30,17 @@ guncelleme: 2026-12-20
 - `student` rolü kayıtta otomatik atanır. Moderatör rolünü admin, kayıtlı öğrenciler arasından seçtiği kişiye uygulamadan verir ve geri alır. Admin rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir (FR-080).
 - İlk admin ve test hesapları, depodaki kurulum betiğiyle e-postası doğrulanmış olarak eklenir: 1 admin, 1 moderatör, 2 öğrenci. Betik hesapların profil bilgilerini ve rollerini de yazar. Supabase'in gizli anahtarını çalıştıranın bilgisayarından okur; anahtar depoya yazılmaz (SEC-102). Adresleri "Örnek Üniversitesi"nin alan adıyla biter (`04` → 5); gerçek posta kutusu gerekmez.
 - E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapamaz.
+
+**Test hesapları** (hepsi Örnek Üniversitesi):
+
+| E-posta | Ad soyad | Bölüm, sınıf | Roller |
+|---|---|---|---|
+| `admin@ogr.ornekuni.edu.tr` | Deniz Arslan | Bilgisayar Mühendisliği, 4. sınıf | `student`, `admin` |
+| `moderator@ogr.ornekuni.edu.tr` | Can Demir | Fizik, 2. sınıf | `student`, `moderator` |
+| `selin@ogr.ornekuni.edu.tr` | Selin Koç | Matematik, 4. sınıf | `student` |
+| `kerem@ogr.ornekuni.edu.tr` | Kerem Tunç | Matematik, 2. sınıf | `student` |
+
+Betik `tool/create_accounts.dart` dosyasıdır; Dart ile yazılır ve paket kullanmaz. Şifreleri ve Supabase'in gizli anahtarını `tool/.env` dosyasından okur; bu dosya depoya girmez. Yeniden çalıştırılınca var olan hesabı ikinci kez eklemez.
 
 ## 3. Yetki matrisi
 

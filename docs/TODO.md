@@ -1,4 +1,4 @@
-# KampüsPazar: yapılacaklar ve iki haftalık plan
+# KampüsMentör: yapılacaklar ve iki haftalık plan
 
 > Sıra: **kararlar → promptlar → kod → teslim.** Bir aşama bitmeden sonrakine geçilmez.
 
@@ -13,12 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**2. aşamadayız: promptlar.** 15 dokümanın hepsi 20 Aralık 2026'da onaylandı (rev 1). Promptlardan yalnız P-00'ın doldurulmamış şablonu var; kod yok.
+**2. aşamadayız: promptlar.** 15 doküman onaylı, 10 karar kaydı var (D-001…D-010). 21 promptun hepsi (P-00…P-20) 20 Aralık 2026'da derlendi ve `taslak` durumunda; kod yok.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **Prompt planı:** `/pdd-compile ilk`. Hangi promptların yazılacağı ve sırası onaylanır.
-2. **Promptların derlenmesi:** Aşama 2'deki listeye göre, P-00'dan başlayarak.
+1. **Promptların okunması:** Kullanıcı promptları okur ve uygun bulduklarını `aktif` yaptırır. Önce P-00 okunur; öteki promptların hepsi ona dayanır.
+2. **Kodlama:** 27 Aralık'ta `/pdd-run P-01`.
 
 **27 Aralık'a kadar hazır olması gerekenler:** Supabase projesi, uygulama şifresi alınmış Gmail hesabı, çalışan Docker, test telefonu.
 
@@ -52,9 +52,10 @@
 | Roller, yetki matrisi, güvenlik kuralları | [06](06-authentication-authorization.md) → 2, 3, 4 |
 | Görsel tasarım, bileşenler, 28 ekran, menü | [05](05-ui-ux-guidelines.md) → 1–6 · kaynak: `design/kampuspazar_kareli_defter_v3.html` |
 | Çalışma kuralları, en az 15 tablo ve 15 ekran şartı | [PDD.md](PDD.md) → 2, 7 |
-| Onaydan sonra değişen kararlar | `docs/decisions/` → şu an boş; ilk kayıt onaydan sonra oluşur |
+| Onaydan sonra değişen kararlar | `docs/decisions/` → D-001…D-010; liste: [00-index](00-index.md) → Kararlar |
+| Yapay zekâya verilen nihai şartnameler | `docs/prompts/` → P-00…P-20; liste: [00-index](00-index.md) → Promptlar |
 
-Bütün dokümanlar onaylıdır (rev 1, 20 Aralık 2026).
+Bütün dokümanlar 20 Aralık 2026'da onaylandı. Güncel `rev` değerleri [00-index](00-index.md)'dedir.
 
 ---
 
@@ -213,29 +214,38 @@ Toplam 78 karar: 51'i dokümanlardaki açık sorular, 27'si yeni.
 
 ### Aşama 2: Onay ve promptlar
 
-Aşağıdaki prompt numaraları öneridir; kesin liste 6. gündeki prompt planıyla belirlenir.
+Bir prompt derlenip denetimden geçince kutusu işaretlenir. Okunması ayrı bir kutudur.
 
 **Gün 6 · 25 Aralık Cuma · Doküman onayı ve temel promptlar**
 
 - [x] `/pdd-lint` çalıştırıldı; önemli bulgu kalmadı
 - [x] Dokümanlar onaylandı (`/pdd-init onayla hepsi`)
-- [ ] Prompt planı çıkarıldı ve onaylandı (`/pdd-compile ilk`)
-- [ ] P-00 Temel bağlam ve kodlama kuralları
-- [ ] P-01 Proje iskeleti ve Supabase bağlantısı
-- [ ] P-02 Veritabanı: tablolar, yetki kuralları, ilk veriler
-- [ ] P-03 Kimlik doğrulama ve roller
+- [x] Prompt planı çıkarıldı ve onaylandı (`/pdd-compile ilk`)
+- [x] P-00 Temel bağlam ve kodlama kuralları
+- [x] P-01 Proje iskeleti ve Supabase bağlantısı
+- [x] P-02 Tema ve ortak bileşenler
+- [x] P-03 Tablolar ve ilk veriler
+- [x] P-04 Yetki kuralları
+- [x] P-05 Kimlik doğrulama
+- [x] P-06 Kredi ekonomisi
+- [x] P-07 Profil
 
 **Gün 7 · 26 Aralık Cumartesi · Modül promptları**
 
-- [ ] P-04 Kredi ekonomisi
-- [ ] P-05 İlanlar
-- [ ] P-06 Rezervasyonlar
-- [ ] P-07 Sohbet
-- [ ] P-08 Bildirimler
-- [ ] P-09 Günlük oyunlar
-- [ ] P-10 Moderasyon
-- [ ] P-11 Yönetim: moderatör rolü ve istatistikler (profil P-03'e girer)
-- [ ] P-12 Uçtan uca senaryolar ve yetki testleri
+- [x] P-08 Rezervasyon fonksiyonları
+- [x] P-09 İlanlar
+- [x] P-10 Rezervasyon ekranları
+- [x] P-11 Sohbet
+- [x] P-12 Günlük oyunlar
+- [x] P-13 Defter ve bildirimler
+- [x] P-14 Şikâyet, itiraz ve askıya alma
+- [x] P-15 Kullanıcı yönetimi
+- [x] P-16 Engelleme
+- [x] P-17 İstatistikler
+- [x] P-18 Favoriler
+- [x] P-19 Queensguard ekranı
+- [x] P-20 Uçtan uca senaryolar ve yetki testleri
+- [x] Promptlarda olup dokümanlarda yazmayan on yedi ayrıntı onaylandı ve dokümanlara işlendi (D-009, D-010)
 - [ ] **Aşama kontrolü:** bütün promptlar okundu, `aktif` ve denetimde "ENGEL" yok
 
 ### Aşama 3: Kodlama
@@ -245,37 +255,45 @@ Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa 
 **Gün 8 · 27 Aralık Pazar · Temel**
 
 - [ ] Supabase projesi, uygulama şifresi alınmış Gmail hesabı, Docker ve test telefonu hazır
-- [ ] P-01 Proje iskeleti
-- [ ] P-02 Veritabanı
+- [ ] P-01 Proje iskeleti ve Supabase bağlantısı
+- [ ] P-02 Tema ve ortak bileşenler
+- [ ] P-03 Tablolar ve ilk veriler
+- [ ] P-04 Yetki kuralları
 
 **Gün 9 · 28 Aralık Pazartesi · Hesap ve kredi**
 
-- [ ] P-03 Kimlik doğrulama
-- [ ] P-04 Kredi ekonomisi
+- [ ] P-05 Kimlik doğrulama
+- [ ] P-06 Kredi ekonomisi
+- [ ] P-07 Profil
 
 **Gün 10 · 29 Aralık Salı · İlan ve rezervasyon**
 
-- [ ] P-05 İlanlar
-- [ ] P-06 Rezervasyonlar
-- [ ] **Ara kontrol:** gecikme varsa 1.3'te bırakılabilir denen işlevler plandan çıkarıldı
+- [ ] P-08 Rezervasyon fonksiyonları
+- [ ] P-09 İlanlar
+- [ ] P-10 Rezervasyon ekranları
+- [ ] **Ara kontrol:** gecikme varsa 1.3'teki işlevler şu sırayla plandan çıkarılır: Queensguard (P-19), favoriler (P-18), istatistikler (P-17), engelleme (P-16)
 
 **Gün 11 · 30 Aralık Çarşamba · Sohbet, bildirim ve oyun**
 
-- [ ] P-07 Sohbet
-- [ ] P-08 Bildirimler
-- [ ] P-09 Günlük oyunlar
+- [ ] P-11 Sohbet
+- [ ] P-12 Günlük oyunlar
+- [ ] P-13 Defter ve bildirimler
 
 **Gün 12 · 31 Aralık Perşembe · Moderasyon ve yönetim**
 
-- [ ] P-10 Moderasyon
-- [ ] P-11 Yönetim
+- [ ] P-14 Şikâyet, itiraz ve askıya alma
+- [ ] P-15 Kullanıcı yönetimi
+- [ ] P-16 Engelleme
+- [ ] P-17 İstatistikler
+- [ ] P-18 Favoriler
+- [ ] P-19 Queensguard ekranı
 - [ ] **Aşama kontrolü:** en az 15 ekran ve 15 tablo çalışıyor; yeni özellik eklenmeyecek
 
 ### Aşama 4: Test ve teslim
 
 **Gün 13 · 1 Ocak Cuma (resmî tatil) · Test ve düzeltme**
 
-- [ ] P-12 Uçtan uca senaryolar ve yetki testleri
+- [ ] P-20 Uçtan uca senaryolar ve yetki testleri
 - [ ] İki telefonla tam akış denendi: ilan → başvuru → sohbet → teslim → onay → kredi
 - [ ] İtiraz, iptal ve iade akışları denendi
 - [ ] Toplam kredi eşitliği doğrulandı (FR-024)

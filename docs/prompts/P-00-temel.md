@@ -2,75 +2,549 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: taslak
-rev: 0
-kod_uretir: hayir         # temel prompt kod üretmez; kod_rev kullanılmaz
+rev: 2
+kod_uretir: hayir
 kod_rev: 0
-son_karar: null
+son_karar: D-010
 kaynaklar:
-  - docs/01-project-overview.md@0
-  - docs/03-technical-architecture.md@0
-  - docs/05-ui-ux-guidelines.md@0
-kapsar: []                # derlerken ARCH-###, UX-### ve ilgili NFR-### kimlikleriyle doldurulur
+  - docs/01-project-overview.md@2
+  - docs/03-technical-architecture.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102]
 onkosul: []
 cikti_dosyalari: []
 ---
 
 # P-00 — Temel bağlam ve kodlama kuralları
 
-<!--
-Bütün promptların önkoşulu. Her çalıştırmada modül promptundan ÖNCE verilir.
-Proje genel bakışının özeti, teknoloji yığını, klasör yapısı ve ARCH kurallarını içerir.
-Modül promptları bu bilgileri tekrar etmez, "P-00'a uy" der.
-Bu prompt kod üretmez; kod_rev alanı kullanılmaz. Kurulum için ayrı bir P-01 yazılır.
--->
-
 <!-- PROMPT:BASLANGIC -->
 
 ## Proje
 
-<01'den derlenmiş 5–10 satırlık özet: ne, kim için, ana modüller, kapsam dışı.>
+KampüsMentör, üniversite öğrencilerinin ders, ödev ve benzeri konularda birbirine yardım ederek **kredi** kazandığı, bu krediyle başkalarından yardım aldığı bir Android uygulamasıdır. Okul projesidir.
+
+- **Kimler girer:** yalnız okul e-postası doğrulanmış öğrenciler.
+- **Akış:** Öğrenci bir teklif ilanı ("yardım ediyorum") ya da talep ilanı ("yardım istiyorum") açar. Başka biri başvurur, ilan sahibi kabul eder. Kredi iş bitene kadar emanette bekler; yardımı alan onaylayınca kesintiyle yardım edene geçer.
+- **Yan akışlar:** rezervasyona bağlı birebir sohbet, günlük bulmacalarla küçük kredi kazancı ve seri bonusu, bildirimler, favoriler, engelleme, şikâyet, itiraz ve moderasyon, admin ekranları.
+- **Kapsam dışı:** gerçek para ve ödeme, kredinin paraya çevrilmesi, iOS ve web, grup sohbeti, dosya ve görsel gönderme, telefona anlık bildirim, Google ile giriş, hesap silme.
+
+**Sözlük**
+
+| Terim | Anlamı | Kodda adı |
+|---|---|---|
+| Kredi | Uygulama içi puan; parasal karşılığı yoktur | `balance`, `amount` |
+| Cüzdan | Kullanıcının harcanabilir kredi bakiyesi | `wallets` |
+| Defter | Bütün kredi hareketlerinin değişmez kaydı | `point_ledger` |
+| Defter ekranı | Uygulamanın ana ekranı (SCR-028); kredi defteri değildir | `HomeScreen` |
+| Emanet | Yardım tamamlanana kadar alıcıdan ayrılıp bekletilen kredi | `escrows` |
+| Kesinti | Tamamlanan işlemden yakılan oran | `platform_fee_percent` |
+| Teklif | "Yardım ediyorum" ilanı | `offer` |
+| Talep | "Yardım istiyorum" ilanı; ekranda "İstek" | `request` |
+| Rezervasyon | Bir ilana yapılan başvuru ve sonrasındaki iş | `bookings` |
+| Başvuran | Rezervasyonu açan kişi | `applicant_id` |
+| Alıcı | Yardımı alan, krediyi ödeyen kişi. Teklif ilanında başvuran, talep ilanında ilan sahibidir | `buyer_id` |
+| Satıcı | Yardımı veren, krediyi kazanan kişi. Teklif ilanında ilan sahibi, talep ilanında başvurandır | `seller_id` |
+| Seri | En az bir bulmaca kazanılan ardışık günler | `current_streak` |
+
+**Ekranda kullanılan adlar:** ilan türü "İstek" (`request`), "Teklif" (`offer`) · yapılış şekli "Uzaktan" (`online`), "Yüz yüze" (`in_person`), "İkisi de" (`both`) · ilan durumu "Yayında" (`active`), "Duraklatıldı" (`paused`), "Kapalı" (`closed`), "Kaldırıldı" (`removed`) · sınıf "1. sınıf" … "5. sınıf", "Yüksek lisans / diğer" (6).
 
 ## Teknoloji yığını
 
-<Sürümleriyle birlikte. Her paket için: adı, sürümü, ne için kullanıldığı.>
+| Katman | Seçim |
+|---|---|
+| İstemci | Flutter 3.47.5, Dart 3.13.4 (`sdk: ^3.13.4`); yalnız Android |
+| Android'e özel kod | Java. Kotlin kodu yazılmaz (Flutter'ın ürettiği `.gradle.kts` derleme betikleri kalır) |
+| Veri tabanı | Supabase Postgres; iş kuralları Postgres fonksiyonlarında |
+| Kimlik doğrulama | Supabase Auth; e-posta ve şifre |
+| Canlı veri | Supabase Realtime (Postgres Changes) |
+| Dosya | Supabase Storage |
+| Zamanlanmış işler | `pg_cron`, `pg_net` ve bir Supabase Edge Function (TypeScript) |
+| E-posta | Gmail SMTP; Supabase paneline girilir |
+| Durum yönetimi | `setState` ve `ChangeNotifier`; paket yok |
+| Sayfa geçişi | `Navigator` ve `NavigationBar`; paket yok |
+
+**Paketler.** Bunların dışında paket eklenmez; gerekiyorsa durulup kullanıcıya sorulur. Başka bir paketin içinden gelen (dolaylı) paket de doğrudan kullanılmaz.
+
+| Paket | Sürüm | Ne için |
+|---|---|---|
+| `supabase_flutter` | ^2.18.5 | Oturum, sorgu, fonksiyon çağrısı, canlı mesaj, dosya |
+| `shared_preferences` | ^2.5.6 | Yarım kalan bulmacayı telefonda saklama |
+| `flutter_test` | SDK | Testler; yalnız geliştirmede |
+| `flutter_lints` | ^6.0.0 | Kod denetimi; yalnız geliştirmede |
+
+Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır; işlem anahtarı (UUID v4) `Random.secure()` ile üretilir; profil fotoğrafı `MethodChannel` üzerinden Java koduyla açılan Android dosya seçicisinden alınır; simgeler Flutter'ın `Icons` sınıfındandır.
 
 ## Klasör yapısı ve katmanlar
 
-<Ağaç + bağımlılık yönü + hangi katman neyi çağırabilir.>
+```
+Flutter istemci
+   ├── okuma ─────────────► Postgres tabloları (RLS)
+   ├── durum değiştirme ──► Postgres fonksiyonları (RPC)
+   ├── canlı mesajlar ────► Realtime (RLS)
+   └── kayıt / giriş ─────► Supabase Auth
+
+Zamanlanmış görevler
+   ├── günlük bulmaca ────► Edge Function ──► Coronet API
+   └── otomatik tamamlama ► Postgres fonksiyonu
+```
+
+```
+frontend/                  Flutter uygulaması
+├── lib/
+│   ├── main.dart          başlangıç ve Supabase bağlantısı
+│   ├── app.dart           tema ve ilk ekran
+│   ├── config.dart        Supabase adresi ve herkese açık anahtar
+│   ├── models/            veri sınıfları (fromJson)
+│   ├── services/          Supabase çağrıları
+│   ├── state/             ekranların paylaştığı durum (ChangeNotifier)
+│   ├── screens/<modül>/   ekranlar; modül başına bir klasör
+│   ├── widgets/           ortak bileşenler (CMP-…)
+│   └── theme/             tasarım tokenları
+├── android/               Android projesi; özel kod Java
+├── assets/                yazı tipi
+└── test/                  testler; lib ile aynı düzende
+supabase/
+├── migrations/            tablolar, yetki kuralları, fonksiyonlar, trigger'lar, ilk veriler
+├── functions/             Edge Function (günlük bulmaca)
+└── tests/                 pgTAP testleri
+tool/                      ilk admin ve test hesaplarını ekleyen kurulum betiği (Dart, paketsiz)
+```
+
+- Ayrı bir uygulama sunucusu yoktur. Kredi ve rezervasyon durumu değiştiren her işlem bir Postgres fonksiyonu çağrısıdır.
+- `screens/` altındaki klasörler: `auth`, `home`, `listings`, `bookings`, `chat`, `games`, `notifications`, `moderation`, `admin`, `economy`, `profile`.
 
 ## Mimari ve kodlama kuralları
 
-<ARCH-### kurallarının tam metni, kimlikleriyle.>
+### [ARCH-001] İş kuralları veritabanında
+
+Kredi, emanet ve rezervasyon durumunu değiştiren bütün kurallar Postgres fonksiyonlarında uygulanır. İstemci bu kuralları yalnız kullanıcıya erken uyarı göstermek için tekrarlayabilir; sonucu belirleyen fonksiyondur.
+
+### [ARCH-002] Tek işlem, tek transaction
+
+Bir rezervasyon geçişinin bütün sonuçları (durum, bakiye, emanet, defter) aynı Postgres fonksiyonunda, tek transaction içinde yazılır. Biri başarısız olursa hiçbiri yazılmaz.
+
+### [ARCH-003] Dış API yalnız sunucudan
+
+Bulmaca kaynağına yalnız zamanlanmış Edge Function bağlanır. İstemci dış API çağırmaz.
+
+### [ARCH-004] Paket ekleme
+
+Her paket, hangi iş için kullanıldığıyla birlikte ilgili promptta yazar. Promptta yazmayan paket eklenmez.
+
+### [ARCH-005] Durum yönetimi
+
+- Yalnız bir ekranı ilgilendiren durum (form alanları, yükleniyor, hata, liste) o ekranın `State` nesnesinde `setState` ile tutulur.
+- Birden çok ekranın gösterdiği bilgi (oturumdaki kullanıcı ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları) tek bir `ChangeNotifier` sahibinde tutulur. Ekranlar onu `ListenableBuilder` ile dinler; kendi kopyalarını tutmaz.
+
+### [ARCH-006] Veritabanı değişiklikleri
+
+Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosyalarıyla oluşturulur; Supabase panelinden elle değiştirilmez.
+
+### [ARCH-007] Katmanlar
+
+- Çağrı yönü: `screens` ve `state` → `services` → Supabase. Ekranlar, bileşenler ve ortak durum Supabase'i doğrudan çağırmaz.
+- Servis, onu kullanan ekrana ya da sınıfa kurucudan verilir. Testlerde yerine sahtesi verilir; testler ağa bağlanmaz.
+
+### [ARCH-008] Adlandırma ve dil
+
+- Sınıf, değişken, fonksiyon, dosya, tablo ve alan adları İngilizcedir. Ekran metinleri ve kod yorumları Türkçedir.
+- Dart ve SQL dosyaları `snake_case`, sınıflar `PascalCase`, değişken ve fonksiyonlar `camelCase` yazılır. Veritabanı adları `snake_case`'tir.
+
+### [ARCH-009] Hata yönetimi
+
+- Postgres fonksiyonları, beklenen her ret için aşağıdaki "Hata kodları" tablosundaki sabit kodlardan birini döner.
+- Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre görev promptunda yazan metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
+- Ham hata metni kullanıcıya gösterilmez.
+
+### [ARCH-010] Zaman aşımı ve yeniden deneme
+
+- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
+- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme, düğmeye ilk basıldığında üretilen benzersiz bir işlem anahtarıyla (UUID) gönderilir; yeniden denemede aynı anahtar kullanılır ve aynı anahtarla ikinci kayıt oluşmaz.
+- İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
+
+### [ARCH-011] Log
+
+Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta ve mesaj metni loglanmaz.
+
+### [ARCH-012] Uygulama kimliği ve bağlantı bilgisi
+
+- Android uygulama kimliği `com.kampusmentor.app`, telefonda görünen ad "KampüsMentör", ilk sürüm 1.0.0'dır.
+- Supabase proje adresi ve herkese açık anahtar `frontend/lib/config.dart` dosyasında iki sabit olarak durur ve depoya yazılır. Gizli anahtar bu dosyaya girmez (SEC-102).
+
+### [NFR-001] Dil, yön ve sürüm
+
+Uygulama yalnız Türkçe ve yalnız dikey çalışır. En düşük sürüm Android 7.0'dır (API 24).
+
+### [NFR-002] Erişilebilirlik
+
+- Yalnız simgeden oluşan her düğmenin ekran okuyucu için, yaptığı işi söyleyen bir adı vardır (ör. "Bildirimler").
+- Telefonun yazı boyutu %130 yapıldığında metinler kesilmez ve düzen taşmaz.
+
+### [NFR-003] Bağlantısız kullanım
+
+Uygulama çevrimdışı çalışmaz; bağlantı yoksa UX-007 uygulanır. Tek istisna, açılmış bulmacanın bağlantısız çözülebilmesidir (FR-062).
+
+Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30'ar yüklenir.
+
+## İstemci kalıpları
+
+Bütün görev promptları bu kalıpları hazır kabul eder.
+
+- **`AppServices`** (`services/app_services.dart`): bütün servislerin tek örneğini taşıyan düz sınıf. `main.dart`'ta bir kez kurulur.
+- **`AppState`** (`state/app_state.dart`): uygulamadaki tek `ChangeNotifier`. Oturum durumu, oturumdaki kullanıcının profili ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları, seçili sekme buradadır.
+- Her ekran `AppServices services` ve `AppState state` değerlerini kurucudan alır; ekrana özel değerler (ör. `listingId`) de kurucudan verilir. Testte sahte servis, gerçek servisin sınıfını `implements` eder.
+- **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. 10 saniye sonunda vazgeçer ve her hatayı `AppException(code)` nesnesine çevirir. Ekranlar yalnız `AppException` yakalar.
+- **Askı:** `guard()` `account_suspended` hatası alınca `AppState`'e haber verir; oturum kapanır ve giriş ekranı askı metniyle açılır. Ekranlar bu hata için ayrıca bir şey yapmaz.
+- **Yenileme:** `ReloadOnReturn` (`widgets/reload_on_return.dart`) `State` sınıflarına eklenen bir `mixin`'dir. Ekrana başka ekrandan geri dönülünce ve ekran bir sekmeyse o sekme seçilince `reload()` çağırır (UX-008).
+- **Sayfa geçişi:** `Navigator.push(MaterialPageRoute(...))`. Adlandırılmış rota kullanılmaz. Bir işlem başka bir sekmeyi açacaksa önce `popUntil((r) => r.isFirst)`, sonra `state.selectTab(...)` çağrılır.
+- **Metin alanları** istemcide gönderilmeden önce kırpılır; uzunluk kırpılmış metinle denetlenir (UX-010).
+- **Zaman:** Veritabanı zamanları `timestamptz`'dir; ekranda `toLocal()` ile çevrilir. Türkiye saati UTC+3'tür (UX-010).
+
+## Veritabanı kalıpları
+
+- **Migration dosyaları** `supabase/migrations/` altındadır; her görev promptu kendi dosyasının adını verir. Uygulanmış migration değiştirilmez; düzeltme yeni dosyayla yapılır.
+- **Yerelde deneme:** `npx supabase start`, `npx supabase db reset`, `npx supabase test db`. **Buluta gönderme:** `npx supabase db push`; yalnız kullanıcı isteyince çalıştırılır.
+- **İstemcinin çağırdığı fonksiyonlar** `public`, yalnız veritabanının kullandığı yardımcılar `private` şemasındadır. `private` şeması API'ye açılmaz.
+- Veri değiştiren ve başkasının verisine bakan fonksiyonlar `security definer` ve `set search_path = ''` ile yazılır; bütün adlar şemasıyla birlikte yazılır (`public.bookings`).
+- Parametre adları `p_` ile başlar: `apply_booking(p_listing_id, p_price, p_note)`.
+- Her fonksiyondan sonra `revoke execute on function … from public, anon, authenticated;` yazılır; çağırması gereken role `grant execute` verilir. Aksi yazmıyorsa bu rol `authenticated`'dır.
+- Yetki ve durum kontrolü, satır `for update` ile kilitlendikten **sonra** yapılır. Kilit sırası her yerde aynıdır: ilan → rezervasyon → cüzdan. Böylece iki işlem birbirini kilitlemez.
+- Ret, `raise exception 'state_changed';` biçimindedir: hata mesajı, aşağıdaki sabit koddur.
+- RLS politikalarında oturumdaki kullanıcı `(select auth.uid())` diye yazılır.
+- Türkiye günü: `(now() at time zone 'Europe/Istanbul')::date`.
+
+**Hata kodları**
+
+| Kod | Ne zaman | `AppErrorCode` |
+|---|---|---|
+| `insufficient_balance` | bakiye yetmiyor | `insufficientBalance` |
+| `price_changed` | ilanın fiyatı, başvuranın gördüğünden farklı | `priceChanged` |
+| `capacity_full` | teklif ilanının kontenjanı dolu | `capacityFull` |
+| `state_changed` | kayıt, işlemin beklediği durumda değil | `stateChanged` → UX-007, değişen kayıt |
+| `puzzle_expired` | bulmacanın günü geçmiş | `puzzleExpired` |
+| `account_suspended` | istek gönderen hesap askıda | `accountSuspended` → oturum kapanır |
+| `forbidden` | işlemi yapmaya yetkisi yok; RLS reddi (`42501`) de buna çevrilir | `forbidden` → UX-007, beklenmeyen hata |
+| `invalid_input` | alan kurallarına uymayan değer; kısıt ihlali (`23514`, `23502`, `22P02`) de buna çevrilir | `invalidInput` → UX-007, beklenmeyen hata |
+| yok | zaman aşımı, bağlantı kurulamaması | `network` → UX-007, bağlantı yok |
+| yok | diğer her şey | `unexpected` → UX-007, beklenmeyen hata |
+
+Ekran, `invalid_input`'un kuralını göndermeden önce kendisi de denetler; bu kod yalnız istemci atlanınca görülür.
 
 ## Tasarım tokenları
 
-Bütün ekranlar yalnız bu tokenları kullanır; kodda sabit renk / ölçü yazılmaz.
+Uygulama bir okul defteri sayfası gibi görünür: beyaz kareli kâğıt, mavi mürekkeple yazılmış başlıklar ve solda kırmızı kenar çizgisi. Bütün ekranlar yalnız bu tokenları kullanır; kodda sabit renk ya da ölçü yazılmaz. Koyu tema yoktur.
+
+**Renkler**
 
 | Token | Değer | Kullanım |
 |---|---|---|
-| `color.primary` | `#______` | Birincil eylemler, seçili öğe |
-| `color.error` | `#______` | Hata metni ve kenarlığı |
-| `text.title` | <yazı tipi, boyut, kalınlık> | Ekran başlıkları |
-| `space.md` | <ölçü> | Bileşenler arası varsayılan boşluk |
-| `radius.md` | <ölçü> | Kart ve giriş alanı köşeleri |
+| `color.surface` | `#FFFFFF` | Kâğıt zemini, alt menü, daire ve ikincil düğme zemini |
+| `color.grid` | `#EEF3FA` | Kareli kâğıt çizgileri |
+| `color.margin` | `#E46A6A` | Dikey kenar çizgisi |
+| `color.primary` | `#0033A0` | Mürekkep mavisi: öğe başlıkları, kredi tutarları, birincil düğme zemini, seçili sekme |
+| `color.on-primary` | `#FFFFFF` | Birincil düğme metni |
+| `color.note` | `#C62828` | Kırmızı kalem: bugünün tarihini taşıyan kenar notu, günün bulmacası |
+| `color.error` | `#C62828` | Hata metni ve simgesi |
+| `color.text` | `#222222` | Gövde metni, bölüm başlığı |
+| `color.text-secondary` | `#666666` | İkincil metin, diğer kenar notları, seçili olmayan sekme |
+| `color.divider` | `#C9D6EE` | Liste öğeleri arasındaki çizgi, giriş alanının çerçevesi |
+| `color.nav-border` | `#E3EBF7` | Alt menünün üst çizgisi, üst çubuğun alt çizgisi |
+
+**Yazı**
+
+Yazı tipi Atkinson Hyperlegible Next'tir (SIL Open Font License); dosyası uygulamaya gömülür. Boyutlar Flutter'ın mantıksal birimiyledir.
+
+| Token | Boyut | Kalınlık | Kullanım |
+|---|---|---|---|
+| `text.display` | 34 | 700 | Bakiye |
+| `text.title` | 22 | 700 | Detay ekranının başlığı |
+| `text.item` | 17 | 700 | Liste öğesi başlığı, üst çubuk başlığı |
+| `text.section` | 16 | 700 | Bölüm başlığı |
+| `text.body` | 16 | 400 | Gövde metni |
+| `text.button` | 16 | 700 (birincil), 400 (ikincil) | Düğme |
+| `text.credit` | 15 | 700 | Dairedeki kredi |
+| `text.secondary` | 15 | 400 | İkincil metin |
+| `text.note` | 14 | 400 | Kenar notu |
+| `text.nav` | 12 | 400 | Alt menü; beş sekme sığsın diye daha küçük |
+
+**Ölçüler**
+
+| Token | Değer | Kullanım |
+|---|---|---|
+| `space.xs` · `space.sm` · `space.md` · `space.lg` · `space.xl` · `space.xxl` | 4 · 8 · 12 · 16 · 20 · 28 | Boşluklar |
+| `radius.sm` | 5 | Düğme ve giriş alanı köşesi |
+| `size.grid` | 20 | Kareli kâğıdın kare kenarı; çizgi kalınlığı 1 |
+| `size.margin-column` | 72 | Kenar notu sütununun genişliği; kenar çizgisi sütunun sağında, kalınlığı 2 |
+| `size.credit` | 38 | Kredi dairesinin çapı; çizgi kalınlığı 2 |
+| `size.nav-icon` | 24 | Alt menü simgesi |
 
 ## Ortak bileşenler
 
-| Bileşen | Görünüm | Durumlar | Davranış |
-|---|---|---|---|
-| `CMP-BUTTON-PRIMARY` | <yükseklik, köşe, renk tokenları, yazı tokenı> | normal · basılı · pasif · yükleniyor (metin yerine spinner) | <çift tıklama engeli vb.> |
-| `CMP-TEXT-FIELD` | <etiket konumu, kenarlık, hata metni yeri> | normal · odak · hata · pasif | <hata ne zaman gösterilir> |
+Flutter'ın hazır Material 3 bileşenleri kullanılır ve tokenlarla temalanır. Bileşenler `lib/widgets/` altındadır; sınıf adları ve kurucuları P-02'dedir.
+
+### [CMP-PAPER] Kareli zemin
+
+- **Görünüm:** `color.surface` üzerine yatay ve dikey `color.grid` çizgileri, aralık `size.grid`.
+- **Kullanım:** Bütün ekranların zemini. Kaydırınca zemin sabit kalır.
+
+### [CMP-MARGIN-ROW] Kenar notlu satır
+
+- **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır.
+- **Not:** satırın tarihi. İlan satırında ilanın yayın tarihidir (`created_at`). Bugünse "Bugün" ve altında saat ("14.30"), dünse "Dün", daha eskiyse gün ve ay ("18 Ara"), önceki yıllardaysa yıl da ("18 Ara 2025") yazar. Bütün ekranlarda tarihler böyle yazılır.
+- **Not rengi:** tarih bugünse `color.note`, değilse `color.text-secondary`.
+- **Kullanım:** yalnız UX-005'teki ekranlar.
+
+### [CMP-LIST-ITEM] Liste öğesi
+
+- **Görünüm:** Başlık `text.item` `color.primary`; altında 2 birim boşlukla ikincil satır `text.secondary` `color.text-secondary`; sağda CMP-CREDIT. Üstten ve alttan `space.md` boşluk. Öğeler arasında 1 birimlik `color.divider` çizgisi.
+- **Davranış:** Bütün satıra dokunulabilir. Uzun başlık alt satıra geçer.
+
+### [CMP-CREDIT] Kredi dairesi
+
+- **Görünüm:** Çapı `size.credit`; çizgisi `color.primary`, zemini `color.surface`, sayı `text.credit` `color.primary`.
+- **Uzun sayı:** Fiyatın üst sınırı olmadığı için dört ve daha çok haneli sayıda daire yana doğru uzar; yüksekliği değişmez.
+
+### [CMP-BUTTON-PRIMARY] Birincil düğme
+
+- **Görünüm:** Zemin `color.primary`, metin `text.button` 700 `color.on-primary`, köşe `radius.sm`, iç boşluk 14 × 9. Dokunma alanı en az 48 birim yüksekliğindedir.
+- **Durumlar:** normal · basılı · pasif · yükleniyor (metin yerine dönen gösterge).
+- **Davranış:** Yükleniyorken ikinci dokunma yok sayılır.
+
+### [CMP-BUTTON-SECONDARY] İkincil düğme
+
+- **Görünüm:** Zemin `color.surface`, 1 birimlik `color.primary` çizgi, metin `text.button` 400 `color.primary`. Diğer özellikleri CMP-BUTTON-PRIMARY ile aynıdır.
+
+### [CMP-BOTTOM-NAV] Alt menü
+
+- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür.
+
+### [CMP-BADGE] Sayı rozeti
+
+- **Görünüm:** En az 18 × 18 birim, uçları yuvarlak; zemin `color.primary`, sayı `text.nav` 700 `color.on-primary`. Simgenin sağ üst köşesine biner; sohbet satırında sağda tek başına durur.
+- **Davranış:** Sayı 0 ise görünmez, 99'dan büyükse "99+" yazar.
+- **Kullanım:** bildirim zili, Sohbet sekmesi, filtre düğmesi, sohbet satırı.
+
+### [CMP-TOP-BAR] Üst çubuk
+
+- **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi.
+
+### [CMP-INPUT] Giriş alanı
+
+- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`, en az 48 birim yükseklik. Örnek metin ve sayaç ("0/80") `color.text-secondary`; sayaç alanın altında, sağdadır. Arama alanlarında ad yerine örnek metin bulunur.
+- **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (çerçeve `color.error`; hata metni alanın altında, UX-002).
+
+### [CMP-SELECT] Seçim alanı
+
+- **Görünüm:** CMP-INPUT ile aynı; sağda aşağı ok simgesi. Seçim yapılmadıysa "Seç" (`color.text-secondary`).
+- **Durumlar:** normal · pasif (metin ve ok `color.text-secondary`, dokunulmaz) · hatalı (CMP-INPUT'taki gibi).
+- **Davranış:** Dokununca CMP-SHEET açılır: üstte alanın adı (`text.section`), altında en az 48 birim yüksekliğinde satırlar; seçili satırın sağında onay simgesi. Satıra dokununca seçilir ve pencere kapanır. 10'dan çok seçenek varsa listenin üstünde "Ara" alanı bulunur ve yazdıkça liste süzülür; uyan yoksa "Sonuç yok." yazar.
+
+### [CMP-SEGMENT] Yan yana seçim düğmeleri
+
+- **Görünüm:** Bitişik 2–3 seçenek, 1 birimlik `color.primary` çerçeve, köşe `radius.sm`, yükseklik en az 48. Seçili olan `color.primary` zemin ve `color.on-primary` 700 metin, diğerleri `color.surface` zemin ve `color.primary` metin.
+- **Davranış:** Her zaman tam bir seçenek seçilidir.
+
+### [CMP-OPTION-LIST] Seçenek listesi
+
+- **Görünüm:** Üstte `text.section` başlık; altında her biri en az 48 birim yüksekliğinde, 1 birimlik `color.divider` çizgiyle ayrılan satırlar. Solda 20 birimlik yuvarlak seçim simgesi, yanında `text.body` metin, gerekiyorsa altında `text.note` `color.text-secondary` açıklama.
+- **Davranış:** En çok bir seçenek seçilir; seçili simge `color.primary`. Başlangıçta seçili seçenek yoktur.
+- **Kullanım:** Şikâyet nedeni ve moderatör kararı.
+
+### [CMP-AVATAR] Profil görseli
+
+- **Görünüm:** 44 × 44 kare, profil ekranlarında 72 × 72; köşe `radius.sm`. Fotoğraf yoksa `color.nav-border` zemin üzerinde `color.primary` 700 baş harfler.
+
+### [CMP-SHEET] Alttan açılan pencere
+
+- **Görünüm:** Zemin `color.surface`, üst kenarında `color.primary` çizgi.
+
+### [CMP-MESSAGE] Kısa mesaj
+
+- **Görünüm:** Ekranın altında 4 saniye görünen şerit; zemin `color.primary`, metin `color.on-primary`. Hata bildiriyorsa metnin başında `color.on-primary` hata simgesi bulunur.
 
 ## Ortak arayüz kuralları
 
-<UX-### kurallarının tam metni: yükleniyor / boş / hata durumları, duyarlılık kırılma noktaları, form davranışı, ortak metinler ("Tekrar dene", ağ hatası mesajı).>
+### [UX-001] Yükleniyor, boş ve hata durumları
+
+- **Yükleniyor:** Ekranın ortasında dönen gösterge.
+- **Boş:** Simge (UX-009), kısa açıklama ve varsa ilgili eylem düğmesi.
+- **Hata:** Hata mesajı ve "Tekrar dene" düğmesi.
+
+### [UX-002] Form hataları
+
+Form hatası, gönderme düğmesine basılınca ilgili alanın altında gösterilir. Girilen bilgiler silinmez.
+
+### [UX-003] Yalnız tasarımın renkleri
+
+Yukarıdaki renk tokenları dışında renk kullanılmaz. Hata rengi kenar notlarıyla aynı kırmızı olduğu için hata her zaman bir simgeyle birlikte gösterilir. Bulmaca tahtalarında simgeye yer olmadığından hatalı rakam ya da taç kırmızı ve altı çizili gösterilir.
+
+### [UX-004] Platform
+
+Hedef yalnız Android telefondur. Düzen 360 birim ve üzeri genişlik için yapılır. Uygulama adı, logo yerine "KampüsMentör" yazısıyla gösterilir (`color.primary`, 700).
+
+### [UX-005] Kenar çizgisinin kullanıldığı ekranlar
+
+Kenar çizgisi ve not sütunu yalnız Defter ekranında (SCR-028) ve liste ekranlarında bulunur: SCR-006, SCR-009, SCR-010, SCR-011, SCR-013, SCR-020, SCR-021, SCR-022, SCR-023. Form, detay, sohbet ve oyun ekranlarında yalnız kareli zemin vardır; içerik ekranın bütün genişliğini kullanır.
+
+### [UX-006] Geri alınamayan işlemler
+
+Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru, ikincil [Geri dön] ve işlemin adını taşıyan ana düğme.
+
+### [UX-007] Her ekranda geçerli hatalar
+
+Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle başlatılan bir işlemde olursa CMP-MESSAGE ile gösterilir.
+
+| Durum | Metin | Sonuç |
+|---|---|---|
+| Bağlantı yok | "İnternet bağlantını kontrol edip tekrar dene." | işlem yapılmaz |
+| Beklenmeyen sunucu hatası | "Bir şeyler ters gitti. Tekrar dene." | işlem yapılmaz |
+| Kayıt işlem sırasında değişmiş (ör. ilan sahibi kabul ederken başvuran vazgeçmiş) | "Bu arada durum değişti. Ekran yenilendi." | işlem yapılmaz; ekran güncel hâliyle yeniden yüklenir |
+
+### [UX-008] Yenileme ve sayfalama
+
+- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
+- Sayfalı listelerde sona yaklaşınca sonraki sayfa kendiliğinden yüklenir; bu sırada listenin altında dönen gösterge bulunur. Yüklenemezse yerinde "Tekrar dene" düğmesi çıkar, yüklenmiş satırlar kalır.
+- Bakiye ve okunmamış sayıları ayrıca uygulama öne gelince, alt menüde sekme değişince ve kullanıcının bu bilgileri değiştiren her işleminden sonra yenilenir.
+- Kendiliğinden güncellenen tek ekran açık sohbettir (FR-053).
+
+### [UX-009] Simgeler
+
+Simgeler Flutter'ın `Icons` sınıfındandır. Seçili ve seçili olmayan sekmede aynı simge kullanılır, yalnız rengi değişir. Boş durum simgesi 48 birim ve `color.text-secondary`, diğerleri 24 birimdir.
+
+| Yer | Simge |
+|---|---|
+| Sekmeler: Defter · İlanlar · Rezervasyon · Sohbet · Profil | `menu_book_outlined` · `search` · `handshake_outlined` · `chat_bubble_outline` · `person_outline` |
+| Bildirim zili · üç nokta · geri · sağ ok · seçim alanının oku | `notifications_outlined` · `more_vert` · `arrow_back` · `chevron_right` · `expand_more` |
+| Hata · onay · yapılmış adım · yapılmamış adım | `error_outline` · `check` · `check_circle` · `radio_button_unchecked` |
+| Seçenek listesi: seçili değil · seçili | `radio_button_unchecked` · `radio_button_checked` |
+| Filtre · ekle · gönder · yenile · hepsini okundu işaretle | `tune` · `add` · `send` · `refresh` · `done_all` |
+| Şifreyi göster · gizle | `visibility_outlined` · `visibility_off_outlined` |
+| Favori: değil · favoride | `favorite_border` · `favorite` |
+| Yıldız: boş · dolu | `star_border` · `star` |
+| E-postanı doğrula · fotoğraf seç · rezervasyondan sohbete geçiş | `mail_outline` · `photo_camera_outlined` · `chat_bubble_outline` |
+| Günün bulmacası · Sudoku · Mini Sudoku · rakam silme tuşu | `extension_outlined` · `grid_on` · `grid_view` · `backspace_outlined` |
+| Profil menüsü: Kredi hareketleri · İlanlarım · Favoriler · Değerlendirmelerim · Engellenenler | `receipt_long_outlined` · `list_alt` · `favorite_border` · `star_border` · `block` |
+| Profil menüsü: Şikâyetler ve itirazlar · Kullanıcılar · Ekonomi ayarları · İstatistikler · Çıkış yap | `flag_outlined` · `group_outlined` · `tune` · `bar_chart` · `logout` |
+| Boş durum: Defter · İlanlar ve İlanlarım · Rezervasyonlarım · Sohbetler · Bildirimler | `menu_book_outlined` · `search_off` · `handshake_outlined` · `chat_bubble_outline` · `notifications_none` |
+| Boş durum: Favoriler · Kredi hareketleri · Engellenenler · Şikâyetler ve itirazlar · Kullanıcılar · değerlendirmeler | `favorite_border` · `receipt_long_outlined` · `block` · `flag_outlined` · `person_search_outlined` · `star_border` |
+
+Queensguard'ın tacı hazır simge değildir; uygulamada çizilir ve oyun listesinde de kullanılır.
+
+**Uygulama simgesi:** `color.surface` zemin üzerinde `color.grid` kareli çizgiler ve ortada `color.primary` 700 "K" harfi.
+
+### [UX-010] Metin, saat ve puan biçimi
+
+- Girilen metnin başındaki ve sonundaki boşluklar kaydedilmez; uzunluk sınırı kalan metne uygulanır. Şifreye dokunulmaz.
+- Tarih ve saatler telefonun yerel saatiyle gösterilir. Günün bulmacası, seri ve bu hafta yardım edilen kişi sayısı Türkiye saatine göre hesaplanır.
+- Puan ortalaması her zaman tek ondalıkla ve virgülle yazılır: "4,8", "5,0".
+
+Ekran tanımlarında köşeli parantez içindeki ad düğmedir; orta nokta (·) öğeleri yukarıdan aşağıya ayırır. "Mesaj", CMP-MESSAGE ile ekranın altında gösterilir. Hata metinleri alanın altındadır (UX-002).
+
+## Navigasyon ve ekranlar
+
+Alt menüde beş sekme vardır; adlar sırasıyla: Defter (SCR-028), İlanlar (SCR-006), Rezervasyon (SCR-011), Sohbet (SCR-013), Profil (SCR-018). Giriş yapan kullanıcı Defter ekranıyla başlar.
+
+- Oyunlar (SCR-015) Defter ekranındaki günün bulmacası satırından açılır.
+- Bildirimler (SCR-022) üstteki zil simgesinden açılır; zilde okunmamış sayısı görünür.
+- Moderasyon ve yönetim ekranları Profil'den açılır. "Moderasyon" bölümünü (Şikâyetler ve itirazlar, Kullanıcılar) moderatör ve admin, "Yönetim" bölümünü (Ekonomi ayarları, İstatistikler) yalnız admin görür. Öğrenci hiçbirini görmez.
+- Android geri tuşu, başka bir sekmedeyken Defter'e döner; Defter'deyken uygulamadan çıkar.
+- Sekme değişince ekranlardaki seçimler korunur (ör. İlanlar'daki filtreler).
+
+```mermaid
+flowchart LR
+    SCR-001[Giriş] --> SCR-028[Defter]
+    SCR-028 --> SCR-006[İlanlar]
+    SCR-028 --> SCR-007
+    SCR-028 -- Yardım iste --> SCR-008
+    SCR-028 -- günün bulmacası --> SCR-015
+    SCR-001 --> SCR-002[Kayıt] --> SCR-003[E-postanı doğrula] -- doğru kod --> SCR-028
+    SCR-001 --> SCR-004[Şifremi unuttum] --> SCR-005[Yeni şifre] --> SCR-001
+    SCR-006 --> SCR-007[İlan detayı] --> SCR-012[Rezervasyon detayı]
+    SCR-006 --> SCR-008[İlan oluştur]
+    SCR-011[Rezervasyonlarım] --> SCR-012 --> SCR-014[Sohbet]
+    SCR-013[Sohbetler] --> SCR-014
+    SCR-015[Oyunlar] --> SCR-016[Sudoku]
+    SCR-015 --> SCR-017[Queensguard]
+    SCR-018[Profil] --> SCR-019[Profili düzenle]
+    SCR-007 -- Düzenle --> SCR-008
+    SCR-018 --> SCR-009[İlanlarım] --> SCR-007
+    SCR-009 --> SCR-008
+    SCR-018 --> SCR-010[Favoriler]
+    SCR-018 --> SCR-020[Kredi hareketleri] --> SCR-012
+    SCR-018 --> SCR-021[Engellenenler]
+    SCR-018 --> SCR-023[Şikâyetler ve itirazlar] --> SCR-024[İnceleme]
+    SCR-024 -- itirazda, salt okunur --> SCR-014
+    SCR-018 --> SCR-025[Ekonomi ayarları]
+    SCR-018 --> SCR-026[İstatistikler]
+    SCR-018 --> SCR-027[Kullanıcılar]
+```
+
+| Kimlik | Ekran | Sınıf | Dosya (`lib/screens/` altında) | Yazıldığı prompt |
+|---|---|---|---|---|
+| SCR-001 | Giriş | `LoginScreen` | `auth/login_screen.dart` | P-05 |
+| SCR-002 | Kayıt | `RegisterScreen` | `auth/register_screen.dart` | P-05 |
+| SCR-003 | E-postanı doğrula | `VerifyEmailScreen` | `auth/verify_email_screen.dart` | P-05 |
+| SCR-004 | Şifremi unuttum | `ForgotPasswordScreen` | `auth/forgot_password_screen.dart` | P-05 |
+| SCR-005 | Yeni şifre | `NewPasswordScreen` | `auth/new_password_screen.dart` | P-05 |
+| SCR-006 | İlanlar | `ListingsScreen` | `listings/listings_screen.dart` | P-09 |
+| SCR-007 | İlan detayı | `ListingDetailScreen` | `listings/listing_detail_screen.dart` | P-09 |
+| SCR-008 | İlan oluştur / düzenle | `ListingFormScreen` | `listings/listing_form_screen.dart` | P-09 |
+| SCR-009 | İlanlarım | `MyListingsScreen` | `listings/my_listings_screen.dart` | P-09 |
+| SCR-010 | Favoriler | `FavoritesScreen` | `listings/favorites_screen.dart` | P-18 |
+| SCR-011 | Rezervasyonlarım | `BookingsScreen` | `bookings/bookings_screen.dart` | P-10 |
+| SCR-012 | Rezervasyon detayı | `BookingDetailScreen` | `bookings/booking_detail_screen.dart` | P-10 |
+| SCR-013 | Sohbetler | `ConversationsScreen` | `chat/conversations_screen.dart` | P-11 |
+| SCR-014 | Sohbet | `ChatScreen`; itiraz incelemesi `DisputeChatScreen` | `chat/chat_screen.dart`, `chat/dispute_chat_screen.dart` | P-11, P-14 |
+| SCR-015 | Oyunlar ve seri | `GamesScreen` | `games/games_screen.dart` | P-12 |
+| SCR-016 | Sudoku (9×9 ve 6×6) | `SudokuScreen` | `games/sudoku_screen.dart` | P-12 |
+| SCR-017 | Queensguard | `QueensguardScreen` | `games/queensguard_screen.dart` | P-19 |
+| SCR-018 | Profil | `ProfileScreen` (kendi), `UserProfileScreen` (başkasının) | `profile/profile_screen.dart`, `profile/user_profile_screen.dart` | P-07 |
+| SCR-019 | Profili düzenle | `EditProfileScreen` | `profile/edit_profile_screen.dart` | P-07 |
+| SCR-020 | Kredi hareketleri | `LedgerScreen` | `economy/ledger_screen.dart` | P-06 |
+| SCR-021 | Engellenenler | `BlockedUsersScreen` | `moderation/blocked_users_screen.dart` | P-16 |
+| SCR-022 | Bildirimler | `NotificationsScreen` | `notifications/notifications_screen.dart` | P-13 |
+| SCR-023 | Şikâyetler ve itirazlar | `ModerationScreen` | `moderation/moderation_screen.dart` | P-14 |
+| SCR-024 | İnceleme | `ReportReviewScreen` (şikâyet), `DisputeReviewScreen` (itiraz) | `moderation/report_review_screen.dart`, `moderation/dispute_review_screen.dart` | P-14 |
+| SCR-025 | Ekonomi ayarları | `EconomySettingsScreen` | `economy/economy_settings_screen.dart` | P-06 |
+| SCR-026 | İstatistikler | `StatsScreen` | `admin/stats_screen.dart` | P-17 |
+| SCR-027 | Kullanıcılar | `UsersScreen` | `admin/users_screen.dart` | P-15 |
+| SCR-028 | Defter (ana ekran) | `HomeScreen` | `home/home_screen.dart` | P-13 |
+
+Bir ekranın açtığı ekran henüz yazılmadıysa o düğme, satır ya da menü seçeneği konmaz; ekranı yazan prompt bağlantıyı kendisi ekler.
+
+## Roller ve yetki
+
+| Kimlik | Rol | Açıklama |
+|---|---|---|
+| ROLE-ADMIN | Admin (`admin`) | Sistem yöneticisi; ekonomi ayarları, rol atama, kredi düzeltme, istatistikler ve moderatörün bütün işleri |
+| ROLE-MODERATOR | Moderatör (`moderator`) | Admin tarafından seçilen güvenilir öğrenci; şikâyetleri ve itirazları çözer, ilan kaldırır, kullanıcı askıya alır |
+| ROLE-STUDENT | Öğrenci (`student`) | E-postası doğrulanmış kullanıcı; ilan, rezervasyon, sohbet, oyun, değerlendirme, şikâyet |
+
+- Roller `user_roles` tablosundadır; bir kullanıcının birden fazla rolü olabilir. Moderatör ve admin kendi işlemlerinde öğrenciyle aynı haklara sahiptir.
+- Yetki tablolarında ✓ "giriş yapmış ve o rolü taşıyan herkes", ✗ "hiçbir durumda" demektir.
+- E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapamaz.
+
+### [SEC-100] Yetki backend'de zorlanır
+
+Matrisin her satırı RLS politikasıyla, her durum geçişi ilgili Postgres fonksiyonunun içindeki kontrolle zorlanır. İstemcide buton ya da ekran gizlemek yalnız kullanıcı deneyimi içindir.
+
+`messages` tablosunun RLS politikası yalnız sohbetin katılımcılarına izin verir. Moderatör ve admin, katılımcısı olmadıkları mesajları yalnız `get_dispute_messages` ve `get_reported_message` fonksiyonlarıyla okur (SEC-005).
+
+### [SEC-102] Gizli bilgiler
+
+Supabase'in gizli anahtarı istemci kodunda ve depoda bulunmaz; yalnız sunucu tarafında kullanılır. İstemci yalnız herkese açık anahtarı kullanır.
+
+Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulum betiği onları çalıştıranın bilgisayarından okur.
 
 ## Çalışma kuralları
 
 - Bu belgede ya da görev promptunda yazmayan bir özelliği ekleme; gerekli görüyorsan öner, uygulama.
-- Belirsiz bir noktada varsayım yapman gerekirse varsayımı raporunda açıkça yaz.
+- Belirsiz bir noktada varsayım yapman gerekirse varsayımı raporunda açıkça yaz. Kullanıcıya görünen bir metin ya da kural eksikse uydurma, sor.
 - Görev promptunun "Çıktı" bölümünde sayılmayan dosyaları değiştirme; değiştirmen gerekiyorsa nedenini raporla.
-- Bitince analiz ve test komutlarını çalıştır, sonuçlarını raporla.
+- Her görevin sonunda çalıştır ve sonucunu raporla: `flutter analyze` (uyarısız), `flutter test`; veritabanı değiştiyse `npx supabase db reset` ve `npx supabase test db`.
+- Testler ağa bağlanmaz: ekran testleri sahte servisle, veritabanı testleri yerel Supabase'de pgTAP ile yapılır.
+- "elle" yazan kabul maddelerini çalışan uygulamada dene; deneyemediğini raporla.
 
 <!-- PROMPT:BITIS -->
 
@@ -80,6 +554,8 @@ Bütün ekranlar yalnız bu tokenları kullanır; kodda sabit renk / ölçü yaz
 
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-009 | Metin, saat ve puan biçimi (UX-010), geri tuşu, kısa mesajın süresi |
 
 ## Çalıştırma günlüğü
 

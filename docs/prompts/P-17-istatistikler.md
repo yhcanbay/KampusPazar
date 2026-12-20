@@ -1,0 +1,121 @@
+---
+id: P-17
+baslik: İstatistikler
+durum: taslak
+rev: 1
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/admin.md@2
+kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026]
+onkosul: [P-15]
+cikti_dosyalari: []
+---
+
+# P-17 — İstatistikler
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Adminin sistemin genel durumunu gördüğü İstatistikler ekranını ve verisini hesaplayan `get_admin_stats()` fonksiyonunu yaz. Kredi toplamları P-06'daki `private.credit_totals()` fonksiyonundan gelir.
+
+## 2. Bağlam
+
+Admin bu ekranda kullanıcı, ilan, iş ve şikâyet sayılarını ve kredi denetiminin tutup tutmadığını görür. Denetimin tutması, projenin başarı ölçütlerindendir: bütün denemelerden sonra fark 0 olmalıdır.
+
+## 3. Veri modeli
+
+Tablolar P-03'tedir; yalnız okunur: `profiles`, `listings`, `bookings`, `reports`, `wallets`, `escrows`, `point_ledger`.
+
+**Dart sınıfı:** `AdminStats(userCount, activeListingCount, completedBookingCount, openReportCount, circulating, held, minted, burned)`; `difference = (circulating + held) − (minted − burned)`.
+
+## 4. İş kuralları
+
+### [FR-081] İstatistikler
+
+Admin sistemin genel durumunu tek ekranda görür.
+
+- Sayılar: kullanıcı, `active` ilan, `completed` rezervasyon, `open` şikâyet.
+- Krediler: dolaşan (Σ bakiyeler), emanetteki (Σ `held` emanetler) ve yakılan (FR-024'teki tanımla).
+- Değerler ekran açılınca ve yenilenince hesaplanır.
+- Denetim eşitliğinin (FR-024) sağlanıp sağlanmadığı; sağlanmıyorsa fark.
+
+### [FR-024] Denetim eşitliği
+
+Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
+
+- Σ bakiyeler + Σ emanette tutulan = Σ üretilen − Σ yakılan.
+- Üretilen: `signup_bonus`, `game_reward`, `streak_bonus` ve artı yönlü `admin_adjust`. Yakılan: kesintiler (`escrows.fee_amount` toplamı) ve eksi yönlü `admin_adjust`.
+- Eşitlik testlerde ve admin istatistik ekranında doğrulanır.
+
+**`public.get_admin_stats()` → jsonb.** Çağıran `admin` değilse `forbidden`. Alanlar: `user_count` (bütün profiller), `active_listing_count` (`active` ilanlar), `completed_booking_count`, `open_report_count` (`open` satırlar), `circulating`, `held`, `minted`, `burned`. Hepsi aynı anın verisidir (tek sorgu).
+
+## 5. Ekranlar
+
+### İstatistikler (SCR-026)
+
+- **Yerleşim:** Üst çubuk "İstatistikler", sağda yenile simgesi · iki sütunda dört sayı kutusu: "kullanıcı", "yayındaki ilan", "tamamlanan iş", "açık şikâyet" · "Krediler": Dolaşan, Emanette, Yakılan · "Denetim": Üretilen − yakılan, Dolaşan + emanette · onay simgesiyle "Krediler eşit".
+- **Sayı kutusu:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`; sayı `text.title` `color.primary`, altında ad `text.secondary`.
+- **Eşitlik bozuksa:** hata simgesi ve `color.error` ile "Krediler eşit değil. Fark: 12 kredi".
+- **Davranış:** Sayılar ekran açılınca ve yenile simgesine basınca hesaplanır.
+
+- **Sınıf:** `StatsScreen` · **Erişim:** yalnız ROLE-ADMIN · **Giriş noktası:** Profil menüsünde "Yönetim" başlığı altında, "Ekonomi ayarları"nın altındaki "İstatistikler" satırı; bu prompt ekler.
+- Kutuların sırası: kullanıcı ve yayındaki ilan üstte, tamamlanan iş ve açık şikâyet altta. "Krediler" ve "Denetim" `text.section` başlıklarıdır; altlarında solda ad, sağda "240 kredi" biçiminde tutar bulunan satırlar vardır.
+- Fark, işaretsiz yazılır. Yenilenirken eski sayılar kalır ve yenile simgesinin yerinde dönen gösterge bulunur. Boş durum yoktur; hata UX-001'dir.
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-026] İstatistikleri görme | ✓ | ✗ | ✗ |
+
+- **İstemci:** satırı yalnız admin görür. **Backend (zorunlu):** denetim fonksiyonun içindedir.
+
+## 7. Backend iletişimi
+
+`AdminService`'e `fetchStats()` eklenir; `rpc get_admin_stats` çağırır.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`. Grafik paketi eklenmez; ekranda grafik yoktur.
+- Migration dosyası: `20261231000300_stats.sql`.
+
+## 9. Kapsam dışı
+
+- Tarih aralığı seçme, grafik, dışa aktarma, kendiliğinden yenilenme.
+
+## 10. Çıktı
+
+- `supabase/migrations/20261231000300_stats.sql`, `supabase/tests/130_stats.sql`
+- `lib/models/admin_stats.dart`, `lib/screens/admin/stats_screen.dart`; güncellenmiş `admin_service.dart`, `profile_screen.dart`
+- Testler: `test/screens/admin/stats_screen_test.dart`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-081 AC1] 30 kredilik bir rezervasyon %10 kesintiyle tamamlanınca yakılan kredi 3 artar ve eşitlik sağlanmış görünür. | pgTAP |
+| 2 | [FR-081 AC2] Moderatörün ve öğrencinin istatistikleri okuma denemesi reddedilir. | pgTAP |
+| 3 | [FR-024] Bonus, tamamlanan, iade edilen ve itirazlı rezervasyonlardan sonra dönen toplamlarda fark 0'dır | pgTAP |
+| 4 | [T27] ROLE-MODERATOR: İstatistikleri okur → reddedilir (fonksiyon) | pgTAP |
+| 5 | Eşitlik sağlanınca onay simgesi ve "Krediler eşit", 12 kredilik sapmada hata simgesi ve "Krediler eşit değil. Fark: 12 kredi" görünür | widget testi |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

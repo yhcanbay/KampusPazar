@@ -1,0 +1,248 @@
+---
+id: P-09
+baslik: İlanlar ve başvuru
+durum: taslak
+rev: 3
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/03-technical-architecture.md@3
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/listings.md@2
+kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027]
+onkosul: [P-07, P-08]
+cikti_dosyalari: []
+---
+
+# P-09 — İlanlar ve başvuru
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+İlanları listeleme, arama, filtreleme, ilan detayı, ilan verme ve düzenleme, İlanlarım ve başvuru penceresini yaz. Liste fonksiyonu `get_listed_listings` bu promptta, ilan durumu ve başvuru fonksiyonları P-08'dedir.
+
+## 2. Bağlam
+
+İlanlar ikinci sekmedir. Öğrenci burada yardım arar ya da yardım edebileceği istekleri bulur; detaydan başvurur. Başvurudan sonrası rezervasyon ekranlarında (P-10) ve sohbette (P-11) sürer.
+
+## 3. Veri modeli
+
+Tablolar P-03'tedir: `listings`, `categories`, `universities`, `profiles`, `bookings`.
+
+**Dart sınıfları:** `Listing(id, ownerId, type, categoryId, title, description, price, capacity, deliveryMode, locationText, status, createdAt, owner)`, `ListingOwner(id, fullName, avatarUrl, ratingAvg, ratingCount, departmentName, classYear)`, `Category(id, parentId, name, sortOrder)`, `ListingFilter(categoryId, deliveryMode, universityId, minPrice, maxPrice)`.
+
+Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori her yerde "Dersler › Matematik" diye yazılır.
+
+## 4. İş kuralları
+
+### [FR-030] İlan oluşturma
+
+Öğrenci teklif ya da talep ilanı açar.
+
+- Girilen bilgiler: tür, başlık, açıklama, kategori, kredi, kapasite, yapılış şekli ve konum metni.
+- Yapılış şekli: `online` (uzaktan), `in_person` (yüz yüze), `both` (ikisi de).
+- Konum metni `in_person` ve `both` için zorunludur.
+- İlana bir ana kategori ya da alt kategori seçilir (ör. "Dersler" ya da "Dersler › Matematik").
+- İlan kaydedildiği anda yayına girer (`active`); taslak olarak kaydetme yoktur.
+- Yayınlanan ilanın türü değiştirilemez; alıcı ve satıcı türden belirlenir. Diğer bilgiler düzenlenebilir.
+
+### [FR-032] İlan fiyatı
+
+İlan fiyatı 1 veya daha büyük bir tam sayıdır; üst sınır yoktur.
+
+### [FR-075] Arama ve filtre
+
+İlanlar metin, kategori, tür, yapılış şekli, üniversite ve fiyat aralığına göre aranır.
+
+- Yalnız `active` ilanlar listelenir; sahibi askıda olan ilan listelenmez.
+- Sonuçlar en yeni ilan üstte olacak biçimde sıralanır ve 20'şer yüklenir.
+- "Uzaktan" ya da "Yüz yüze" filtresi, yapılış şekli `both` olan ilanları da getirir.
+- Başlangıçta üniversite filtresi seçili değildir; bütün üniversitelerin ilanları listelenir.
+- Ana kategori filtresi, alt kategorilerindeki ilanları da getirir.
+- Metin araması ilanın başlığına ve açıklamasına bakar; büyük ve küçük harf ayırmaz (İ/i ve I/ı dahil).
+
+**[FR-031] Kapasite:** Teklif ilanında kontenjan 1 ya da daha büyük bir tam sayıdır. Talep ilanında alan gösterilmez ve 1 gönderilir. Dolu yer sayısı `get_listing_active_count`'tan gelir.
+
+**[FR-033] Görünürlük:** Aralarında engelleme olan iki kullanıcı birbirinin ilanını listelerde göremez. Tarafı olunan rezervasyonun ilanı, engelleme ya da askı olsa da açılır. Kendi ilanında başvuru düğmesi yoktur.
+
+**[FR-034] Durum:** İlan sahibi ilanını duraklatır, kapatır, yeniden açar: "Duraklat" `active` → `paused`, "Yayınla" `paused` → `active`, "Kapat" `active` ya da `paused` → `closed`, "Yeniden aç" `closed` → `active`. `accepted` ya da `delivered` rezervasyonu olan talep ilanında "Yeniden aç" seçeneği pasiftir.
+
+**[FR-040] Emanet:** Teklif ilanında kredi başvuru anında, talep ilanında kabul anında ayrılır; başvuru penceresi bunu söyler.
+
+**[FR-045] Fiyat:** Başvuruyla birlikte ekranda görünen fiyat gönderilir. Kesinti önizlemesi `floor(fiyat × oran / 100)` ile hesaplanır.
+
+**`public.get_listed_listings(p_search text default null)`** → `setof public.listings`; `stable`, `security definer`. Döndürdüğü ilanlar: `active`, sahibi `active` ve çağıranla sahibi arasında engelleme olmayanlar. Çağıranın kendi ilanları da gelir. `p_search` kırpılınca boş değilse yalnız `private.tr_lower(title)` ya da `private.tr_lower(description)` içinde `private.tr_lower(p_search)` geçenler; arama harfi harfinedir (`%` ve `_` özel anlam taşımaz). Diğer süzgeçler ve sıralama istemcinin sorgusuna eklenir.
+
+**İşlem anahtarı:** `lib/services/uuid.dart`, `newUuid()`; `Random.secure()` ile UUID v4. İlan formu açıldığında bir anahtar üretilir ve ilanın `id`'si olarak gönderilir. Yeniden denemede aynı anahtar kullanılır; `23505` (birincil anahtar) hatası "ilan zaten kaydedildi" demektir ve başarı sayılır.
+
+## 5. Ekranlar
+
+### İlanlar (SCR-006)
+
+- **Yerleşim:** Üst çubuk "İlanlar" ve zil · arama alanı "İlanlarda ara", yanında filtre düğmesi (seçili filtre sayısı rozetle) · CMP-SEGMENT: Hepsi / İstekler / Teklifler · CMP-LIST-ITEM listesi · sağ altta sabit [+ İlan ver].
+- **Satır:** başlık; ikincil "İstek · Uzaktan", altında "Selin Koç · ★ 4,8". Puanı olmayan kullanıcıda yalnız ad.
+- **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste; başlangıçta "Bütün kategoriler") · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hata: "En az kredi, en çok krediden büyük olamaz."
+- **Arama:** klavyedeki ara tuşuna basınca çalışır; alan boşken basılırsa arama kalkar. Seçili filtrelerle birlikte uygulanır.
+- **Boş:** sonuç yoksa "Aramana uyan ilan yok." ve [Filtreleri temizle]; hiç ilan yoksa "Henüz ilan yok." ve [İlan ver].
+
+- **Sınıf:** `ListingsScreen` (2. sekme) · **Erişim:** oturum açmış herkes. Zil P-13'te eklenir.
+- Satıra dokununca SCR-007, [+ İlan ver] ve boş durumdaki [İlan ver] SCR-008 açılır. Kredi CMP-CREDIT ile sağdadır; kenar notu ilanın yayın tarihidir.
+- Boş durum ayrımı: arama ya da filtre (CMP-SEGMENT seçimi dahil) etkinse "Aramana uyan ilan yok.", değilse "Henüz ilan yok.". [Filtreleri temizle] aramayı, filtreleri ve seçimi başlangıca döndürür.
+- Filtre sayısı: kategori, yapılış şekli, üniversite, en az ve en çok kredi alanlarından dolu olanların sayısı (en çok 5). [Temizle] penceredeki alanları boşaltır; uygulamak için [Uygula] gerekir.
+- `AppState.openListings({type})` bu sekmeyi seçer ve CMP-SEGMENT'i verilen türe getirir; arama ve filtreleri temizler.
+
+### İlan detayı (SCR-007)
+
+- **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
+- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
+- **Durum adı:** duraklatılmış ve kapalı ilanda ilk satırın sonuna eklenir: "Teklif · Bugün 12.10 · Kapalı".
+
+| Kim bakıyor | Ana düğme | Üç nokta menüsü |
+|---|---|---|
+| Başkası, teklif ilanı | [Başvur] | Şikâyet et |
+| Başkası, istek ilanı | [Yardım etmek istiyorum] | Şikâyet et |
+| Açık rezervasyonu olan | [Başvurunu gör] → SCR-012 | Şikâyet et |
+| İlan sahibi | [Düzenle] | Duraklat ya da Yayınla · Kapat ya da Yeniden aç |
+| İlan sahibi, kaldırılan ilan | yok | yok |
+| Başkası, yayında olmayan ilan | yok; açık rezervasyonu varsa [Başvurunu gör] | Şikâyet et |
+
+- **Kapatma onayı:** "İlan kapatılsın mı? Bekleyen başvurular reddedilir."
+- **Durumlar:** kaldırılan ilanda sahibine "Bu ilan moderatör tarafından kaldırıldı."; artık görünmeyen ilanda "Bu ilan artık yayında değil." ve [İlanlara dön].
+- **Başvuru penceresi, teklif:** "Başvur: {başlık}" · "Bakiyenden **30 kredi** ayrılır ve iş bitene kadar emanette bekler. Başvurun kabul edilmezse geri döner." · "Başvurudan sonra bakiyen: 210 kredi" · Not (isteğe bağlı), 0/500 · [Başvur, 30 kredi]. Bakiye yetmiyorsa düğme pasiftir: "Bakiyen yetmiyor. 20 kredin var, 30 kredi gerekiyor."
+- **Başvuru penceresi, istek:** "Kabul edilirsen ve iş tamamlanırsa 36 kredi alırsın (40 kredi, %10 kesinti)." · Not (isteğe bağlı) · [Başvur].
+- **Kredi bu arada değiştiyse** (FR-045) başvuru açılmaz; ekran yeni krediyle yenilenir ve mesaj: "İlanın kredisi değişti. Yeni tutara bakıp yeniden başvur."
+- **Mesaj:** "Başvurun gönderildi."
+
+- **Sınıf:** `ListingDetailScreen(listingId)`.
+- Favori simgesini P-18, "Şikâyet et" seçeneğini P-14, [Başvurunu gör] düğmesini P-10 ekler. Bu promptta üç nokta yalnız ilan sahibinde görünür; açık rezervasyonu olan başvuranda ana düğme yoktur.
+- "Açık rezervasyon": kullanıcının bu ilanda `requested`, `accepted`, `delivered` ya da `disputed` rezervasyonu.
+- İlan okunamıyorsa (sorgu boş döner) "Bu ilan artık yayında değil." ve [İlanlara dön] (İlanlar sekmesi).
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Başvur] / [Yardım etmek istiyorum] | — | — | başvuru penceresi | — |
+| penceredeki [Başvur] | teklifte bakiye yeterli | `apply_booking(id, ekrandaki fiyat, not)` | pencere kapanır, "Başvurun gönderildi.", ekran ve bakiye yenilenir | `price_changed`: pencere kapanır, ekran yenilenir, FR-045 mesajı · `insufficient_balance`: bakiye yenilenir, pencere pasif düğme ve bakiye metniyle kalır · `state_changed`, diğer: UX-007 |
+| Duraklat, Yayınla, Yeniden aç | — | `set_listing_status` | ekran yenilenir | UX-007 |
+| Kapat | onay penceresi, düğme [Kapat] | `set_listing_status(closed)` | ekran yenilenir | UX-007 |
+| [Düzenle] | — | — | SCR-008, dolu form | — |
+
+### İlan ver / İlanı düzenle (SCR-008)
+
+- **Yerleşim:** Üst çubuk "İlan ver" ya da "İlanı düzenle" · CMP-SEGMENT: Yardım istiyorum (`request`) / Yardım ediyorum (`offer`) · Başlık, 0/80 · Kategori (seçim) · Açıklama, 0/2000 · Kredi · Kontenjan (yalnız teklifte): "Aynı anda kaç kişiye yardım edebilirsin?" · Yapılış şekli (Uzaktan / Yüz yüze / İkisi de) · Konum, örnek metin "Ör. Merkez kütüphane, 2. kat" · [Yayınla]; düzenlerken [Kaydet].
+- **Kredi alanının altı:** istekte "Birini kabul ettiğinde bakiyenden ayrılır."; teklifte "Her iş tamamlanınca %10 kesintiyle hesabına geçer." (oran `platform_fee_percent`).
+- **Başlangıç değerleri:** yeni ilanda "Yardım istiyorum" ve "Uzaktan" seçili, kontenjan 1'dir.
+- **Davranış:** "Uzaktan" seçilince Konum gizlenir. Düzenlerken tür değiştirilemez. Kategori listesinde ana kategori ve altında girintili alt kategorileri durur; ikisi de seçilebilir. Seçilen alt kategori "Dersler › Matematik" diye yazılır.
+- **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan 1 ya da daha büyük bir tam sayı olmalı." · "Konumu yaz." · "Bu alanı doldur."
+- **Mesajlar:** "İlanın yayında." · "İlanın güncellendi."
+- **Yayınlanınca** formun yerine yeni ilanın detayı (SCR-007) açılır.
+
+- **Sınıf:** `ListingFormScreen(listing)`; `listing` boşsa yeni ilan. Alan adları: "Başlık", "Kategori", "Açıklama", "Kredi", "Kontenjan", "Yapılış şekli", "Konum".
+- Düzenlerken tür seçimi görünür ama pasiftir.
+- Konum en çok 100 karakterdir ve "Yüz yüze" ile "İkisi de"de zorunludur; "Uzaktan" seçiliyken boş gönderilir.
+- "İlanın yayında." mesajı açılan ilan detayında gösterilir. [Kaydet] SCR-007'ye döner ve "İlanın güncellendi." gösterir.
+- Düzenleme sırasında ilan kaldırıldıysa (güncelleme 0 satır etkilerse) UX-007'deki değişen kayıt kuralı uygulanır.
+
+### İlanlarım (SCR-009)
+
+- **Yerleşim:** Üst çubuk "İlanlarım" · CMP-LIST-ITEM listesi, en yeni ilan üstte, 20'şer · sağ altta sabit [+ İlan ver].
+- **Satır:** başlık; ikincil "İstek · Yayında", altında varsa "2 başvuru bekliyor" ve teklifte "Kontenjan: 3 kişi, 2 yer dolu".
+- **Davranış:** Satır SCR-007'yi açar; düzenleme ve durum değiştirme oradadır.
+- **Boş:** "Henüz ilanın yok." ve [İlan ver].
+
+- **Sınıf:** `MyListingsScreen` · **Giriş noktası:** Profil menüsünde "Kredi hareketleri"nin altındaki "İlanlarım" satırı; bu prompt ekler.
+- Bütün durumlardaki ilanlar görünür. Bekleyen başvuru yoksa o satır, talep ilanında kontenjan satırı yoktur. Boş durum simgesi `search_off`.
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-001] İlan oluşturma ve düzenleme | yalnız kendi | yalnız kendi | yalnız kendi |
+| [SEC-017] Üniversite, bölüm, kategori ve oyun listelerini okuma | ✓ | ✓ | ✓ |
+| [SEC-027] İlan görme | tümü | tümü | `active` ilanlar (sahibi askıda olan ve aralarında engelleme olan kişinin ilanı hariç); kendi ilanları ve tarafı olduğu rezervasyonun ilanı her durumda |
+
+- **İstemci:** düzenleme ve durum menüsü yalnız ilan sahibinde görünür.
+- **Backend (zorunlu):** P-04'teki `listings` politikaları ve sütun izinleri (`type` ve `status` istemciden yazılamaz); durum yalnız `set_listing_status` ile değişir.
+- **Yetkisiz deneme:** reddedilir; listede ve detayda başkasının ilanı için böyle bir düğme yoktur.
+
+## 7. Backend iletişimi
+
+`ListingService` (`lib/services/listing_service.dart`):
+
+| İşlem | Çağrı / sorgu | Sıralama · sayfalama |
+|---|---|---|
+| `search(text, type, filter, offset)` | `rpc get_listed_listings(p_search)` + sahibinin adı ve puanı; süzgeçler: `type`, `category_id` (ana kategoride kendisi ve alt kategorileri), `delivery_mode` (Uzaktan: `online`, `both`; Yüz yüze: `in_person`, `both`), sahibinin `university_id`'si, `price` aralığı | `created_at` azalan, sonra `id`; 20'şer |
+| `fetchListing(id)` | `listings` + sahibinin kimlik bölümü bilgileri | — |
+| `fetchActiveCount(id)` | `rpc get_listing_active_count` | — |
+| `fetchMyOpenBooking(listingId)` | `bookings`, `applicant_id` kendisi, açık durumlar | — |
+| `create(listing)` · `update(listing)` | `listings` ekleme · güncelleme | — |
+| `setStatus(id, status)` | `rpc set_listing_status` | — |
+| `fetchMine(offset)` | `listings`, `owner_id` kendisi; aynı sayfanın `requested`, `accepted`, `delivered` rezervasyonları ek sorguyla sayılır | `created_at` azalan, 20'şer |
+| `fetchCategories()` · `fetchUniversities()` | tablo okuma; `sort_order` · ada göre | — |
+
+`BookingService` (`lib/services/booking_service.dart`): bu promptta yalnız `apply(listingId, price, note)` → rezervasyon kimliği.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`. UUID için paket eklenmez.
+- Migration dosyası: `20261229000200_listings.sql`.
+- Liste satırı (`ListingListItem`) ayrı bir bileşendir; Favoriler (P-18) onu kullanır.
+
+## 9. Kapsam dışı
+
+- Fiyat için üst sınır, taslak ilan, ilana görsel ekleme, sıralama seçeneği.
+- Favoriler (P-18), şikâyet (P-14), rezervasyon ekranları (P-10), Defter ekranı (P-13), ilan kaldırma (P-14).
+
+## 10. Çıktı
+
+- `supabase/migrations/20261229000200_listings.sql`, `supabase/tests/070_listings.sql`
+- `lib/models/listing.dart`, `category.dart`; `lib/services/listing_service.dart`, `booking_service.dart`, `uuid.dart`; `lib/screens/listings/` (4 ekran, `listing_list_item.dart`, `apply_sheet.dart`, `filter_sheet.dart`); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`, `profile_screen.dart`
+- Testler: `test/screens/listings/`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-030 AC1] Alan sınırlarına uyan ilan oluşur ve sahibinin ilanları arasında görünür. | widget testi |
+| 2 | [FR-030 AC2] Yüz yüze ilan konum metni olmadan kaydedilemez. | widget testi |
+| 3 | [FR-032 AC1] 0, negatif ya da ondalıklı fiyatla ilan kaydedilemez. | widget testi |
+| 4 | [FR-030 AC3] Yayınlanmış ilanın türünü değiştirme denemesi backend tarafından reddedilir. | pgTAP |
+| 5 | [FR-033 AC1] Kullanıcının kendi ilanına başvurusu backend tarafından reddedilir. | pgTAP |
+| 6 | [FR-033 AC2] A, B'yi engellediğinde A'nın ilanları B'ye, B'nin ilanları A'ya listelenmez. | pgTAP |
+| 7 | [FR-033 AC3] Süren rezervasyonları varken A, B'yi engellerse B o rezervasyonun ilanını açabilir; aynı ilanı İlanlar listesinde göremez. | pgTAP |
+| 8 | [FR-034 AC1] Duraklatılan ilan aramada görünmez ve başvuru almaz; bekleyen başvurusu `requested` kalır. | pgTAP (`get_listed_listings`) |
+| 9 | [FR-075 AC1] Birden fazla filtre seçildiğinde yalnız hepsine uyan ilanlar listelenir. | pgTAP, widget testi |
+| 10 | [FR-075 AC2] 45 ilan olduğunda ilk yüklemede en yeni 20 ilan gelir; sonraki yüklemeler 20 ve 5 ilan getirir. | pgTAP, widget testi |
+| 11 | [FR-075 AC3] "Uzaktan" filtresinde `online` ve `both` ilanlar gelir, `in_person` ilanlar gelmez. | pgTAP |
+| 12 | [FR-075 AC4] "Dersler" filtresinde hem "Dersler" hem "Dersler › Matematik" kategorisindeki ilanlar gelir. | pgTAP |
+| 13 | [FR-075 AC5] Başlığı "İngilizce konuşma pratiği" olan ilan, "ingilizce" ve "PRATİĞİ" aramalarında gelir. | pgTAP |
+| 14 | [FR-040 AC2] Bakiyesi 20 olan öğrencinin 30 kredilik teklif ilanına başvurusu reddedilir. | widget testi (sahte servis hatası) |
+| 15 | [FR-045 AC3] Başvuran ekranda 30 kredi görürken ilan sahibi fiyatı 50 yaparsa başvuru açılmaz ve bakiye değişmez. | widget testi (sahte servis hatası) |
+| 16 | [T1] ROLE-STUDENT: Kendi ilanını düzenler → izin verilir | pgTAP |
+| 17 | [T2] ROLE-STUDENT: Başkasının ilanını düzenler → reddedilir (RLS) | pgTAP |
+| 18 | [T18] ROLE-STUDENT: Moderatörün kaldırdığı ilanını yeniden açar → reddedilir (fonksiyon) | pgTAP |
+| 19 | [T39] ROLE-ADMIN: Başkasının ilanını düzenler → reddedilir (RLS) | pgTAP |
+| 20 | 40 kredilik istekte başvuru penceresi %10 kesintiyle 36 kredi yazar | widget testi |
+| 21 | Bakiyesi 20 olan kullanıcı 30 kredilik teklifte pasif [Başvur] ve "Bakiyen yetmiyor. 20 kredin var, 30 kredi gerekiyor." görür | widget testi |
+| 22 | "Yayınla" zaman aşımına uğrayıp yeniden denenince tek ilan oluşur | widget testi, elle |
+| 23 | Arama metni "%" olan sorgu, başlığında "%" geçmeyen ilanları getirmez | pgTAP |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-009 | İlan detayında durum adı ve favori düğmesi, yeni ilan formunun başlangıç değerleri |
+| 3 | 2026-12-20 | D-010 | Yayınlanan ilanın detayı açılır; kural ekran tanımında |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

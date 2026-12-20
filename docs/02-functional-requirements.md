@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 1
-son_karar: null
+rev: 5
+son_karar: D-009
 guncelleme: 2026-12-20
 ---
 
@@ -56,7 +56,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - Kod 1 saat geçerlidir. Doğru kod girilince hesap doğrulanır ve oturum açılır; ayrıca giriş yapılmaz.
   - Doğrulanmamış hesapla giriş denendiğinde "E-postanı doğrula" ekranı açılır; ekranda "Tekrar gönder" seçeneği vardır.
   - "Tekrar gönder" yeni bir kod gönderir ve her kullanımdan sonra 60 saniye pasif kalır.
-  - E-postanın konusu: "KampüsPazar doğrulama kodun". Metni: "KampüsPazar hesabını doğrulamak için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
+  - E-postanın konusu: "KampüsMentör doğrulama kodun". Metni: "KampüsMentör hesabını doğrulamak için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 - **Veri:** DM-PROFILES
 - **Yetki:** SEC-101
 - **Ekran:** SCR-003
@@ -85,7 +85,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - Kod 1 saat geçerlidir. Kullanıcı kodu ve yeni şifresini aynı ekranda yazar.
   - Yeni şifre FR-001'deki şifre kuralına uyar ve eskisinden farklıdır.
   - E-postanın hesabı olup olmadığı kullanıcıya söylenmez.
-  - E-postanın konusu: "KampüsPazar şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
+  - E-postanın konusu: "KampüsMentör şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 - **Yetki:** SEC-101
 - **Ekran:** SCR-004, SCR-005
 - **Kabul kriterleri:**
@@ -275,6 +275,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
 - **İş kuralları:**
   - Aralarında engelleme olan iki kullanıcı birbirinin ilanını listelerde, favorilerde ve Defter ekranında göremez.
   - Tarafı olunan rezervasyonun ilanı, engelleme ya da askı olsa da rezervasyondan açılır. Moderatör ve admin, inceledikleri ilanı engelden bağımsız görür.
+  - Aralarında engelleme olan kişinin ilanına yapılan başvuru, durumu değişmiş ilandaki gibi reddedilir: "Bu arada durum değişti. Ekran yenilendi." (UX-007).
 - **Veri:** DM-LISTINGS, DM-BLOCKS
 - **Yetki:** SEC-003, SEC-027
 - **Ekran:** SCR-006, SCR-007
@@ -330,6 +331,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
 - **Açıklama:** Öğrenci ilanları favorilerine ekler, çıkarır ve favori listesini görür.
 - **İş kuralları:**
   - Yayında olmayan ilan favori listesinde görünmez; yeniden yayınlanınca geri gelir.
+  - Liste ilanın yayın tarihine göre sıralanır; favoriye eklenme zamanı sırayı etkilemez.
 - **Veri:** DM-FAVORITES
 - **Yetki:** SEC-022
 - **Ekran:** SCR-007, SCR-010
@@ -347,6 +349,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - "Uzaktan" ya da "Yüz yüze" filtresi, yapılış şekli `both` olan ilanları da getirir.
   - Başlangıçta üniversite filtresi seçili değildir; bütün üniversitelerin ilanları listelenir.
   - Ana kategori filtresi, alt kategorilerindeki ilanları da getirir.
+  - Metin araması ilanın başlığına ve açıklamasına bakar; büyük ve küçük harf ayırmaz (İ/i ve I/ı dahil).
 - **Veri:** DM-LISTINGS, DM-CATEGORIES, DM-UNIVERSITIES
 - **Yetki:** SEC-017, SEC-027
 - **Ekran:** SCR-006
@@ -355,6 +358,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - [ ] AC2: 45 ilan olduğunda ilk yüklemede en yeni 20 ilan gelir; sonraki yüklemeler 20 ve 5 ilan getirir.
   - [ ] AC3: "Uzaktan" filtresinde `online` ve `both` ilanlar gelir, `in_person` ilanlar gelmez.
   - [ ] AC4: "Dersler" filtresinde hem "Dersler" hem "Dersler › Matematik" kategorisindeki ilanlar gelir.
+  - [ ] AC5: Başlığı "İngilizce konuşma pratiği" olan ilan, "ingilizce" ve "PRATİĞİ" aramalarında gelir.
 
 ## MOD-BOOKINGS — Rezervasyonlar
 
@@ -549,15 +553,16 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 
 ### FR-054 — Okunmamış sayısı
 
-- **Açıklama:** Sohbet listesinde her sohbetin okunmamış mesaj sayısı gösterilir.
+- **Açıklama:** Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 - **İş kuralları:**
   - Her katılımcının son okuma zamanı tutulur. Sohbet açılınca ve sohbet açıkken yeni mesaj gelince güncellenir; o sohbetin `new_message` bildirimi de okundu olur (FR-070).
-  - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları sayılmaz.
+  - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 - **Veri:** DM-CONVERSATIONS, DM-MESSAGES
 - **Ekran:** SCR-013
 - **Kabul kriterleri:**
   - [ ] AC1: Okunmamış 3 mesajı olan sohbet listede 3 gösterir; sohbet açıldıktan sonra sayı kalkar.
   - [ ] AC2: Yalnız yeni sistem mesajı olan sohbet okunmamış sayısı göstermez.
+  - [ ] AC3: Bir sohbette 3, diğerinde 2 okunmamış mesajı olan kullanıcının Sohbet sekmesinde 5 görünür.
 
 ### FR-055 — Mesaj içeriği ve silme
 
@@ -625,6 +630,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Yarım kalan bulmaca telefonda saklanır; kullanıcı gün bitene kadar kaldığı yerden devam eder. Gün değişince silinir. Başka telefona taşınmaz.
   - Tahta kurallara uygun biçimde dolunca çözüm kendiliğinden gönderilir; ayrı bir gönderme düğmesi yoktur.
   - Açılmış bulmaca bağlantısız da çözülebilir. Çözüm gönderilemezse tahta korunur ve kullanıcı yeniden gönderir.
+  - Sunucunun yanlış bulduğu dolu Sudoku tahtası, kullanıcı bir hücreyi değiştirmeden yeniden gönderilmez.
   - Kazanılan bulmaca yeniden açılmaz.
   - Doğru çözüm gönderilince kullanıcı o bulmacayı kazanmış olur ve `game_plays`'e tek bir satır yazılır.
   - Sudoku ve Mini Sudoku: gönderilen dizi `solution` ile aynıdır ve bütün `givens` korunmuştur.
@@ -795,7 +801,7 @@ Ekonomi ayarları FR-023, kredi düzeltme FR-025, askıya alma FR-074'tedir. Ün
 - **Açıklama:** Admin bir öğrenciyi moderatör yapar ya da moderatörlüğünü geri alır.
 - **İş kuralları:**
   - Admin kullanıcıyı ad soyad ya da e-posta ile arar. Moderatör yalnız öğrencileri ve yalnız ad soyadla arar; e-postaları görmez.
-  - Arama en az 2 harfle başlar. Sonuçlar ada göre sıralı, 20'şer gelir; admin yalnız moderatörleri, iki rol de yalnız askıdaki kullanıcıları listeleyebilir.
+  - Arama en az 2 harfle başlar; büyük ve küçük harf ayırmaz. Sonuçlar ada göre sıralı, 20'şer gelir; admin yalnız moderatörleri, iki rol de yalnız askıdaki kullanıcıları listeleyebilir.
   - Hiç kimse kendi rolünü değiştiremez.
   - Uygulamadan yalnız `moderator` rolü verilir ve geri alınır. `admin` rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir.
   - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.

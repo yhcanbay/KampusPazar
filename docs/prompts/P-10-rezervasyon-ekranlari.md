@@ -1,0 +1,200 @@
+---
+id: P-10
+baslik: Rezervasyon ekranları
+durum: taslak
+rev: 3
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/bookings.md@1
+kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]
+onkosul: [P-09]
+cikti_dosyalari: []
+---
+
+# P-10 — Rezervasyon ekranları
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Rezervasyonlarım ve Rezervasyon detayı ekranlarını, itiraz açma ve değerlendirme pencerelerini yaz. Bütün durum geçişleri P-08'deki fonksiyonlarla yapılır; bu promptta veritabanı değişikliği yoktur.
+
+## 2. Bağlam
+
+Rezervasyonlarım üçüncü sekmedir. Kullanıcı neyi yapması gerektiğini "Sıra sende" bölümünden görür; detayda kabul eder, teslim eder, onaylar, itiraz eder ya da değerlendirir. Detaya ilan detayından, kredi hareketlerinden ve sonraki promptlarda sohbetten ve bildirimden de gelinir.
+
+## 3. Veri modeli
+
+Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `reviews`.
+
+**Dart sınıfları:** `Booking(id, listingId, listingTitle, listingType, listingOwnerId, applicant, buyer, seller, price, feePercent, status, note, createdAt, statusChangedAt, acceptedAt, deliveredAt, completedAt, cancelledAt, disputeReason, escrow, myReview)`, `Escrow(amount, feeAmount, status, resolutionNote)`.
+
+## 4. İş kuralları
+
+İstemcinin uyacağı kurallar; sonucu belirleyen P-08'deki fonksiyonlardır.
+
+1. **[FR-040]** Teklif ilanında kredi başvuru anında, talep ilanında kabul anında emanete alınır. Talep ilanının sahibi kabul etmeden önce bakiyesinin ne olacağını görür.
+2. **[FR-041]** Kabulden önce başvuran vazgeçebilir; kabulden sonra yalnız satıcı iptal edebilir. Ret, iptal ve iadede kredinin tamamı alıcıya döner.
+3. **[FR-042]** Satıcı "Tamamlandı" der; kredi, alıcı "Yardımı aldım" diye onaylayınca geçer. Kesinti `floor(fiyat × oran / 100)`: 30 kredi, %10 → 27 kredi geçer.
+4. **[FR-043]** Alıcı `auto_complete_hours` saat içinde yanıt vermezse iş kendiliğinden tamamlanır. Süre teslim anından başlar.
+5. **[FR-044]** Alıcı `accepted` ya da `delivered` işe nedenini yazarak itiraz eder; neden 1–500 karakterdir. İtiraz nedenini ve karar gerekçesini iki taraf da görür.
+6. **[FR-045]** Ekrandaki fiyat ve kesinti, ilanınki değil rezervasyona yazılmış `price_snapshot` ve `fee_percent_snapshot` değerleridir.
+7. **[FR-046]** Tamamlanan işte iki taraf birbirini bir kez değerlendirir: 1–5 yıldız zorunlu, en çok 500 karakter yorum isteğe bağlı. Gönderilen değerlendirme değiştirilemez ve silinemez.
+
+## 5. Ekranlar
+
+### Rezervasyonlarım (SCR-011)
+
+- **Yerleşim:** Üst çubuk "Rezervasyonlarım" ve zil · CMP-SEGMENT: Süren / Geçmiş · CMP-LIST-ITEM listesi. Kenar notu, durumun son değiştiği tarihtir (`status_changed_at`); en yeni üstte.
+- **Satır:** ilanın başlığı; ikincil "Selin Koç · Yardım alıyorsun" ya da "Yardım ediyorsun"; altında durum adı.
+- **Süren:** "Sıra sende" ve "Karşı taraf bekleniyor" başlıklarıyla iki bölümdür. Sıra sende bölümünde durum adı 700 kalınlıktadır. Boş bölümün başlığı gösterilmez.
+
+| Durum | Kullanıcı kim | Sıra kimde | Ekrandaki ad |
+|---|---|---|---|
+| `requested` | ilan sahibi | onda | Yeni başvuru |
+| | başvuran | karşı tarafta | Yanıt bekleniyor |
+| `accepted` | yardım eden (satıcı) | onda | Sürüyor |
+| | yardım alan (alıcı) | karşı tarafta | Sürüyor |
+| `delivered` | yardım alan (alıcı) | onda | Onayını bekliyor |
+| | yardım eden (satıcı) | karşı tarafta | Onay bekleniyor |
+| `disputed` | iki taraf | karşı tarafta | İtiraz inceleniyor |
+| `completed` · `rejected` · `cancelled` · `refunded` | iki taraf | Geçmiş | Tamamlandı · Reddedildi · İptal edildi · İade edildi |
+
+- **Geçmiş:** Kullanıcının değerlendirmediği tamamlanmış işte durum adının yanında "Değerlendir" yazar.
+- **Yükleme:** Süren işler hepsi birden, Geçmiş 20'şer yüklenir.
+- **Boş:** Süren: "Süren bir işin yok." ve [İlanlara göz at]. Geçmiş: "Henüz biten bir işin yok."
+
+- **Sınıf:** `BookingsScreen` (3. sekme) · **Erişim:** oturum açmış herkes, yalnız tarafı olduğu işler. Zil P-13'te eklenir.
+- Satırın sağında CMP-CREDIT ile rezervasyonun kredisi vardır; satır SCR-012'yi açar. "Yardım alıyorsun" alıcıya, "Yardım ediyorsun" satıcıya yazılır.
+- Geçmişte "Tamamlandı · Değerlendir" biçiminde yazılır; "Değerlendir" 700 kalınlıktadır.
+- [İlanlara göz at] İlanlar sekmesini açar.
+
+### Rezervasyon detayı (SCR-012)
+
+- **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-018'i açar) · Başvuru notu (varsa) · Adımlar · altta sabit düğmeler.
+- **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
+- **Açıklama metinleri** (burada metni olmayan durumda yalnız durum adı görünür):
+  - Yeni başvuru, istek: "Kerem Tunç yardım etmek istiyor. Kabul edersen bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." İlan satırında "Kabulden sonra bakiyen 220 kredi".
+  - Yeni başvuru, teklif: "Elif Aydın senden yardım istiyor. 30 kredisi emanette bekliyor."
+  - Onayını bekliyor: "Selin Koç işi tamamladığını bildirdi. 22 Ara 16.20 tarihine kadar yanıt vermezsen iş kendiliğinden tamamlanır." (teslim anı + `auto_complete_hours`)
+  - Yardım edene, iş bitene kadar: "Tamamlanınca 27 kredi alırsın (30 kredi, %10 kesinti)."
+  - İtirazda iki tarafa "İtiraz nedeni" başlığıyla itiraz nedeni, karardan sonra "Moderatörün gerekçesi" başlığıyla gerekçe de gösterilir (FR-044).
+
+| Durum | Kim | Düğmeler |
+|---|---|---|
+| `requested` | ilan sahibi | [Reddet] · [Kabul et] |
+| | başvuran | [Başvurudan vazgeç] |
+| `accepted` | yardım eden | [İşi iptal et] · [Tamamlandı] |
+| | yardım alan | [İtiraz et] |
+| `delivered` | yardım alan | [İtiraz et] · [Yardımı aldım] |
+| | yardım eden | yok |
+| `completed` | değerlendirmemiş taraf | [Değerlendir] |
+| diğer | | yok |
+
+- **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor."
+- **Onay soruları (UX-006):** "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
+- **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor." · "Kredi aktarıldı."
+- **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
+- **İtiraz penceresi:** "İtiraz et" · "Karar verilene kadar 30 kredi emanette kalır. Kararı veren moderatör, **bu kişiyle sohbetinin tamamını okuyabilir.**" · "Ne oldu?", 0/500 · [İtirazı gönder]. Hata: "Ne olduğunu yaz." Mesaj: "İtirazın alındı."
+
+- **Sınıf:** `BookingDetailScreen(bookingId)`; `openReview: true` verilirse değerlendirme penceresi açık gelir. Sohbet simgesini P-11 ekler.
+- **İlan satırı:** emanet `held` iken "Teklif · 30 kredi emanette", değilken yalnız "Teklif" ya da "İstek". Yeni başvuru durumundaki talep ilanında, ilan sahibine bunun yerine "Kabulden sonra bakiyen 220 kredi" yazar.
+- **Adımlar:** biten işte son adımın adı Tamamlandı, Reddedildi, İptal edildi ya da İade edildi'dir. Tarihler sırasıyla `created_at`, `accepted_at`, `delivered_at` ve `status_changed_at`'tir.
+- Kayıt okunamıyorsa (sorgu boş döner) UX-007'deki beklenmeyen hata görünümü.
+
+| Tetikleyici | Onay sorusu · düğmesi | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| [Kabul et] | yok | `accept_booking` | "Başvuru kabul edildi."; bakiye yenilenir | `capacity_full`, `insufficient_balance`: ekran yenilenir ve düğme pasif metniyle kalır · UX-007 |
+| [Reddet] | "Başvuru reddedilsin mi?" · [Reddet] | `reject_booking` | "Başvuru reddedildi." | UX-007 |
+| [Başvurudan vazgeç] | "Başvurudan vazgeçilsin mi?" · [Vazgeç] | `cancel_booking` | "Başvurundan vazgeçtin."; bakiye yenilenir | UX-007 |
+| [İşi iptal et] | "İş iptal edilsin mi? Kredi karşı tarafa geri döner." · [İşi iptal et] | `cancel_booking` | "İş iptal edildi." | UX-007 |
+| [Tamamlandı] | yok | `mark_delivered` | "Karşı tarafın onayı bekleniyor." | UX-007 |
+| [Yardımı aldım] | "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · [Yardımı aldım] | `confirm_received` | "Kredi aktarıldı."; ardından değerlendirme penceresi | UX-007 |
+| [İtiraz et] → [İtirazı gönder] | itiraz penceresi | `open_dispute` | "İtirazın alındı." | "Ne olduğunu yaz." · UX-007 |
+| [Değerlendir] → [Gönder] | değerlendirme penceresi | `reviews` ekleme | "Değerlendirmen gönderildi." | `23505`: UX-007, değişen kayıt · UX-007 |
+
+- Her başarılı işlemden sonra ekran yenilenir. Bir işlem sürerken öteki düğmeler pasiftir.
+- [Kabul et]'in pasif nedeni düğmenin üstünde yazar: teklif ilanında `get_listing_active_count` kapasiteye ulaştıysa kontenjan metni, talep ilanında bakiye fiyattan azsa bakiye metni.
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-003] Rezervasyon işlemleri | yalnız taraf olduğu | yalnız taraf olduğu | yalnız taraf olduğu |
+| [SEC-020] Değerlendirme yazma | yalnız tarafı olduğu tamamlanmış iş | yalnız tarafı olduğu tamamlanmış iş | yalnız tarafı olduğu tamamlanmış iş |
+
+- **İstemci:** her durumda yalnız tablodaki düğmeler görünür.
+- **Backend (zorunlu):** taraf ve durum denetimi P-08'deki fonksiyonlarda; değerlendirme ekleme P-04'teki politikada.
+- Moderatör ve admin, taraf olmadıkları rezervasyonu bu ekranda açmaz; itirazı P-14'teki inceleme ekranında görür. Listelerde taraf süzgeci her zaman eklenir.
+
+## 7. Backend iletişimi
+
+`BookingService`'e eklenenler:
+
+| İşlem | Çağrı / sorgu | Sıralama · sayfalama |
+|---|---|---|
+| `fetchOngoing()` | `bookings`, alıcısı ya da satıcısı kendisi, açık dört durum; ilan ve iki tarafın adıyla | `status_changed_at` azalan |
+| `fetchPast(offset)` | aynı, `completed`, `rejected`, `cancelled`, `refunded`; kendi değerlendirmesiyle | `status_changed_at` azalan, 20'şer |
+| `fetchBooking(id)` | tek rezervasyon; ilan, iki taraf (kimlik bölümü bilgileri), emanet, kendi değerlendirmesi | — |
+| `accept`, `reject`, `cancel`, `markDelivered`, `confirmReceived`, `openDispute(id, reason)` | aynı işi yapan P-08 fonksiyonu | — |
+| `addReview(bookingId, revieweeId, rating, comment)` | `reviews` ekleme; boş yorum `null` | — |
+
+`auto_complete_hours` değeri `EconomyService.fetchSettings()`'ten gelir.
+
+**Önceki ekranlara eklenen bağlantılar:** İlan detayında açık rezervasyonu olan başvurana [Başvurunu gör] (SCR-012); Kredi hareketlerinde `booking` satırına dokununca SCR-012.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
+- Düğmeleri ve metinleri durum ile role göre belirleyen mantık ekrandan ayrı, test edilebilir bir dosyadadır: `lib/models/booking_view.dart`.
+- Migration yazılmaz. P-08'deki fonksiyonlarda hata bulunursa düzeltme yeni bir migration dosyasıyla yapılır ve raporlanır.
+
+## 9. Kapsam dışı
+
+- Sohbet ve sistem mesajlarının gösterimi (P-11); itirazın çözülmesi (P-14); bildirimler (P-13).
+- Yardımın kendisi: uygulama dışında yapılır. Takvim ve saat seçme yoktur.
+
+## 10. Çıktı
+
+- `lib/models/booking.dart`, `booking_view.dart`; güncellenmiş `booking_service.dart`, `home_shell.dart`, `listing_detail_screen.dart`, `ledger_screen.dart`
+- `lib/screens/bookings/`: 2 ekran, `dispute_sheet.dart`, `review_sheet.dart`
+- Testler: `test/models/booking_view_test.dart`, `test/screens/bookings/`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | Her durum ve rol için görünen ad, sıra ve düğmeler yukarıdaki iki tabloyla aynıdır | birim testi |
+| 2 | [FR-040 AC1] Bakiyesi 50 olan öğrenci 30 kredilik teklif ilanına başvurunca bakiyesi 20, emaneti 30 olur; defterde −30 tutarlı bir `escrow_hold` satırı oluşur. | elle (iki hesapla) |
+| 3 | [FR-042 AC1] Alıcı onaylayınca satıcının bakiyesi 27 artar ve defterde +27 tutarlı bir `escrow_release` satırı oluşur; emanetin `fee_amount` değeri 3 olur. | elle (iki hesapla) |
+| 4 | [FR-041 AC2] Alıcının `accepted` rezervasyonu iptal etme denemesi reddedilir. | birim testi (düğme yok), pgTAP (P-08) |
+| 5 | [FR-044 AC5] Nedeni boş ya da 501 karakter olan itiraz açılamaz. | widget testi |
+| 6 | [FR-044 AC7] Karardan sonra iki taraf da itiraz nedenini ve gerekçeyi okur; başka bir öğrencinin okuma denemesi sonuç döndürmez. | widget testi; okuma denemesi pgTAP (P-04) |
+| 7 | [FR-046 AC1] Aynı kişi aynı rezervasyonu ikinci kez değerlendiremez. | widget testi, pgTAP (P-08) |
+| 8 | [FR-046 AC2] `completed` olmayan rezervasyon değerlendirilemez. | widget testi, pgTAP (P-08) |
+| 9 | 22 Aralık 16.20'de otomatik tamamlanacak işte alıcı "22 Ara 16.20 tarihine kadar" metnini görür | widget testi |
+| 10 | [Yardımı aldım] onaylanınca "Kredi aktarıldı." gösterilir ve değerlendirme penceresi açılır; yıldız seçilmeden [Gönder] pasiftir | widget testi |
+| 11 | İlan sahibi kabul ederken başvuran vazgeçmişse "Bu arada durum değişti. Ekran yenilendi." gösterilir ve ekran yenilenir | widget testi |
+| 12 | Kontenjanı dolu teklif ilanında [Kabul et] pasiftir ve "Kontenjanın dolu. Önce süren işlerden biri bitmeli." yazar | widget testi |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-20 | D-009 | İtiraz nedeni ve gerekçe başlıkları |
+| 3 | 2026-12-20 | D-010 | Süren ve Geçmiş bölümlerinin yüklenmesi, adımların sonu, açıklaması olmayan durumlar, [Vazgeç] |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

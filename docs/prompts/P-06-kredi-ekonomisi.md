@@ -1,0 +1,267 @@
+---
+id: P-06
+baslik: Kredi ekonomisi
+durum: taslak
+rev: 1
+kod_rev: 0
+son_karar: D-010
+kaynaklar:
+  - docs/02-functional-requirements.md@5
+  - docs/04-database-design.md@3
+  - docs/05-ui-ux-guidelines.md@9
+  - docs/06-authentication-authorization.md@2
+  - docs/modules/economy.md@1
+kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025]
+onkosul: [P-05]
+cikti_dosyalari: []
+---
+
+# P-06 — Kredi ekonomisi
+
+<!-- PROMPT:BASLANGIC -->
+
+## 1. Görev
+
+Krediyi değiştiren tek iç fonksiyonu, başlangıç bonusunu, ekonomi ayarlarını, admin kredi düzeltme fonksiyonunu ve denetim toplamlarını yaz; istemcide bakiyeyi `AppState`'e bağla, Kredi hareketleri ve Ekonomi ayarları ekranlarını yap. P-05'teki oturum hazır kabul edilir.
+
+## 2. Bağlam
+
+Kredi; bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir, kesinti ve eksi yönlü admin düzeltmesiyle yakılır. Sonraki modüller (rezervasyon, oyun, kullanıcı yönetimi) bakiyeyi yalnız buradaki `private.wallet_move` ile değiştirir. Kredi hareketlerini her kullanıcı kendi profilinden, ekonomi ayarlarını yalnız admin açar.
+
+## 3. Veri modeli
+
+Tablolar P-03'tedir: `wallets`, `point_ledger`, `escrows`, `economy_settings`, `profiles.signup_bonus_given`.
+
+`point_ledger`'da ilgili kaydın yazılışı:
+
+| `type` | `ref_type` | `ref_id` | `note` |
+|---|---|---|---|
+| `signup_bonus` | boş | boş | boş |
+| `game_reward` | `game_play` | `game_plays.id` | boş |
+| `streak_bonus` | `game_play` | seriyi tamamlayan `game_plays.id` | "7 günlük seri" (sayı, o anki `streak_days`) |
+| `escrow_hold`, `escrow_release`, `escrow_refund` | `booking` | `bookings.id` | boş |
+| `admin_adjust` | `admin_adjust` | işlem anahtarı (`request_id`) | adminin gerekçesi |
+
+## 4. İş kuralları
+
+### [FR-006] Başlangıç bonusu
+
+Hesap doğrulanıp ilk kez oturum açılınca `signup_bonus` (50) kredi yüklenir.
+
+- Hesap başına bir kez verilir; `signup_bonus_given` ile izlenir.
+
+### [FR-020] Negatif bakiye yok
+
+Hiçbir kullanıcının bakiyesi sıfırın altına düşmez.
+
+- `wallets.balance >= 0` bir veritabanı kısıtıdır.
+
+### [FR-021] Değişmez defter
+
+Her kredi hareketi `point_ledger`'a bir satır olarak yazılır.
+
+- Defter satırı silinmez ve değiştirilmez.
+- Her satır, hareketten sonraki bakiyeyi (`balance_after`) taşır.
+- Kullanıcı kendi hareketlerini en yeni üstte, 20'şer görür.
+
+### [FR-022] Krediyi yalnız fonksiyonlar değiştirir
+
+Bakiye, defter ve emanet yalnız `SECURITY DEFINER` Postgres fonksiyonlarıyla değişir.
+
+- İstemcinin bu verilere yazma izni yoktur.
+
+### [FR-023] Ekonomi ayarları
+
+Admin, ekonomi değerlerini admin ekranından değiştirir.
+
+- Değişiklik sonraki işlemlerden itibaren geçerlidir; geçmiş işlemleri etkilemez.
+- Her değer tam sayıdır ve tablodaki sınırın dışına çıkamaz; sınır backend'de zorlanır.
+- Ayarlar tablodaki yedi anahtardır; uygulamadan ayar eklenmez ve silinmez.
+- Değeri 0 olan ödül ya da bonus için defter satırı yazılmaz.
+- Açılmış rezervasyonlar, açıldıkları andaki kesinti oranıyla tamamlanır (FR-045).
+
+| Anahtar | Başlangıç değeri | Sınır | Anlamı |
+|---|---|---|---|
+| `signup_bonus` | 50 | 0–1000 | Doğrulama sonrası tek seferlik bonus |
+| `game_reward` | 2 | 0–20 | Kazanılan her günlük bulmaca |
+| `daily_game_reward_limit` | 3 | 0–3 | Günde ödül alınabilecek en çok bulmaca |
+| `streak_days` | 7 | 2–30 | Seri bonusu için gereken ardışık gün |
+| `streak_bonus` | 50 | 0–500 | Seri tamamlandığında yazılan kredi; oyunların asıl ödülü |
+| `platform_fee_percent` | 10 | 0–50 | Tamamlanan işlemden yakılan oran (aşağı yuvarlanır) |
+| `auto_complete_hours` | 48 | 1–168 | Teslimden sonra alıcı yanıt vermezse otomatik tamamlanma süresi |
+
+### [FR-024] Denetim eşitliği
+
+Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
+
+- Σ bakiyeler + Σ emanette tutulan = Σ üretilen − Σ yakılan.
+- Üretilen: `signup_bonus`, `game_reward`, `streak_bonus` ve artı yönlü `admin_adjust`. Yakılan: kesintiler (`escrows.fee_amount` toplamı) ve eksi yönlü `admin_adjust`.
+- Eşitlik testlerde ve admin istatistik ekranında doğrulanır.
+
+### [FR-025] Admin kredi düzeltmesi
+
+Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkarır.
+
+- Hareket deftere `admin_adjust` türüyle yazılır; gerekçe `note` alanında saklanır, zorunludur ve 1–200 karakterdir. Kullanıcı gerekçeyi kredi hareketlerinde görür.
+- Düzeltme bakiyeyi sıfırın altına düşüremez (FR-020).
+- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz (ARCH-010).
+
+**Fonksiyonlar**
+
+| Fonksiyon | Davranış |
+|---|---|
+| `private.setting(p_key text)` → int | Ayarın değerini döner |
+| `private.wallet_move(p_user uuid, p_amount int, p_type public.ledger_type, p_ref_type text, p_ref_id uuid, p_note text)` → uuid | `p_amount` 0 ise hiçbir şey yazmaz ve `null` döner. Cüzdan satırını `for update` ile kilitler; sonuç eksiyse `insufficient_balance`; bakiyeyi günceller, `balance_after` ile tek defter satırı ekler ve satırın kimliğini döner. İstemciye açılmaz |
+| `public.claim_signup_bonus()` → int | Çağıranın profilini kilitler. `signup_bonus_given` doğruysa 0 döner. Değilse işareti doğru yapar, `signup_bonus` kadar kredi yazar ve yüklenen tutarı döner (ayar 0 ise 0) |
+| `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Çağıran `admin` değilse `forbidden`. `p_amount` 0 ise ya da gerekçe kırpılınca 1–200 karakter değilse `invalid_input`. Aynı `p_request_id` ile `admin_adjust` satırı varsa yazmadan güncel bakiyeyi döner. Değilse hareketi yazar ve yeni bakiyeyi döner |
+| `public.update_economy_setting(p_key text, p_value int)` | `admin` değilse `forbidden`. Anahtar yoksa ya da değer sınır dışındaysa `invalid_input`. `value`, `updated_by`, `updated_at` yazar |
+| `private.credit_totals()` → tek satır | `circulating` (Σ bakiyeler), `held` (Σ `held` emanetler), `minted` (Σ `signup_bonus` + `game_reward` + `streak_bonus` + artı `admin_adjust`), `burned` (Σ `escrows.fee_amount` + eksi `admin_adjust`'ların mutlak toplamı). Denetim: `circulating + held = minted - burned` |
+
+**İstemci**
+
+1. `AppState.balance`: oturum açılınca, uygulama öne gelince, sekme değişince ve bakiyeyi değiştiren her işlemden sonra `refreshBalance()` ile yenilenir. Yenileme başarısız olursa eski değer kalır, hata gösterilmez.
+2. **[FR-006]** `openSession()` sonunda `profile.signupBonusGiven` yanlışsa `claim_signup_bonus()` çağrılır. Dönen tutar 0'dan büyükse kabuk açılınca mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." (tutar dönen değerdir). Çağrı başarısız olursa oturum yine açılır; sonraki açılışta yeniden denenir.
+
+## 5. Ekranlar
+
+### Kredi hareketleri (SCR-020)
+
+- **Yerleşim:** Üst çubuk "Kredi hareketleri" · bakiye (`text.display`) ve "kredi" · "45 kredi emanette bekliyor" (alıcı olduğu `held` emanetlerin toplamı; 0 ise görünmez) · hareketler, en yeni üstte, 20'şer. Kenar notu hareketin tarihidir.
+- **Satır:** ad (`text.item`) ve altında ikincil satır; sağda tutar ("+2" `color.primary`, "−30" `color.text`) ve altında o hareketten sonraki bakiye (`balance_after`).
+- **Davranış:** Rezervasyonla ilgili satır SCR-012'yi açar.
+
+| Tür | Ad | İkincil satır |
+|---|---|---|
+| `signup_bonus` | Hoş geldin bonusu | yok |
+| `game_reward` | Günün bulmacası | oyunun adı |
+| `streak_bonus` | Seri bonusu | "7 günlük seri" |
+| `escrow_hold` | Emanete alındı | ilanın başlığı |
+| `escrow_release` | Yardım karşılığı | ilanın başlığı; altında "1 kredi kesinti" (kesinti 0 ise yok) |
+| `escrow_refund` | İade | ilanın başlığı |
+| `admin_adjust` | Yönetici düzeltmesi | adminin yazdığı gerekçe |
+
+- **Boş:** "Henüz kredi hareketin yok."
+
+- **Sınıf:** `LedgerScreen` · **Erişim:** oturum açmış herkes, yalnız kendi hareketleri · **Giriş noktası:** Profil (P-07).
+- **Durumlar:** yükleniyor ve hata UX-001; boş durumda simge `receipt_long_outlined`, düğme yoktur. Bakiye ve emanet satırı boş durumda da görünür.
+- Bu ekranda eksi işareti "−" (U+2212), artı işareti "+" ile yazılır. Rezervasyonla ilgili satırın dokunuşunu P-10 bağlar; o zamana kadar satıra dokunulmaz.
+
+### Ekonomi ayarları (SCR-025)
+
+- **Yerleşim:** Üst çubuk "Ekonomi ayarları" · "Değişiklik sonraki işlemlerde geçerli olur. Geçmiş işlemler değişmez." · yedi ayar satırı: ad (`text.item`), altında açıklama, sağda değer (700). Satır, ayar penceresini açar.
+
+| Anahtar | Ad | Açıklama (`description`) | Değerin yazılışı | Alanın adı |
+|---|---|---|---|---|
+| `signup_bonus` | Hoş geldin bonusu | İlk girişte, bir kez | "50 kredi" | Kredi |
+| `game_reward` | Bulmaca ödülü | Kazanılan her bulmaca | "2 kredi" | Kredi |
+| `daily_game_reward_limit` | Günlük ödül sınırı | Günde ödül alınan en çok bulmaca | "3" | Bulmaca |
+| `streak_days` | Seri uzunluğu | Bonus için gereken ardışık gün | "7 gün" | Gün |
+| `streak_bonus` | Seri bonusu | Seri tamamlanınca | "50 kredi" | Kredi |
+| `platform_fee_percent` | Kesinti oranı | Tamamlanan işten yakılan | "%10" | Yüzde |
+| `auto_complete_hours` | Otomatik tamamlanma | Teslimden sonra yanıt gelmezse | "48 saat" | Saat |
+
+- **Ayar penceresi:** ayarın adı · sayı alanı, altında "0–20 arasında bir tam sayı. Şu an 2." (sınırlar FR-023) · ikincil [Geri dön], [Kaydet]. Hata: "0–20 arasında bir tam sayı yaz." Mesaj: "Ayar güncellendi."
+
+- **Sınıf:** `EconomySettingsScreen` · **Erişim:** yalnız ROLE-ADMIN · **Giriş noktası:** Profil (P-07).
+- Satırların sırası tablodaki sıradır. Sınırlar: `signup_bonus` 0–1000, `game_reward` 0–20, `daily_game_reward_limit` 0–3, `streak_days` 2–30, `streak_bonus` 0–500, `platform_fee_percent` 0–50, `auto_complete_hours` 1–168.
+
+| Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
+|---|---|---|---|---|
+| ayar satırı | — | — | ayar penceresi; alan şu anki değerle dolu | — |
+| [Kaydet] | değer sınır içinde bir tam sayı | `update_economy_setting` | pencere kapanır, satır yenilenir, mesaj "Ayar güncellendi." | alan hatası ya da UX-007; pencere açık kalır |
+| [Geri dön] | — | — | pencere kapanır | — |
+
+## 6. Yetkilendirme
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
+|---|---|---|---|
+| [SEC-006] Bakiye ve defter okuma | tümü | yalnız kendi | yalnız kendi |
+| [SEC-007] Bakiye, defter ve emanet yazma | yalnız fonksiyon | yalnız fonksiyon | yalnız fonksiyon |
+| [SEC-008] Ekonomi ayarlarını değiştirme | ✓ | ✗ | ✗ |
+| [SEC-014] Kredi düzeltme (`admin_adjust`) | ✓ | ✗ | ✗ |
+| [SEC-025] Ekonomi ayarlarını okuma | ✓ | ✓ | ✓ |
+
+- **İstemci:** Ekonomi ayarları ekranına giden satırı yalnız admin görür.
+- **Backend (zorunlu):** okuma P-04'teki politikalarla; yazma yalnız yukarıdaki fonksiyonlarla. Admin denetimi fonksiyonun ilk satırındadır.
+
+## 7. Backend iletişimi
+
+`WalletService` (`lib/services/wallet_service.dart`):
+
+| İşlem | Çağrı / sorgu | Sıralama · sayfalama |
+|---|---|---|
+| `fetchBalance()` | `wallets`, kendi satırı | — |
+| `claimSignupBonus()` | `rpc claim_signup_bonus` | — |
+| `fetchHeldAmount()` | `escrows` (`status = held`), rezervasyonun `buyer_id`'si kendisi; `amount` toplamı istemcide | — |
+| `fetchLedger(offset)` | `point_ledger`, `user_id` kendisi | `created_at` azalan, 20'şer |
+
+Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` süzgeci her zaman eklenir.
+
+İkincil satırlar aynı sayfanın `ref_id`'leriyle iki ek sorguda okunur: `booking` için `bookings` → ilanın başlığı ve emanetin `fee_amount` değeri; `game_play` için `game_plays` → bulmaca → oyunun adı. Ek sorgu kayıt döndürmezse ikincil satır boş kalır.
+
+`EconomyService` (`lib/services/economy_service.dart`): `fetchSettings()` → `Map<String, int>` (bütün modüller ayarları bundan okur), `updateSetting(key, value)`.
+
+## 8. Kısıtlar
+
+- **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
+- Migration dosyası: `20261228000200_economy.sql`.
+- Bakiye, defter ve emanet tablolarına `private.wallet_move` ve P-08'deki emanet fonksiyonları dışında hiçbir kod yazmaz.
+- Ayar penceresinin metinleri ve sınırları tek bir Dart dosyasında durur: `lib/models/economy_setting.dart`.
+
+## 9. Kapsam dışı
+
+- Gerçek para; kredinin paraya ya da paranın krediye çevrilmesi.
+- Emanete alma, iade ve aktarım (P-08); oyun ödülü ve seri (P-12); kredi düzeltme penceresi (P-15); istatistik ekranı (P-17).
+- Ayar ekleme ve silme; ayar değişikliklerinin geçmişini gösterme.
+
+**Adı geçen ama burada ya da önkoşullarda açıklanmayan kimlikler:**
+
+- FR-045: Fiyat ve kesinti oranı dondurma (P-08, P-09, P-10)
+
+## 10. Çıktı
+
+- `supabase/migrations/20261228000200_economy.sql`, `supabase/tests/040_economy.sql`
+- `lib/models/ledger_entry.dart`, `economy_setting.dart`; `lib/services/wallet_service.dart`, `economy_service.dart`; `lib/screens/economy/` (2 dosya); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`
+- Testler: `test/screens/economy/`, `test/state/app_state_test.dart`
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+## 11. Kabul kontrolü
+
+| # | Senaryo | Doğrulama |
+|---|---|---|
+| 1 | [FR-006 AC1] İlk girişten sonra bakiye 50'dir ve defterde bir `signup_bonus` satırı vardır. | pgTAP |
+| 2 | [FR-006 AC2] Bonus işlemi ikinci kez çağrıldığında bakiye ve defter değişmez. | pgTAP |
+| 3 | [FR-020 AC1] Bakiyeyi eksiye düşürecek işlem reddedilir; bakiye, emanet ve defter değişmez. | pgTAP |
+| 4 | [FR-021 AC1] Bakiyeyi değiştiren her işlem defterde tam bir satır oluşturur. | pgTAP |
+| 5 | [FR-021 AC2] Defter satırını güncelleme ya da silme denemesi her rol için reddedilir. | pgTAP |
+| 6 | [FR-022 AC1] Oturum açmış bir kullanıcının kendi bakiyesini doğrudan güncelleme denemesi reddedilir. | pgTAP |
+| 7 | [FR-023 AC2] Kesinti oranı 51 ya da −1 olarak kaydedilemez. | pgTAP |
+| 8 | [FR-023 AC3] Admin olmayan kullanıcının ayar değiştirme denemesi reddedilir. | pgTAP |
+| 9 | [FR-023 AC1] `game_reward` 2'den 3'e çıkarılınca `private.setting('game_reward')` 3 döner; eski defter satırları değişmez | pgTAP |
+| 10 | [FR-024] Bonus ve iki yönlü admin düzeltmesinden sonra `credit_totals()` eşitliği sağlanır | pgTAP |
+| 11 | [FR-025 AC1] Gerekçesiz düzeltme reddedilir. | pgTAP |
+| 12 | [FR-025 AC2] Bakiyesi 10 olan kullanıcıdan 15 kredi çıkarma denemesi reddedilir. | pgTAP |
+| 13 | [FR-025 AC4] Aynı işlem anahtarıyla iki kez gönderilen 25 kredilik düzeltme bakiyeyi yalnız 25 artırır. | pgTAP |
+| 14 | [FR-025 AC3] Düzeltme yapılan kullanıcı, kredi hareketlerinde tutarı ve gerekçeyi görür. | widget testi |
+| 15 | [T3] ROLE-STUDENT: Kendi bakiyesini doğrudan günceller → reddedilir (RLS) | pgTAP |
+| 16 | [T8] ROLE-MODERATOR: Ekonomi ayarı değiştirir → reddedilir (fonksiyon) | pgTAP |
+| 17 | [T9] ROLE-ADMIN: Gerekçe yazarak kredi düzeltir → izin verilir | pgTAP |
+| 18 | [T10] ROLE-ADMIN: Defter satırını siler → reddedilir | pgTAP |
+| 19 | [T12] ROLE-STUDENT: Başka bir öğrencinin bakiyesini okur → sonuç dönmez (RLS) | pgTAP |
+| 20 | İki oturum aynı anda aynı cüzdandan harcama yaparsa bakiye eksiye düşmez; `wallet_move` satırı kilitler | kod incelemesi |
+| 21 | Kredi hareketleri: 45 hareketi olan kullanıcıda 20, 20, 5 satır yüklenir; emaneti 0 olan kullanıcıda emanet satırı görünmez | widget testi |
+| 22 | Ayar penceresinde 21 yazılınca "0–20 arasında bir tam sayı yaz." görünür ve istek gönderilmez | widget testi |
+
+<!-- PROMPT:BITIS -->
+
+---
+
+## Revizyonlar
+
+| Rev | Tarih | Karar | Değişiklik |
+|---|---|---|---|
+| 1 | 2026-12-20 | — | İlk derleme |
+
+## Çalıştırma günlüğü
+
+<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
