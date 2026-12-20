@@ -12,11 +12,18 @@ guncelleme: 2026-12-20
 
 ## 1. Problem
 
-Henüz yazılmadı (Açık sorular 1).
+Bir derste zorlanan öğrenci yardımı arkadaşlarından, sınıf mesaj gruplarından ya da ücretli özel dersten arıyor. Çevresi dar olan yardım bulamıyor, gruptaki mesajlar kayboluyor, özel ders pahalı geliyor. Yardım edenin emeği de karşılıksız kalıyor.
+
+KampüsPazar'da yardım eden kredi kazanır ve bu krediyle kendi ihtiyacı için yardım alır.
 
 ## 2. Hedef ve başarı ölçütleri
 
-Henüz yazılmadı (Açık sorular 2).
+Proje şu dört ölçüt sağlanınca başarılı sayılır:
+
+1. İlan, başvuru, sohbet, teslim, onay ve kredi akışı iki telefonda hatasız tamamlanır.
+2. Bütün denemelerden sonra kredi denetimindeki fark 0'dır (FR-024).
+3. `06`'daki 39 yetki senaryosunun hepsi beklenen sonucu verir.
+4. En az 15 ekran ve en az 15 tablo çalışır.
 
 ## 3. Kullanıcılar ve roller (özet)
 
@@ -32,12 +39,12 @@ E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapama
 
 ### Kapsam içi
 
-- Okul e-postasıyla kayıt ve giriş, e-posta doğrulaması, şifre sıfırlama
+- Okul e-postasıyla kayıt ve giriş, e-posta doğrulaması, şifre sıfırlama, profil düzenleme
 - Teklif ve talep ilanları, rezervasyon, emanetli kredi aktarımı, değerlendirme
 - Rezervasyon üzerinden açılan birebir canlı sohbet
 - Günlük oyunlar (Sudoku, Mini Sudoku, Queensguard) ile kredi kazanma, seri bonusu
 - Bildirimler, favoriler, engelleme, şikâyet ve moderasyon
-- Admin: ekonomi ayarları, rol yönetimi, kullanıcı askıya alma
+- Admin: ekonomi ayarları, kredi düzeltme, rol yönetimi, kullanıcı askıya alma, istatistikler
 
 ### Kapsam dışı
 
@@ -79,7 +86,9 @@ E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapama
 - Kısıt: Okul projesidir. En az 15 tablo ve en az 15 ekran gerekir.
 - Kısıt: Bulmaca kaynağı (Coronet) yalnız ticari olmayan kullanım için ücretsizdir. Proje ticarileşirse Coronet ile iletişime geçilir.
 - Kabul edilen risk: Coronet dosyaları herkese açıktır; isteyen kullanıcı çözümü uygulama dışından görebilir. Oyun kazancı başlangıç ayarlarıyla haftada en çok 92 kredidir (günde 3 bulmaca × 2 kredi ve 7 günde bir 50 kredi seri bonusu), bu yüzden etkisi sınırlıdır.
-- Kısıt: Supabase'in hazır e-posta servisi yalnız önceden tanımlı adreslere, saatte en çok 2 mesaj gönderir. Öğrencilere doğrulama e-postası göndermek için ayrı bir SMTP servisi gerekir.
+- Teslim tarihi: 2 Ocak 2027.
+- Hocaya teslim edilecekler: `docs/` klasörü, GitHub'daki kaynak kod ve çalışan bir APK.
+- Kısıt: Supabase'in hazır e-posta servisi yalnız önceden tanımlı adreslere, saatte en çok 2 mesaj gönderir. Bu yüzden doğrulama ve şifre kodları, proje için açılan Gmail hesabından gönderilir.
 
 ## 8. Sözlük
 
@@ -88,10 +97,11 @@ E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapama
 | Kredi | Uygulama içi puan; parasal karşılığı yoktur | `balance`, `amount` |
 | Cüzdan | Kullanıcının harcanabilir kredi bakiyesi; yalnız sahibi ve admin görür | `wallets` |
 | Defter | Bütün kredi hareketlerinin değişmez kaydı | `point_ledger` |
+| Defter ekranı | Uygulamanın ana ekranı (SCR-028); kredi defteri değildir | |
 | Emanet | Yardım tamamlanana kadar alıcıdan ayrılıp bekletilen kredi | `escrows` |
 | Kesinti | Tamamlanan işlemden yakılan oran | `platform_fee_percent` |
 | Teklif | "Yardım ediyorum" ilanı | `offer` |
-| Talep | "Yardım arıyorum" ilanı | `request` |
+| Talep | "Yardım istiyorum" ilanı; ekranda "İstek" diye geçer | `request` |
 | Rezervasyon | Bir ilana yapılan başvuru ve sonrasındaki iş süreci | `bookings` |
 | Başvuran | Rezervasyonu açan kişi | `applicant_id` |
 | Alıcı | Yardımı alan, krediyi ödeyen kişi | `buyer_id` |
@@ -100,6 +110,4 @@ E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapama
 
 ## Açık sorular
 
-1. Uygulama hangi sorunu çözüyor; öğrenciler bugün bu yardımı nasıl buluyor ve bu neden yetmiyor?
-2. Projenin başarılı sayılması için ölçülebilir hedefler neler?
-3. Teslim tarihi nedir? Hocanın tablo ve ekran sayısı dışında bir şartı var mı?
+Açık soru kalmadı.

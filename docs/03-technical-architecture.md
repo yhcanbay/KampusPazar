@@ -14,13 +14,27 @@ guncelleme: 2026-12-20
 
 | Katman | Seçim | Not |
 |---|---|---|
-| İstemci | Flutter / Dart | Yalnız Android |
+| İstemci | Flutter / Dart | Yalnız Android; Android'e özel kod Java ile yazılır |
 | Veri tabanı | Supabase Postgres | İş kuralları Postgres fonksiyonlarında |
 | Kimlik doğrulama | Supabase Auth | E-posta ve şifre |
 | Canlı veri | Supabase Realtime (Postgres Changes) | Sohbet mesajları; RLS'ye tabidir |
 | Dosya | Supabase Storage | Profil fotoğrafı |
 | Zamanlanmış işler | Supabase Edge Function ve zamanlanmış veritabanı görevi | Günlük bulmaca çekme, otomatik tamamlama |
-| Durum yönetimi | Karara bağlanmadı | Açık sorular 1 |
+| E-posta | Gmail SMTP | Proje için açılan hesap ve uygulama şifresi; doğrulama ve şifre kodları |
+| Durum yönetimi | `setState` ve `ChangeNotifier` | Flutter'ın kendi araçları; paket yok (ARCH-005) |
+| Sayfa geçişi | `Navigator` ve `NavigationBar` | Flutter'ın kendi araçları; paket yok |
+
+**Sürüm:** Flutter 3.47.5, Dart 3.13.4 (`sdk: ^3.13.4`).
+
+**Paketler**
+
+| Paket | Ne için |
+|---|---|
+| `supabase_flutter` | Supabase'e bağlanma: oturum, sorgu, fonksiyon çağrısı, canlı mesaj, dosya |
+| `shared_preferences` | Yarım kalan bulmacayı telefonda saklama (FR-062) |
+| `flutter_test`, `flutter_lints` | Test ve kod denetimi; yalnız geliştirmede |
+
+Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır (CMP-MARGIN-ROW). Profil fotoğrafı, `MethodChannel` üzerinden Java koduyla açılan Android'in kendi dosya seçicisinden seçilir. Projede Kotlin kodu yoktur.
 
 ## 2. Mimari
 
@@ -38,7 +52,28 @@ Zamanlanmış görevler
    └── otomatik tamamlama ► Postgres fonksiyonu
 ```
 
-İstemcinin klasör yapısı ve katmanları karara bağlanmadı (Açık sorular 2, 3).
+**Klasörler**
+
+```
+frontend/                  Flutter uygulaması
+├── lib/
+│   ├── main.dart          başlangıç ve Supabase bağlantısı
+│   ├── app.dart           tema ve ilk ekran
+│   ├── models/            veri sınıfları (fromJson)
+│   ├── services/          Supabase çağrıları
+│   ├── state/             ekranların paylaştığı durum (ChangeNotifier)
+│   ├── screens/<modül>/   ekranlar; modül başına bir klasör
+│   ├── widgets/           ortak bileşenler (CMP-…)
+│   └── theme/             tasarım tokenları
+├── android/               Android projesi; özel kod Java
+├── assets/                yazı tipi
+└── test/                  testler; lib ile aynı düzende
+supabase/
+├── migrations/            tablolar, yetki kuralları, fonksiyonlar, trigger'lar, ilk veriler
+├── functions/             Edge Function (günlük bulmaca)
+└── tests/                 pgTAP testleri
+tool/                      ilk admin ve test hesaplarını ekleyen kurulum betiği
+```
 
 ## 3. Mimari kurallar
 
@@ -58,13 +93,59 @@ Bulmaca kaynağına yalnız zamanlanmış Edge Function bağlanır. İstemci dı
 
 Her paket, hangi iş için kullanıldığıyla birlikte ilgili promptta yazar. Promptta yazmayan paket eklenmez.
 
+### ARCH-005 — Durum yönetimi
+
+- Yalnız bir ekranı ilgilendiren durum (form alanları, yükleniyor, hata, liste) o ekranın `State` nesnesinde `setState` ile tutulur.
+- Birden çok ekranın gösterdiği bilgi (oturumdaki kullanıcı ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları) tek bir `ChangeNotifier` sahibinde tutulur. Ekranlar onu `ListenableBuilder` ile dinler; kendi kopyalarını tutmaz.
+
+### ARCH-006 — Veritabanı değişiklikleri
+
+Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosyalarıyla oluşturulur; Supabase panelinden elle değiştirilmez.
+
+### ARCH-007 — Katmanlar
+
+- Çağrı yönü: `screens` ve `state` → `services` → Supabase. Ekranlar, bileşenler ve ortak durum Supabase'i doğrudan çağırmaz.
+- Servis, onu kullanan ekrana ya da sınıfa kurucudan verilir. Testlerde yerine sahtesi verilir; testler ağa bağlanmaz.
+
 ## 4. Kodlama standartları
 
-Henüz yazılmadı (Açık sorular 5).
+### ARCH-008 — Adlandırma ve dil
+
+- Sınıf, değişken, fonksiyon, dosya, tablo ve alan adları İngilizcedir. Ekran metinleri ve kod yorumları Türkçedir.
+- Dart ve SQL dosyaları `snake_case`, sınıflar `PascalCase`, değişken ve fonksiyonlar `camelCase` yazılır. Veritabanı adları `snake_case`'tir.
+
+### ARCH-009 — Hata yönetimi
+
+- Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
+- Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
+- Ham hata metni kullanıcıya gösterilmez.
+
+### ARCH-010 — Zaman aşımı ve yeniden deneme
+
+- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
+- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme, düğmeye ilk basıldığında üretilen benzersiz bir işlem anahtarıyla (UUID) gönderilir; yeniden denemede aynı anahtar kullanılır ve aynı anahtarla ikinci kayıt oluşmaz.
+- İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
+
+### ARCH-011 — Log
+
+Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta ve mesaj metni loglanmaz.
 
 ## 5. İşlevsel olmayan gereksinimler
 
-Henüz yazılmadı (Açık sorular 6).
+### NFR-001 — Dil, yön ve sürüm
+
+Uygulama yalnız Türkçe ve yalnız dikey çalışır. En düşük sürüm Android 7.0'dır (API 24).
+
+### NFR-002 — Erişilebilirlik
+
+- Yalnız simgeden oluşan her düğmenin ekran okuyucu için, yaptığı işi söyleyen bir adı vardır (ör. "Bildirimler").
+- Telefonun yazı boyutu %130 yapıldığında metinler kesilmez ve düzen taşmaz.
+
+### NFR-003 — Bağlantısız kullanım
+
+Uygulama çevrimdışı çalışmaz; bağlantı yoksa UX-007 uygulanır. Tek istisna, açılmış bulmacanın bağlantısız çözülebilmesidir (FR-062).
+
+Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30'ar yüklenir.
 
 ## 6. Ortamlar ve komutlar
 
@@ -73,15 +154,12 @@ Henüz yazılmadı (Açık sorular 6).
 | Çalıştır | `flutter run` |
 | Statik analiz | `flutter analyze` |
 | Test | `flutter test` |
+| Veritabanı testi | `npx supabase test db` |
 
-Veritabanı testlerinin aracı ve ortamlar karara bağlanmadı (Açık sorular 4).
+- **Uygulama:** Supabase'in ücretsiz bulut projesine bağlanır. Proje bir hafta az kullanılırsa duraklatılır; gösterimden önce panelden kontrol edilir.
+- **Veritabanı testleri:** pgTAP ile yazılır ve bilgisayardaki yerel Supabase'de çalışır. Docker'ın açık olması gerekir.
+- **E-posta:** Gmail uygulama şifresi yalnız Supabase paneline girilir; depoya yazılmaz (SEC-102). Kendi SMTP'si açılınca Supabase'in gönderme sınırı saatte 30 e-postadır; gerekirse panelden yükseltilir.
 
 ## Açık sorular
 
-1. Durum yönetimi nasıl yapılacak: Provider, yalnız `setState`, Riverpod ya da Bloc? Derste hangisi öğretildi?
-2. Derste öğretilen başka paketler neler? Sayfa geçişi, tarih biçimi, fotoğraf seçimi ve yarım kalan bulmacayı telefonda saklamak için paket kullanılacak mı?
-3. Kod hangi klasörlerde duracak: Flutter kodu ve Supabase dosyaları (migration, Edge Function)? Flutter klasörünün içi nasıl bölünecek?
-4. Geliştirme için yerel Supabase (Docker) mı, bulut projesi mi kullanılacak? Veritabanı kuralları nasıl test edilecek?
-5. Dosya ve sınıf adlandırma, hata yönetimi ve loglama kuralları neler?
-6. Performans, erişilebilirlik ve çevrimdışı davranış için bir şart var mı?
-7. Doğrulama ve sıfırlama e-postaları hangi SMTP servisiyle gönderilecek?
+Açık soru kalmadı.

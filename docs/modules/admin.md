@@ -46,17 +46,22 @@ FR-080, FR-081
 
 - Uygulamadan yalnız `moderator` rolü verilir ve geri alınır.
 - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.
+- Kullanıcılar ekranını moderatör de açar; yalnız öğrencileri ve askı işlemini görür, yalnız ad soyadla arar ve e-postaları görmez.
+- Arama en az 2 harfle başlar; sonuçlar ada göre sıralı, 20'şer gelir.
+- Hiç kimse kendi rolünü ya da hesap durumunu değiştiremez.
 
 ## 6. Backend iletişimi
 
-- Kullanıcı arama, rol değiştirme ve istatistikler fonksiyonla yapılır; e-posta yalnız Supabase Auth'ta bulunur. Fonksiyonların adları karara bağlanmadı.
+- Fonksiyonlar: `search_users(query, filter, page)`, `set_moderator_role(user_id, is_moderator)`, `get_admin_stats()`. E-posta yalnız Supabase Auth'ta bulunduğu için arama fonksiyonla yapılır.
 
 ## 7. Yetki
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT | Kural |
 |---|---|---|---|---|
-| Moderatör rolü verme ve geri alma | ✓ | ✗ | ✗ | SEC-009 |
+| Moderatör rolü verme ve geri alma | kendisi dışında | ✗ | ✗ | SEC-009 |
 | İstatistikleri görme | ✓ | ✗ | ✗ | SEC-026 |
+| Kullanıcı arama | tümü; ad soyad ya da e-posta | yalnız öğrenciler; ad soyad | ✗ | SEC-028 |
+| Kullanıcı rollerini okuma | tümü | tümü | kendi | SEC-031 |
 
 ## 8. Hata yönetimi ve validasyon
 
@@ -64,13 +69,13 @@ FR-080, FR-081
 |---|---|
 | Aramaya uyan kullanıcı yok | Boş sonuç döner |
 | Uygulamadan admin rolü verme denemesi | Reddedilir |
-| Admin olmayan kullanıcının denemesi | Reddedilir |
+| Admin olmayan kullanıcının rol verme ya da istatistik okuma denemesi | Reddedilir |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
 ## 9. Diğer modüllerle ilişkiler
 
-- MOD-MODERATION → moderatör rolü olan kullanıcılar şikâyet ve itiraz çözer; admin, bulduğu kullanıcıyı askıya alabilir.
+- MOD-MODERATION → moderatör rolü olan kullanıcılar şikâyet ve itiraz çözer; admin, bulduğu öğrenciyi ya da moderatörü askıya alabilir.
 - MOD-ECONOMY → ekonomi ayarları, kredi düzeltme ve denetim eşitliği.
 
 ## 10. Test senaryoları

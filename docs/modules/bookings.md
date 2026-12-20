@@ -56,10 +56,12 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 
 - Alıcı ve satıcı ilan türünden belirlenir ve rezervasyon boyunca değişmez.
 - Emanet, iade ve aktarım rezervasyon açıldığındaki fiyat ve kesinti oranı üzerinden yapılır.
+- Başvuru, başvuranın ekranında gördüğü fiyatla gönderilir; ilanın fiyatı bu arada değiştiyse başvuru açılmaz.
 - Kabulden önce başvuran vazgeçebilir; kabulden sonra yalnız satıcı iptal edebilir.
 - Taraflardan biri askıya alınırsa bekleyen ve kabul edilmiş işler iade edilerek iptal olur; teslim edilmiş işler normal akışla biter.
 - İade kesintisizdir; kesinti yalnız `completed` olduğunda uygulanır ve emanet kaydında saklanır.
-- Moderatörün kaldırdığı değerlendirme gizlenir ve puan ortalamasına girmez.
+- Moderatörün kaldırdığı değerlendirme gizlenir ve puan ortalamasına girmez. Gönderilen değerlendirme değiştirilemez.
+- İtiraz nedenini ve karar gerekçesini iki taraf da görür.
 - Aynı kişinin aynı ilanda tek bir açık rezervasyonu olabilir.
 
 ## 6. Backend iletişimi
@@ -74,17 +76,19 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 | Başvuru, kabul, ret, iptal, teslim, onay, itiraz açma | yalnız taraf olduğu | yalnız taraf olduğu | yalnız taraf olduğu | SEC-003 |
 | Değerlendirme yazma | tarafı olduğu tamamlanmış iş | tarafı olduğu tamamlanmış iş | tarafı olduğu tamamlanmış iş | SEC-020 |
 | İtiraz çözme | taraf olmadığı | taraf olmadığı | ✗ | SEC-004 |
+| Rezervasyon ve emanet okuma | taraf olduğu ve itirazlı olanlar | taraf olduğu ve itirazlı olanlar | taraf olduğu | SEC-030 |
 
 ## 8. Hata yönetimi ve validasyon
 
 | Durum | Sistem davranışı |
 |---|---|
 | Bakiye yetersiz | Teklif ilanında başvuru, talep ilanında kabul reddedilir |
+| İlanın fiyatı başvuranın gördüğünden farklı | Başvuru reddedilir; ekran yeni krediyle yenilenir |
 | Kapasite dolu | Kabul reddedilir |
 | Kendi ilanına ya da engelli kişinin ilanına başvuru | Reddedilir |
 | Geçersiz durum geçişi | Reddedilir; hiçbir kayıt değişmez |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
 ## 9. Diğer modüllerle ilişkiler
 

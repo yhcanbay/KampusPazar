@@ -36,11 +36,14 @@ FR-070
 
 ## 5. İş kuralları
 
-- Bildirim üreten olaylar: rezervasyon olayları, yeni mesaj, değerlendirme, itiraz sonucu, seri bonusu.
+- Bildirim üreten olaylar: rezervasyon olayları, itiraz ve sonucu, yeni mesaj, değerlendirme, seri bonusu. Türler FR-070'tedir.
+- Bir sohbetin okunmamış mesaj bildirimi varken aynı kişiye yenisi yazılmaz.
+- Kullanıcı bütün bildirimlerini tek işlemle okundu işaretleyebilir.
 
 ## 6. Backend iletişimi
 
 - Okuma ve okundu işaretleme: RLS ile yalnız kendi bildirimleri.
+- Yeni mesaj ve değerlendirme bildirimlerini trigger'lar, diğerlerini işlemi yapan Postgres fonksiyonu yazar.
 - Telefona anlık bildirim gönderilmez.
 
 ## 7. Yetki
@@ -53,7 +56,7 @@ Kullanıcı yalnız kendi bildirimlerini görür. Kural: SEC-021.
 |---|---|
 | Başkasının bildirimini okuma denemesi | Sonuç dönmez |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır. Bildirim metinleri FR-070'tedir.
 
 ## 9. Diğer modüllerle ilişkiler
 

@@ -147,10 +147,10 @@ onkosul: [P-00]
 
 ## 7. Projeye özel ayarlar
 
-- **Teknoloji yığını:** Flutter / Dart istemci; Supabase (Postgres, Auth, Realtime, Storage, Edge Functions). Durum yönetimi ve ek paketler henüz karara bağlanmadı (`03` → Açık sorular).
+- **Teknoloji yığını:** Flutter / Dart istemci, Android'e özel kod Java; Supabase (Postgres, Auth, Realtime, Storage, Edge Functions). Durum yönetimi `setState` ve `ChangeNotifier` ile, paketsizdir. Paketler: `supabase_flutter`, `shared_preferences`.
 - **Hedef platformlar:** yalnız Android
-- **Kod klasörleri:** henüz karara bağlanmadı (`03` → Açık sorular). `pdd-run` yalnız burada yazan klasörlere yazar; bu satır dolmadan çalıştırılmaz.
-- **Test / analiz komutları:** `flutter analyze`, `flutter test`. Veritabanı testlerinin aracı henüz karara bağlanmadı.
+- **Kod klasörleri:** `frontend/` (Flutter), `supabase/` (migration, Edge Function, veritabanı testleri), `tool/` (kurulum betiği). İç düzen `03` → 2'dedir. `pdd-run` yalnız bu klasörlere yazar.
+- **Test / analiz komutları:** `flutter analyze`, `flutter test`; veritabanı için `npx supabase test db` (pgTAP, yerel Supabase; Docker açık olmalı).
 - **Wiki:** yok
 - **Ek kurallar:**
   - Taslak dokümanların sonunda **Açık sorular** bölümü bulunur. Bir soru yanıtlanınca ilgili bölüme işlenir ve listeden çıkarılır. Listesi boşalmayan doküman onaylanmaz.

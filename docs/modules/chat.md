@@ -24,8 +24,9 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 
 | Varlık | Bu modüldeki kullanımı | İşlemler |
 |---|---|---|
-| DM-CONVERSATIONS | kişi çifti başına tek kayıt; son okuma zamanları | R; açma yalnız rezervasyonla |
+| DM-CONVERSATIONS | kişi çifti başına tek kayıt; son okuma zamanları | R; açma yalnız rezervasyonla, son okuma zamanı yalnız fonksiyonla |
 | DM-MESSAGES | metin ve sistem mesajları | C R; silme `deleted_at`, kaldırma `removed_at` ile |
+| DM-REMOVED-MESSAGE-TEXTS | silinen mesajın metni | C R; yalnız fonksiyonla |
 | DM-BOOKINGS | sohbetteki rezervasyon kartı | R |
 | DM-BLOCKS | salt okunur kontrolü | R |
 
@@ -40,14 +41,17 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 ## 5. İş kuralları
 
 - İki kişi arasında her zaman tek sohbet vardır.
-- Sistem mesajlarını yalnız backend yazar.
+- Sistem mesajlarını yalnız backend yazar; okunmamış sayısına girmezler.
 - Engelleme olunca sohbet iki taraf için de salt okunur olur; engel kalkınca yeniden açılır.
 - Gönderenin sildiği mesajın yerinde "Bu mesaj silindi", moderatörün kaldırdığının yerinde "Bu mesaj kaldırıldı" görünür. Metin taraflara gönderilmez; moderatör itirazda ve şikâyette görür.
+- İtirazı inceleyen moderatör ve admin sohbetin tamamını salt okunur açar; mesajların kime ait olduğunu ve silinenleri etiketiyle görür.
 
 ## 6. Backend iletişimi
 
 - Mesaj okuma ve yazma: RLS ile yalnız katılımcılar.
 - Canlı mesajlar: Supabase Realtime (Postgres Changes).
+- Son mesaj zamanını ve yeni mesaj bildirimini `messages` trigger'ı yazar.
+- Fonksiyonlar: `delete_message(message_id)`, `mark_conversation_read(conversation_id)`, `is_conversation_blocked(conversation_id)`; itiraz incelemesinde `get_dispute_messages(booking_id, before)`.
 - Sohbet açılınca en yeni 30 mesaj gelir; eskiler 30'ar yüklenir.
 
 ## 7. Yetki
@@ -65,7 +69,7 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 | Engelleme varken mesaj | Reddedilir |
 | Katılımcı olmayanın okuma denemesi | Sonuç dönmez |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır. Sistem mesajlarının metinleri FR-051'dedir.
 
 ## 9. Diğer modüllerle ilişkiler
 
@@ -78,4 +82,5 @@ Kullanıcıya gösterilecek metinler karara bağlanmadı.
 - [ ] Aynı iki kişinin ikinci rezervasyonu yeni sohbet açmaz
 - [ ] Katılımcı olmayan öğrenci mesajları okuyamaz
 - [ ] Engellemeden sonra iki taraf da yazamaz
-- [ ] Silinen mesaj iki tarafta da "Bu mesaj silindi" görünür
+- [ ] Silinen mesaj iki tarafta da "Bu mesaj silindi" görünür; metni tarafların aldığı veride bulunmaz
+- [ ] İtirazı inceleyen moderatör silinen mesajın metnini okur

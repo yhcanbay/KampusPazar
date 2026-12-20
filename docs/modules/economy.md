@@ -31,7 +31,7 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 
 ## 4. Ekranlar ve akış
 
-- Öğrenci bakiyesini ve kredi hareketlerini görür.
+- Kullanıcı bakiyesini, emanette bekleyen toplam kredisini ve kredi hareketlerini görür.
 - Admin ekonomi ayarlarını görür, değerini değiştirir; yeni değer sonraki işlemlerde kullanılır.
 - Admin bir kullanıcıya gerekçe yazarak kredi ekler ya da ondan kredi çıkarır.
 - Admin istatistik ekranında denetim eşitliğini görür.
@@ -44,17 +44,20 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 - Her bakiye değişikliği tam bir defter satırı oluşturur.
 - Her ekonomi ayarının alt ve üst sınırı vardır. Açılmış rezervasyonlar açıldıkları andaki kesinti oranıyla tamamlanır.
 - Bakiye eksiye düşecekse işlemin tamamı reddedilir.
+- Admin düzeltmesinin gerekçesi 1–200 karakterdir; kullanıcı gerekçeyi kredi hareketlerinde görür.
+- Ekonomi ayarları yedi sabit anahtardır; uygulamadan ayar eklenmez ve silinmez.
 
 ## 6. Backend iletişimi
 
 - Okuma: bakiye ve defter, RLS ile yalnız kendi kayıtları.
-- Fonksiyonlar: `admin_adjust_balance(user_id, amount, note)`, `update_economy_setting(key, value)`.
+- Fonksiyonlar: `admin_adjust_balance(user_id, amount, note, request_id)`, `update_economy_setting(key, value)`.
 
 ## 7. Yetki
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT | Kural |
 |---|---|---|---|---|
 | Bakiye ve defter okuma | tümü | kendi | kendi | SEC-006 |
+| Emanet okuma | taraf olduğu ve itirazlı olanlar | taraf olduğu ve itirazlı olanlar | taraf olduğu | SEC-030 |
 | Bakiye, defter ve emanet yazma | yalnız fonksiyon | yalnız fonksiyon | yalnız fonksiyon | SEC-007 |
 | Ekonomi ayarı değiştirme | ✓ | ✗ | ✗ | SEC-008 |
 | Kredi düzeltme | ✓ | ✗ | ✗ | SEC-014 |
@@ -67,7 +70,7 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 | Gerekçesiz admin düzeltmesi | Reddedilir |
 | Yetkisiz yazma denemesi | Reddedilir |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
 ## 9. Diğer modüllerle ilişkiler
 

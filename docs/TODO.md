@@ -9,7 +9,21 @@
 | 3. Kodlama | 8–12 | 27–31 Aralık | Bütün promptlar çalıştırıldı, testler geçiyor |
 | 4. Test ve teslim | 13–14 | 1–2 Ocak 2027 | Proje hocaya teslim edildi |
 
-**Teslim tarihi henüz bilinmiyor (karar 1.1).** Tarih 2 Ocak'tan önceyse plan yeniden kurulur. 13. gün resmî tatildir (1 Ocak).
+**Teslim tarihi: 2 Ocak 2027** (karar 1.1). 13. gün resmî tatildir (1 Ocak).
+
+## Şimdi neredeyiz?
+
+**2. aşamanın başındayız: doküman onayı.** 78 kararın hepsi kapandı ve dokümanlara işlendi; hiçbir dokümanda açık soru yok. Aşama kontrolünde çıkan 14 bulgu düzeltildi; sonradan fark edilen bir bulgu açık ([lint-report.md](lint-report.md) → O1). Hiçbir doküman henüz onaylı değil. Promptlardan yalnız P-00'ın doldurulmamış şablonu var; kod yok.
+
+**Sıradaki iş, bu sırayla:**
+
+1. **O1'in kararı:** Sohbet okununca bildirimi de okundu sayılsın mı?
+2. **Doküman onayı:** Dokümanlar okunur, sonra `/pdd-init onayla hepsi`
+3. **Prompt planı:** `/pdd-compile ilk`
+
+**27 Aralık'a kadar hazır olması gerekenler:** Supabase projesi, uygulama şifresi alınmış Gmail hesabı, çalışan Docker, test telefonu.
+
+**Çalışma biçimi:** Sorular grup grup, her biri bir öneriyle birlikte sorulur. Onaylanan yanıt dokümana işlenir, burada `[x]` yapılır, denetim çalıştırılır ve sonraki gruba geçilir. Öneri onaylanmadan dokümana yazılmaz.
 
 **Nasıl kullanılır**
 
@@ -27,7 +41,7 @@
 | Temel iş akışları, modül listesi, sözlük | [01](01-project-overview.md) → 5, 6, 8 |
 | Kayıt, doğrulama, giriş, başlangıç bonusu, profil | [02](02-functional-requirements.md) → FR-001…007 · [modules/auth](modules/auth.md) |
 | Kredi kuralları ve ekonomi ayarlarının değerleri | [02](02-functional-requirements.md) → FR-020…025 · [modules/economy](modules/economy.md) |
-| İlanlar, kapasite, favoriler, arama | [02](02-functional-requirements.md) → FR-030…033, FR-071, FR-075 · [modules/listings](modules/listings.md) |
+| İlanlar, kapasite, favoriler, arama | [02](02-functional-requirements.md) → FR-030…035, FR-071, FR-075 · [modules/listings](modules/listings.md) |
 | Rezervasyon, emanet, itiraz, değerlendirme | [02](02-functional-requirements.md) → FR-040…046 · [modules/bookings](modules/bookings.md) |
 | Sohbet | [02](02-functional-requirements.md) → FR-050…055 · [modules/chat](modules/chat.md) |
 | Günlük oyunlar, ödül, seri | [02](02-functional-requirements.md) → FR-060…064 · [modules/games](modules/games.md) |
@@ -35,9 +49,9 @@
 | Engelleme, şikâyet, askıya alma | [02](02-functional-requirements.md) → FR-072…074 · [modules/moderation](modules/moderation.md) |
 | Moderatör rolü, istatistikler | [02](02-functional-requirements.md) → FR-080, FR-081 · [modules/admin](modules/admin.md) |
 | Teknoloji (Flutter, yalnız Android, Supabase) ve mimari kurallar | [03](03-technical-architecture.md) → 1, 2, 3 |
-| 23 tablo, alanları ve veritabanı fonksiyonları | [04](04-database-design.md) → 2, 4 |
+| 24 tablo, alanları ve veritabanı fonksiyonları | [04](04-database-design.md) → 2, 4 |
 | Roller, yetki matrisi, güvenlik kuralları | [06](06-authentication-authorization.md) → 2, 3, 4 |
-| Görsel tasarım, bileşenler, 27 ekran, menü | [05](05-ui-ux-guidelines.md) → 1–5 · kaynak: `design/kampuspazar_kareli_defter_v3.html` |
+| Görsel tasarım, bileşenler, 28 ekran, menü | [05](05-ui-ux-guidelines.md) → 1–6 · kaynak: `design/kampuspazar_kareli_defter_v3.html` |
 | Çalışma kuralları, en az 15 tablo ve 15 ekran şartı | [PDD.md](PDD.md) → 2, 7 |
 | Onaydan sonra değişen kararlar | `docs/decisions/` → şu an boş; ilk kayıt onaydan sonra oluşur |
 
@@ -47,17 +61,18 @@ Bütün dokümanlar `taslak` durumundadır; kararlar yazılı ama henüz onaylı
 
 ## B. Alınacak kararlar
 
-Toplam 75 karar: 50'si dokümanlardaki açık sorular, 25'i yeni.
+Toplam 78 karar: 51'i dokümanlardaki açık sorular, 27'si yeni.
 
 ### Bölüm 1: Hoca şartları ve öncelik
 
-- [ ] **1.1** Teslim tarihi nedir? Ne teslim edilecek (APK, kaynak kod, rapor, sunum)? Tablo ve ekran sayısı dışında şart var mı? (01 S3)
-- [ ] **1.2** Hoca Firebase yerine Supabase kullanılmasını kabul ediyor mu? (yeni)
-- [ ] **1.3** Süre yetmezse hangi işlevler bırakılabilir? (02 S20)
-- [ ] **1.4** Durum yönetimi: Provider, `setState`, Riverpod ya da Bloc? Derste hangisi öğretildi? (03 S1)
-- [ ] **1.5** Derste öğretilen paketler neler? Sayfa geçişi, tarih biçimi ve fotoğraf seçimi, simgeler ve yarım kalan bulmacayı saklamak için paket kullanılacak mı? (03 S2)
-- [ ] **1.6** Uygulama hangi sorunu çözüyor; öğrenciler bugün yardımı nasıl buluyor? (01 S1)
-- [ ] **1.7** Projenin başarılı sayılması için ölçülebilir hedefler neler? (01 S2)
+- [x] **1.1** Teslim tarihi nedir? (01 S3)
+- [x] **1.2** Hoca Firebase yerine Supabase kullanılmasını kabul ediyor mu? (yeni)
+- [x] **1.3** Süre yetmezse hangi işlevler bırakılabilir? (02 S20)
+- [x] **1.4** Durum yönetimi: Provider, `setState`, Riverpod ya da Bloc? Derste hangisi öğretildi? (03 S1)
+- [x] **1.5** Derste öğretilen paketler neler? Sayfa geçişi, tarih biçimi, fotoğraf seçimi ve yarım kalan bulmacayı saklamak için paket kullanılacak mı? (03 S2)
+- [x] **1.6** Uygulama hangi sorunu çözüyor; öğrenciler bugün yardımı nasıl buluyor? (01 S1)
+- [x] **1.7** Projenin başarılı sayılması için ölçülebilir hedefler neler? (01 S2)
+- [x] **1.8** Ne teslim edilecek (APK, kaynak kod, rapor, sunum)? Tablo ve ekran sayısı dışında şart var mı? (01 S3)
 
 ### Bölüm 2: Kredi, ilan ve rezervasyon
 
@@ -121,37 +136,39 @@ Toplam 75 karar: 50'si dokümanlardaki açık sorular, 25'i yeni.
 - [x] **4.2** Listede olmayan şu ekranlar eklenecek mi: ilanlarım, rezervasyon listesi, profil düzenleme, engellenenler, rol yönetimi, kredi düzeltme? (yeni)
 - [x] **4.3** Alt menüde hangi sekmeler olacak? Moderatör ve admin ekranlarına nereden girilecek? (05 S4)
 - [x] **4.4** Renkler, yazı tipi ve boşluklar neler? Koyu tema ve logo olacak mı? (05 S1)
-- [ ] **4.5** Buton, giriş alanı ve kart nasıl görünecek? Hazır Material 3 görünümü yeterli mi? (05 S2) — *Düğme, liste öğesi ve menü yanıtlandı: Material 3, kareli defter tasarımıyla. Giriş alanı, üst çubuk ve alttan açılan pencere açık.*
+- [x] **4.5** Buton, giriş alanı ve kart nasıl görünecek? Hazır Material 3 görünümü yeterli mi? (05 S2)
 - [x] **4.6** Yükleniyor, boş ve hata durumları ile form hataları nasıl gösterilecek? (05 S3)
-- [ ] **4.7** Her ekranın yerleşimi, metinleri ve durumları nedir? (05 S6; 4. ve 5. günde ekran ekran)
-- [ ] **4.8** Tasarımdaki "Defter" ana ekranı eklenecek mi? Menü sekmeleri ve kısa adları buna göre ne olacak? (yeni, 05)
-- [ ] **4.9** Kenar notunda ilan için hangi zaman gösterilecek; ilana tarih alanı eklenecek mi? (yeni, 05)
-- [ ] **4.10** Kırmızı kenar çizgisi ve not sütunu hangi ekranlarda olacak? (yeni, 05)
-- [ ] **4.11** Moderatör askıyı hangi ekrandan kaldıracak? (yeni, FR-074)
-- [ ] **4.12** Açık gri metinler kontrast için koyulaştırılsın mı? (yeni, 05)
+- [x] **4.7** Her ekranın yerleşimi, metinleri ve durumları nedir? (05 S6; 4. ve 5. günde ekran ekran)
+- [x] **4.8** Tasarımdaki "Defter" ana ekranı eklenecek mi? Menü sekmeleri ve kısa adları buna göre ne olacak? (yeni, 05)
+- [x] **4.9** Kenar notunda ilan için hangi zaman gösterilecek; ilana tarih alanı eklenecek mi? (yeni, 05)
+- [x] **4.10** Kırmızı kenar çizgisi ve not sütunu hangi ekranlarda olacak? (yeni, 05)
+- [x] **4.11** Moderatör askıyı hangi ekrandan kaldıracak? (yeni, FR-074)
+- [x] **4.12** Açık gri metinler kontrast için koyulaştırılsın mı? (yeni, 05)
+- [x] **4.13** Moderasyondan kalan ayrıntılar: İtirazlar sekmesinin satırı, moderatörün salt okunur açtığı sohbetin başlığı ve mesajların kime ait olduğu, kaldırılan mesajın etiketi, kullanıcı şikâyetinin kartı (yeni, 05 S1)
 
 ### Bölüm 5: Teknik konular
 
-- [ ] **5.1** Flutter kodu ve Supabase dosyaları hangi klasörlerde duracak; Flutter klasörü nasıl bölünecek? (03 S3, ayrıca `PDD.md` 7. bölüm)
-- [ ] **5.2** Yerel Supabase (Docker) mi, bulut projesi mi? Veritabanı kuralları nasıl test edilecek? (03 S4)
-- [ ] **5.3** Doğrulama ve sıfırlama e-postaları hangi SMTP servisiyle gönderilecek? (03 S7)
-- [ ] **5.4** Dosya ve sınıf adlandırma, hata yönetimi ve loglama kuralları neler? (03 S5)
-- [ ] **5.5** Performans, erişilebilirlik ve çevrimdışı davranış için şart var mı? (03 S6)
-- [ ] **5.6** E-posta uzantısı backend'de auth hook ile mi, trigger ile mi kontrol edilecek? (yeni, FR-002)
-- [ ] **5.7** E-postadaki doğrulama bağlantısı nereyi açar? Bağlantılar Android uygulamasını nasıl açacak? (yeni, FR-003, FR-005)
-- [ ] **5.8** İlan durumunu değiştirme, ilan kaldırma, askıya alma, şikâyet çözme, kullanıcı arama, rol verme ve istatistik için hangi veritabanı fonksiyonları yazılacak? (yeni, modules/moderation, modules/admin)
-- [ ] **5.9** Silinen mesajın metni, taraflardan gizli ve moderatöre açık olacak biçimde nerede saklanacak? (yeni, FR-055)
+- [x] **5.1** Flutter kodu ve Supabase dosyaları hangi klasörlerde duracak; Flutter klasörü nasıl bölünecek? (03 S3, ayrıca `PDD.md` 7. bölüm)
+- [x] **5.2** Yerel Supabase (Docker) mi, bulut projesi mi? Veritabanı kuralları nasıl test edilecek? (03 S4)
+- [x] **5.3** Doğrulama ve sıfırlama e-postaları hangi SMTP servisiyle gönderilecek? (03 S7)
+- [x] **5.4** Dosya ve sınıf adlandırma, hata yönetimi ve loglama kuralları neler? (03 S5)
+- [x] **5.5** Performans, erişilebilirlik ve çevrimdışı davranış için şart var mı? (03 S6)
+- [x] **5.6** E-posta uzantısı backend'de auth hook ile mi, trigger ile mi kontrol edilecek? (yeni, FR-002)
+- [x] **5.7** E-postadaki doğrulama bağlantısı nereyi açar? Bağlantılar Android uygulamasını nasıl açacak? (yeni, FR-003, FR-005)
+- [x] **5.8** İlan durumunu değiştirme, ilan kaldırma, askıya alma, şikâyet çözme, kullanıcı arama, rol verme ve istatistik için hangi veritabanı fonksiyonları yazılacak? (yeni, modules/moderation, modules/admin)
+- [x] **5.9** Silinen mesajın metni, taraflardan gizli ve moderatöre açık olacak biçimde nerede saklanacak? (yeni, FR-055)
 
 ### Bölüm 6: Metinler, listeler ve ilk veriler
 
-- [ ] **6.1** İlk kategori listesi nedir? (02 S16)
-- [ ] **6.2** Şikâyet nedenleri nelerdir? (02 S17)
-- [ ] **6.3** Sistem mesajlarının ve bildirimlerin kesin metinleri nelerdir? (02 S18)
-- [ ] **6.4** Bildirim türleri nelerdir; her tür hangi bilgiyi taşır? (04 S6)
-- [ ] **6.5** Hata durumlarında kullanıcıya hangi metinler gösterilecek? (yeni, 9 modülün 8. bölümü)
-- [ ] **6.6** Moderatörün itirazda sohbeti okuyabildiği kullanıcıya nasıl bildirilecek? (02 S19)
-- [ ] **6.7** Başlangıçta hangi üniversiteler, e-posta alan adları ve bölümler yüklenecek? (yeni)
-- [ ] **6.8** `city`, `faculty`, `icon` ve `sort_order` alanları zorunlu mu? (04 S5)
+- [x] **6.1** İlk kategori listesi nedir? (02 S16)
+- [x] **6.2** Şikâyet nedenleri nelerdir? (02 S17)
+- [x] **6.3** Sistem mesajlarının ve bildirimlerin kesin metinleri nelerdir? (02 S18)
+- [x] **6.4** Bildirim türleri nelerdir; her tür hangi bilgiyi taşır? (04 S6)
+- [x] **6.5** Hata durumlarında kullanıcıya hangi metinler gösterilecek? Ekranlara özel metinler ve şunlar: beklenmeyen sunucu hatası; işlem sırasında kaydın değişmiş olması; ilan, mesaj ve değerlendirme kaldırma onayı; admin hesabı için pasif askı seçeneği (05 S2)
+- [x] **6.6** Moderatörün itirazda sohbeti okuyabildiği kullanıcıya nasıl bildirilecek? (02 S19)
+- [x] **6.7** Başlangıçta hangi üniversiteler, e-posta alan adları ve bölümler yüklenecek? (yeni)
+- [x] **6.8** `city`, `faculty`, `icon` ve `sort_order` alanları zorunlu mu? (04 S5)
+- [x] **6.9** Şikâyet kararına yazılan not hangi ekranda okunacak, yoksa kaldırılacak mı? İçeriği bu arada kalkmış şikâyet hangi durumla kapanacak? (yeni, 02 S2)
 
 ---
 
@@ -161,10 +178,10 @@ Toplam 75 karar: 50'si dokümanlardaki açık sorular, 25'i yeni.
 
 **Gün 1 · 20 Aralık Pazar · Hoca şartları, kredi ve rezervasyon**
 
-- [ ] Hocaya 1.1 ve 1.2 soruldu
-- [ ] Bölüm 1 yanıtlandı (1.1–1.7)
+- [x] Hocaya 1.1 ve 1.2 soruldu
+- [x] Bölüm 1 yanıtlandı (1.1–1.8)
 - [x] Bölüm 2 yanıtlandı (2.1–2.12)
-- [ ] Yanıtlar `01`, `02`, `03`, `04` ve ilgili modüllere işlendi
+- [x] Yanıtlar `01`, `02`, `03`, `04` ve ilgili modüllere işlendi
 
 **Gün 2 · 21 Aralık Pazartesi · Oyun, hesap, moderasyon ve yetki**
 
@@ -174,25 +191,26 @@ Toplam 75 karar: 50'si dokümanlardaki açık sorular, 25'i yeni.
 
 **Gün 3 · 22 Aralık Salı · Ekran listesi, stil ve teknik konular**
 
-- [ ] Ekran listesi ve menü kesinleşti; ekranlara `SCR-###` kimliği verildi (4.1–4.3)
-- [ ] Görsel stil ve ortak bileşenler kesinleşti (4.4–4.6)
-- [ ] Bölüm 5 yanıtlandı (5.1–5.9)
-- [ ] `PDD.md` 7. bölümdeki kod klasörleri ve test aracı dolduruldu
+- [x] Ekran listesi ve menü kesinleşti; ekranlara `SCR-###` kimliği verildi (4.1–4.3)
+- [x] Görsel stil ve ortak bileşenler kesinleşti (4.4–4.6)
+- [x] Bölüm 5 yanıtlandı (5.1–5.9)
+- [x] `PDD.md` 7. bölümdeki kod klasörleri ve test aracı dolduruldu
 
 **Gün 4 · 23 Aralık Çarşamba · Ekran yerleşimleri, ilk yarı (4.7)**
 
-- [ ] Kayıt, doğrulama, giriş ve şifre ekranları
-- [ ] İlan ekranları ve favoriler
-- [ ] Rezervasyon ve değerlendirme ekranları
-- [ ] Kredi hareketleri ve profil ekranları
+- [x] Kayıt, doğrulama, giriş ve şifre ekranları
+- [x] Defter, ilan ekranları ve favoriler
+- [x] Rezervasyon ve değerlendirme ekranları
+- [x] Kredi hareketleri ve profil ekranları
 
 **Gün 5 · 24 Aralık Perşembe · Ekran yerleşimleri, ikinci yarı; metinler**
 
-- [ ] Sohbet ve bildirim ekranları
-- [ ] Oyun ekranları
-- [ ] Şikâyet, moderasyon ve admin ekranları
-- [ ] Bölüm 6 yanıtlandı (6.1–6.8)
-- [ ] **Aşama kontrolü:** B bölümünde işaretsiz karar ve dokümanlarda açık soru kalmadı
+- [x] Sohbet ve bildirim ekranları
+- [x] Oyun ekranları
+- [x] Şikâyet, moderasyon ve admin ekranları
+- [x] Ekranlardan kalan ayrıntılar (4.13)
+- [x] Bölüm 6 yanıtlandı (6.1–6.9)
+- [x] **Aşama kontrolü:** B bölümünde işaretsiz karar ve dokümanlarda açık soru kalmadı
 
 ### Aşama 2: Onay ve promptlar
 
@@ -227,7 +245,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa 
 
 **Gün 8 · 27 Aralık Pazar · Temel**
 
-- [ ] Supabase projesi, SMTP hesabı ve test telefonu hazır
+- [ ] Supabase projesi, uygulama şifresi alınmış Gmail hesabı, Docker ve test telefonu hazır
 - [ ] P-01 Proje iskeleti
 - [ ] P-02 Veritabanı
 
@@ -266,11 +284,13 @@ Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa 
 
 **Gün 14 · 2 Ocak Cumartesi · Teslim**
 
-Teslim edilecekler 1.1'in yanıtına göre kesinleşir.
+Hocaya teslim edilecekler: `docs/` klasörü, GitHub'daki kaynak kod ve çalışan APK (karar 1.8).
 
 - [ ] Gösterim için test hesapları ve örnek veriler hazır
 - [ ] Android kurulum dosyası (APK) oluşturuldu ve telefona kurulup denendi
-- [ ] README yazıldı: proje tanıtımı, kurulum, test hesapları
+- [ ] README yazıldı: proje tanıtımı, kurulum, test hesaplarının adresleri (şifreler yazılmaz)
+- [ ] Test hesaplarının şifreleri hocaya ayrıca verildi
 - [ ] Son `/pdd-lint` temiz; `00-index.md` güncel
 - [ ] Sunum ve gösterim provası yapıldı
 - [ ] Proje hocaya teslim edildi
+- [ ] Teslimden sonra, not açıklanana kadar: Supabase projesi haftada en az bir kez kontrol ediliyor (az kullanılırsa duraklatılır)

@@ -36,14 +36,14 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 
 1. Kullanıcı bilgilerini girer; üniversite seçince bölüm listesi o üniversiteye göre dolar.
 2. İstemci e-posta uzantısını kontrol eder, ardından kayıt isteğini gönderir.
-3. Backend uzantıyı yeniden kontrol eder, hesabı ve profili oluşturur, `student` rolünü atar ve doğrulama e-postası gönderir.
+3. Backend uzantıyı, üniversiteyi ve bölümü yeniden kontrol eder; profili ve cüzdanı oluşturur, `student` rolünü atar ve 6 haneli kodu e-postayla gönderir.
 4. "E-postanı doğrula" ekranı açılır; "Tekrar gönder" seçeneği vardır.
-5. Kullanıcı e-postasını doğrular ve giriş yapar; ilk girişte `claim_signup_bonus()` çağrılır.
+5. Kullanıcı kodu yazar; hesap doğrulanır ve oturum açılır. Ardından `claim_signup_bonus()` çağrılır.
 
 **Şifre sıfırlama**
 
-1. Kullanıcı e-postasını girer ve sıfırlama bağlantısı alır.
-2. Bağlantı uygulamada yeni şifre ekranını açar; yeni şifre kaydedilir.
+1. Kullanıcı e-postasını girer; e-postayla 6 haneli kod gelir.
+2. Yeni şifre ekranında kodu ve yeni şifresini yazar; şifre kaydedilir ve giriş ekranı açılır.
 
 **Ekranlar:** SCR-001 Giriş · SCR-002 Kayıt · SCR-003 E-postanı doğrula · SCR-004 Şifremi unuttum · SCR-005 Yeni şifre · SCR-018 Profil (kendi ve başkasının) · SCR-019 Profili düzenle
 
@@ -52,15 +52,19 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 - E-posta, `@` ve seçilen üniversitenin `email_domain` değeriyle biter.
 - Doğrulanmamış ve askıdaki hesap giriş yapamaz; askıya alınan hesabın açık oturumu hemen kapanır.
 - Şifre en az 8 karakterdir; en az bir harf ve bir rakam içerir.
+- Doğrulama ve şifre kodları 6 hanelidir ve 1 saat geçerlidir. Yeni kod en erken 60 saniye sonra istenir.
 - Oturumun süre sınırı yoktur.
 - Kullanıcı ad soyad, bölüm, sınıf, hakkında yazısı ve fotoğrafını değiştirebilir. Fotoğraf JPG ya da PNG, en çok 2 MB'tır.
 - Başlangıç bonusu hesap başına bir kez verilir.
 
 ## 6. Backend iletişimi
 
-- Supabase Auth: kayıt, giriş, çıkış, doğrulama e-postasını yeniden gönderme, şifre sıfırlama.
-- Uzantı kontrolü: auth hook ya da `auth.users` trigger'ı.
+- Supabase Auth: kayıt, giriş, çıkış, kod gönderme ve doğrulama, şifre değiştirme.
+- Kayıt kurallarının kontrolü ile profil, rol ve cüzdanın oluşturulması: `auth.users` trigger'ı.
+- Profil fotoğrafı: Android'in dosya seçicisi `MethodChannel` üzerinden Java koduyla açılır; seçilen dosya Supabase Storage'a yüklenir.
 - Fonksiyon: `claim_signup_bonus()`.
+- Askı kontrolü: `check_request()` her veri isteğinden önce çalışır; `account_suspended` hatası gelince uygulama oturumu kapatır (SEC-101).
+- Bölüm değişikliğinde yeni bölümün kullanıcının üniversitesinden olduğunu `profiles` trigger'ı denetler.
 
 ## 7. Yetki
 
@@ -72,10 +76,12 @@ Kayıt, giriş, doğrulama ve şifre sıfırlama oturum istemez; diğer ekranlar
 |---|---|
 | E-posta uzantısı üniversiteyle eşleşmiyor | Kayıt oluşmaz |
 | Üniversite pasif | Kayıt oluşmaz |
+| E-postanın doğrulanmış bir hesabı var | Kayıt oluşmaz; kullanıcıya giriş yapması söylenir |
 | E-posta doğrulanmamış | Oturum açılmaz; "E-postanı doğrula" ekranı açılır |
 | Hesap askıda | Oturum açılmaz |
+| Kod yanlış ya da süresi dolmuş | Hesap doğrulanmaz, şifre değişmez |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
 ## 9. Diğer modüllerle ilişkiler
 
@@ -85,7 +91,8 @@ Kullanıcıya gösterilecek metinler karara bağlanmadı.
 
 ## 10. Test senaryoları
 
-- [ ] Mutlu yol: kayıt → doğrulama → giriş → bakiye 50
+- [ ] Mutlu yol: kayıt → kodla doğrulama → Defter açılır → bakiye 50
+- [ ] Şifre koduyla yeni şifre belirlenir; eski şifreyle giriş yapılamaz
 - [ ] Uzantısı uymayan kayıt isteği, istemci atlansa da backend tarafından reddedilir
 - [ ] Doğrulanmamış hesap giriş yapamaz
 - [ ] Bonus ikinci kez yüklenmez

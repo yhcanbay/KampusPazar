@@ -46,7 +46,8 @@ FR-060, FR-061, FR-062, FR-063, FR-064
 - Kaynak dosyalar herkese açıktır; çözümün uygulama dışından görülebilmesi kabul edilen bir risktir.
 - Süre, deneme sayısı ve hatalar ne ödülü ne seriyi etkiler; saklanmaz.
 - Günlük ödül iki koşula bağlıdır: bulmacanın kazanılması ve günlük sınırın dolmamış olması. Seri yalnız kazanmaya bağlıdır.
-- Yarım kalan bulmaca gün bitene kadar telefonda saklanır.
+- Yarım kalan bulmaca gün bitene kadar telefonda saklanır; kazanılan bulmaca yeniden açılmaz.
+- Tahta kurallara uygun biçimde dolunca çözüm kendiliğinden gönderilir. Bağlantı yoksa tahta korunur ve kullanıcı yeniden gönderir.
 - Yalnız bugünün bulmacası oynanır; 00:00'dan sonra önceki günün çözümü kabul edilmez.
 - Tahta dizileri satır satır sıralanır: sıra = satır × boyut + sütun. Mini Sudoku'nun kutuları 3 sütun × 2 satırdır.
 
@@ -72,7 +73,7 @@ FR-060, FR-061, FR-062, FR-063, FR-064
 | Yanlış çözüm | Kayıt oluşmaz; kullanıcı devam eder |
 | Gün değiştikten sonra gönderilen eski çözüm | Reddedilir; yeni bulmaca yüklenir |
 
-Kullanıcıya gösterilecek metinler karara bağlanmadı.
+Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
 ## 9. Diğer modüllerle ilişkiler
 

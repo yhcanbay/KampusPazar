@@ -10,9 +10,9 @@ guncelleme: 2026-12-20
 
 > Her tablo, alanları, ilişkileri ve bütünlük kuralları.
 
-Veri tabanı Supabase Postgres'tir. `public` şemasında 22, istemciye kapalı `private` şemasında 1 tablo vardır.
+Veri tabanı Supabase Postgres'tir. `public` şemasında 22, istemciye kapalı `private` şemasında 2 tablo vardır.
 
-**Zorunlu** sütununda ✓ zorunlu, — isteğe bağlı, **?** henüz karara bağlanmamış demektir (Açık sorular).
+**Zorunlu** sütununda ✓ zorunlu, — isteğe bağlı demektir.
 
 ## 1. Genel bakış
 
@@ -39,6 +39,7 @@ erDiagram
     profiles ||--o{ conversations : "user_a / user_b"
     conversations ||--o{ messages : ""
     bookings |o--o{ messages : "sistem mesajı"
+    messages ||--o| removed_message_texts : "private"
     profiles ||--o{ notifications : ""
     profiles ||--o{ reports : ""
     profiles ||--o{ blocks : ""
@@ -59,7 +60,6 @@ erDiagram
 |---|---|---|---|---|
 | `name` | text | ✓ | benzersiz | |
 | `email_domain` | text | ✓ | benzersiz; başında `@` yoktur, ör. `ogr.ornekuni.edu.tr` | |
-| `city` | text | ? | | |
 | `is_active` | bool | ✓ | pasif üniversiteye kayıt yapılamaz | `true` |
 
 ### DM-DEPARTMENTS — Bölümler
@@ -71,7 +71,6 @@ erDiagram
 |---|---|---|---|---|
 | `university_id` | uuid | ✓ | → DM-UNIVERSITIES | |
 | `name` | text | ✓ | aynı üniversitede benzersiz: unique(`university_id`, `name`) | |
-| `faculty` | text | ? | | |
 
 ### DM-PROFILES — Kullanıcı profilleri
 
@@ -125,8 +124,7 @@ erDiagram
 |---|---|---|---|---|
 | `parent_id` | uuid | — | → DM-CATEGORIES; boşsa ana kategoridir | |
 | `name` | text | ✓ | | |
-| `icon` | text | ? | | |
-| `sort_order` | int | ? | | |
+| `sort_order` | int | ✓ | listedeki sırası; aynı düzeydeki kategoriler arasında | |
 
 ### DM-LISTINGS — İlanlar
 
@@ -135,7 +133,7 @@ erDiagram
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `owner_id` | uuid | ✓ | → DM-PROFILES | |
-| `type` | enum | ✓ | `offer` \| `request` | |
+| `type` | enum | ✓ | `offer` \| `request`; ilan oluştuktan sonra değişmez (FR-030) | |
 | `category_id` | uuid | ✓ | → DM-CATEGORIES | |
 | `title` | text | ✓ | 5–80 karakter | |
 | `description` | text | ✓ | 20–2000 karakter | |
@@ -145,7 +143,7 @@ erDiagram
 | `location_text` | text | koşullu | `in_person` ve `both` ise zorunlu; en çok 100 karakter | |
 | `status` | enum | ✓ | `active` \| `paused` \| `closed` \| `removed`; geçişler FR-034'te | `active` |
 
-- **Bütünlük kuralı:** `status` istemciden doğrudan yazılmaz; yalnız fonksiyonla değişir. Kapatma ve kaldırma, bekleyen başvuruların kredisini iade eder (FR-034).
+- **Bütünlük kuralı:** `status` istemciden doğrudan yazılmaz; yalnız fonksiyonla değişir. Kapatma ve kaldırma, bekleyen başvuruların kredisini iade eder (FR-034). Kaldırılan ilan düzenlenemez.
 
 ### DM-BOOKINGS — Rezervasyonlar
 
@@ -161,6 +159,7 @@ erDiagram
 | `fee_percent_snapshot` | int | ✓ | rezervasyon açıldığı andaki `platform_fee_percent`; 0–50 | |
 | `status` | enum | ✓ | aşağıdaki tablo | `requested` |
 | `note` | text | — | başvuru notu, en çok 500 karakter | |
+| `status_changed_at` | timestamptz | ✓ | durumun son değiştiği an; her geçişte fonksiyon yazar | `now()` |
 | `accepted_at` | timestamptz | — | kabul anı | |
 | `delivered_at` | timestamptz | — | teslim anı; otomatik tamamlama buradan sayılır | |
 | `completed_at` | timestamptz | — | tamamlanma anı | |
@@ -197,7 +196,7 @@ erDiagram
 | `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; `released` olunca yazılır, `refunded` olunca boş kalır | |
 | `status` | enum | ✓ | `held` \| `released` \| `refunded` | `held` |
 | `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör | |
-| `resolution_note` | text | — | itiraz kararının gerekçesi; itirazda zorunlu | |
+| `resolution_note` | text | koşullu | itiraz kararının gerekçesi; itirazda zorunlu; 1–500 karakter | |
 | `resolved_at` | timestamptz | — | | |
 
 ### DM-REVIEWS — Değerlendirmeler
@@ -237,9 +236,9 @@ erDiagram
 | `amount` | int | ✓ | ≠ 0; artı giriş, eksi çıkış | |
 | `balance_after` | int | ✓ | ≥ 0 | |
 | `type` | enum | ✓ | aşağıdaki tablo | |
-| `ref_type` | text | — | ilgili kaydın türü: rezervasyon ya da oyun | |
-| `ref_id` | uuid | — | ilgili kaydın kimliği | |
-| `note` | text | koşullu | `admin_adjust` için zorunlu | |
+| `ref_type` | text | — | ilgili kaydın türü: rezervasyon, oyun ya da kredi düzeltme | |
+| `ref_id` | uuid | — | ilgili kaydın kimliği; `admin_adjust` için işlem anahtarıdır ve bu türde benzersizdir (ARCH-010) | |
+| `note` | text | koşullu | `admin_adjust` için zorunlu; 1–200 karakter | |
 
 | Tür | Yön | Ne zaman |
 |---|---|---|
@@ -261,7 +260,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `key` | text | ✓ | birincil anahtar | |
 | `value` | int | ✓ | FR-023'teki sınırlar içinde | |
-| `description` | text | ✓ | admin ekranında görünen açıklama | |
+| `description` | text | ✓ | admin ekranında görünen açıklama; metinler `05` → SCR-025 | |
 | `updated_by` | uuid | — | → DM-PROFILES | |
 | `updated_at` | timestamptz | ✓ | | `now()` |
 
@@ -274,7 +273,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `code` | text | ✓ | `sudoku` \| `sudoku_mini` \| `queensguard`; benzersiz | |
-| `name` | text | ✓ | ekranda görünen ad | |
+| `name` | text | ✓ | ekranda görünen ad: Sudoku, Mini Sudoku, Queensguard | |
 | `source_path` | text | ✓ | kaynak adresin yolu (`02` → MOD-GAMES tablosu) | |
 | `is_active` | bool | ✓ | | `true` |
 
@@ -323,9 +322,9 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `user_a_id` | uuid | ✓ | → DM-PROFILES; `user_a_id < user_b_id` | |
 | `user_b_id` | uuid | ✓ | → DM-PROFILES | |
-| `user_a_last_read_at` | timestamptz | — | A'nın son okuma zamanı | |
-| `user_b_last_read_at` | timestamptz | — | B'nin son okuma zamanı | |
-| `last_message_at` | timestamptz | — | sohbet listesi buna göre sıralanır | |
+| `user_a_last_read_at` | timestamptz | — | A'nın son okuma zamanı; `mark_conversation_read` yazar | |
+| `user_b_last_read_at` | timestamptz | — | B'nin son okuma zamanı; `mark_conversation_read` yazar | |
+| `last_message_at` | timestamptz | — | sohbet listesi buna göre sıralanır; trigger yazar | |
 
 ### DM-MESSAGES — Mesajlar
 
@@ -336,12 +335,22 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `conversation_id` | uuid | ✓ | → DM-CONVERSATIONS | |
 | `sender_id` | uuid | koşullu | → DM-PROFILES; `text` için zorunlu, `system` için boş | |
 | `kind` | enum | ✓ | `text` \| `system` | |
-| `body` | text | ✓ | `text`: 1–2000 karakter | |
+| `body` | text | koşullu | `text`: 1–2000 karakter; mesaj silinince ya da kaldırılınca boşaltılır, diğer mesajlarda zorunlu | |
 | `booking_id` | uuid | koşullu | → DM-BOOKINGS; `system` için zorunlu | |
 | `deleted_at` | timestamptz | — | gönderen sildiyse dolu; yerinde "Bu mesaj silindi" görünür | |
 | `removed_at` | timestamptz | — | moderatör kaldırdıysa dolu; yerinde "Bu mesaj kaldırıldı" görünür | |
 
-- **Kural:** Silinen ya da kaldırılan mesajın metni taraflara gönderilmez; moderatör ve admin itirazda ve şikâyette görür (FR-055).
+- **Kural:** Mesaj silinince ya da kaldırılınca metni DM-REMOVED-MESSAGE-TEXTS'e taşınır ve `body` boşaltılır; böylece canlı mesajlarla da taraflara gitmez. Moderatör ve admin metni itirazda ve şikâyette fonksiyonla okur (FR-055).
+
+### DM-REMOVED-MESSAGE-TEXTS — Silinen mesajların metinleri
+
+- **Tablo:** `private.removed_message_texts`
+- **Kural:** `private` şemasındadır; istemci hiçbir rolle doğrudan okuyamaz. Satırı, mesajı silen ya da kaldıran fonksiyon yazar. Önce silinip sonra kaldırılan mesajın tek satırı olur.
+
+| Alan | Tür | Zorunlu | Kural | Varsayılan |
+|---|---|---|---|---|
+| `message_id` | uuid | ✓ | → DM-MESSAGES; benzersiz | |
+| `body` | text | ✓ | mesajın özgün metni | |
 
 **Bildirim, moderasyon, kişisel listeler**
 
@@ -352,8 +361,8 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `user_id` | uuid | ✓ | → DM-PROFILES | |
-| `type` | text | ✓ | değer listesi karara bağlanmadı (Açık sorular) | |
-| `payload` | jsonb | ✓ | bildirimin bağlı olduğu kayıt bilgisi | |
+| `type` | text | ✓ | FR-070'teki türlerden biri | |
+| `payload` | jsonb | ✓ | içeriği türe göre FR-070'teki tablodadır | |
 | `read_at` | timestamptz | — | boşsa okunmamıştır | |
 
 ### DM-REPORTS — Şikâyetler
@@ -365,12 +374,14 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `reporter_id` | uuid | ✓ | → DM-PROFILES | |
 | `target_type` | enum | ✓ | `user` \| `listing` \| `message` \| `review` | |
 | `target_id` | uuid | ✓ | şikâyet edilen kaydın kimliği | |
-| `reason` | enum | ✓ | değer listesi karara bağlanmadı (`02` → Açık sorular) | |
-| `details` | text | — | en çok 500 karakter | |
+| `reason` | enum | ✓ | `spam` \| `abuse` \| `fraud` \| `academic_dishonesty` \| `other` | |
+| `details` | text | koşullu | `other` için zorunlu; en çok 500 karakter | |
 | `status` | enum | ✓ | `open` \| `resolved` \| `dismissed` | `open` |
-| `handled_by` | uuid | — | → DM-PROFILES | |
-| `handled_at` | timestamptz | — | | |
-| `resolution_note` | text | — | | |
+| `handled_by` | uuid | — | → DM-PROFILES; kararı veren moderatör ya da admin | |
+| `handled_at` | timestamptz | — | karar anı | |
+
+- **Bütünlük kuralı:** Aynı kişinin aynı içerik (`target_type`, `target_id`) hakkında birden fazla `open` şikâyeti olamaz.
+- **Kural:** Karar, içerik hakkındaki bütün `open` şikâyetleri tek işlemde kapatır. İçeriği önceden kaldırılmış şikâyet `resolved` olur (FR-073). Şikâyet eden kendi şikâyetini okuyamaz (SEC-029).
 
 ### DM-BLOCKS — Engellemeler
 
@@ -405,7 +416,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | Fonksiyon | Kim çağırır | Ne yapar |
 |---|---|---|
 | `claim_signup_bonus()` | öğrenci | Başlangıç bonusunu bir kez yükler (FR-006) |
-| `apply_booking(listing_id, note)` | başvuran | Rezervasyonu açar; teklif ilanında emanete alır (FR-040) |
+| `apply_booking(listing_id, price, note)` | başvuran | `price`, başvuranın ekranda gördüğü fiyattır; ilanın fiyatından farklıysa reddeder (FR-045). Rezervasyonu açar; teklif ilanında emanete alır (FR-040) |
 | `accept_booking(id)` | ilan sahibi | Kabul eder; talep ilanında emanete alır, ilanı kapatır ve bekleyen diğer başvuruları reddeder (FR-031) |
 | `reject_booking(id)` | ilan sahibi | Reddeder, varsa emaneti iade eder |
 | `cancel_booking(id)` | `requested` iken başvuran, `accepted` iken satıcı | İptal eder, varsa emaneti iade eder (FR-041) |
@@ -414,10 +425,58 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `open_dispute(id, reason)` | alıcı | Nedeniyle birlikte itiraz açar (FR-044) |
 | `resolve_dispute(id, outcome, note)` | taraf olmayan moderatör | `completed` ya da `refunded` kararı verir |
 | `submit_game(puzzle_id, solution)` | öğrenci | Çözümü doğrular; doğruysa kazanmayı, ödülü ve seriyi yazar, yanlışsa hiçbir şey yazmaz (FR-062) |
-| `admin_adjust_balance(user_id, amount, note)` | admin | Gerekçeli kredi düzeltmesi (FR-025) |
+| `admin_adjust_balance(user_id, amount, note, request_id)` | admin | Gerekçeli kredi düzeltmesi; aynı `request_id` ile ikinci çağrı yeni hareket yazmaz (FR-025) |
 | `update_economy_setting(key, value)` | admin | Ekonomi ayarını değiştirir (FR-023) |
+| `set_listing_status(listing_id, status)` | ilan sahibi | İlanı `active`, `paused` ya da `closed` yapar; kapatınca bekleyen başvuruları reddeder ve iade eder (FR-034) |
+| `resolve_report(report_id, decision)` | şikâyetle ilgisi olmayan moderatör ya da admin | Kararı uygular ve içerik hakkındaki bütün açık şikâyetleri kapatır (FR-073) |
+| `set_user_suspension(user_id, suspended)` | moderatör, admin | Hesabı askıya alır ya da askıyı kaldırır; askıya alınca açık rezervasyonları iptal ve iade eder (FR-074) |
+| `set_moderator_role(user_id, is_moderator)` | admin | Moderatör rolünü verir ya da geri alır (FR-080) |
+| `search_users(query, filter, page)` | moderatör, admin | Kullanıcı arar; `filter`: `all`, `moderators`, `suspended`. E-posta yalnız admine döner (FR-080) |
+| `get_admin_stats()` | admin | İstatistikleri ve denetim eşitliğini hesaplar (FR-081) |
+| `delete_message(message_id)` | mesajı yazan | Mesajı siler, metnini ayrı tabloya taşır (FR-055) |
+| `get_dispute_messages(booking_id, before)` | itirazın tarafı olmayan moderatör ya da admin | İtirazlı rezervasyonun sohbetini, silinen metinlerle birlikte 30'ar döner (FR-044) |
+| `get_reported_message(report_id)` | şikâyetle ilgisi olmayan moderatör ya da admin | Yalnız şikâyet edilen mesajı, silinmişse metniyle döner (FR-073) |
+| `get_open_reports()` | moderatör, admin | Açık şikâyetleri en eskisi üstte döner; aynı içeriğin şikâyetlerini birleştirir. Her satırda içeriğin başlığı ya da sahibinin adı, nedenler, şikâyet sayısı ve ilk şikâyetin tarihi bulunur. Çağıranın kendisi hakkındaki şikâyetler gelmez (FR-073) |
+| `mark_conversation_read(conversation_id)` | sohbetin katılımcısı | Çağıranın son okuma zamanını yazar (FR-054) |
+| `is_conversation_blocked(conversation_id)` | sohbetin katılımcısı | Sohbetin engelleme nedeniyle kapalı olup olmadığını döner; engeli kimin koyduğunu söylemez (FR-052) |
+| `get_listing_active_count(listing_id)` | ilanı görebilen herkes | İlanın dolu yer sayısını döner; kimlerin başvurduğunu söylemez (FR-031) |
 
-İlan durumunu değiştiren, ilan kaldıran ve kullanıcıyı askıya alan işlemler de krediyi iade ettiği için fonksiyonla yapılır. E-posta yalnız Supabase Auth'ta bulunduğundan kullanıcı arama (FR-080) ve birden çok tabloyu toplayan istatistikler (FR-081) de fonksiyondur. Bu fonksiyonların adları karara bağlanmadı (Açık sorular).
+`resolve_report` kararları:
+
+| `decision` | Ne yapar | Şikâyetin durumu |
+|---|---|---|
+| `remove_content` | ilanı, mesajı ya da değerlendirmeyi kaldırır | `resolved` |
+| `remove_and_suspend` | içeriği kaldırır ve sahibini askıya alır | `resolved` |
+| `suspend` | kullanıcıyı askıya alır; yalnız kullanıcı şikâyetinde | `resolved` |
+| `dismiss` | hiçbir şeyi değiştirmez | `dismissed` |
+| `close` | yalnız içerik zaten kalkmışsa ya da kullanıcı zaten askıdaysa | `resolved` |
+
+İlan kaldırmanın ayrı bir fonksiyonu yoktur; ilan yalnız şikâyet kararıyla kaldırılır.
+
+**Askı kontrolü:** `check_request()`, istemcinin her tablo sorgusundan ve fonksiyon çağrısından önce kendiliğinden çalışır (Supabase'in `pgrst.db_pre_request` ayarı). İsteği gönderen hesap askıdaysa `account_suspended` hatası döner ve istek yapılmaz; oturumsuz istekler geçer (SEC-101). Bu ayar canlı mesajları ve dosya işlemlerini kapsamaz; aynı kontrol `messages` tablosunun ve profil fotoğraflarının yetki kurallarında da bulunur.
+
+Trigger'lar:
+
+| Trigger | Ne zaman | Ne yapar |
+|---|---|---|
+| Kayıt | `auth.users`'a satır eklenince | Kayıt kurallarını denetler; profili, `student` rolünü ve cüzdanı oluşturur (FR-002) |
+| Puan | `reviews`'a satır eklenince ya da `removed_at` dolunca | `rating_avg` ve `rating_count` değerlerini hesaplar (FR-046) |
+| Değerlendirme bildirimi | `reviews`'a satır eklenince | `review_received` bildirimini yazar (FR-070) |
+| Mesaj | `messages`'a satır eklenince | Sohbetin `last_message_at` değerini yazar; `text` türünde, gerekiyorsa `new_message` bildirimini de yazar (FR-070) |
+| Bölüm | `profiles`'ta `department_id` değişince | Yeni bölüm kullanıcının üniversitesinden değilse değişikliği reddeder (FR-007) |
+
+Fonksiyonların döndüğü hata kodları:
+
+| Kod | Ne zaman | Ekranda |
+|---|---|---|
+| `insufficient_balance` | bakiye yetmiyor | başvuru, kabul ve kredi düzeltmenin kendi metni |
+| `price_changed` | ilanın fiyatı, başvuranın gördüğünden farklı | SCR-007 |
+| `capacity_full` | teklif ilanının kontenjanı dolu | SCR-012 |
+| `state_changed` | kayıt, işlemin beklediği durumda değil | UX-007, değişen kayıt |
+| `puzzle_expired` | bulmacanın günü geçmiş | SCR-016 ve SCR-017, "Yeni gün başladı." |
+| `account_suspended` | istek gönderen hesap askıda | oturum kapanır; SCR-001'deki askı metni |
+| `forbidden` | işlemi yapmaya yetkisi yok | UX-007, beklenmeyen hata |
+| `invalid_input` | alan kurallarına uymayan değer | UX-007, beklenmeyen hata; ekran aynı kuralı göndermeden önce denetler |
 
 Zamanlanmış görevler:
 
@@ -426,9 +485,56 @@ Zamanlanmış görevler:
 | Günlük bulmaca çekme (Edge Function) | her gün 23:00; eksik kalanlar için 00:05 (Türkiye saati) | FR-060 |
 | Otomatik tamamlama | saatte bir | FR-043 |
 
+## 5. İlk veriler
+
+Kategoriler, üniversiteler, bölümler, oyunlar (`02` → MOD-GAMES), roller ve ekonomi ayarları (FR-023) bir migration dosyasıyla yüklenir.
+
+**Kategoriler** (tablodaki sırayla):
+
+| Ana kategori | Alt kategoriler |
+|---|---|
+| Dersler | Matematik, Fizik, Kimya, Programlama, İstatistik |
+| Ödev ve proje | yok |
+| Sınav hazırlık | yok |
+| Yabancı dil | yok |
+| Tasarım ve sunum | yok |
+| Bilgisayar ve telefon | yok |
+| Spor ve hobi | yok |
+| Günlük işler | yok |
+| Diğer | yok |
+
+**Üniversiteler:**
+
+| Ad | E-posta alan adı | Neden |
+|---|---|---|
+| İnönü Üniversitesi | `ogr.inonu.edu.tr` | gerçek kullanıcılar |
+| Örnek Üniversitesi | `ogr.ornekuni.edu.tr` | ilk admin ve test hesapları; gerçek bir kurum değildir |
+
+**Örnek Üniversitesi'nin bölümleri:** Bilgisayar Mühendisliği, Matematik, Fizik
+
+**İnönü Üniversitesi'nin bölümleri** (70; ekranda ada göre sıralanır, "Diğer" en sondadır):
+
+| Birim | Bölümler |
+|---|---|
+| Devlet Konservatuvarı | Türk Halk Müziği, Türk Sanat Müziği |
+| Diş Hekimliği | Diş Hekimliği |
+| Eczacılık | Eczacılık |
+| Eğitim | Fen Bilgisi Öğretmenliği, İlköğretim Matematik Öğretmenliği, İngilizce Öğretmenliği, Müzik Öğretmenliği, Okul Öncesi Öğretmenliği, Özel Eğitim Öğretmenliği, Rehberlik ve Psikolojik Danışmanlık, Resim-İş Öğretmenliği, Sınıf Öğretmenliği, Sosyal Bilgiler Öğretmenliği, Türkçe Öğretmenliği |
+| Fen-Edebiyat | Biyoloji, Coğrafya, Felsefe, Fizik, İngiliz Dili ve Edebiyatı, Kimya, Matematik, Moleküler Biyoloji ve Genetik, Psikoloji, Sosyoloji, Tarih, Türk Dili ve Edebiyatı |
+| Güzel Sanatlar ve Tasarım | Gastronomi ve Mutfak Sanatları, Grafik Tasarımı, Müzik Teknolojisi, Müzikoloji, Peyzaj Mimarlığı, Resim, Seramik |
+| Hemşirelik | Hemşirelik |
+| Hukuk | Hukuk |
+| İktisadi ve İdari Bilimler | Çalışma Ekonomisi ve Endüstri İlişkileri, Ekonometri, İktisat, İşletme, Maliye, Siyaset Bilimi ve Kamu Yönetimi, Siyaset Bilimi ve Uluslararası İlişkiler, Uluslararası Ticaret ve İşletmecilik |
+| İlahiyat | İlahiyat |
+| İletişim | Gazetecilik, Halkla İlişkiler ve Tanıtım, Radyo, Televizyon ve Sinema |
+| Mühendislik | Bilgisayar Mühendisliği, Biyomedikal Mühendisliği, Elektrik-Elektronik Mühendisliği, Gıda Mühendisliği, İnşaat Mühendisliği, Kimya Mühendisliği, Maden Mühendisliği, Makine Mühendisliği, Yazılım Mühendisliği |
+| Sağlık Bilimleri | Beslenme ve Diyetetik, Çocuk Gelişimi, Dil ve Konuşma Terapisi, Ebelik, Fizyoterapi ve Rehabilitasyon, Gerontoloji, Odyoloji |
+| Spor Bilimleri | Antrenörlük Eğitimi, Beden Eğitimi ve Spor Öğretmenliği, Engellilerde Beden Eğitimi ve Spor Öğretmenliği, Spor Yöneticiliği |
+| Tıp | Tıp |
+| Meslek yüksekokulları ve listede olmayanlar | Diğer |
+
+Birim adı yalnız bu listeyi okunur kılmak içindir; tabloya yazılmaz. "Radyo, Televizyon ve Sinema" tek bölümdür.
+
 ## Açık sorular
 
-1. **?** işaretli alanlar (`city`, `faculty`, `icon`, `sort_order`) zorunlu mu?
-2. Bildirim türlerinin listesi ve her türün `payload` içeriği nedir?
-3. İlan durumunu değiştirme, ilan kaldırma, askıya alma, askıyı kaldırma, şikâyet çözme, kullanıcı arama, moderatör rolü verme ve istatistik için hangi fonksiyonlar yazılacak?
-4. Silinen mesajın metni taraflardan gizli kalıp moderatöre açık olacak biçimde nerede saklanacak?
+Açık soru kalmadı.

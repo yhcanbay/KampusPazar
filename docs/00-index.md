@@ -6,7 +6,7 @@ tur: indeks
 
 > Projenin dokümanları, kararları ve promptları. İşaretli bloklar `pdd-kontrol.mjs --index` ile yeniden üretilir; elle düzenlemeyin.
 
-Kurallar: [`PDD.md`](PDD.md) · Son sağlık raporu: [`lint-report.md`](lint-report.md)
+Kurallar: [`PDD.md`](PDD.md) · Sıradaki iş ve açık kararlar: [`TODO.md`](TODO.md) · Son sağlık raporu: [`lint-report.md`](lint-report.md)
 
 ## Dokümanlar
 
@@ -52,13 +52,14 @@ Kurallar: [`PDD.md`](PDD.md) · Son sağlık raporu: [`lint-report.md`](lint-rep
 <!-- PDD:KAPSAMA:BASLANGIC -->
 | Tür | Tanımlı | Aktif promptta | Kapsanmayan |
 |---|---|---|---|
-| ARCH | 4 | 0 | ARCH-001, ARCH-002, ARCH-003, ARCH-004 |
-| CMP | 7 | 0 | CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV |
-| DM | 23 | 0 | DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS … |
-| FR | 44 | 0 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-020 … |
+| ARCH | 11 | 0 | ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008 … |
+| CMP | 14 | 0 | CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-TOP-BAR … |
+| DM | 24 | 0 | DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS … |
+| FR | 45 | 0 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-020 … |
 | MOD | 9 | 0 | MOD-ADMIN, MOD-AUTH, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION … |
+| NFR | 3 | 0 | NFR-001, NFR-002, NFR-003 |
 | ROLE | 3 | 0 | ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT |
-| SCR | 27 | 0 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008 … |
-| SEC | 30 | 0 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008 … |
-| UX | 4 | 0 | UX-001, UX-002, UX-003, UX-004 |
+| SCR | 28 | 0 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008 … |
+| SEC | 34 | 0 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008 … |
+| UX | 7 | 0 | UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007 |
 <!-- PDD:KAPSAMA:BITIS -->

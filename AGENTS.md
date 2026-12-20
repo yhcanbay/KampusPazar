@@ -6,13 +6,14 @@
 
 | Konu | Karar |
 |---|---|
-| İstemci | Flutter / Dart; yalnız Android |
+| İstemci | Flutter / Dart; yalnız Android. Android'e özel kod Java ile yazılır, Kotlin kullanılmaz |
 | Backend | Supabase: Postgres, Auth, Realtime, Storage, Edge Functions. Ayrı bir uygulama sunucusu yoktur |
 | İş kuralları | Postgres fonksiyonları |
 | Yetki | RLS politikaları ve fonksiyon içi kontroller |
 | Görsel tasarım | "Kareli defter". Renk, yazı ve bileşen tanımları `docs/05`'tedir; kaynak dosya `docs/design/` altındadır |
-| Durum yönetimi ve ek paketler | **Karar verilmedi.** Paket seçmeyin, kullanıcıya sorun |
-| Kod klasörleri | **Karar verilmedi.** [`docs/PDD.md`](docs/PDD.md) 7. bölüm dolmadan kod yazmayın |
+| Durum yönetimi | `setState`; ortak durum için `ChangeNotifier`. Paket yoktur (ARCH-005) |
+| Paketler | Yalnız `supabase_flutter` ve `shared_preferences`. Başka paket eklemeyin, kullanıcıya sorun |
+| Kod klasörleri | `frontend/`, `supabase/`, `tool/`; iç düzen `docs/03` → 2 |
 
 Her değişiklikte korunması gereken kurallar (tam tanımları `docs/02` ve `docs/06`'dadır):
 
@@ -22,7 +23,7 @@ Her değişiklikte korunması gereken kurallar (tam tanımları `docs/02` ve `do
 - İstemci bulmaca API'sini çağırmaz; bulmaca çözümü istemciye hiçbir yanıtla dönmez (FR-060, FR-061).
 - Gerçek para, ödeme ve kredinin paraya çevrilmesi kapsam dışıdır.
 
-Dokümanların sonundaki **Açık sorular** bölümünde duran bir konuda varsayım yapmayın; kullanıcıya sorun. Projenin hangi aşamada olduğu [`docs/00-index.md`](docs/00-index.md)'den okunur.
+Dokümanların sonundaki **Açık sorular** bölümünde duran bir konuda varsayım yapmayın; kullanıcıya sorun. Projenin hangi aşamada olduğu ve sıradaki iş [`docs/TODO.md`](docs/TODO.md) → "Şimdi neredeyiz?" bölümünden, dokümanların durumu [`docs/00-index.md`](docs/00-index.md)'den okunur.
 
 `yedek/ilk-kurgu` dalı bırakılmış bir denemedir (Spring Boot, PostgreSQL, Riverpod, Dio). Oradaki teknoloji ve paket seçimleri geçerli değildir.
 

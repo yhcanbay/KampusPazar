@@ -13,10 +13,10 @@ guncelleme: 2026-12-20
 ## 1. Kimlik doğrulama
 
 - **Yöntem:** Supabase Auth ile okul e-postası ve şifre. Google ya da başka bir sağlayıcı yoktur.
-- **Kayıt akışı:** Ad soyad, e-posta, şifre, üniversite, bölüm ve sınıf girilir → e-posta uzantısı istemcide ve backend'de kontrol edilir → doğrulama e-postası gönderilir → kullanıcı e-postasını doğrular → ilk girişte başlangıç bonusu yüklenir (FR-001, FR-002, FR-003, FR-006).
+- **Kayıt akışı:** Ad soyad, e-posta, şifre, üniversite, bölüm ve sınıf girilir → e-posta uzantısı istemcide ve backend'de kontrol edilir → e-postayla 6 haneli kod gönderilir → kullanıcı kodu uygulamaya yazar, oturum açılır → başlangıç bonusu yüklenir (FR-001, FR-002, FR-003, FR-006).
 - **Oturum:** Cihazda korunur; kullanıcı çıkış yapabilir (FR-004). Süre sınırı yoktur; kullanıcı çıkış yapana ya da askıya alınana kadar açık kalır.
 - **Şifre kuralı:** En az 8 karakter, en az bir harf ve bir rakam. İstemcide ve Supabase Auth ayarlarında zorlanır (FR-001).
-- **Şifre sıfırlama:** E-postadaki bağlantı uygulamada yeni şifre ekranını açar (FR-005).
+- **Şifre sıfırlama:** Kullanıcı, e-postayla gelen 6 haneli kodu ve yeni şifresini uygulamaya yazar (FR-005).
 
 ## 2. Roller
 
@@ -27,15 +27,15 @@ guncelleme: 2026-12-20
 | ROLE-STUDENT | Öğrenci | E-postası doğrulanmış kullanıcı. İlan, rezervasyon, sohbet, oyun, değerlendirme, şikâyet |
 
 - Roller `user_roles` tablosunda tutulur. Bir kullanıcının birden fazla rolü olabilir.
-- `student` rolü kayıtta otomatik atanır. Moderatör rolünü admin, kayıtlı öğrenciler arasından seçtiği kişiye uygulamadan verir ve geri alır. Admin rolü yalnız Supabase panelinden verilir (FR-080).
-- İlk admin ve test hesapları Supabase panelinden elle, e-postası doğrulanmış olarak eklenir: 1 admin, 1 moderatör, 2 öğrenci. Adresleri listedeki bir üniversitenin alan adıyla biter (FR-001); gerçek posta kutusu gerekmez.
+- `student` rolü kayıtta otomatik atanır. Moderatör rolünü admin, kayıtlı öğrenciler arasından seçtiği kişiye uygulamadan verir ve geri alır. Admin rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir (FR-080).
+- İlk admin ve test hesapları, depodaki kurulum betiğiyle e-postası doğrulanmış olarak eklenir: 1 admin, 1 moderatör, 2 öğrenci. Betik hesapların profil bilgilerini ve rollerini de yazar. Supabase'in gizli anahtarını çalıştıranın bilgisayarından okur; anahtar depoya yazılmaz (SEC-102). Adresleri "Örnek Üniversitesi"nin alan adıyla biter (`04` → 5); gerçek posta kutusu gerekmez.
 - E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapamaz.
 
 ## 3. Yetki matrisi
 
 | Kimlik | Kaynak / işlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
 |---|---|---|---|---|
-| SEC-001 | İlan oluşturma ve düzenleme | ✓ | ✓ kendi | ✓ kendi |
+| SEC-001 | İlan oluşturma ve düzenleme | yalnız kendi | yalnız kendi | yalnız kendi |
 | SEC-002 | İlan kaldırma (`removed`) | ✓ | ✓ | ✗ |
 | SEC-003 | Rezervasyon işlemleri | yalnız taraf olduğu | yalnız taraf olduğu | yalnız taraf olduğu |
 | SEC-004 | İtiraz çözme | ✓ taraf olmadığı | ✓ taraf olmadığı | ✗ |
@@ -43,8 +43,8 @@ guncelleme: 2026-12-20
 | SEC-006 | Bakiye ve defter okuma | tümü | yalnız kendi | yalnız kendi |
 | SEC-007 | Bakiye, defter ve emanet yazma | yalnız fonksiyon | yalnız fonksiyon | yalnız fonksiyon |
 | SEC-008 | Ekonomi ayarlarını değiştirme | ✓ | ✗ | ✗ |
-| SEC-009 | Moderatör rolü verme ve geri alma | ✓ | ✗ | ✗ |
-| SEC-010 | Kullanıcıyı askıya alma ve askıdan çıkarma | ✓ | ✓ yalnız öğrenci | ✗ |
+| SEC-009 | Moderatör rolü verme ve geri alma | ✓ kendisi dışında | ✗ | ✗ |
+| SEC-010 | Kullanıcıyı askıya alma ve askıdan çıkarma | ✓ öğrenci ve moderatör; kendisi ve admin hesapları değil | ✓ yalnız öğrenci | ✗ |
 | SEC-011 | Şikâyet oluşturma | ✓ | ✓ | ✓ |
 | SEC-012 | Şikâyet çözme | ✓ kendisi hakkında olmayan | ✓ kendisi hakkında olmayan | ✗ |
 | SEC-013 | Bulmaca çözümü okuma | ✗ | ✗ | ✗ |
@@ -61,7 +61,11 @@ guncelleme: 2026-12-20
 | SEC-024 | Oyun oynama | yalnız kendi adına | yalnız kendi adına | yalnız kendi adına |
 | SEC-025 | Ekonomi ayarlarını okuma | ✓ | ✓ | ✓ |
 | SEC-026 | İstatistikleri görme | ✓ | ✗ | ✗ |
-| SEC-027 | İlan görme | tümü | tümü | `active` ilanlar; kendi ilanları ve tarafı olduğu rezervasyonun ilanı her durumda |
+| SEC-027 | İlan görme | tümü | tümü | `active` ilanlar (sahibi askıda olan ve aralarında engelleme olan kişinin ilanı hariç); kendi ilanları ve tarafı olduğu rezervasyonun ilanı her durumda |
+| SEC-028 | Kullanıcı arama (Kullanıcılar ekranı) | ✓ tümü; ad soyad ya da e-posta | ✓ yalnız öğrenciler, yalnız ad soyad; e-posta görünmez | ✗ |
+| SEC-029 | Şikâyet okuma | ✓ kendisi hakkında olmayan | ✓ kendisi hakkında olmayan | ✗ kendi yazdığı dahil |
+| SEC-030 | Rezervasyon ve emanet okuma | taraf olduğu; ayrıca itirazlı (`disputed`) olanlar | taraf olduğu; ayrıca itirazlı (`disputed`) olanlar | yalnız taraf olduğu |
+| SEC-031 | Kullanıcı rollerini okuma | tümü | tümü | yalnız kendi |
 
 ✓ işareti "giriş yapmış herkes" demektir. Tek istisna SEC-017'dir: kayıt formu için üniversite ve bölüm listesi oturum açmadan da okunur.
 
@@ -73,15 +77,21 @@ Moderatör ve admin hesapları kendi işlemlerinde öğrenciyle aynı haklara sa
 
 Matrisin her satırı RLS politikasıyla, her durum geçişi ilgili Postgres fonksiyonunun içindeki kontrolle zorlanır. İstemcide buton ya da ekran gizlemek yalnız kullanıcı deneyimi içindir.
 
+`messages` tablosunun RLS politikası yalnız sohbetin katılımcılarına izin verir. Moderatör ve admin, katılımcısı olmadıkları mesajları yalnız `get_dispute_messages` ve `get_reported_message` fonksiyonlarıyla okur (SEC-005).
+
 ### SEC-101 — Korumalı ekranlar
 
 Kayıt, giriş, e-posta doğrulama ve şifre sıfırlama dışındaki ekranlar oturum ister. Doğrulanmamış hesap "E-postanı doğrula" ekranına yönlendirilir; askıdaki hesap giriş yapamaz.
 
 Kullanıcı askıya alındığında açık oturumu hemen kapanır. Backend her istekte hesabın `active` olduğunu kontrol eder; süresi dolmamış bir oturumla gelen istek de reddedilir.
 
+Kontrolü, her veri isteğinden önce çalışan `check_request()` fonksiyonu yapar ve askıdaki hesaba `account_suspended` hatası döner (`04` → 4). Canlı mesajlarda ve dosya işlemlerinde aynı kontrol yetki kurallarındadır. Uygulama bu hatayı alınca oturumu kapatır ve giriş ekranında askı metnini gösterir. Askıdaki hesapla giriş denemesi de ilk istekte böyle durdurulur; hiçbir ekran açılmaz.
+
 ### SEC-102 — Gizli bilgiler
 
 Supabase'in gizli anahtarı istemci kodunda ve depoda bulunmaz; yalnız sunucu tarafında kullanılır. İstemci yalnız herkese açık anahtarı kullanır.
+
+Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulum betiği onları çalıştıranın bilgisayarından okur.
 
 ## 5. Test senaryoları
 
@@ -92,14 +102,14 @@ Supabase'in gizli anahtarı istemci kodunda ve depoda bulunmaz; yalnız sunucu t
 | T3 | ROLE-STUDENT | Kendi bakiyesini doğrudan günceller | reddedilir (RLS) |
 | T4 | ROLE-STUDENT | Katılımcısı olmadığı sohbeti okur | sonuç dönmez (RLS) |
 | T5 | ROLE-STUDENT | `resolve_dispute` çağırır | reddedilir (fonksiyon) |
-| T6 | ROLE-MODERATOR | İtirazlı rezervasyonun sohbetini okur | izin verilir |
+| T6 | ROLE-MODERATOR | İtirazlı rezervasyonun sohbetini okur | izin verilir (fonksiyon) |
 | T7 | ROLE-MODERATOR | İtirazsız, katılımcısı olmadığı sohbeti okur | sonuç dönmez (RLS) |
 | T8 | ROLE-MODERATOR | Ekonomi ayarı değiştirir | reddedilir (fonksiyon) |
 | T9 | ROLE-ADMIN | Gerekçe yazarak kredi düzeltir | izin verilir |
 | T10 | ROLE-ADMIN | Defter satırını siler | reddedilir |
 | T11 | ROLE-ADMIN | Bulmaca çözümünü istemciden okur | reddedilir |
 | T12 | ROLE-STUDENT | Başka bir öğrencinin bakiyesini okur | sonuç dönmez (RLS) |
-| T13 | ROLE-MODERATOR | Şikâyet edilen mesajı okur | izin verilir |
+| T13 | ROLE-MODERATOR | Şikâyet edilen mesajı okur | izin verilir (fonksiyon) |
 | T14 | ROLE-MODERATOR | Aynı sohbetin şikâyet edilmemiş bir mesajını okur | sonuç dönmez (RLS) |
 | T15 | ROLE-MODERATOR | Alıcısı ya da satıcısı olduğu rezervasyonun itirazını çözer | reddedilir (fonksiyon) |
 | T16 | ROLE-STUDENT | Alıcısı olduğu `accepted` rezervasyonu iptal eder | reddedilir (fonksiyon) |
@@ -115,6 +125,17 @@ Supabase'in gizli anahtarı istemci kodunda ve depoda bulunmaz; yalnız sunucu t
 | T26 | ROLE-STUDENT | Başkasının bildirimini ya da favorisini okur | sonuç dönmez (RLS) |
 | T27 | ROLE-MODERATOR | İstatistikleri okur | reddedilir (fonksiyon) |
 | T28 | ROLE-ADMIN | Uygulamadan `admin` rolü verir | reddedilir (fonksiyon) |
+| T29 | ROLE-MODERATOR | Kullanıcı arar | yalnız öğrenciler döner (fonksiyon) |
+| T30 | ROLE-STUDENT | Kullanıcı arar | reddedilir (fonksiyon) |
+| T31 | ROLE-MODERATOR | E-posta adresiyle kullanıcı arar | sonuç dönmez (fonksiyon) |
+| T32 | ROLE-MODERATOR | Kendisi hakkındaki şikâyeti okur | sonuç dönmez (RLS) |
+| T33 | ROLE-STUDENT | Kendi yazdığı şikâyeti okur | sonuç dönmez (RLS) |
+| T34 | ROLE-ADMIN | Kendisini ya da başka bir admini askıya alır | reddedilir (fonksiyon) |
+| T35 | ROLE-STUDENT | Taraf olmadığı rezervasyonu ya da emanetini okur | sonuç dönmez (RLS) |
+| T36 | ROLE-MODERATOR | Taraf olmadığı itirazlı rezervasyonu okur | izin verilir |
+| T37 | ROLE-MODERATOR | Taraf olmadığı, itirazsız rezervasyonu okur | sonuç dönmez (RLS) |
+| T38 | ROLE-STUDENT | Başkasının rolünü okur | sonuç dönmez (RLS) |
+| T39 | ROLE-ADMIN | Başkasının ilanını düzenler | reddedilir (RLS) |
 
 ## Açık sorular
 
