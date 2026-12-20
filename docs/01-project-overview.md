@@ -3,61 +3,103 @@ tur: dokuman
 durum: taslak
 rev: 0
 son_karar: null
-guncelleme: YYYY-MM-DD
+guncelleme: 2026-12-20
 ---
 
 # Proje Genel Bakış
 
-> Tek cümle: Bu uygulama **kim** için, **hangi sorunu**, **nasıl** çözüyor?
-
-<!-- Bu dosya projenin "neden"idir. Teknik ayrıntı yazmayın; o 03'te. -->
+> KampüsPazar, üniversite öğrencilerinin birbirine ders, ödev ve benzeri konularda yardım ederek **kredi** kazandığı, kazandığı krediyle başkalarından yardım aldığı bir yardımlaşma ve sosyalleşme platformudur.
 
 ## 1. Problem
 
-Bugün kullanıcılar ne yaşıyor, neden yetersiz?
+Henüz yazılmadı (Açık sorular 1).
 
 ## 2. Hedef ve başarı ölçütleri
 
-| # | Hedef | Ölçüt |
-|---|---|---|
-| H1 | … | Ör. "Rezervasyon 3 adımdan kısa sürede tamamlanır" |
+Henüz yazılmadı (Açık sorular 2).
 
 ## 3. Kullanıcılar ve roller (özet)
 
-Rollerin ayrıntılı yetkileri `06-authentication-authorization.md`'dedir; burada yalnız kim olduklarını ve ne istediklerini yazın.
-
-| Rol | Kimlik | Kim | Temel ihtiyacı |
+| Rol | Kimlik | Kim | Temel yetki |
 |---|---|---|---|
-| Yönetici | ROLE-ADMIN | … | … |
+| Admin | ROLE-ADMIN | Sistem yöneticisi | Her şey; ekonomi ayarları, rol atama, kredi düzeltme |
+| Moderatör | ROLE-MODERATOR | Admin tarafından seçilen güvenilir öğrenci | Şikâyetleri ve itirazları çözer, ilan kaldırır, kullanıcı askıya alır |
+| Öğrenci | ROLE-STUDENT | E-postası doğrulanmış kullanıcı | İlan, rezervasyon, sohbet, oyun, değerlendirme, şikâyet |
+
+E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapamaz.
 
 ## 4. Kapsam
 
 ### Kapsam içi
-- …
+
+- Okul e-postasıyla kayıt ve giriş, e-posta doğrulaması, şifre sıfırlama
+- Teklif ve talep ilanları, rezervasyon, emanetli kredi aktarımı, değerlendirme
+- Rezervasyon üzerinden açılan birebir canlı sohbet
+- Günlük oyunlar (Sudoku, Mini Sudoku, Queensguard) ile kredi kazanma, seri bonusu
+- Bildirimler, favoriler, engelleme, şikâyet ve moderasyon
+- Admin: ekonomi ayarları, rol yönetimi, kullanıcı askıya alma
 
 ### Kapsam dışı
-<!-- Ajanların kendiliğinden eklememesi gereken her şey. En çok işe yarayan bölümlerden biridir. -->
-- …
+
+- Gerçek para, ödeme sistemi, kredi kartı; kredinin paraya ya da paranın krediye çevrilmesi
+- Google veya başka bir sağlayıcıyla giriş (ileride eklenebilir)
+- İlan fiyatı için üst sınır; aşırı fiyatlar şikâyet yoluyla yönetilir
+- Rezervasyon olmadan başlatılan sohbet, grup sohbeti, dosya ve görsel gönderme
+- Görüntülü ya da sesli görüşme; eğitimin kendisi uygulama dışında yapılır
+- Hesap silme; kayıtlar kalıcı olarak silinmez
+- Telefona anlık bildirim; bildirimler yalnız uygulama içindedir
+- Üniversite, bölüm, kategori ve oyun listeleri için uygulama içi yönetim ekranı; bu listeler Supabase panelinden yönetilir
+- iOS ve web sürümü
 
 ## 5. Temel iş akışları
 
-Uçtan uca 3–6 senaryo. Her biri hangi modüllere dokunduğunu söylesin.
-
-1. **<Senaryo adı>:** Kullanıcı … yapar → sistem … → sonuç … (MOD-…, MOD-…)
+1. **Kayıt:** Öğrenci okul e-postasıyla kaydolur → e-postasını doğrular → ilk girişte başlangıç bonusu bir kez yüklenir. (MOD-AUTH, MOD-ECONOMY)
+2. **Teklif ilanı:** 4. sınıf bir matematik öğrencisi "Calculus 1-2 eğitimi, 30 kredi" ilanı açar → A kişisi başvurur, 30 kredisi emanete alınır → ilan sahibi kabul eder, eğitimi verir ve "tamamlandı" der → A onaylar → %10 kesintiyle 27 kredi ilan sahibine geçer, 3 kredi yakılır. (MOD-LISTINGS, MOD-BOOKINGS, MOD-ECONOMY)
+3. **Talep ilanı:** Öğrenci "Fizik ödevime yardım arıyorum, 20 kredi" ilanı açar → yardım etmek isteyenler başvurur → ilan sahibi birini kabul eder, 20 kredi o anda emanete alınır, ilan kapanır ve diğer başvurular otomatik reddedilir → akış teklif ilanındaki gibi tamamlanır. (MOD-LISTINGS, MOD-BOOKINGS, MOD-ECONOMY)
+4. **Sohbet:** İlk başvuruyla iki kişi arasında sohbet açılır → rezervasyon olayları sistem mesajı olarak düşer → aynı iki kişinin sonraki rezervasyonları aynı sohbeti kullanır. (MOD-BOOKINGS, MOD-CHAT, MOD-NOTIFICATIONS)
+5. **İtiraz:** Satıcı "tamamlandı" der ya da kabul ettiği işi yapmaz → alıcı nedenini yazarak itiraz eder → moderatör iki tarafın mesajlarını görür, gerekçe yazarak krediyi satıcıya aktarır ya da alıcıya iade eder. (MOD-BOOKINGS, MOD-MODERATION, MOD-ECONOMY)
+6. **Günlük oyun:** Öğrenci günün bulmacasını açar ve çözer → çözüm sunucuda doğrulanır → küçük bir kredi yazılır, seri ilerler → 7 günlük seri tamamlanınca asıl ödül olan seri bonusu yazılır. (MOD-GAMES, MOD-ECONOMY)
 
 ## 6. Modül listesi
 
 | Modül | Kimlik | Amaç | Doküman |
 |---|---|---|---|
-| Kimlik doğrulama | MOD-<AD> | Kayıt, giriş, oturum | `modules/<ad>.md` |
+| Kimlik doğrulama | MOD-AUTH | Kayıt, e-posta doğrulama, giriş, oturum, şifre sıfırlama, profil düzenleme | `modules/auth.md` |
+| Kredi ekonomisi | MOD-ECONOMY | Bakiye, defter, ekonomi ayarları, admin düzeltmesi | `modules/economy.md` |
+| İlanlar | MOD-LISTINGS | Teklif ve talep ilanları, arama, favoriler | `modules/listings.md` |
+| Rezervasyonlar | MOD-BOOKINGS | Başvuru, emanet, teslim, onay, itiraz, değerlendirme | `modules/bookings.md` |
+| Sohbet | MOD-CHAT | Rezervasyona bağlı birebir canlı sohbet | `modules/chat.md` |
+| Günlük oyunlar | MOD-GAMES | Günlük bulmacalar, ödül, seri | `modules/games.md` |
+| Bildirimler | MOD-NOTIFICATIONS | Uygulama içi bildirim listesi | `modules/notifications.md` |
+| Moderasyon | MOD-MODERATION | Engelleme, şikâyet, ilan kaldırma, askıya alma | `modules/moderation.md` |
+| Yönetim | MOD-ADMIN | Moderatör rolü verme ve geri alma, istatistikler | `modules/admin.md` |
 
 ## 7. Kısıtlar ve varsayımlar
 
-- Kısıt: … (dış şartlar, süre, bütçe, platform)
-- Varsayım: …
+- Kısıt: Okul projesidir. En az 15 tablo ve en az 15 ekran gerekir.
+- Kısıt: Bulmaca kaynağı (Coronet) yalnız ticari olmayan kullanım için ücretsizdir. Proje ticarileşirse Coronet ile iletişime geçilir.
+- Kabul edilen risk: Coronet dosyaları herkese açıktır; isteyen kullanıcı çözümü uygulama dışından görebilir. Oyun kazancı başlangıç ayarlarıyla haftada en çok 92 kredidir (günde 3 bulmaca × 2 kredi ve 7 günde bir 50 kredi seri bonusu), bu yüzden etkisi sınırlıdır.
+- Kısıt: Supabase'in hazır e-posta servisi yalnız önceden tanımlı adreslere, saatte en çok 2 mesaj gönderir. Öğrencilere doğrulama e-postası göndermek için ayrı bir SMTP servisi gerekir.
 
 ## 8. Sözlük
 
 | Terim | Anlamı | Kodda adı |
 |---|---|---|
-| … | … | … |
+| Kredi | Uygulama içi puan; parasal karşılığı yoktur | `balance`, `amount` |
+| Cüzdan | Kullanıcının harcanabilir kredi bakiyesi; yalnız sahibi ve admin görür | `wallets` |
+| Defter | Bütün kredi hareketlerinin değişmez kaydı | `point_ledger` |
+| Emanet | Yardım tamamlanana kadar alıcıdan ayrılıp bekletilen kredi | `escrows` |
+| Kesinti | Tamamlanan işlemden yakılan oran | `platform_fee_percent` |
+| Teklif | "Yardım ediyorum" ilanı | `offer` |
+| Talep | "Yardım arıyorum" ilanı | `request` |
+| Rezervasyon | Bir ilana yapılan başvuru ve sonrasındaki iş süreci | `bookings` |
+| Başvuran | Rezervasyonu açan kişi | `applicant_id` |
+| Alıcı | Yardımı alan, krediyi ödeyen kişi | `buyer_id` |
+| Satıcı | Yardımı veren, krediyi kazanan kişi | `seller_id` |
+| Seri | En az bir bulmaca kazanılan ardışık günler | `current_streak` |
+
+## Açık sorular
+
+1. Uygulama hangi sorunu çözüyor; öğrenciler bugün bu yardımı nasıl buluyor ve bu neden yetmiyor?
+2. Projenin başarılı sayılması için ölçülebilir hedefler neler?
+3. Teslim tarihi nedir? Hocanın tablo ve ekran sayısı dışında bir şartı var mı?

@@ -1,0 +1,82 @@
+---
+tur: modul
+id: MOD-ECONOMY
+durum: taslak
+rev: 0
+son_karar: null
+guncelleme: 2026-12-20
+---
+
+# MOD-ECONOMY — Kredi ekonomisi
+
+> Kredinin üretilmesini, el değiştirmesini ve yakılmasını tek ve denetlenebilir bir yerden yönetir.
+
+## 1. Amaç ve kapsam
+
+- **Kapsam içi:** bakiye, defter, emanet hareketleri, ekonomi ayarları, admin düzeltmesi, denetim eşitliği
+- **Kapsam dışı:** gerçek para; kredinin paraya ya da paranın krediye çevrilmesi
+
+## 2. Gereksinimler
+
+FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
+
+## 3. Veri
+
+| Varlık | Bu modüldeki kullanımı | İşlemler |
+|---|---|---|
+| DM-WALLETS | `balance` | R; yazma yalnız fonksiyonla |
+| DM-POINT-LEDGER | her hareketin kaydı | R; ekleme yalnız fonksiyonla |
+| DM-ESCROWS | tutulan kredi ve yakılan kesinti toplamı | R; yazma yalnız fonksiyonla |
+| DM-ECONOMY-SETTINGS | oran, limit ve süreler | R U |
+
+## 4. Ekranlar ve akış
+
+- Öğrenci bakiyesini ve kredi hareketlerini görür.
+- Admin ekonomi ayarlarını görür, değerini değiştirir; yeni değer sonraki işlemlerde kullanılır.
+- Admin bir kullanıcıya gerekçe yazarak kredi ekler ya da ondan kredi çıkarır.
+- Admin istatistik ekranında denetim eşitliğini görür.
+
+**Ekranlar:** SCR-020 Kredi hareketleri · SCR-025 Ekonomi ayarları
+
+## 5. İş kuralları
+
+- Kredi yalnız bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir; yalnız kesinti ve eksi yönlü admin düzeltmesiyle yakılır.
+- Her bakiye değişikliği tam bir defter satırı oluşturur.
+- Her ekonomi ayarının alt ve üst sınırı vardır. Açılmış rezervasyonlar açıldıkları andaki kesinti oranıyla tamamlanır.
+- Bakiye eksiye düşecekse işlemin tamamı reddedilir.
+
+## 6. Backend iletişimi
+
+- Okuma: bakiye ve defter, RLS ile yalnız kendi kayıtları.
+- Fonksiyonlar: `admin_adjust_balance(user_id, amount, note)`, `update_economy_setting(key, value)`.
+
+## 7. Yetki
+
+| İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT | Kural |
+|---|---|---|---|---|
+| Bakiye ve defter okuma | tümü | kendi | kendi | SEC-006 |
+| Bakiye, defter ve emanet yazma | yalnız fonksiyon | yalnız fonksiyon | yalnız fonksiyon | SEC-007 |
+| Ekonomi ayarı değiştirme | ✓ | ✗ | ✗ | SEC-008 |
+| Kredi düzeltme | ✓ | ✗ | ✗ | SEC-014 |
+
+## 8. Hata yönetimi ve validasyon
+
+| Durum | Sistem davranışı |
+|---|---|
+| Bakiye yetersiz | İşlem bütünüyle geri alınır |
+| Gerekçesiz admin düzeltmesi | Reddedilir |
+| Yetkisiz yazma denemesi | Reddedilir |
+
+Kullanıcıya gösterilecek metinler karara bağlanmadı.
+
+## 9. Diğer modüllerle ilişkiler
+
+- MOD-BOOKINGS → emanete alma, iade ve aktarım.
+- MOD-GAMES → oyun ödülü ve seri bonusu.
+- MOD-AUTH → başlangıç bonusu.
+
+## 10. Test senaryoları
+
+- [ ] Karma bir senaryonun sonunda denetim eşitliği sağlanır
+- [ ] Öğrenci kendi bakiyesini doğrudan güncelleyemez; başkasının bakiyesini okuyamaz
+- [ ] Değişen ayar yalnız sonraki işlemleri etkiler

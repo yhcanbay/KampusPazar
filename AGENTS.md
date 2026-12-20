@@ -1,5 +1,31 @@
 # Ajan talimatları
 
+## Proje: KampüsPazar
+
+Üniversite öğrencilerinin birbirine yardım ederek kredi kazandığı, bu krediyle başkalarından yardım aldığı mobil uygulama. Bu bir okul projesidir ve hocaya sunulacaktır.
+
+| Konu | Karar |
+|---|---|
+| İstemci | Flutter / Dart; yalnız Android |
+| Backend | Supabase: Postgres, Auth, Realtime, Storage, Edge Functions. Ayrı bir uygulama sunucusu yoktur |
+| İş kuralları | Postgres fonksiyonları |
+| Yetki | RLS politikaları ve fonksiyon içi kontroller |
+| Görsel tasarım | "Kareli defter". Renk, yazı ve bileşen tanımları `docs/05`'tedir; kaynak dosya `docs/design/` altındadır |
+| Durum yönetimi ve ek paketler | **Karar verilmedi.** Paket seçmeyin, kullanıcıya sorun |
+| Kod klasörleri | **Karar verilmedi.** [`docs/PDD.md`](docs/PDD.md) 7. bölüm dolmadan kod yazmayın |
+
+Her değişiklikte korunması gereken kurallar (tam tanımları `docs/02` ve `docs/06`'dadır):
+
+- Bakiye, defter ve emanet tablolarına istemciden yazılmaz; yalnız `SECURITY DEFINER` Postgres fonksiyonları yazar (FR-022).
+- Bakiye hiçbir zaman eksiye düşmez; defter satırları silinmez ve değiştirilmez (FR-020, FR-021).
+- Yetki her zaman backend'de zorlanır. İstemcide buton gizlemek güvenlik sayılmaz (SEC-100).
+- İstemci bulmaca API'sini çağırmaz; bulmaca çözümü istemciye hiçbir yanıtla dönmez (FR-060, FR-061).
+- Gerçek para, ödeme ve kredinin paraya çevrilmesi kapsam dışıdır.
+
+Dokümanların sonundaki **Açık sorular** bölümünde duran bir konuda varsayım yapmayın; kullanıcıya sorun. Projenin hangi aşamada olduğu [`docs/00-index.md`](docs/00-index.md)'den okunur.
+
+`yedek/ilk-kurgu` dalı bırakılmış bir denemedir (Spring Boot, PostgreSQL, Riverpod, Dio). Oradaki teknoloji ve paket seçimleri geçerli değildir.
+
 ## Prompt Driven Development (PDD)
 
 Bu proje PDD ile geliştirilir. Kurallar [`docs/PDD.md`](docs/PDD.md)'dedir; işe başlamadan okuyun. Katalog: [`docs/00-index.md`](docs/00-index.md).

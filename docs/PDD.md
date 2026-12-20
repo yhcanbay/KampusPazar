@@ -1,10 +1,12 @@
 ---
 tur: sema
-proje: "<PROJE ADI>"
+proje: "KampüsPazar"
 dil: Türkçe
 # İsteğe bağlı. Projenin "en az şu kadar" türünde bir şartı varsa altına
 # min_<ÖN EK>: <sayı> satırı eklenir (ön ekler: 3. bölüm); lint sayımı denetler.
 kontroller:
+  min_DM: 15
+  min_SCR: 15
 ---
 
 # PDD Şeması
@@ -81,6 +83,7 @@ docs/
 ├── 05-ui-ux-guidelines.md
 ├── 06-authentication-authorization.md
 ├── modules/<modul-adi>.md
+├── design/                         ← görsel tasarım kaynağı (05 buradan beslenir)
 ├── decisions/D-###-<slug>.md
 ├── prompts/P-##-<slug>.md
 └── lint-report.md                  ← pdd-lint çıktısı
@@ -144,11 +147,11 @@ onkosul: [P-00]
 
 ## 7. Projeye özel ayarlar
 
-<!-- pdd-init bu bölümü doldurur. -->
-
-- **Teknoloji yığını:** …
-- **Hedef platformlar:** …
-- **Kod klasörleri:** … — `pdd-run` yalnız bunlara yazar
-- **Test / analiz komutları:** …
-- **Wiki:** yok | var (`wiki/`) — varsa `pdd-decide` sonunda `wiki-ingest` önerilir; referans yönü yalnız wiki → docs
-- **Ek kurallar:** …
+- **Teknoloji yığını:** Flutter / Dart istemci; Supabase (Postgres, Auth, Realtime, Storage, Edge Functions). Durum yönetimi ve ek paketler henüz karara bağlanmadı (`03` → Açık sorular).
+- **Hedef platformlar:** yalnız Android
+- **Kod klasörleri:** henüz karara bağlanmadı (`03` → Açık sorular). `pdd-run` yalnız burada yazan klasörlere yazar; bu satır dolmadan çalıştırılmaz.
+- **Test / analiz komutları:** `flutter analyze`, `flutter test`. Veritabanı testlerinin aracı henüz karara bağlanmadı.
+- **Wiki:** yok
+- **Ek kurallar:**
+  - Taslak dokümanların sonunda **Açık sorular** bölümü bulunur. Bir soru yanıtlanınca ilgili bölüme işlenir ve listeden çıkarılır. Listesi boşalmayan doküman onaylanmaz.
+  - Sayı şartı: en az 15 tablo (`min_DM`) ve en az 15 ekran (`min_SCR`).

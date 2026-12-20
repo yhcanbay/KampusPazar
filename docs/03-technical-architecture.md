@@ -3,7 +3,7 @@ tur: dokuman
 durum: taslak
 rev: 0
 son_karar: null
-guncelleme: YYYY-MM-DD
+guncelleme: 2026-12-20
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -12,51 +12,76 @@ guncelleme: YYYY-MM-DD
 
 ## 1. Teknoloji yığını
 
-| Katman | Seçim | Sürüm | Karar |
-|---|---|---|---|
-| İstemci | … | … | D-… |
-| Backend | … | … | D-… |
-| Veri tabanı | … | … | D-… |
-| Kimlik doğrulama | … | … | D-… |
-| State management | … | … | D-… |
+| Katman | Seçim | Not |
+|---|---|---|
+| İstemci | Flutter / Dart | Yalnız Android |
+| Veri tabanı | Supabase Postgres | İş kuralları Postgres fonksiyonlarında |
+| Kimlik doğrulama | Supabase Auth | E-posta ve şifre |
+| Canlı veri | Supabase Realtime (Postgres Changes) | Sohbet mesajları; RLS'ye tabidir |
+| Dosya | Supabase Storage | Profil fotoğrafı |
+| Zamanlanmış işler | Supabase Edge Function ve zamanlanmış veritabanı görevi | Günlük bulmaca çekme, otomatik tamamlama |
+| Durum yönetimi | Karara bağlanmadı | Açık sorular 1 |
 
 ## 2. Mimari
 
-Katmanlar ve bağımlılık yönü (ör. `arayüz → durum yönetimi → veri erişimi → backend`). Bir katman hangi katmanı çağırabilir, hangisini çağıramaz?
+Ayrı bir uygulama sunucusu yoktur. İstemci Supabase ile konuşur; kredi ve rezervasyon durumu değiştiren her işlem bir Postgres fonksiyonu çağrısıdır.
 
 ```
-<klasör ağacı>
+Flutter istemci
+   ├── okuma ─────────────► Postgres tabloları (RLS)
+   ├── durum değiştirme ──► Postgres fonksiyonları (RPC)
+   ├── canlı mesajlar ────► Realtime (RLS)
+   └── kayıt / giriş ─────► Supabase Auth
+
+Zamanlanmış görevler
+   ├── günlük bulmaca ────► Edge Function ──► Coronet API
+   └── otomatik tamamlama ► Postgres fonksiyonu
 ```
+
+İstemcinin klasör yapısı ve katmanları karara bağlanmadı (Açık sorular 2, 3).
 
 ## 3. Mimari kurallar
 
-### ARCH-001 — <Kural>
-Ör. "Ekranlar backend'e doğrudan erişmez; her veri erişimi veri erişim katmanı üzerinden yapılır."
+### ARCH-001 — İş kuralları veritabanında
 
-### ARCH-002 — Hata, yükleniyor ve boş durumları
-Ör. "Veri gösteren her ekran loading, error ve empty durumlarını ayrı ayrı ele alır."
+Kredi, emanet ve rezervasyon durumunu değiştiren bütün kurallar Postgres fonksiyonlarında uygulanır. İstemci bu kuralları yalnız kullanıcıya erken uyarı göstermek için tekrarlayabilir; sonucu belirleyen fonksiyondur.
+
+### ARCH-002 — Tek işlem, tek transaction
+
+Bir rezervasyon geçişinin bütün sonuçları (durum, bakiye, emanet, defter) aynı Postgres fonksiyonunda, tek transaction içinde yazılır. Biri başarısız olursa hiçbiri yazılmaz.
+
+### ARCH-003 — Dış API yalnız sunucudan
+
+Bulmaca kaynağına yalnız zamanlanmış Edge Function bağlanır. İstemci dış API çağırmaz.
+
+### ARCH-004 — Paket ekleme
+
+Her paket, hangi iş için kullanıldığıyla birlikte ilgili promptta yazar. Promptta yazmayan paket eklenmez.
 
 ## 4. Kodlama standartları
 
-### ARCH-010 — Adlandırma
-- Dosyalar: …
-- Sınıflar: …
-
-### ARCH-011 — Hata yönetimi ve loglama
-…
-
-### ARCH-012 — Test
-Hangi katman nasıl test edilir, test dosyaları nerede durur?
+Henüz yazılmadı (Açık sorular 5).
 
 ## 5. İşlevsel olmayan gereksinimler
 
-### NFR-001 — <Performans / erişilebilirlik / çevrimdışı davranış / güvenlik>
-- **Ölçüt:** …
+Henüz yazılmadı (Açık sorular 6).
 
 ## 6. Ortamlar ve komutlar
 
 | Amaç | Komut |
 |---|---|
-| Çalıştır | … |
-| Statik analiz | … |
-| Test | … |
+| Çalıştır | `flutter run` |
+| Statik analiz | `flutter analyze` |
+| Test | `flutter test` |
+
+Veritabanı testlerinin aracı ve ortamlar karara bağlanmadı (Açık sorular 4).
+
+## Açık sorular
+
+1. Durum yönetimi nasıl yapılacak: Provider, yalnız `setState`, Riverpod ya da Bloc? Derste hangisi öğretildi?
+2. Derste öğretilen başka paketler neler? Sayfa geçişi, tarih biçimi, fotoğraf seçimi ve yarım kalan bulmacayı telefonda saklamak için paket kullanılacak mı?
+3. Kod hangi klasörlerde duracak: Flutter kodu ve Supabase dosyaları (migration, Edge Function)? Flutter klasörünün içi nasıl bölünecek?
+4. Geliştirme için yerel Supabase (Docker) mı, bulut projesi mi kullanılacak? Veritabanı kuralları nasıl test edilecek?
+5. Dosya ve sınıf adlandırma, hata yönetimi ve loglama kuralları neler?
+6. Performans, erişilebilirlik ve çevrimdışı davranış için bir şart var mı?
+7. Doğrulama ve sıfırlama e-postaları hangi SMTP servisiyle gönderilecek?
