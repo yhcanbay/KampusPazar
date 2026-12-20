@@ -1,7 +1,7 @@
 ---
 tur: dokuman
-durum: taslak
-rev: 0
+durum: onayli
+rev: 1
 son_karar: null
 guncelleme: 2026-12-20
 ---
@@ -437,7 +437,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `get_dispute_messages(booking_id, before)` | itirazın tarafı olmayan moderatör ya da admin | İtirazlı rezervasyonun sohbetini, silinen metinlerle birlikte 30'ar döner (FR-044) |
 | `get_reported_message(report_id)` | şikâyetle ilgisi olmayan moderatör ya da admin | Yalnız şikâyet edilen mesajı, silinmişse metniyle döner (FR-073) |
 | `get_open_reports()` | moderatör, admin | Açık şikâyetleri en eskisi üstte döner; aynı içeriğin şikâyetlerini birleştirir. Her satırda içeriğin başlığı ya da sahibinin adı, nedenler, şikâyet sayısı ve ilk şikâyetin tarihi bulunur. Çağıranın kendisi hakkındaki şikâyetler gelmez (FR-073) |
-| `mark_conversation_read(conversation_id)` | sohbetin katılımcısı | Çağıranın son okuma zamanını yazar (FR-054) |
+| `mark_conversation_read(conversation_id)` | sohbetin katılımcısı | Çağıranın son okuma zamanını yazar ve o sohbetin `new_message` bildirimini okundu yapar (FR-054, FR-070) |
 | `is_conversation_blocked(conversation_id)` | sohbetin katılımcısı | Sohbetin engelleme nedeniyle kapalı olup olmadığını döner; engeli kimin koyduğunu söylemez (FR-052) |
 | `get_listing_active_count(listing_id)` | ilanı görebilen herkes | İlanın dolu yer sayısını döner; kimlerin başvurduğunu söylemez (FR-031) |
 

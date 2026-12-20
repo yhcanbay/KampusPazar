@@ -13,17 +13,16 @@
 
 ## Şimdi neredeyiz?
 
-**2. aşamanın başındayız: doküman onayı.** 78 kararın hepsi kapandı ve dokümanlara işlendi; hiçbir dokümanda açık soru yok. Aşama kontrolünde çıkan 14 bulgu düzeltildi; sonradan fark edilen bir bulgu açık ([lint-report.md](lint-report.md) → O1). Hiçbir doküman henüz onaylı değil. Promptlardan yalnız P-00'ın doldurulmamış şablonu var; kod yok.
+**2. aşamadayız: promptlar.** 15 dokümanın hepsi 20 Aralık 2026'da onaylandı (rev 1). Promptlardan yalnız P-00'ın doldurulmamış şablonu var; kod yok.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **O1'in kararı:** Sohbet okununca bildirimi de okundu sayılsın mı?
-2. **Doküman onayı:** Dokümanlar okunur, sonra `/pdd-init onayla hepsi`
-3. **Prompt planı:** `/pdd-compile ilk`
+1. **Prompt planı:** `/pdd-compile ilk`. Hangi promptların yazılacağı ve sırası onaylanır.
+2. **Promptların derlenmesi:** Aşama 2'deki listeye göre, P-00'dan başlayarak.
 
 **27 Aralık'a kadar hazır olması gerekenler:** Supabase projesi, uygulama şifresi alınmış Gmail hesabı, çalışan Docker, test telefonu.
 
-**Çalışma biçimi:** Sorular grup grup, her biri bir öneriyle birlikte sorulur. Onaylanan yanıt dokümana işlenir, burada `[x]` yapılır, denetim çalıştırılır ve sonraki gruba geçilir. Öneri onaylanmadan dokümana yazılmaz.
+**Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur.
 
 **Nasıl kullanılır**
 
@@ -55,7 +54,7 @@
 | Çalışma kuralları, en az 15 tablo ve 15 ekran şartı | [PDD.md](PDD.md) → 2, 7 |
 | Onaydan sonra değişen kararlar | `docs/decisions/` → şu an boş; ilk kayıt onaydan sonra oluşur |
 
-Bütün dokümanlar `taslak` durumundadır; kararlar yazılı ama henüz onaylı değildir.
+Bütün dokümanlar onaylıdır (rev 1, 20 Aralık 2026).
 
 ---
 
@@ -218,8 +217,8 @@ Aşağıdaki prompt numaraları öneridir; kesin liste 6. gündeki prompt planı
 
 **Gün 6 · 25 Aralık Cuma · Doküman onayı ve temel promptlar**
 
-- [ ] `/pdd-lint` çalıştırıldı; önemli bulgu kalmadı
-- [ ] Dokümanlar okundu ve onaylandı (`/pdd-init onayla hepsi`)
+- [x] `/pdd-lint` çalıştırıldı; önemli bulgu kalmadı
+- [x] Dokümanlar onaylandı (`/pdd-init onayla hepsi`)
 - [ ] Prompt planı çıkarıldı ve onaylandı (`/pdd-compile ilk`)
 - [ ] P-00 Temel bağlam ve kodlama kuralları
 - [ ] P-01 Proje iskeleti ve Supabase bağlantısı

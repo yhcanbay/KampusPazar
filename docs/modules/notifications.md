@@ -1,8 +1,8 @@
 ---
 tur: modul
 id: MOD-NOTIFICATIONS
-durum: taslak
-rev: 0
+durum: onayli
+rev: 1
 son_karar: null
 guncelleme: 2026-12-20
 ---
@@ -37,7 +37,7 @@ FR-070
 ## 5. İş kuralları
 
 - Bildirim üreten olaylar: rezervasyon olayları, itiraz ve sonucu, yeni mesaj, değerlendirme, seri bonusu. Türler FR-070'tedir.
-- Bir sohbetin okunmamış mesaj bildirimi varken aynı kişiye yenisi yazılmaz.
+- Bir sohbetin okunmamış mesaj bildirimi varken aynı kişiye yenisi yazılmaz. Sohbet okununca bildirimi de okundu olur.
 - Kullanıcı bütün bildirimlerini tek işlemle okundu işaretleyebilir.
 
 ## 6. Backend iletişimi
@@ -66,4 +66,5 @@ Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarınd
 
 - [ ] Başvuru kabul edilince başvurana bildirim düşer
 - [ ] Okundu işaretlenen bildirim sayıdan düşer
+- [ ] Sohbet sekmesinden okunan sohbetin bildirimi sayıdan düşer
 - [ ] Kullanıcı başkasının bildirimini göremez

@@ -1,7 +1,7 @@
 ---
 tur: dokuman
-durum: taslak
-rev: 0
+durum: onayli
+rev: 1
 son_karar: null
 guncelleme: 2026-12-20
 ---
@@ -551,7 +551,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 
 - **Açıklama:** Sohbet listesinde her sohbetin okunmamış mesaj sayısı gösterilir.
 - **İş kuralları:**
-  - Her katılımcının son okuma zamanı tutulur. Sohbet açılınca ve sohbet açıkken yeni mesaj gelince güncellenir.
+  - Her katılımcının son okuma zamanı tutulur. Sohbet açılınca ve sohbet açıkken yeni mesaj gelince güncellenir; o sohbetin `new_message` bildirimi de okundu olur (FR-070).
   - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları sayılmaz.
 - **Veri:** DM-CONVERSATIONS, DM-MESSAGES
 - **Ekran:** SCR-013
@@ -676,7 +676,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **Açıklama:** Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **İş kuralları:**
   - Bildirim türleri aşağıdaki tablodadır. Bildirimi yalnız backend yazar.
-  - Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz.
+  - Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Kullanıcı sohbeti nereden açarsa açsın, o sohbetin bildirimi okundu olur.
   - Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir.
   - Kullanıcı bildirimi okundu işaretler; okunmamış sayısı gösterilir.
   - Bildirimler yalnız uygulama içindedir; telefona anlık bildirim gönderilmez.
@@ -704,6 +704,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC1: Başvuru kabul edilince başvurana bir bildirim oluşur ve okunmamış sayısı bir artar.
   - [ ] AC2: Okundu işaretlenen bildirim okunmamış sayısından düşer.
   - [ ] AC3: Aynı sohbette art arda gelen üç mesaj, okunmamış bildirim varken tek bildirim oluşturur.
+  - [ ] AC4: Sohbeti Sohbet sekmesinden açan kullanıcının o sohbetle ilgili bildirimi okundu olur; sohbetten çıktıktan sonra gelen mesaj yeni bir bildirim oluşturur.
 
 ## MOD-MODERATION — Moderasyon
 

@@ -1,8 +1,8 @@
 ---
 tur: modul
 id: MOD-CHAT
-durum: taslak
-rev: 0
+durum: onayli
+rev: 1
 son_karar: null
 guncelleme: 2026-12-20
 ---
@@ -42,6 +42,7 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 
 - İki kişi arasında her zaman tek sohbet vardır.
 - Sistem mesajlarını yalnız backend yazar; okunmamış sayısına girmezler.
+- Sohbet okununca okunmamış sayısı sıfırlanır ve o sohbetin mesaj bildirimi okundu olur.
 - Engelleme olunca sohbet iki taraf için de salt okunur olur; engel kalkınca yeniden açılır.
 - Gönderenin sildiği mesajın yerinde "Bu mesaj silindi", moderatörün kaldırdığının yerinde "Bu mesaj kaldırıldı" görünür. Metin taraflara gönderilmez; moderatör itirazda ve şikâyette görür.
 - İtirazı inceleyen moderatör ve admin sohbetin tamamını salt okunur açar; mesajların kime ait olduğunu ve silinenleri etiketiyle görür.

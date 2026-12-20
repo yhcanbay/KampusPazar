@@ -1,7 +1,7 @@
 ---
 tur: dokuman
-durum: taslak
-rev: 0
+durum: onayli
+rev: 1
 son_karar: null
 guncelleme: 2026-12-20
 ---

@@ -13,21 +13,21 @@ Kurallar: [`PDD.md`](PDD.md) · Sıradaki iş ve açık kararlar: [`TODO.md`](TO
 <!-- PDD:DOKUMANLAR:BASLANGIC -->
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
-| [01-project-overview.md](01-project-overview.md) | taslak | 0 | — |
-| [02-functional-requirements.md](02-functional-requirements.md) | taslak | 0 | — |
-| [03-technical-architecture.md](03-technical-architecture.md) | taslak | 0 | — |
-| [04-database-design.md](04-database-design.md) | taslak | 0 | — |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | taslak | 0 | — |
-| [06-authentication-authorization.md](06-authentication-authorization.md) | taslak | 0 | — |
-| [modules/admin.md](modules/admin.md) | taslak | 0 | — |
-| [modules/auth.md](modules/auth.md) | taslak | 0 | — |
-| [modules/bookings.md](modules/bookings.md) | taslak | 0 | — |
-| [modules/chat.md](modules/chat.md) | taslak | 0 | — |
-| [modules/economy.md](modules/economy.md) | taslak | 0 | — |
-| [modules/games.md](modules/games.md) | taslak | 0 | — |
-| [modules/listings.md](modules/listings.md) | taslak | 0 | — |
-| [modules/moderation.md](modules/moderation.md) | taslak | 0 | — |
-| [modules/notifications.md](modules/notifications.md) | taslak | 0 | — |
+| [01-project-overview.md](01-project-overview.md) | onayli | 1 | — |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 1 | — |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 1 | — |
+| [04-database-design.md](04-database-design.md) | onayli | 1 | — |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 1 | — |
+| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 1 | — |
+| [modules/admin.md](modules/admin.md) | onayli | 1 | — |
+| [modules/auth.md](modules/auth.md) | onayli | 1 | — |
+| [modules/bookings.md](modules/bookings.md) | onayli | 1 | — |
+| [modules/chat.md](modules/chat.md) | onayli | 1 | — |
+| [modules/economy.md](modules/economy.md) | onayli | 1 | — |
+| [modules/games.md](modules/games.md) | onayli | 1 | — |
+| [modules/listings.md](modules/listings.md) | onayli | 1 | — |
+| [modules/moderation.md](modules/moderation.md) | onayli | 1 | — |
+| [modules/notifications.md](modules/notifications.md) | onayli | 1 | — |
 <!-- PDD:DOKUMANLAR:BITIS -->
 
 ## Promptlar
@@ -37,7 +37,7 @@ Kurallar: [`PDD.md`](PDD.md) · Sıradaki iş ve açık kararlar: [`TODO.md`](TO
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | taslak | 0 | — | — |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | taslak | 0 | — | — | ⚠ prompt bayat |
 <!-- PDD:PROMPTLAR:BITIS -->
 
 ## Kararlar
