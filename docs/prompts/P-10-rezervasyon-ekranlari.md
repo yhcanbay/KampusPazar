@@ -2,15 +2,15 @@
 id: P-10
 baslik: Rezervasyon ekranları
 durum: taslak
-rev: 3
+rev: 6
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/bookings.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/bookings.md@3
 kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]
 onkosul: [P-09]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ Rezervasyonlarım ve Rezervasyon detayı ekranlarını, itiraz açma ve değerle
 
 ## 2. Bağlam
 
-Rezervasyonlarım üçüncü sekmedir. Kullanıcı neyi yapması gerektiğini "Sıra sende" bölümünden görür; detayda kabul eder, teslim eder, onaylar, itiraz eder ya da değerlendirir. Detaya ilan detayından, kredi hareketlerinden ve sonraki promptlarda sohbetten ve bildirimden de gelinir.
+**[MOD-BOOKINGS]** Rezervasyonlarım üçüncü sekmedir. Kullanıcı neyi yapması gerektiğini "Sıra sende" bölümünden görür; detayda kabul eder, teslim eder, onaylar, itiraz eder ya da değerlendirir. Detaya ilan detayından, kredi hareketlerinden ve sonraki promptlarda sohbetten ve bildirimden de gelinir.
 
 ## 3. Veri modeli
 
@@ -97,7 +97,7 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 | diğer | | yok |
 
 - **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor."
-- **Onay soruları (UX-006):** "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
+- **Onay soruları (UX-006):** istek ilanında "Başvuru kabul edilsin mi? Bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." · teklif ilanında "Başvuru kabul edilsin mi? 30 kredi iş bitene kadar emanette kalır." · "İşi tamamladığını bildiriyor musun? Bundan sonra işi iptal edemezsin; kredi, karşı taraf onaylayınca hesabına geçer." (düğmesi [Tamamlandı]) · "Yardımı aldığını onaylıyor musun? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. İşlem geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
 - **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor." · "Kredi aktarıldı."
 - **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
 - **İtiraz penceresi:** "İtiraz et" · "Karar verilene kadar 30 kredi emanette kalır. Kararı veren moderatör, **bu kişiyle sohbetinin tamamını okuyabilir.**" · "Ne oldu?", 0/500 · [İtirazı gönder]. Hata: "Ne olduğunu yaz." Mesaj: "İtirazın alındı."
@@ -109,16 +109,16 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 | Tetikleyici | Onay sorusu · düğmesi | Sistem | Başarı | Hata |
 |---|---|---|---|---|
-| [Kabul et] | yok | `accept_booking` | "Başvuru kabul edildi."; bakiye yenilenir | `capacity_full`, `insufficient_balance`: ekran yenilenir ve düğme pasif metniyle kalır · UX-007 |
+| [Kabul et] | istek: "Başvuru kabul edilsin mi? Bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." · teklif: "Başvuru kabul edilsin mi? 30 kredi iş bitene kadar emanette kalır." · [Kabul et] | `accept_booking` | "Başvuru kabul edildi."; bakiye yenilenir | `capacity_full`, `insufficient_balance`: ekran yenilenir ve düğme pasif metniyle kalır · UX-007 |
 | [Reddet] | "Başvuru reddedilsin mi?" · [Reddet] | `reject_booking` | "Başvuru reddedildi." | UX-007 |
 | [Başvurudan vazgeç] | "Başvurudan vazgeçilsin mi?" · [Vazgeç] | `cancel_booking` | "Başvurundan vazgeçtin."; bakiye yenilenir | UX-007 |
 | [İşi iptal et] | "İş iptal edilsin mi? Kredi karşı tarafa geri döner." · [İşi iptal et] | `cancel_booking` | "İş iptal edildi." | UX-007 |
-| [Tamamlandı] | yok | `mark_delivered` | "Karşı tarafın onayı bekleniyor." | UX-007 |
-| [Yardımı aldım] | "Yardımı aldığını onaylıyor musun? 30 kredi karşı tarafa geçer ve geri alınamaz." · [Yardımı aldım] | `confirm_received` | "Kredi aktarıldı."; ardından değerlendirme penceresi | UX-007 |
+| [Tamamlandı] | "İşi tamamladığını bildiriyor musun? Bundan sonra işi iptal edemezsin; kredi, karşı taraf onaylayınca hesabına geçer." · [Tamamlandı] | `mark_delivered` | "Karşı tarafın onayı bekleniyor." | UX-007 |
+| [Yardımı aldım] | "Yardımı aldığını onaylıyor musun? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. İşlem geri alınamaz." · [Yardımı aldım] | `confirm_received` | "Kredi aktarıldı."; ardından değerlendirme penceresi | UX-007 |
 | [İtiraz et] → [İtirazı gönder] | itiraz penceresi | `open_dispute` | "İtirazın alındı." | "Ne olduğunu yaz." · UX-007 |
-| [Değerlendir] → [Gönder] | değerlendirme penceresi | `reviews` ekleme | "Değerlendirmen gönderildi." | `23505`: UX-007, değişen kayıt · UX-007 |
+| [Değerlendir] → [Gönder] | değerlendirme penceresi | `reviews` ekleme | "Değerlendirmen gönderildi." | `alreadyExists`: UX-007, değişen kayıt · UX-007 |
 
-- Her başarılı işlemden sonra ekran yenilenir. Bir işlem sürerken öteki düğmeler pasiftir.
+- Her başarılı işlemden sonra ekran yenilenir. Bir işlem sürerken öteki düğmeler pasiftir. [Yardımı aldım] onayında `{kesinti}`, dondurulmuş fiyata kesinti oranı uygulanıp aşağı yuvarlanarak; `{net}` ise fiyattan bu kesinti çıkarılarak bulunur. Örnek 30 kredi ve %10 için "Yardım edene 27 kredi geçer, 3 kredi kesilir." yazılır. Kesinti yoksa `0` yazılır.
 - [Kabul et]'in pasif nedeni düğmenin üstünde yazar: teklif ilanında `get_listing_active_count` kapasiteye ulaştıysa kontenjan metni, talep ilanında bakiye fiyattan azsa bakiye metni.
 
 ## 6. Yetkilendirme
@@ -182,6 +182,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 | 10 | [Yardımı aldım] onaylanınca "Kredi aktarıldı." gösterilir ve değerlendirme penceresi açılır; yıldız seçilmeden [Gönder] pasiftir | widget testi |
 | 11 | İlan sahibi kabul ederken başvuran vazgeçmişse "Bu arada durum değişti. Ekran yenilendi." gösterilir ve ekran yenilenir | widget testi |
 | 12 | Kontenjanı dolu teklif ilanında [Kabul et] pasiftir ve "Kontenjanın dolu. Önce süren işlerden biri bitmeli." yazar | widget testi |
+| 13 | [Kabul et] ve [Tamamlandı] onay sorar; [Geri dön] seçilince istek gönderilmez ve durum değişmez | widget testi |
+| 14 | 30 kredi ve %10 kesinti için [Yardımı aldım] onayı birebir "Yardımı aldığını onaylıyor musun? Yardım edene 27 kredi geçer, 3 kredi kesilir. İşlem geri alınamaz." gösterir. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -194,6 +196,9 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | İtiraz nedeni ve gerekçe başlıkları |
 | 3 | 2026-12-20 | D-010 | Süren ve Geçmiş bölümlerinin yüklenmesi, adımların sonu, açıklaması olmayan durumlar, [Vazgeç] |
+| 4 | 2026-12-22 | D-011, D-012 | [Kabul et] ve [Tamamlandı] onayları; ikinci değerlendirmede `alreadyExists` |
+| 5 | 2026-12-25 | — | Modül kimliği |
+| 6 | 2026-12-25 | D-31 | Net ödeme ve kesintinin onayı |
 
 ## Çalıştırma günlüğü
 

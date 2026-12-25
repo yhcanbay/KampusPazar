@@ -2,16 +2,16 @@
 id: P-11
 baslik: Sohbet
 durum: taslak
-rev: 2
+rev: 5
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/chat.md@3
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/chat.md@4
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015]
 onkosul: [P-10]
 cikti_dosyalari: []
@@ -27,7 +27,7 @@ Rezervasyonu olan iki öğrencinin canlı sohbetini yaz: mesaj trigger'ı, canl�
 
 ## 2. Bağlam
 
-Sohbet dördüncü sekmedir. Sohbeti kullanıcı başlatmaz; ilk başvuruyla kendiliğinden açılır ve aynı iki kişinin sonraki bütün işlerinde kullanılır. Rezervasyon olayları sohbette kart olarak görünür.
+**[MOD-CHAT]** Sohbet dördüncü sekmedir. Sohbeti kullanıcı başlatmaz; ilk başvuruyla kendiliğinden açılır ve aynı iki kişinin sonraki bütün işlerinde kullanılır. Rezervasyon olayları sohbette kart olarak görünür.
 
 ## 3. Veri modeli
 
@@ -54,13 +54,13 @@ Sohbeti yalnız iki katılımcısı okur ve yazar.
 Yeni mesajlar sohbet ekranı açıkken yenileme yapmadan görünür.
 
 - Supabase Realtime (Postgres Changes) kullanılır ve RLS'ye tabidir.
-- Sohbet açılınca en yeni 30 mesaj gelir; eski mesajlar 30'ar yüklenir.
+- Sohbet açılınca en yeni 30 mesaj gelir, eskiler 30'ar yüklenir. Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
 
 ### [FR-054] Okunmamış sayısı
 
 Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 
-- Her katılımcının son okuma zamanı tutulur. Sohbet açılınca ve sohbet açıkken yeni mesaj gelince güncellenir; o sohbetin `new_message` bildirimi de okundu olur (FR-070).
+- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
 - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 
 ### [FR-055] Mesaj içeriği ve silme
@@ -74,27 +74,27 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 **[FR-051] Sistem mesajları:** Metinleri P-08'deki fonksiyonlar yazar. İstemci `system` türünde mesaj yazamaz (P-04'teki politika). Kart, metnin üstünde ilanın başlığını gösterir; dokununca rezervasyon detayı açılır.
 
-**[FR-070] Mesaj bildirimi:** Yeni mesajda karşı tarafa `new_message` bildirimi yazılır: `{"conversation_id": …}`. O sohbetin okunmamış `new_message` bildirimi varken yenisi yazılmaz. Sohbet okununca bildirimi de okundu olur.
+**[FR-070] Mesaj bildirimi:** Yeni mesajda karşı tarafa `new_message` bildirimi yazılır: `{"conversation_id": …}`. O sohbetin okunmamış `new_message` bildirimi varken yenisi yazılmaz. Okuma sınırından yeni okunmamış mesaj kalmayınca bildirimi de okundu olur.
 
 **Veritabanı**
 
 | Parça | Davranış |
 |---|---|
-| `messages` trigger'ı, `after insert` | Sohbetin `last_message_at` değerini mesajın `created_at`'i yapar. `text` mesajda, karşı tarafın bu sohbet için okunmamış `new_message` bildirimi yoksa bir tane ekler. Migration, var olan sohbetlerin `last_message_at` değerini son mesajlarından doldurur |
-| `public.get_conversations(p_before timestamptz default null)` | Çağıranın sohbetleri; `last_message_at < p_before`, azalan, 20 satır. Sütunlar: `conversation_id`, `other_user_id`, `other_name`, `last_message_at`, `last_message_kind`, `last_message_body`, `last_message_sender_id`, `last_message_deleted`, `last_message_removed`, `unread_count` |
-| `public.get_unread_message_count()` → int | Bütün sohbetlerdeki okunmamış mesajların toplamı. Okunmamış: karşı tarafın yazdığı, `text` türünde ve çağıranın son okuma zamanından sonraki mesaj. Silinen ve kaldırılan mesaj sayılmaz |
-| `public.mark_conversation_read(p_conversation_id)` | Katılımcı değilse `forbidden`. Çağıranın son okuma zamanını `now()` yapar, o sohbetin okunmamış `new_message` bildirimini okundu yapar |
+| `messages` trigger'ı, `after insert` | Sohbet satırını kilitler ve `last_message_at` değerini mevcut değer ile mesajın `created_at` değerinden en büyüğü yapar. `text` mesajda, karşı tarafın bu sohbet için okunmamış `new_message` bildirimi yoksa bir tane ekler. Migration, var olan sohbetlerin `last_message_at` değerini son mesajlarından doldurur |
+| `public.get_conversations(p_before timestamptz default null, p_before_id uuid default null)` | Çağıranın sohbetleri. Her iki değer boşsa ilk sayfa, ikisi doluysa `(last_message_at, conversation_id) < (p_before, p_before_id)` koşulu. Parametrelerden yalnız biri doluysa `invalid_input`. İki alanda da azalan sıra, 20 satır. Sütunlar: `conversation_id`, `other_user_id`, `other_name`, `last_message_at`, `last_message_kind`, `last_message_body`, `last_message_sender_id`, `last_message_deleted`, `last_message_removed`, `unread_count` |
+| `public.get_unread_message_count()` → int | Bütün sohbetlerdeki okunmamış mesajların toplamı. Okunmamış: karşı tarafın yazdığı, `text` türünde ve çağıranın okuma ikilisinden sonraki mesaj. Sınır yoksa tüm uygun mesajlar sayılır. Silinen ve kaldırılan mesaj sayılmaz |
+| `public.mark_conversation_read(p_conversation_id, p_through_message_id)` | Katılımcı değilse `forbidden`. Mesaj yoksa veya başka sohbetteyse `invalid_input`. Sohbet satırı kilitlenir. Çağıranın okuma ikilisi ile verilen mesajın ikilisinden en büyüğü yazılır. Aynı transaction içinde bildirim, daha yeni okunmamış `text` mesajı kalmadıysa okundu yapılır. |
 | `public.is_conversation_blocked(p_conversation_id)` → bool | Katılımcı değilse `forbidden`. Arada engelleme olup olmadığını döner; kimin koyduğunu söylemez |
 | `public.delete_message(p_message_id)` | Yazan kendisi değilse ya da mesaj `system` ise `forbidden`; zaten silinmiş ya da kaldırılmışsa `state_changed`. Metni `private.removed_message_texts`'e taşır, `body`'yi boşaltır, `deleted_at` yazar |
 | Canlı yayın | `alter publication supabase_realtime add table public.messages;` Tablonun `replica identity` ayarı değiştirilmez; böylece silinen metin yayınla gitmez |
 
 **Canlı sohbetin istemcideki akışı**
 
-1. Ekran açılınca en yeni 30 mesaj okunur, sohbetin `messages` kanalına (`conversation_id` süzgeciyle, ekleme ve güncelleme) abone olunur ve `mark_conversation_read` çağrılır. Ekran kapanınca abonelik biter.
-2. Yeni mesaj gelince listeye eklenir (aynı `id` iki kez eklenmez) ve sohbet okundu yapılır. Sistem mesajında ilanın başlığı ek sorguyla okunur. Güncelleme gelince satır yerinde değişir (silindi, kaldırıldı).
-3. Uygulama öne gelince ve kanal yeniden bağlanınca en yeni 30 mesaj yeniden okunur; arada kaçan mesaj böylece görünür.
+1. Ekran açılınca `conversation_id` süzgeciyle ekleme ve güncelleme aboneliğinin hazır olmasını bekle, olayları kuyruğa al. Sonra en yeni 30 mesajı getir. Kuyruğu satır kimliğine göre ana listeyle birleştir. Ekran kapanınca abonelik ve kuyruk temizlenir.
+2. Canlı ekleme ve güncellemeleri mesaj kimliğine göre yerinde birleştir. Sistem mesajında ilanın başlığını ek sorguyla oku. Veriler ekrana yerleştirildikten sonra en yeni güvenli mesaj kimliğiyle `mark_conversation_read` çağır. Bekleyen veya hatalı gönderimler okuma sınırına dahil olmaz. Canlı kuyrukta aynı kimliğin birden çok olayı varsa son sunucu hâli kullanılır. Senkronizasyon sırasında canlı olaylar sırada bekler.
+3. Yeniden bağlantıda P-05'teki `checkSession()` başarılı olunca, uygulama öne geldiğinde de ortak durum denetiminden sonra eşitle. Abonelik hazırken sunucudan son mesaj ikilisini al ve bu eşitlemenin üst sınırı olarak sakla. Daha önce ekrana alınan son mesaj ikilisinden sonra ve üst sınıra kadar olan sayfaları 30'ar ve eskiden yeniye getir. Üst sınırın ötesine gelen mesajlar canlı olay kuyruğundan birleşir. Ekranda zaten bulunan sunucu satırlarını kimlikleriyle de yenile, böylece kopuklukta yapılan silme ve kaldırmalar görünür. Gelen olayları kimliğe göre birleştir, sayfalama sona ermeden okuma sınırını ilerletme. Bağlantı tekrar kesilirse ekrana alınmış listeyi koru ve sonraki bağlantıda son tamamlanmış sınırdan devam et.
 4. Kullanıcı listenin sonundaysa yeni mesajla birlikte liste aşağı kayar; yukarıda eski mesajları okuyorsa yeri değişmez. Kendi gönderdiği mesajda her zaman sona gidilir.
-5. Gönderilen mesaj hemen listede görünür (`sending`); kimliği `newUuid()` ile istemcide üretilir. Gönderilemezse `failed` olur ve "Gönderilemedi. Tekrar dene" yazar; dokununca aynı kimlikle yeniden gönderilir. `23505` başarı sayılır.
+5. Gönderilen mesaj hemen listede görünür (`sending`); kimliği `newUuid()` ile istemcide üretilir. Gönderilemezse `failed` olur ve "Gönderilemedi. Tekrar dene" yazar; dokununca aynı kimlikle yeniden gönderilir. `alreadyExists` başarı sayılır.
 
 ## 5. Ekranlar
 
@@ -152,11 +152,13 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 | İşlem | Çağrı / sorgu | Sıralama · sayfalama |
 |---|---|---|
-| `fetchConversations(before)` | `rpc get_conversations` | 20'şer |
-| `fetchMessages(conversationId, before)` | `messages` + rezervasyonun ilan başlığı | `created_at` azalan, 30'ar |
+| `fetchConversations(before, beforeId)` | `rpc get_conversations` | `(last_message_at, conversation_id)` azalan, 20'şer |
+| `fetchMessages(conversationId, before, beforeId)` | `messages` + rezervasyonun ilan başlığı, iki alanla eski kayıt sınırı | `(created_at, id)` azalan, 30'ar |
+| `fetchAfter(conversationId, after, afterId, through, throughId)` | Aynı sorgu, alt sınır hariç ve üst sınır dahil. `fetchMessages` ilk satırı eşitlemenin üst sınırını verir. | `(created_at, id)` artan, son gelen ikiliyle 30'ar |
+| `refreshMessages(conversationId, ids)` | Yüklü mesajları 30 kimliklik gruplarla yeniden oku | kimliğe göre yerinde birleştirilir |
 | `send(id, conversationId, body)` | `messages` ekleme (`kind: text`) | — |
 | `watch(conversationId, onInsert, onUpdate, onReconnect)` | `onPostgresChanges`, `public.messages` | — |
-| `delete(messageId)` · `markRead(conversationId)` · `isBlocked(conversationId)` · `fetchUnreadCount()` | aynı adlı `rpc` | — |
+| `delete(messageId)` · `markRead(conversationId, throughMessageId)` · `isBlocked(conversationId)` · `fetchUnreadCount()` | aynı adlı `rpc` | — |
 | `fetchHeader(conversationId)` | `conversations` + karşı tarafın adı | — |
 | `findConversation(userId)` | `conversations`, kendisi ve verilen kullanıcı | — |
 
@@ -199,6 +201,9 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 | 15 | [T7] ROLE-MODERATOR: İtirazsız, katılımcısı olmadığı sohbeti okur → sonuç dönmez (RLS) | pgTAP |
 | 16 | Gönderilemeyen mesajın altında "Gönderilemedi. Tekrar dene" görünür; yeniden denemede ikinci mesaj oluşmaz | widget testi |
 | 17 | Sistem mesajı kartına dokununca ilgili rezervasyonun detayı açılır | widget testi |
+| 18 | [FR-053 AC3] Açık sohbet bağlantı kesikken 65 yeni mesaj alırsa yeniden bağlantıda 30, 30, 5 mesaj alınır. Eşit zaman damgalarında da kayıt kaybolmaz ve yinelenmez. | widget testi |
+| 19 | [FR-054 AC4] Ekrana alınan ilk iki mesaj okunduğunda arada gelen üçüncü, henüz ekrana alınmadıysa, okunmamış kalır. Üçüncü alınınca sayı ve mesaj bildirimi güncellenir. | pgTAP, widget testi |
+| 20 | Eşit zaman damgalı 31 mesaj ve 21 sohbet, sonraki sayfalarda kimlik sırasıyla kayıpsız döner. Başka sohbete ait mesajla okundu işaretleme reddedilir. | pgTAP, widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -210,6 +215,9 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Silinen ve kaldırılan mesajlar okunmamış sayısına girmez |
+| 3 | 2026-12-22 | D-011 | Yeniden gönderilen mesajda `alreadyExists` |
+| 4 | 2026-12-25 | — | Modül kimliği |
+| 5 | 2026-12-25 | D-27, D-30 | Askı denetimi, yeniden bağlanma ve iki alanlı okuma sınırı |
 
 ## Çalıştırma günlüğü
 

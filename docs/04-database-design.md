@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 3
-son_karar: D-006
-guncelleme: 2026-12-20
+rev: 13
+son_karar: D-030
+guncelleme: 2026-12-25
 ---
 
 # Veri Modeli
@@ -85,7 +85,7 @@ erDiagram
 | `full_name` | text | ✓ | 2–60 karakter | |
 | `class_year` | int | ✓ | 1–6; 6 = yüksek lisans / diğer | |
 | `bio` | text | — | en çok 300 karakter | |
-| `avatar_url` | text | — | Supabase Storage adresi; dosya JPG ya da PNG, en çok 2 MB | |
+| `avatar_url` | text | — | Supabase Storage dosya yolu; dosya JPG ya da PNG, en çok 2 MB | |
 | `signup_bonus_given` | bool | ✓ | yalnız fonksiyonlar yazar | `false` |
 | `rating_avg` | numeric | — | DM-REVIEWS'tan trigger ile hesaplanır | |
 | `rating_count` | int | ✓ | DM-REVIEWS'tan trigger ile hesaplanır | 0 |
@@ -129,6 +129,7 @@ erDiagram
 ### DM-LISTINGS — İlanlar
 
 - **Tablo:** `listings`
+- **Bütünlük:** Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur. Şema oluştuktan sonra rezervasyon fonksiyonlarıyla birlikte `before update of capacity` tetikleyicisi kurulur.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
@@ -177,7 +178,7 @@ erDiagram
 | | | `disputed` | alıcı |
 | `delivered` | Satıcı tamamlandı dedi | `completed` | alıcı ya da 48 saat sonra zamanlanmış görev |
 | | | `disputed` | alıcı |
-| `disputed` | Alıcı itiraz etti | `completed`, `refunded` | rezervasyona taraf olmayan moderatör |
+| `disputed` | Alıcı itiraz etti | `completed`, `refunded` | rezervasyona taraf olmayan moderatör ya da admin |
 | `completed` | Kredi satıcıya aktarıldı | — | |
 | `rejected` · `cancelled` · `refunded` | Kredi alıcıya döndü | — | |
 
@@ -195,7 +196,7 @@ erDiagram
 | `amount` | int | ✓ | `price_snapshot` değerine eşittir | |
 | `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; `released` olunca yazılır, `refunded` olunca boş kalır | |
 | `status` | enum | ✓ | `held` \| `released` \| `refunded` | `held` |
-| `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör | |
+| `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör ya da admin | |
 | `resolution_note` | text | koşullu | itiraz kararının gerekçesi; itirazda zorunlu; 1–500 karakter | |
 | `resolved_at` | timestamptz | — | | |
 
@@ -269,13 +270,14 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 ### DM-GAMES — Oyunlar
 
 - **Tablo:** `games`
+- **İlk veriler:** Yalnız etkin (`games.is_active = true`) oyunların dosyaları çekilir ve bu oyunlar Oyunlar ile Defter hesaplarında kullanılır. İlk verilerde Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. Queensguard ekranı teslim edilince onun migration dosyası oyunu etkinleştirir.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `code` | text | ✓ | `sudoku` \| `sudoku_mini` \| `queensguard`; benzersiz | |
 | `name` | text | ✓ | ekranda görünen ad: Sudoku, Mini Sudoku, Queensguard | |
 | `source_path` | text | ✓ | kaynak adresin yolu (`02` → MOD-GAMES tablosu) | |
-| `is_active` | bool | ✓ | | `true` |
+| `is_active` | bool | ✓ | etkin olmayan oyunun dosyası çekilmez. Oyun listede, yeni oynama işleminde ve Defter tamamlanma hesabında yer almaz | `true` |
 
 ### DM-DAILY-PUZZLES — Günlük bulmacalar
 
@@ -311,6 +313,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `puzzle_id` | uuid | ✓ | → DM-DAILY-PUZZLES | |
 | `rewarded` | bool | ✓ | günlük ödül yazıldı mı | `false` |
 | `ledger_id` | uuid | — | → DM-POINT-LEDGER; günlük ödül satırı | |
+| `result_snapshot` | jsonb | ✓ | ilk başarı yanıtı, çözüm dizisini içermez. Alanlar `correct`, `rewarded`, `reward_amount`, `limit_reached`, `streak`, `streak_completed`, `streak_bonus`, `streak_days` | |
 
 **Sohbet**
 
@@ -322,9 +325,13 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `user_a_id` | uuid | ✓ | → DM-PROFILES; `user_a_id < user_b_id` | |
 | `user_b_id` | uuid | ✓ | → DM-PROFILES | |
-| `user_a_last_read_at` | timestamptz | — | A'nın son okuma zamanı; `mark_conversation_read` yazar | |
-| `user_b_last_read_at` | timestamptz | — | B'nin son okuma zamanı; `mark_conversation_read` yazar | |
+| `user_a_last_read_at` | timestamptz | — | A için son okunan mesajın `created_at` değeri | |
+| `user_a_last_read_message_id` | uuid | — | A için son okunan mesajın `id` değeri | |
+| `user_b_last_read_at` | timestamptz | — | B için son okunan mesajın `created_at` değeri | |
+| `user_b_last_read_message_id` | uuid | — | B için son okunan mesajın `id` değeri | |
 | `last_message_at` | timestamptz | — | sohbet listesi buna göre sıralanır; trigger yazar | |
+
+- **Bütünlük:** Her katılımcının okuma zamanı ile okuma mesajı kimliği birlikte boş ya da birlikte doludur. `mark_conversation_read` aynı sohbete ait mesajdan türetir ve sınırı geriye almaz.
 
 ### DM-MESSAGES — Mesajlar
 
@@ -406,6 +413,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid` birincil anahtardır.
 - Her tabloda `created_at timestamptz default now()` bulunur.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
+- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).
 - Hiçbir içerik kaydı kalıcı silinmez: mesaj `deleted_at` ya da `removed_at` ile işaretlenir, ilan kapatılır ya da kaldırılır, kullanıcı askıya alınır. Yalnız favori, engelleme ve moderatör rolü satırları geri alındığında silinir.
 
@@ -423,9 +431,10 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `mark_delivered(id)` | satıcı | Teslim edildi olarak işaretler |
 | `confirm_received(id)` | alıcı | Onaylar, krediyi kesintiyle aktarır (FR-042) |
 | `open_dispute(id, reason)` | alıcı | Nedeniyle birlikte itiraz açar (FR-044) |
-| `resolve_dispute(id, outcome, note)` | taraf olmayan moderatör | `completed` ya da `refunded` kararı verir |
-| `submit_game(puzzle_id, solution)` | öğrenci | Çözümü doğrular; doğruysa kazanmayı, ödülü ve seriyi yazar, yanlışsa hiçbir şey yazmaz (FR-062) |
-| `admin_adjust_balance(user_id, amount, note, request_id)` | admin | Gerekçeli kredi düzeltmesi; aynı `request_id` ile ikinci çağrı yeni hareket yazmaz (FR-025) |
+| `resolve_dispute(id, outcome, note)` | taraf olmayan moderatör ya da admin | `completed` ya da `refunded` kararı verir |
+| `submit_game(puzzle_id, solution)` | öğrenci | Çözümü doğrular; doğruysa kazanmayı, ödülü, seriyi ve sonuç nesnesini aynı işlemde yazar. Aynı gün kazanılmışsa ilk sonucu aynen döner. Önceki gün `puzzle_expired` döner. Pasif oyunda yeni kazanma yazılmaz (FR-060, FR-062) |
+| `admin_adjust_balance(user_id, amount, note, request_id)` | admin | Gerekçeli kredi düzeltmesi. Aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse yeni hareket yazmadan güncel bakiyeyi döner; biri farklıysa `state_changed` ile reddeder (FR-025) |
+| `get_admin_adjustment_status(request_id, user_id)` | admin | Salt okunur. İşlem anahtarının defter kaydı hedefe aitse `applied: true` ve hedefin güncel `balance` değeri döner. Kayıt yoksa `applied: false` ve `balance: null`; başka hedefe aitse `state_changed` döner (FR-025) |
 | `update_economy_setting(key, value)` | admin | Ekonomi ayarını değiştirir (FR-023) |
 | `set_listing_status(listing_id, status)` | ilan sahibi | İlanı `active`, `paused` ya da `closed` yapar; kapatınca bekleyen başvuruları reddeder ve iade eder (FR-034) |
 | `resolve_report(report_id, decision)` | şikâyetle ilgisi olmayan moderatör ya da admin | Kararı uygular ve içerik hakkındaki bütün açık şikâyetleri kapatır (FR-073) |
@@ -434,15 +443,19 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `search_users(query, filter, page)` | moderatör, admin | Kullanıcı arar; `filter`: `all`, `moderators`, `suspended`. E-posta yalnız admine döner (FR-080) |
 | `get_admin_stats()` | admin | İstatistikleri ve denetim eşitliğini hesaplar (FR-081) |
 | `delete_message(message_id)` | mesajı yazan | Mesajı siler, metnini ayrı tabloya taşır (FR-055) |
-| `get_dispute_messages(booking_id, before)` | itirazın tarafı olmayan moderatör ya da admin | İtirazlı rezervasyonun sohbetini, silinen metinlerle birlikte 30'ar döner (FR-044) |
+| `get_dispute_messages(booking_id, before, before_id)` | itirazın tarafı olmayan moderatör ya da admin | İtirazlı rezervasyonun sohbetini, silinen metinlerle birlikte 30'ar döner (FR-044) |
 | `get_reported_message(report_id)` | şikâyetle ilgisi olmayan moderatör ya da admin | Yalnız şikâyet edilen mesajı, silinmişse metniyle döner (FR-073) |
 | `get_open_reports()` | moderatör, admin | Açık şikâyetleri en eskisi üstte döner; aynı içeriğin şikâyetlerini birleştirir. Her satırda içeriğin başlığı ya da sahibinin adı, nedenler, şikâyet sayısı ve ilk şikâyetin tarihi bulunur. Çağıranın kendisi hakkındaki şikâyetler gelmez (FR-073) |
-| `get_conversations(before)` | giriş yapmış herkes | Çağıranın sohbetlerini son mesaja göre en yeni üstte, 20'şer döner: karşı taraf, son mesaj ve okunmamış sayısı (FR-054) |
+| `get_conversations(before, before_id)` | giriş yapmış herkes | Çağıranın sohbetlerini son mesaja göre en yeni üstte, 20'şer döner: karşı taraf, son mesaj ve okunmamış sayısı (FR-054) |
 | `get_unread_message_count()` | giriş yapmış herkes | Çağıranın bütün sohbetlerindeki okunmamış mesajların toplamını döner (FR-054) |
-| `mark_conversation_read(conversation_id)` | sohbetin katılımcısı | Çağıranın son okuma zamanını yazar ve o sohbetin `new_message` bildirimini okundu yapar (FR-054, FR-070) |
+| `mark_conversation_read(conversation_id, through_message_id)` | sohbetin katılımcısı | Mesajın aynı sohbette olduğunu doğrular. Katılımcının okuma sınırını en çok o mesaja kadar ileri alır. Ardında okunmamış mesaj yoksa bildirimi de okundu yapar (FR-054, FR-070) |
 | `is_conversation_blocked(conversation_id)` | sohbetin katılımcısı | Sohbetin engelleme nedeniyle kapalı olup olmadığını döner; engeli kimin koyduğunu söylemez (FR-052) |
 | `get_listed_listings(search)` | giriş yapmış herkes | Listelerde görünebilecek ilanları döner: `active`, sahibi askıda olmayan ve çağıranla sahibi arasında engelleme bulunmayan ilanlar. `search` doluysa başlıkta ve açıklamada arar. İlanlar, Favoriler ve Defter ekranları listelerini bundan alır; diğer süzgeçler ve sıralama sorguya eklenir (FR-035, FR-071, FR-075) |
 | `get_listing_active_count(listing_id)` | ilanı görebilen herkes | İlanın dolu yer sayısını döner; kimlerin başvurduğunu söylemez (FR-031) |
+
+`admin_adjust_balance` aynı işlem anahtarı için cüzdan kilidinden önce işlem kapsamlı bir danışma kilidi alır. Benzersizlik ve içerik karşılaştırması kilit sonrası denetlenir. Durum sorgusunda satır bulunmaması, sonucu belirsiz isteğin anahtarının değiştirilmesine izin vermez.
+
+Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
 
 `resolve_report` kararları:
 
@@ -456,7 +469,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 
 İlan kaldırmanın ayrı bir fonksiyonu yoktur; ilan yalnız şikâyet kararıyla kaldırılır.
 
-**Askı kontrolü:** `check_request()`, istemcinin her tablo sorgusundan ve fonksiyon çağrısından önce kendiliğinden çalışır (Supabase'in `pgrst.db_pre_request` ayarı). İsteği gönderen hesap askıdaysa `account_suspended` hatası döner ve istek yapılmaz; oturumsuz istekler geçer (SEC-101). Bu ayar canlı mesajları ve dosya işlemlerini kapsamaz; aynı kontrol `messages` tablosunun ve profil fotoğraflarının yetki kurallarında da bulunur.
+**Askı kontrolü:** `check_request()`, istemcinin her tablo sorgusundan ve fonksiyon çağrısından önce kendiliğinden çalışır (Supabase'in `pgrst.db_pre_request` ayarı). İsteği gönderen hesap askıdaysa `account_suspended` hatası döner ve istek yapılmaz; oturumsuz istekler geçer (SEC-101). Bu ayar canlı mesajları ve dosya işlemlerini kapsamaz; aynı kontrol `messages` tablosunun ve profil fotoğraflarının yetki kurallarında da bulunur. `public.check_session()` yalnız `authenticated` rolüne açıktır. Etkin hesabı doğrular ve başarılıysa `true` döner. Askıdaki hesap için `account_suspended`, profili olmayan hesap için `forbidden` döner.
 
 Trigger'lar:
 

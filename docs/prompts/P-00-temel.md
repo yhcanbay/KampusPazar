@@ -2,16 +2,16 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: taslak
-rev: 2
+rev: 5
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/01-project-overview.md@2
-  - docs/03-technical-architecture.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102]
+  - docs/01-project-overview.md@3
+  - docs/03-technical-architecture.md@8
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101]
 onkosul: []
 cikti_dosyalari: []
 ---
@@ -155,13 +155,18 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 - Postgres fonksiyonları, beklenen her ret için aşağıdaki "Hata kodları" tablosundaki sabit kodlardan birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre görev promptunda yazan metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
+- Aynı kaydın ikinci kez eklenmesi (benzersizlik hatası, `23505`) hata sınıfında `alreadyExists` kodudur. Mesaj, favori ve engelleme eklerken başarı sayılır; ilanda formdaki son içerik aynı ilana güncelleme olarak gönderilir (ARCH-010); değerlendirmede UX-007'deki değişen kayıttır; şikâyette "Bunu zaten şikâyet ettin." yazar.
 - Ham hata metni kullanıcıya gösterilmez.
 
 ### [ARCH-010] Zaman aşımı ve yeniden deneme
 
 - Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
-- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme, düğmeye ilk basıldığında üretilen benzersiz bir işlem anahtarıyla (UUID) gönderilir; yeniden denemede aynı anahtar kullanılır ve aynı anahtarla ikinci kayıt oluşmaz.
+- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme benzersiz bir işlem anahtarıyla (UUID) gönderilir; aynı anahtarla ikinci kayıt oluşmaz.
+- İlan formunda ve bekleyen kaydı olmayan kredi düzeltme penceresinde anahtar açılışta üretilir. Mesaj anahtarı göndermede üretilir. Yeniden denemede ilk işlem anahtarı korunur.
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
+- **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
+- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
+- Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür.
 
 ### [ARCH-011] Log
 
@@ -195,7 +200,7 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 - **`AppState`** (`state/app_state.dart`): uygulamadaki tek `ChangeNotifier`. Oturum durumu, oturumdaki kullanıcının profili ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları, seçili sekme buradadır.
 - Her ekran `AppServices services` ve `AppState state` değerlerini kurucudan alır; ekrana özel değerler (ör. `listingId`) de kurucudan verilir. Testte sahte servis, gerçek servisin sınıfını `implements` eder.
 - **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. 10 saniye sonunda vazgeçer ve her hatayı `AppException(code)` nesnesine çevirir. Ekranlar yalnız `AppException` yakalar.
-- **Askı:** `guard()` `account_suspended` hatası alınca `AppState`'e haber verir; oturum kapanır ve giriş ekranı askı metniyle açılır. Ekranlar bu hata için ayrıca bir şey yapmaz.
+- **[SEC-101] Askı:** Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. Her PostgREST veri isteğinden önce `check_request()` çalışır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz. `guard()` bu hatada oturum kapanışını `AppState` üzerinden bir kez başlatır.
 - **Yenileme:** `ReloadOnReturn` (`widgets/reload_on_return.dart`) `State` sınıflarına eklenen bir `mixin`'dir. Ekrana başka ekrandan geri dönülünce ve ekran bir sekmeyse o sekme seçilince `reload()` çağırır (UX-008).
 - **Sayfa geçişi:** `Navigator.push(MaterialPageRoute(...))`. Adlandırılmış rota kullanılmaz. Bir işlem başka bir sekmeyi açacaksa önce `popUntil((r) => r.isFirst)`, sonra `state.selectTab(...)` çağrılır.
 - **Metin alanları** istemcide gönderilmeden önce kırpılır; uzunluk kırpılmış metinle denetlenir (UX-010).
@@ -209,6 +214,7 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 - Veri değiştiren ve başkasının verisine bakan fonksiyonlar `security definer` ve `set search_path = ''` ile yazılır; bütün adlar şemasıyla birlikte yazılır (`public.bookings`).
 - Parametre adları `p_` ile başlar: `apply_booking(p_listing_id, p_price, p_note)`.
 - Her fonksiyondan sonra `revoke execute on function … from public, anon, authenticated;` yazılır; çağırması gereken role `grant execute` verilir. Aksi yazmıyorsa bu rol `authenticated`'dır.
+- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - Yetki ve durum kontrolü, satır `for update` ile kilitlendikten **sonra** yapılır. Kilit sırası her yerde aynıdır: ilan → rezervasyon → cüzdan. Böylece iki işlem birbirini kilitlemez.
 - Ret, `raise exception 'state_changed';` biçimindedir: hata mesajı, aşağıdaki sabit koddur.
 - RLS politikalarında oturumdaki kullanıcı `(select auth.uid())` diye yazılır.
@@ -226,6 +232,7 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 | `account_suspended` | istek gönderen hesap askıda | `accountSuspended` → oturum kapanır |
 | `forbidden` | işlemi yapmaya yetkisi yok; RLS reddi (`42501`) de buna çevrilir | `forbidden` → UX-007, beklenmeyen hata |
 | `invalid_input` | alan kurallarına uymayan değer; kısıt ihlali (`23514`, `23502`, `22P02`) de buna çevrilir | `invalidInput` → UX-007, beklenmeyen hata |
+| yok | aynı kayıt zaten var; benzersizlik hatası (`23505`) buna çevrilir | `alreadyExists` → ARCH-009 |
 | yok | zaman aşımı, bağlantı kurulamaması | `network` → UX-007, bağlantı yok |
 | yok | diğer her şey | `unexpected` → UX-007, beklenmeyen hata |
 
@@ -279,9 +286,15 @@ Yazı tipi Atkinson Hyperlegible Next'tir (SIL Open Font License); dosyası uygu
 | `size.credit` | 38 | Kredi dairesinin çapı; çizgi kalınlığı 2 |
 | `size.nav-icon` | 24 | Alt menü simgesi |
 
+Görsel kabul için varsayılan görünüm 360 × 800 Flutter mantıksal birim, piksel oranı 1, açık tema, `tr_TR`, Türkiye yerel saati ve 20 Aralık 2026 14.30 örnek saatidir. Her iki çıktıda aynı örnek isim, tutar, tarih, rol ve ekran durumu kullanılır. Yerleşim, tokenlar, bileşen varlığı ve birebir metin %100 yazı ölçeğinde, taşma ve okunabilirlik ayrıca %130 ölçeğinde karşılaştırılır. Çıktılar farklı uygulama çalıştırmalarından karşılaştırılırken aynı Flutter SDK, `pubspec.lock` ve test verisi kullanılır.
+
 ## Ortak bileşenler
 
 Flutter'ın hazır Material 3 bileşenleri kullanılır ve tokenlarla temalanır. Bileşenler `lib/widgets/` altındadır; sınıf adları ve kurucuları P-02'dedir.
+
+### [CMP-PAGE-SCAFFOLD] Ortak sayfa iskeleti
+
+Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki yatay kenarında `space.lg` boşluk vardır. Kenar notlu listeler yatay yerleşimde CMP-MARGIN-ROW ölçülerini kullanır. Sabit düğme alanı güvenli alanın üstünde başlar, dört kenardan `space.lg` iç boşluk alır. Birden çok düğme arasında `space.sm` bırakılır. İçerik kaydırılabilir, sabit düğme alanı yerinde kalır.
 
 ### [CMP-PAPER] Kareli zemin
 
@@ -291,7 +304,7 @@ Flutter'ın hazır Material 3 bileşenleri kullanılır ve tokenlarla temalanır
 ### [CMP-MARGIN-ROW] Kenar notlu satır
 
 - **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır.
-- **Not:** satırın tarihi. İlan satırında ilanın yayın tarihidir (`created_at`). Bugünse "Bugün" ve altında saat ("14.30"), dünse "Dün", daha eskiyse gün ve ay ("18 Ara"), önceki yıllardaysa yıl da ("18 Ara 2025") yazar. Bütün ekranlarda tarihler böyle yazılır.
+- **Not:** satırın tarihi. İlan satırında ilanın yayın tarihidir (`created_at`). Bugünse "Bugün" ve altında saat ("14.30"), dünse "Dün", daha eskiyse gün ve ay ("18 Ara"), önceki yıllardaysa yıl da ("18 Ara 2025") yazar. Bütün ekranlarda tarihler böyle yazılır; değerlendirmenin tarihinde saat yazmaz (SCR-018).
 - **Not rengi:** tarih bugünse `color.note`, değilse `color.text-secondary`.
 - **Kullanım:** yalnız UX-005'teki ekranlar.
 
@@ -449,7 +462,7 @@ Alt menüde beş sekme vardır; adlar sırasıyla: Defter (SCR-028), İlanlar (S
 - Bildirimler (SCR-022) üstteki zil simgesinden açılır; zilde okunmamış sayısı görünür.
 - Moderasyon ve yönetim ekranları Profil'den açılır. "Moderasyon" bölümünü (Şikâyetler ve itirazlar, Kullanıcılar) moderatör ve admin, "Yönetim" bölümünü (Ekonomi ayarları, İstatistikler) yalnız admin görür. Öğrenci hiçbirini görmez.
 - Android geri tuşu, başka bir sekmedeyken Defter'e döner; Defter'deyken uygulamadan çıkar.
-- Sekme değişince ekranlardaki seçimler korunur (ör. İlanlar'daki filtreler).
+- Sekme değişince ekranlardaki seçimler korunur (ör. İlanlar'daki filtreler); Defter'den istekler açılınca İlanlar'daki arama ve filtreler temizlenir (SCR-028).
 
 ```mermaid
 flowchart LR
@@ -472,7 +485,7 @@ flowchart LR
     SCR-009 --> SCR-008
     SCR-018 --> SCR-010[Favoriler]
     SCR-018 --> SCR-020[Kredi hareketleri] --> SCR-012
-    SCR-018 --> SCR-021[Engellenenler]
+    SCR-018 --> SCR-021[Engellenenler] --> SCR-018
     SCR-018 --> SCR-023[Şikâyetler ve itirazlar] --> SCR-024[İnceleme]
     SCR-024 -- itirazda, salt okunur --> SCR-014
     SCR-018 --> SCR-025[Ekonomi ayarları]
@@ -541,7 +554,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 
 - Bu belgede ya da görev promptunda yazmayan bir özelliği ekleme; gerekli görüyorsan öner, uygulama.
 - Belirsiz bir noktada varsayım yapman gerekirse varsayımı raporunda açıkça yaz. Kullanıcıya görünen bir metin ya da kural eksikse uydurma, sor.
-- Görev promptunun "Çıktı" bölümünde sayılmayan dosyaları değiştirme; değiştirmen gerekiyorsa nedenini raporla.
+- Görev promptunun "Çıktı" bölümünde sayılmayan dosyaları değiştirme; değiştirmen gerekiyorsa nedenini raporla. Yalnız `frontend/`, `supabase/` ve `tool/` altına yaz. İki kök çıktı istisnası vardır: P-01 için `.gitignore`, P-20 için teslim kurulum kılavuzu.
 - Her görevin sonunda çalıştır ve sonucunu raporla: `flutter analyze` (uyarısız), `flutter test`; veritabanı değiştiyse `npx supabase db reset` ve `npx supabase test db`.
 - Testler ağa bağlanmaz: ekran testleri sahte servisle, veritabanı testleri yerel Supabase'de pgTAP ile yapılır.
 - "elle" yazan kabul maddelerini çalışan uygulamada dene; deneyemediğini raporla.
@@ -556,6 +569,9 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Metin, saat ve puan biçimi (UX-010), geri tuşu, kısa mesajın süresi |
+| 3 | 2026-12-22 | D-011, D-015, D-019 | `alreadyExists` hata kodu, değerlendirme tarihinin saatsiz yazılması, Defter'den istekler açılınca filtrelerin temizlenmesi |
+| 4 | 2026-12-23 | D-022 | İşlem anahtarının üretildiği an; içerik değişince ilanın güncellenmesi ve kredi düzeltmenin reddi |
+| 5 | 2026-12-25 | D-26, D-27, D-28, D-31, D-32 | Yetki, oturum, yeniden deneme, görsel kabul ve yazma kapsamı |
 
 ## Çalıştırma günlüğü
 

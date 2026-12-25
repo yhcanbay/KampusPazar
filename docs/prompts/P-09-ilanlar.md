@@ -2,16 +2,16 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: taslak
-rev: 3
+rev: 7
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/listings.md@2
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/listings.md@3
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027]
 onkosul: [P-07, P-08]
 cikti_dosyalari: []
@@ -27,7 +27,7 @@ cikti_dosyalari: []
 
 ## 2. Bağlam
 
-İlanlar ikinci sekmedir. Öğrenci burada yardım arar ya da yardım edebileceği istekleri bulur; detaydan başvurur. Başvurudan sonrası rezervasyon ekranlarında (P-10) ve sohbette (P-11) sürer.
+**[MOD-LISTINGS]** İlanlar ikinci sekmedir. Öğrenci burada yardım arar ya da yardım edebileceği istekleri bulur; detaydan başvurur. Başvurudan sonrası rezervasyon ekranlarında (P-10) ve sohbette (P-11) sürer.
 
 ## 3. Veri modeli
 
@@ -49,6 +49,7 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 - İlana bir ana kategori ya da alt kategori seçilir (ör. "Dersler" ya da "Dersler › Matematik").
 - İlan kaydedildiği anda yayına girer (`active`); taslak olarak kaydetme yoktur.
 - Yayınlanan ilanın türü değiştirilemez; alıcı ve satıcı türden belirlenir. Diğer bilgiler düzenlenebilir.
+- Kaydedildiği hâlde yanıtı gelmeyen ilan yeniden gönderilince ikinci ilan oluşmaz; formdaki son içerik aynı ilana yazılır (ARCH-010).
 
 ### [FR-032] İlan fiyatı
 
@@ -65,11 +66,11 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 - Ana kategori filtresi, alt kategorilerindeki ilanları da getirir.
 - Metin araması ilanın başlığına ve açıklamasına bakar; büyük ve küçük harf ayırmaz (İ/i ve I/ı dahil).
 
-**[FR-031] Kapasite:** Teklif ilanında kontenjan 1 ya da daha büyük bir tam sayıdır. Talep ilanında alan gösterilmez ve 1 gönderilir. Dolu yer sayısı `get_listing_active_count`'tan gelir.
+**[FR-031] Kapasite:** Teklif ilanında kontenjan 1 ya da daha büyük bir tam sayıdır. Talep ilanında alan gösterilmez ve 1 gönderilir. Dolu yer sayısı `get_listing_active_count`'tan gelir. Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
 
 **[FR-033] Görünürlük:** Aralarında engelleme olan iki kullanıcı birbirinin ilanını listelerde göremez. Tarafı olunan rezervasyonun ilanı, engelleme ya da askı olsa da açılır. Kendi ilanında başvuru düğmesi yoktur.
 
-**[FR-034] Durum:** İlan sahibi ilanını duraklatır, kapatır, yeniden açar: "Duraklat" `active` → `paused`, "Yayınla" `paused` → `active`, "Kapat" `active` ya da `paused` → `closed`, "Yeniden aç" `closed` → `active`. `accepted` ya da `delivered` rezervasyonu olan talep ilanında "Yeniden aç" seçeneği pasiftir.
+**[FR-034] Durum:** İlan sahibi ilanını duraklatır, kapatır, yeniden açar: "Duraklat" `active` → `paused`, "Yayınla" `paused` → `active`, "Kapat" `active` ya da `paused` → `closed`, "Yeniden aç" `closed` → `active`. `accepted` ya da `delivered` rezervasyonu olan talep ilanında "Yeniden aç" seçeneği pasiftir; bu, `get_listing_active_count` değerinin 0'dan büyük olmasından anlaşılır.
 
 **[FR-040] Emanet:** Teklif ilanında kredi başvuru anında, talep ilanında kabul anında ayrılır; başvuru penceresi bunu söyler.
 
@@ -77,7 +78,7 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 
 **`public.get_listed_listings(p_search text default null)`** → `setof public.listings`; `stable`, `security definer`. Döndürdüğü ilanlar: `active`, sahibi `active` ve çağıranla sahibi arasında engelleme olmayanlar. Çağıranın kendi ilanları da gelir. `p_search` kırpılınca boş değilse yalnız `private.tr_lower(title)` ya da `private.tr_lower(description)` içinde `private.tr_lower(p_search)` geçenler; arama harfi harfinedir (`%` ve `_` özel anlam taşımaz). Diğer süzgeçler ve sıralama istemcinin sorgusuna eklenir.
 
-**İşlem anahtarı:** `lib/services/uuid.dart`, `newUuid()`; `Random.secure()` ile UUID v4. İlan formu açıldığında bir anahtar üretilir ve ilanın `id`'si olarak gönderilir. Yeniden denemede aynı anahtar kullanılır; `23505` (birincil anahtar) hatası "ilan zaten kaydedildi" demektir ve başarı sayılır.
+**İşlem anahtarı:** `lib/services/uuid.dart`, `newUuid()`; `Random.secure()` ile UUID v4. Anahtar, yeni ilan formu açılınca bir kez üretilir ve ilanın `id`'si olarak gönderilir; içerik değişse de yeniden denemede aynı kalır. `alreadyExists` hatası "ilan önceki denemede kaydedildi" demektir: formdaki son içerik aynı `id` ile `update` çağrısıyla gönderilir, o da başarılıysa ilan yayınlanmış sayılır. `update` başarısız olursa form korunur ve hata UX-007'ye göre gösterilir.
 
 ## 5. Ekranlar
 
@@ -139,12 +140,13 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 - **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan 1 ya da daha büyük bir tam sayı olmalı." · "Konumu yaz." · "Bu alanı doldur."
 - **Mesajlar:** "İlanın yayında." · "İlanın güncellendi."
 - **Yayınlanınca** formun yerine yeni ilanın detayı (SCR-007) açılır.
+- **Yeniden gönderme:** Yeni ilanda ilk gönderimden sonra tür seçimi pasif olur. İlan önceki denemede kaydedildiyse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa "İlanın yayında." gösterilir (ARCH-010).
 
 - **Sınıf:** `ListingFormScreen(listing)`; `listing` boşsa yeni ilan. Alan adları: "Başlık", "Kategori", "Açıklama", "Kredi", "Kontenjan", "Yapılış şekli", "Konum".
 - Düzenlerken tür seçimi görünür ama pasiftir.
 - Konum en çok 100 karakterdir ve "Yüz yüze" ile "İkisi de"de zorunludur; "Uzaktan" seçiliyken boş gönderilir.
 - "İlanın yayında." mesajı açılan ilan detayında gösterilir. [Kaydet] SCR-007'ye döner ve "İlanın güncellendi." gösterir.
-- Düzenleme sırasında ilan kaldırıldıysa (güncelleme 0 satır etkilerse) UX-007'deki değişen kayıt kuralı uygulanır.
+- Düzenleme sırasında ilan kaldırıldıysa (güncelleme 0 satır etkilerse) UX-007'deki değişen kayıt kuralı uygulanır. Kapasite güncellemesi `capacity_full` ile reddedilirse form sayfada ve girilen bütün değerler korunur. Kontenjan alanının altında "Kontenjan, süren iş sayısından az olamaz." yazılır. Bu kural zaman aşımından sonra yapılan güncellemede de geçerlidir.
 
 ### İlanlarım (SCR-009)
 
@@ -205,6 +207,8 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 
 ## 11. Kabul kontrolü
 
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
+
 | # | Senaryo | Doğrulama |
 |---|---|---|
 | 1 | [FR-030 AC1] Alan sınırlarına uyan ilan oluşur ve sahibinin ilanları arasında görünür. | widget testi |
@@ -230,6 +234,10 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 | 21 | Bakiyesi 20 olan kullanıcı 30 kredilik teklifte pasif [Başvur] ve "Bakiyen yetmiyor. 20 kredin var, 30 kredi gerekiyor." görür | widget testi |
 | 22 | "Yayınla" zaman aşımına uğrayıp yeniden denenince tek ilan oluşur | widget testi, elle |
 | 23 | Arama metni "%" olan sorgu, başlığında "%" geçmeyen ilanları getirmez | pgTAP |
+| 24 | [FR-030 AC4] Kaydedildiği hâlde yanıtı gelmeyen ilan, içeriği değiştirilip yeniden gönderilince tek ilan vardır ve son içeriği taşır. | widget testi (sahte servis: önce zaman aşımı, sonra `alreadyExists`), elle |
+| 25 | Yeni ilanda [Yayınla]'ya ilk basıştan sonra gönderim başarısız olursa tür seçimi pasif kalır, diğer alanlar değiştirilebilir | widget testi |
+| 26 | [FR-031 AC6] Kapalı istek ilanında dolu yer sayısı 1 iken sahibinin menüsünde "Yeniden aç" pasiftir ve istek gönderilmez; 0 iken seçilebilir | widget testi |
+| 27 | Kaydetme `capacity_full` döndürünce SCR-008 açık kalır, girilen değerler korunur ve kontenjan alanında "Kontenjan, süren iş sayısından az olamaz." görünür. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -242,6 +250,10 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | İlan detayında durum adı ve favori düğmesi, yeni ilan formunun başlangıç değerleri |
 | 3 | 2026-12-20 | D-010 | Yayınlanan ilanın detayı açılır; kural ekran tanımında |
+| 4 | 2026-12-22 | D-011 | Yeniden denenen ilanda `alreadyExists` |
+| 5 | 2026-12-23 | D-022, D-023 | İçeriği değişen ilanın yeniden gönderilmesi; "Yeniden aç" seçeneğinin pasifliği ve testi |
+| 6 | 2026-12-25 | — | Modül kimliği |
+| 7 | 2026-12-25 | D-26 | Kontenjan düzenlemesi ve hata metni |
 
 ## Çalıştırma günlüğü
 

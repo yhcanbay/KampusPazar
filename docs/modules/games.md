@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-GAMES
 durum: onayli
-rev: 1
-son_karar: null
-guncelleme: 2026-12-20
+rev: 2
+son_karar: D-029
+guncelleme: 2026-12-25
 ---
 
 # MOD-GAMES — Günlük oyunlar
@@ -34,7 +34,7 @@ FR-060, FR-061, FR-062, FR-063, FR-064
 
 ## 4. Ekranlar ve akış
 
-1. Zamanlanmış görev her gün 23:00'te ertesi günün üç bulmacasını kaydeder; bulmacalar 00:00'da (Türkiye saati) görünür olur.
+1. Zamanlanmış görev her gün 23:00'te ertesi günün etkin oyun bulmacalarını kaydeder; bulmacalar 00:00'da (Türkiye saati) görünür olur.
 2. Öğrenci oyunu açar; günün bulmacası çözümsüz gelir. Daha önce kazandıysa bulmaca kazanılmış görünür.
 3. Öğrenci tahtayı tamamlar, çözüm gönderilir ve `submit_game` doğrular.
 4. Yanlışsa kayıt oluşmaz, öğrenci devam eder. Doğruysa günlük ödül yazılır ve seri ilerler; seri 7 güne ulaştıysa seri bonusu da yazılır.
@@ -49,11 +49,13 @@ FR-060, FR-061, FR-062, FR-063, FR-064
 - Yarım kalan bulmaca gün bitene kadar telefonda saklanır; kazanılan bulmaca yeniden açılmaz.
 - Tahta kurallara uygun biçimde dolunca çözüm kendiliğinden gönderilir. Bağlantı yoksa tahta korunur ve kullanıcı yeniden gönderir.
 - Yalnız bugünün bulmacası oynanır; 00:00'dan sonra önceki günün çözümü kabul edilmez.
+- Yalnız etkin (`games.is_active = true`) oyunların dosyaları çekilir ve bu oyunlar Oyunlar ile Defter hesaplarında kullanılır. İlk verilerde Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. Queensguard ekranı teslim edilince onun migration dosyası oyunu etkinleştirir.
+- İlk başarılı gönderimde kullanıcıya dönen sonuç `game_plays.result_snapshot` alanına aynı transaction içinde yazılır. Aynı Türkiye gününde aynı kullanıcı ve bulmaca için yeniden gönderim bu JSON nesnesini döner. Ayarlar veya seri daha sonra değişse de ilk yanıtın değerleri korunur. Önceki günün gönderimi, kazanılmış olsa da `puzzle_expired` ile reddedilir.
 - Tahta dizileri satır satır sıralanır: sıra = satır × boyut + sütun. Mini Sudoku'nun kutuları 3 sütun × 2 satırdır.
 
 ## 6. Backend iletişimi
 
-- Edge Function: oyun başına günde tek istek; kaynakta bilinmeyen alanlar yok sayılır.
+- Edge Function: etkin oyun başına bir dosya isteği. 00.05 görevi yalnız eksik dosyaları yeniden dener. Kaynakta bilinmeyen alanlar yok sayılır.
 - Okuma: günün bulmacası `daily_puzzles`'tan, RLS ile.
 - Fonksiyon: `submit_game(puzzle_id, solution)`.
 

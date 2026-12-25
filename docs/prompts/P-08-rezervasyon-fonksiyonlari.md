@@ -2,15 +2,15 @@
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
 durum: taslak
-rev: 2
+rev: 6
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/bookings.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/bookings.md@3
 kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002]
 onkosul: [P-06]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ Rezervasyonun bütün durum geçişlerini, emaneti, ilan durumunu, otomatik tama
 
 ## 2. Bağlam
 
-Uygulamanın kalbi burasıdır: iki öğrenci arasındaki iş, kredi emanetteyken yürür. Ekranlar (P-09, P-10) yalnız bu fonksiyonları çağırır; kuralı fonksiyon belirler. Bir geçişin bütün sonuçları (durum, bakiye, emanet, defter, sohbet mesajı, bildirim) aynı fonksiyonda ve tek işlemdedir; biri başarısız olursa hiçbiri yazılmaz (ARCH-002).
+**[MOD-BOOKINGS]** Uygulamanın kalbi burasıdır: iki öğrenci arasındaki iş, kredi emanetteyken yürür. Ekranlar (P-09, P-10) yalnız bu fonksiyonları çağırır; kuralı fonksiyon belirler. Bir geçişin bütün sonuçları (durum, bakiye, emanet, defter, sohbet mesajı, bildirim) aynı fonksiyonda ve tek işlemdedir; biri başarısız olursa hiçbiri yazılmaz (ARCH-002).
 
 **Alıcı ve satıcı** ilan türünden belirlenir ve rezervasyon boyunca değişmez:
 
@@ -113,6 +113,7 @@ Rezervasyon açıldığında ilan fiyatı `price_snapshot`, o andaki kesinti ora
 Kapasite, bir teklif ilanında aynı anda yürüyebilecek rezervasyon sayısını sınırlar.
 
 - Teklif ilanında `accepted` ve `delivered` durumundaki rezervasyonların toplamı kapasiteyi aşamaz. İtirazlı (`disputed`) rezervasyon yer tutmaz.
+- Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
 - Talep ilanında kapasite 1'dir; bir başvuru kabul edilince ilan `closed` olur ve bekleyen diğer başvurular otomatik olarak `rejected` olur.
 - Talep ilanında kabul edilmiş rezervasyon iptal edilirse ilan sahibi ilanı yeniden açabilir (`closed` → `active`). İlan kendiliğinden açılmaz. `accepted` ya da `delivered` rezervasyonu olan talep ilanı yeniden açılamaz.
 
@@ -127,6 +128,7 @@ Durumlar:
 | `active` | Listelenir, başvuru alır | `paused`, `closed` | ilan sahibi |
 | | | `closed` | sistem: talep ilanında bir başvuru kabul edilince (FR-031) |
 | `paused` | Listelenmez, yeni başvuru almaz | `active`, `closed` | ilan sahibi |
+| | | `closed` | sistem: talep ilanında bir başvuru kabul edilince (FR-031) |
 | `closed` | Listelenmez, başvuru almaz | `active` | ilan sahibi (FR-031'deki sınırla) |
 | `removed` | Moderatör kaldırdı | — | geri alınamaz |
 
@@ -230,6 +232,7 @@ Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-
 - **Kullanılacak paketler:** yok. Postgres eklentisi: `pg_cron` (otomatik tamamlama).
 - Migration dosyası: `20261229000100_bookings.sql`.
 - Kilit sırası: ilan → rezervasyon → cüzdan. `accept_booking`, rezervasyondan ilanın kimliğini kilitsiz okur, önce ilanı sonra rezervasyonu kilitler ve durumu yeniden denetler.
+- Aynı migration'da `private.check_listing_capacity()` adlı `SECURITY DEFINER` ve boş `search_path` kullanan `before update of capacity` tetikleyicisi yazılır. `offer` için kapasite değiştiğinde güncellenen ilan satırının kilidi altında `accepted` ve `delivered` sayısını okur. Yeni değer sayıdan küçükse `capacity_full`, aksi halde `new` döner. `request` için P-03'teki kapasite 1 kısıtı uygulanır.
 - Türkçe metinler yukarıdaki tablodakilerin aynısıdır. Adlar `profiles.full_name` değeridir.
 
 ## 9. Kapsam dışı
@@ -300,6 +303,9 @@ Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-
 | 46 | 30 kredilik işte %10 kesintiyle satıcıya 27, 5 kredilik işte satıcıya 5 kredi geçer | pgTAP |
 | 47 | Kabul, ret, iptal, tamamlama, iade ve itirazdan oluşan karışık senaryonun sonunda `private.credit_totals()` eşitliği sağlanır | pgTAP |
 | 48 | Reddedilen her çağrıdan sonra bakiye, emanet, defter, mesaj ve bildirim sayıları değişmez | pgTAP |
+| 49 | [FR-034 AC4] Duraklatılmış talep ilanında bekleyen başvuru kabul edilince ilan `closed` olur. | pgTAP |
+| 50 | [FR-031 AC6] `accepted` ya da `delivered` rezervasyonu olan talep ilanını yeniden açma denemesi reddedilir. | pgTAP (iki durum ayrı ayrı) |
+| 51 | [FR-031 AC7] Biri `accepted`, biri `delivered` iki süren işi olan teklif ilanında kapasite 1 olarak kaydedilemez. 2 olarak kaydedilebilir. Eşzamanlı kabul ve kapasite düzenlemesinde süren iş sayısı kaydedilen kapasiteyi aşmaz. | pgTAP ve iki oturumlu eşzamanlı deneme |
 
 <!-- PROMPT:BITIS -->
 
@@ -311,6 +317,10 @@ Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Engelleme varken başvurunun reddi (FR-033) |
+| 3 | 2026-12-22 | D-017 | Duraklatılmış talep ilanının kabulle kapanması |
+| 4 | 2026-12-23 | D-023 | Süren işi olan talep ilanının yeniden açılamaması için kabul maddesi |
+| 5 | 2026-12-25 | — | Modül kimliği |
+| 6 | 2026-12-25 | D-26 | Kapasite değişikliği ve kabul aynı ilan kilidinde |
 
 ## Çalıştırma günlüğü
 

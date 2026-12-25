@@ -2,16 +2,17 @@
 id: P-20
 baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
-rev: 1
+rev: 3
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/01-project-overview.md@2
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/06-authentication-authorization.md@2
-kapsar: [FR-024, SEC-100, SEC-101]
-onkosul: [P-13, P-15]
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/01-project-overview.md@3
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/06-authentication-authorization.md@4
+kapsar: [FR-024, SEC-100, SEC-101, SEC-026, SEC-102, NFR-002]
+onkosul: [P-13, P-16, P-17, P-18, P-19]
 cikti_dosyalari: []
 ---
 
@@ -21,7 +22,7 @@ cikti_dosyalari: []
 
 ## 1. Görev
 
-Uygulamanın bütününü doğrula: 39 yetki senaryosunu tek bir pgTAP dosyasında topla, kredi denetimini uzun bir karma senaryoyla sına, iki telefonla elle denenecek adımları yaz ve uygula, kurulum dosyasını (APK) üret. Özellik eklenmez; bulunan hatalar raporlanır ve ilgili promptun koduna işlenir.
+Tam teslim kapsamındaki uygulamayı doğrula. 39 yetki senaryosunu tek bir pgTAP dosyasında topla, karma kredi akışını sına, iki telefonla canlı senaryoları uygula, APK ve kök kurulum kılavuzunu teslim et. Özellik eklenmez; bulunan hatalar raporlanır ve ilgili promptun koduna işlenir.
 
 ## 2. Bağlam
 
@@ -43,7 +44,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 
 **[SEC-100]** Yetki tablosunun her satırı backend'de zorlanır; senaryolar uygulamanın ekranlarını değil, veritabanını doğrudan sınar.
 
-**[SEC-101]** Askıya alınan hesabın açık oturumuyla gelen ilk istek de reddedilir.
+**[SEC-101]** Askıya alınan hesabın açık oturumuyla gelen ilk istek de reddedilir. Uygulama askıyı ilk denetimde saptadığında giriş ekranı askı metniyle açılır.
 
 **Karma kredi senaryosu** (`supabase/tests/910_credit_audit.sql`), sırayla ve her adımdan sonra `credit_totals()` eşitliği denetlenerek:
 
@@ -67,11 +68,11 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 6. Bir ilan şikâyet edilir; moderatör kaldırır; ilan listeden düşer.
 7. Moderatör Kerem'i askıya alır; Kerem'in açık oturumu ilk işlemde kapanır; askı kaldırılınca yeniden girer.
 8. Günün Sudoku'su çözülür; uçak kipinde bitirilen Mini Sudoku bağlantı gelince gönderilir.
-9. Telefonun yazı boyutu %130 iken bütün ekranlar gezilir.
+9. P-00'daki 360 × 800, `tr_TR` ve sabit tarih düzeninde aynı örnek veriyle yerleşimler, metinler ve durumlar karşılaştırılır. %130 yazı ölçeğinde bütün ekranlar gezilir. Karşılaştırılan çalıştırmalarda aynı SDK ve kilit dosyası kullanılır.
 
 ## 5. Ekranlar
 
-Yeni ekran yok. Yazılmış her ekran en az bir kez açılır; açılamayan ya da bu belgelerdeki metinden farklı metin gösteren ekran raporlanır.
+Yeni ekran yok. P-00'daki SCR kataloğunun 28 ekranı ve önkoşul promptlarındaki gerekli görünümleri en az bir kez aç. Yerleşim, metin, erişim ve durumları o ekranın önkoşul promptundaki tanımla karşılaştır.
 
 ## 6. Yetkilendirme
 
@@ -84,18 +85,19 @@ Yeni çağrı yok.
 ## 8. Kısıtlar
 
 - **Kullanılacak paketler:** yeni paket yok; `integration_test` eklenmez. Uçtan uca akış elle, yetki ve kredi kuralları pgTAP ile sınanır.
-- Testi geçirmek için test gevşetilmez; hata ilgili yerde düzeltilir. Veritabanı düzeltmesi yeni bir migration dosyasıdır.
+- Testi geçirmek için test gevşetilmez; hata ilgili yerde düzeltilir. Veritabanı düzeltmesi yeni bir migration dosyasıdır. Farklı uygulama çıktıları karşılaştırılıyorsa önce aynı test verisini, onaylı prompt revizyonlarını, Flutter SDK sürümünü ve çözülmüş kilit dosyasını doğrula.
 - Bulut projesindeki veriyi silen komut çalıştırılmaz.
 
 ## 9. Kapsam dışı
 
 - Yeni özellik, görünüş değişikliği, yük testi, mağazaya yükleme.
-- Süre yetmediği için yazılmamış olan Queensguard, Favoriler, İstatistikler ve Engelleme ekranları: yazılmadılarsa elle denenmez; veritabanı senaryoları yine çalışır. Queensguard yazılmadıysa `games.is_active` değeri `false` yapılır. İstatistikler yazılmadıysa T27 atlanır ve raporlanır.
+- Bu revizyon tam teslim içindir. Bütün önkoşul çıktıları hazır olmalıdır. Kapsamın daraltılması proje sahibinin ayrıca seçtiği teslim kapsamına göre yeni prompt revizyonunda tanımlanır.
 
 ## 10. Çıktı
 
 - `supabase/tests/900_access_matrix.sql`, `supabase/tests/910_credit_audit.sql`
 - `frontend/build/app/outputs/flutter-apk/app-release.apk` (depoya eklenmez)
+- Kök `README.md`: projenin adı ve kısa tanıtımı, Flutter 3.47.5 ve Dart 3.13.4, Android 7 alt sınırı, yerel Supabase ve Flutter kurulum/test komutları, bulut yapılandırmasının gizli olmayan adımları, APK konumu ve P-05'teki dört test hesabının e-posta adresi ile rolü. Şifre, gizli anahtar, doğrulama veya cron gizli değeri yazılmaz (SEC-102).
 - Bitince: bütün test sonuçları, elle denenen adımların sonucu, bulunan ve düzeltilen hatalar, açık kalanlar.
 
 ## 11. Kabul kontrolü
@@ -145,6 +147,9 @@ Yeni çağrı yok.
 | 41 | Bulut projesinde bütün elle denemelerden sonra `private.credit_totals()` farkı 0'dır | elle (panelde sorgu) |
 | 42 | `flutter analyze` uyarısız, `flutter test` ve `npx supabase test db` hatasızdır | komut çıktısı |
 | 43 | Kurulum dosyası iki telefona kurulur ve iki telefon dokuz adımı tamamlar | elle |
+| 44 | En az 15 ekran ve en az 15 uygulama tablosu çalışır. Açılıp beklenen içeriği gösteren ekranları SCR kimliğine göre birer kez say. Veritabanı testinde P-03'te tanımlı uygulama tablolarının varlığını şema ve tablo adıyla doğrula, Supabase'in hazır tablolarını sayıya katma. Geçen ekran ve tablo kimliklerini ve toplamlarını raporla. | elle, pgTAP |
+| 45 | Tam teslimde P-16–P-19 kodları üretilmiş ve doğrulanmıştır. `900_access_matrix.sql` T1–T39 senaryolarının tamamını, T27 dahil, başarılı olarak raporlar. | çalıştırma günlüğü, pgTAP |
+| 46 | [NFR-002] Sabit örnek veriyle %100 ve %130 yazı ölçeğinde ekran karşılaştırması kaydedilir. Kök kurulum kılavuzu ve APK `Çıktı` maddelerine uyar. | elle |
 
 <!-- PROMPT:BITIS -->
 
@@ -155,6 +160,8 @@ Yeni çağrı yok.
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-25 | — | 15 ekran ve 15 tablo başarı ölçütünün açık kabul maddesi |
+| 3 | 2026-12-25 | D-27, D-31, D-32 | Tam teslim zinciri, görsel kabul ve kök kurulum kılavuzu |
 
 ## Çalıştırma günlüğü
 

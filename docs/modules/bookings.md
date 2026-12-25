@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-BOOKINGS
 durum: onayli
-rev: 1
-son_karar: null
-guncelleme: 2026-12-20
+rev: 3
+son_karar: D-026
+guncelleme: 2026-12-25
 ---
 
 # MOD-BOOKINGS — Rezervasyonlar
@@ -48,7 +48,7 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 **İtiraz**
 
 1. Alıcı, satıcı işi yapmadığında ya da teslimden sonra nedenini yazarak itiraz eder.
-2. Rezervasyona taraf olmayan bir moderatör iki taraf arasındaki sohbetin tamamını görür, gerekçe yazar ve krediyi aktarır ya da iade eder.
+2. Rezervasyona taraf olmayan bir moderatör ya da admin iki taraf arasındaki sohbetin tamamını görür, gerekçe yazar ve krediyi aktarır ya da iade eder.
 
 **Ekranlar:** SCR-011 Rezervasyonlarım · SCR-012 Rezervasyon detayı
 
@@ -56,6 +56,7 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 
 - Alıcı ve satıcı ilan türünden belirlenir ve rezervasyon boyunca değişmez.
 - Emanet, iade ve aktarım rezervasyon açıldığındaki fiyat ve kesinti oranı üzerinden yapılır.
+- Teklif ilanında kabul ile kapasite düzenlemesi aynı ilan kilidini kullanır. `accepted` ve `delivered` sayı toplamı kapasiteyi aşamaz.
 - Başvuru, başvuranın ekranında gördüğü fiyatla gönderilir; ilanın fiyatı bu arada değiştiyse başvuru açılmaz.
 - Kabulden önce başvuran vazgeçebilir; kabulden sonra yalnız satıcı iptal edebilir.
 - Taraflardan biri askıya alınırsa bekleyen ve kabul edilmiş işler iade edilerek iptal olur; teslim edilmiş işler normal akışla biter.

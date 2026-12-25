@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-MODERATION
 durum: onayli
-rev: 1
-son_karar: null
-guncelleme: 2026-12-20
+rev: 2
+son_karar: D-027
+guncelleme: 2026-12-25
 ---
 
 # MOD-MODERATION — Moderasyon
@@ -51,7 +51,7 @@ FR-072, FR-073, FR-074
 - Askıdaki kullanıcının ilanları gizlenir; askı kalkınca geri gelir.
 - Kaldırılan değerlendirme ortalamaya girmez; kaldırılan mesajın yerinde "Bu mesaj kaldırıldı" görünür.
 - Mesaj şikâyetinde moderatör yalnız şikâyet edilen mesajı görür.
-- Askıya alınan kullanıcının oturumu hemen kapanır; bekleyen ve kabul edilmiş işleri iade edilerek iptal olur.
+- Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. Bekleyen ve kabul edilmiş işler iade edilerek iptal olur.
 - Kaldırılan ilan geri açılamaz; bekleyen başvuruları reddedilir ve iade edilir.
 - Şikâyet kararına not yazılmaz; kararı veren kişi ve zamanı kaydedilir.
 - İçeriği bu arada kaldırılmış ya da hakkındaki kullanıcı zaten askıya alınmış şikâyet `resolved` olarak kapatılır.

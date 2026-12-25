@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 2
-son_karar: D-001
-guncelleme: 2026-12-20
+rev: 3
+son_karar: D-032
+guncelleme: 2026-12-25
 ---
 
 # Proje Genel Bakış
@@ -24,6 +24,8 @@ Proje şu dört ölçüt sağlanınca başarılı sayılır:
 2. Bütün denemelerden sonra kredi denetimindeki fark 0'dır (FR-024).
 3. `06`'daki 39 yetki senaryosunun hepsi beklenen sonucu verir.
 4. En az 15 ekran ve en az 15 tablo çalışır.
+
+Tam teslimde P-01–P-19 kod sonuçları hazırdır, 39 yetki senaryosu geçen durumda olmalıdır ve tarama en az 15 çalışan ekran ile 15 uygulama tablosu bulmalıdır. Daraltma, teslim planındaki sıralamayla ve proje sahibinin ayrı kararıyla yapılır. O kararda çıkarılan modüller ile uygulanamayan senaryolar belirtilir ve P-20 teslim kapsamına göre yeniden derlenir.
 
 ## 3. Kullanıcılar ve roller (özet)
 

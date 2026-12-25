@@ -2,15 +2,15 @@
 id: P-16
 baslik: Engelleme
 durum: taslak
-rev: 1
+rev: 3
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/moderation.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]
 onkosul: [P-11]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ Kullanıcı engelleme ve engeli kaldırmayı başkasının profiline ve sohbete 
 
 ## 2. Bağlam
 
-Engelleme, iki öğrencinin birbirinden uzak durmasını sağlar. Süren işleri durdurmaz; yalnız ilanları gizler ve sohbeti yazmaya kapatır.
+**[MOD-MODERATION]** Engelleme, iki öğrencinin birbirinden uzak durmasını sağlar. Süren işleri durdurmaz; yalnız ilanları gizler ve sohbeti yazmaya kapatır.
 
 ## 3. Veri modeli
 
@@ -71,7 +71,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 | Tetikleyici | Sistem | Hata |
 |---|---|---|
-| [Engelle] | `blocks` ekleme; `23505` başarı sayılır | UX-007 |
+| [Engelle] | `blocks` ekleme; `alreadyExists` başarı sayılır | UX-007 |
 | Engeli kaldır, [Kaldır] | kendi `blocks` satırını silme; 0 satır da başarıdır | UX-007 |
 
 ## 6. Yetkilendirme
@@ -122,6 +122,8 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-22 | D-011 | Yinelenen engellemede `alreadyExists` |
+| 3 | 2026-12-25 | — | Modül kimliği |
 
 ## Çalıştırma günlüğü
 

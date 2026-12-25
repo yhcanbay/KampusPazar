@@ -2,14 +2,14 @@
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
 durum: taslak
-rev: 2
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/01-project-overview.md@2
-  - docs/03-technical-architecture.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
+  - docs/01-project-overview.md@3
+  - docs/03-technical-architecture.md@8
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102]
 onkosul: [P-00]
 cikti_dosyalari: []
@@ -47,7 +47,7 @@ Bu promptta tablo yok. Yalnız `npx supabase init` ile `supabase/config.toml` ol
 2. `frontend/android/app/build.gradle.kts`: `namespace` ve `applicationId` değerleri `com.kampusmentor.app`, `minSdk = 24`.
 3. `MainActivity.java` dosyasını `java/com/kampusmentor/app/` klasörüne taşı ve `package com.kampusmentor.app;` yap; boş kalan eski klasörü sil.
 4. `android/app/src/main/AndroidManifest.xml`: `android:label="KampüsMentör"`, etkinliğe `android:screenOrientation="portrait"`, en üste `<uses-permission android:name="android.permission.INTERNET"/>`. (Flutter bu izni yalnız geliştirme sürümüne koyar; kurulum dosyasında da gerekir.)
-5. `pubspec.yaml`: `sdk: ^3.13.4`, P-00'daki paketler ve sürümleri; `cupertino_icons` ve örnek sayaç kodu kaldırılır. `analysis_options.yaml` `package:flutter_lints/flutter.yaml` dosyasını içerir.
+5. `pubspec.yaml`: `sdk: ^3.13.4`, P-00'daki paketler ve sürümleri; `cupertino_icons` ve örnek sayaç kodu kaldırılır. `analysis_options.yaml` `package:flutter_lints/flutter.yaml` dosyasını içerir. `flutter --version` ile Flutter 3.47.5 ve Dart 3.13.4 değerlerini doğrula. `frontend/` içinde `flutter pub get` çalıştır, çözümlenen sürümleri raporla ve `pubspec.lock` dosyasını depoya ekle. Bu çözümleme ve APK doğrulaması başarı ölçütüdür.
 6. `MaterialApp` yalnız `Locale('tr', 'TR')` dilini destekler. `flutter_localizations` eklenmez (paket listesinde yoktur). Flutter'ın kendiliğinden gösterdiği ya da ekran okuyucuya söylediği metinler, `DefaultMaterialLocalizations`'tan türeyen `lib/theme/turkish_localizations.dart` sınıfıyla Türkçe yazılır: "Geri", "Kapat", "Kopyala", "Yapıştır", "Kes", "Tümünü seç", "Sekme 1 / 5".
 7. Depo kökünde `npx supabase init`. Üretilen `supabase/config.toml`'da `project_id = "kampusmentor"`.
 8. Derleme, bilgisayardaki Java sürümü yüzünden olmazsa nedenini ve seçenekleri raporla; kullanıcıya sormadan Java kurma ya da Gradle sürümünü değiştirme.
@@ -88,7 +88,7 @@ await Supabase.initialize(
 ```dart
 enum AppErrorCode {
   network, unexpected, stateChanged, forbidden, invalidInput, accountSuspended,
-  insufficientBalance, priceChanged, capacityFull, puzzleExpired,
+  insufficientBalance, priceChanged, capacityFull, puzzleExpired, alreadyExists,
 }
 
 class AppException implements Exception {
@@ -105,6 +105,7 @@ class AppException implements Exception {
 | `PostgrestException`, `message` P-00'daki sabit kodlardan biri | o kodun karşılığı |
 | `PostgrestException`, `code` `42501` | `forbidden` |
 | `PostgrestException`, `code` `23514`, `23502` ya da `22P02` | `invalidInput` |
+| `PostgrestException`, `code` `23505` | `alreadyExists` |
 | diğer her şey | `unexpected` |
 
 - `accountSuspended` olduğunda `guard()`, kendisine verilmiş `onAccountSuspended` geri çağrısını da çalıştırır. Geri çağrıyı P-05 bağlar.
@@ -128,7 +129,7 @@ class AppException implements Exception {
 
 ## 10. Çıktı
 
-- `frontend/` Flutter projesi; `lib/main.dart`, `lib/app.dart`, `lib/config.dart`, `lib/services/app_exception.dart`, `lib/services/supabase_call.dart`, `lib/services/app_services.dart`, `lib/state/app_state.dart`, `lib/theme/turkish_localizations.dart`, `lib/screens/home/home_shell.dart`
+- `frontend/` Flutter projesi; `pubspec.yaml` ve `pubspec.lock`, `lib/main.dart`, `lib/app.dart`, `lib/config.dart`, `lib/services/app_exception.dart`, `lib/services/supabase_call.dart`, `lib/services/app_services.dart`, `lib/state/app_state.dart`, `lib/theme/turkish_localizations.dart`, `lib/screens/home/home_shell.dart`
 - `supabase/config.toml`, kökte güncellenmiş `.gitignore`
 - Testler: `test/services/supabase_call_test.dart`, `test/screens/home/home_shell_test.dart`
 - Bitince: analiz ve test sonuçlarını, kullanılan Java ve Gradle sürümünü, yapılan varsayımları raporla.
@@ -147,6 +148,8 @@ class AppException implements Exception {
 | 8 | `account_suspended` hatasında `onAccountSuspended` bir kez çağrılır | birim testi |
 | 9 | `flutter build apk --release` hatasız biter ve kurulan sürüm internete bağlanır | elle |
 | 10 | Depoda `.kt` uzantılı dosya ve gizli anahtar yoktur | elle |
+| 11 | `23505` kodlu `PostgrestException` `alreadyExists` koduna çevrilir | birim testi |
+| 12 | Flutter 3.47.5 ve Dart 3.13.4 ile `flutter pub get` başarılıdır. `pubspec.lock` depoda yer alır ve doğrudan paketler onaylı aralıklardadır. | komut çıktısı |
 
 <!-- PROMPT:BITIS -->
 
@@ -158,6 +161,8 @@ class AppException implements Exception {
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Sekme durumunun açıklaması kısaldı; kural P-00'da |
+| 3 | 2026-12-22 | D-011 | `23505` hatası `alreadyExists` koduna çevrilir |
+| 4 | 2026-12-25 | D-32 | SDK ve bağımlılık çözümleme kabulü |
 
 ## Çalıştırma günlüğü
 

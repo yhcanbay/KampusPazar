@@ -2,15 +2,15 @@
 id: P-06
 baslik: Kredi ekonomisi
 durum: taslak
-rev: 1
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/economy.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/economy.md@3
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025]
 onkosul: [P-05]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ Krediyi değiştiren tek iç fonksiyonu, başlangıç bonusunu, ekonomi ayarlar�
 
 ## 2. Bağlam
 
-Kredi; bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir, kesinti ve eksi yönlü admin düzeltmesiyle yakılır. Sonraki modüller (rezervasyon, oyun, kullanıcı yönetimi) bakiyeyi yalnız buradaki `private.wallet_move` ile değiştirir. Kredi hareketlerini her kullanıcı kendi profilinden, ekonomi ayarlarını yalnız admin açar.
+**[MOD-ECONOMY]** Kredi; bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir, kesinti ve eksi yönlü admin düzeltmesiyle yakılır. Sonraki modüller (rezervasyon, oyun, kullanıcı yönetimi) bakiyeyi yalnız buradaki `private.wallet_move` ile değiştirir. Kredi hareketlerini her kullanıcı kendi profilinden, ekonomi ayarlarını yalnız admin açar.
 
 ## 3. Veri modeli
 
@@ -104,7 +104,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 
 - Hareket deftere `admin_adjust` türüyle yazılır; gerekçe `note` alanında saklanır, zorunludur ve 1–200 karakterdir. Kullanıcı gerekçeyi kredi hareketlerinde görür.
 - Düzeltme bakiyeyi sıfırın altına düşüremez (FR-020).
-- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz (ARCH-010).
+- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz. Kullanıcı, tutar ya da gerekçe ilk gönderilenden farklıysa düzeltme reddedilir (ARCH-010).
 
 **Fonksiyonlar**
 
@@ -113,7 +113,8 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 | `private.setting(p_key text)` → int | Ayarın değerini döner |
 | `private.wallet_move(p_user uuid, p_amount int, p_type public.ledger_type, p_ref_type text, p_ref_id uuid, p_note text)` → uuid | `p_amount` 0 ise hiçbir şey yazmaz ve `null` döner. Cüzdan satırını `for update` ile kilitler; sonuç eksiyse `insufficient_balance`; bakiyeyi günceller, `balance_after` ile tek defter satırı ekler ve satırın kimliğini döner. İstemciye açılmaz |
 | `public.claim_signup_bonus()` → int | Çağıranın profilini kilitler. `signup_bonus_given` doğruysa 0 döner. Değilse işareti doğru yapar, `signup_bonus` kadar kredi yazar ve yüklenen tutarı döner (ayar 0 ise 0) |
-| `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Çağıran `admin` değilse `forbidden`. `p_amount` 0 ise ya da gerekçe kırpılınca 1–200 karakter değilse `invalid_input`. Aynı `p_request_id` ile `admin_adjust` satırı varsa yazmadan güncel bakiyeyi döner. Değilse hareketi yazar ve yeni bakiyeyi döner |
+| `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Admin olmayan çağıranda `forbidden`. Anahtar boşsa, tutar 0 ise veya kırpılmış gerekçe 1–200 karakter dışında ise `invalid_input`. Hedef cüzdanı kilitlemeden önce işlem anahtarı için `pg_advisory_xact_lock(hashtextextended(p_request_id::text, 0))` çağır. Defterde bu anahtarla düzeltme varsa kullanıcı, tutar ve kırpılmış gerekçeyi karşılaştır. Aynı ise güncel bakiyeyi döner. Farklı ise `state_changed` döner ve yazmaz. Kayıt yoksa hedef cüzdanı kilitle, `private.wallet_move` ile yaz ve güncel bakiyeyi döner. |
+| `public.get_admin_adjustment_status(p_request_id uuid, p_user_id uuid)` → jsonb | Admin olmayan çağıranda `forbidden`. Parametreler boşsa `invalid_input`. Defterdeki işlem anahtarı hedefe aitse `{"applied":true,"balance":110}` döner (sayı güncel bakiyedir). Kayıt yoksa `{"applied":false,"balance":null}` döner. Başka hedefe aitse `state_changed` döner. Salt okunurdur. |
 | `public.update_economy_setting(p_key text, p_value int)` | `admin` değilse `forbidden`. Anahtar yoksa ya da değer sınır dışındaysa `invalid_input`. `value`, `updated_by`, `updated_at` yazar |
 | `private.credit_totals()` → tek satır | `circulating` (Σ bakiyeler), `held` (Σ `held` emanetler), `minted` (Σ `signup_bonus` + `game_reward` + `streak_bonus` + artı `admin_adjust`), `burned` (Σ `escrows.fee_amount` + eksi `admin_adjust`'ların mutlak toplamı). Denetim: `circulating + held = minted - burned` |
 
@@ -205,7 +206,7 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Migration dosyası: `20261228000200_economy.sql`.
-- Bakiye, defter ve emanet tablolarına `private.wallet_move` ve P-08'deki emanet fonksiyonları dışında hiçbir kod yazmaz.
+- Bakiye, defter ve emanet tablolarına `private.wallet_move` ve P-08'deki emanet fonksiyonları dışında hiçbir kod yazmaz. Kayıt trigger'ı cüzdanı bakiyesi 0 olarak oluşturur. Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - Ayar penceresinin metinleri ve sınırları tek bir Dart dosyasında durur: `lib/models/economy_setting.dart`.
 
 ## 9. Kapsam dışı
@@ -237,7 +238,7 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 | 6 | [FR-022 AC1] Oturum açmış bir kullanıcının kendi bakiyesini doğrudan güncelleme denemesi reddedilir. | pgTAP |
 | 7 | [FR-023 AC2] Kesinti oranı 51 ya da −1 olarak kaydedilemez. | pgTAP |
 | 8 | [FR-023 AC3] Admin olmayan kullanıcının ayar değiştirme denemesi reddedilir. | pgTAP |
-| 9 | [FR-023 AC1] `game_reward` 2'den 3'e çıkarılınca `private.setting('game_reward')` 3 döner; eski defter satırları değişmez | pgTAP |
+| 9 | [FR-023] `game_reward` 2'den 3'e çıkarılınca `private.setting('game_reward')` 3 döner; ayarı değiştirirken mevcut defter satırları değişmez. | pgTAP |
 | 10 | [FR-024] Bonus ve iki yönlü admin düzeltmesinden sonra `credit_totals()` eşitliği sağlanır | pgTAP |
 | 11 | [FR-025 AC1] Gerekçesiz düzeltme reddedilir. | pgTAP |
 | 12 | [FR-025 AC2] Bakiyesi 10 olan kullanıcıdan 15 kredi çıkarma denemesi reddedilir. | pgTAP |
@@ -251,6 +252,9 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 | 20 | İki oturum aynı anda aynı cüzdandan harcama yaparsa bakiye eksiye düşmez; `wallet_move` satırı kilitler | kod incelemesi |
 | 21 | Kredi hareketleri: 45 hareketi olan kullanıcıda 20, 20, 5 satır yüklenir; emaneti 0 olan kullanıcıda emanet satırı görünmez | widget testi |
 | 22 | Ayar penceresinde 21 yazılınca "0–20 arasında bir tam sayı yaz." görünür ve istek gönderilmez | widget testi |
+| 23 | [FR-025 AC5] 25 kredilik düzeltmenin işlem anahtarı başka bir tutar, gerekçe ya da kullanıcıyla yeniden gönderilince düzeltme reddedilir; bakiye ve defter değişmez. | pgTAP (üç durum ayrı ayrı) |
+| 24 | [FR-025 AC7] Aynı anahtarlı iki eşzamanlı çağrı en çok bir defter satırı yazar. Farklı hedef, tutar veya gerekçe taşıyan ikinci çağrı `state_changed` alır. | iki veritabanı oturumuyla eşzamanlı deneme |
+| 25 | Durum sorgusu mevcut hedef için güncel bakiyeyi verir, bulunmayan anahtar için `applied: false` döner ve başka hedefin anahtarında `state_changed` verir. Admin olmayan rol çağırınca reddedilir. | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -261,6 +265,9 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-23 | D-022 | Aynı işlem anahtarı farklı içerikle gelince kredi düzeltmenin reddi |
+| 3 | 2026-12-25 | — | Modül kimliği, ayar testi kapsamı |
+| 4 | 2026-12-25 | D-26, D-28 | Kredi tabloları izinleri ve eşzamanlı düzeltme doğrulaması |
 
 ## Çalıştırma günlüğü
 

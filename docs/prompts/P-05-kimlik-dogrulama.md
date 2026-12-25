@@ -2,16 +2,16 @@
 id: P-05
 baslik: Kayıt, giriş, şifre ve test hesapları
 durum: taslak
-rev: 1
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/auth.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102]
 onkosul: [P-02, P-04]
 cikti_dosyalari: []
@@ -27,7 +27,7 @@ Okul e-postasıyla kayıt, 6 haneli kodla doğrulama, giriş, oturumun korunmas�
 
 ## 2. Bağlam
 
-Uygulamaya yalnız doğrulanmış okul e-postası olan öğrenciler girer. Oturum yoksa uygulama giriş ekranıyla, oturum varsa beş sekmeli kabukla başlar.
+**[MOD-AUTH]** Uygulamaya yalnız doğrulanmış okul e-postası olan öğrenciler girer. Oturum yoksa uygulama giriş ekranıyla, oturum varsa beş sekmeli kabukla başlar.
 
 - **Kayıt akışı:** Kayıt (SCR-002) → kod e-postayla gelir → E-postanı doğrula (SCR-003) → oturum açılır → kabuk, Defter sekmesi.
 - **Giriş akışı:** Giriş (SCR-001) → hesap doğrulanmamışsa SCR-003, askıdaysa SCR-001'de askı metni, değilse kabuk.
@@ -90,11 +90,14 @@ Kullanıcı e-postasına gelen 6 haneli kodla yeni şifre belirler.
 - Kod 1 saat geçerlidir. Kullanıcı kodu ve yeni şifresini aynı ekranda yazar.
 - Yeni şifre FR-001'deki şifre kuralına uyar ve eskisinden farklıdır.
 - E-postanın hesabı olup olmadığı kullanıcıya söylenmez.
+- Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
 - E-postanın konusu: "KampüsMentör şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 
 **Kayıt trigger'ı:** `private.handle_new_user()`, `auth.users` tablosunda `after insert`. E-postanın `@`'ten sonrası (küçük harfle) üniversitenin `email_domain` değerine eşit değilse, üniversite etkin değilse, bölüm o üniversiteden değilse ya da alan kurallarından biri tutmuyorsa `raise exception 'invalid_input'`; böylece hesap hiç oluşmaz. Kurallar tutarsa `profiles`, `student` rolü ve bakiyesi 0 olan `wallets` satırını aynı işlemde ekler.
 
 **Oturumun açılması** (`AppState.openSession()`; girişten, doğrulamadan ve uygulama açılışında kayıtlı oturum varsa çağrılır):
+
+Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. `AuthService.checkSession()`, P-04'teki `check_session` RPC'sini `guard()` üzerinden çağırır. `AppState` uygulama öne gelince oturum açıksa aynı denetimi yapar. Veriye erişen servisler, SEC-101 gerektirdiğinde bu ortak çağrıyı kullanır.
 
 1. Profil (üniversite ve bölüm adıyla) ve rol kodları okunur. Bu ilk istek askıdaki hesapta `account_suspended` ile reddedilir: oturum kapatılır ve SCR-001 askı metniyle açılır; başka hiçbir ekran görünmez.
 2. Okuma bağlantı yüzünden olmazsa oturum kapatılmaz; hata görünümü ve "Tekrar dene" gösterilir.
@@ -198,6 +201,7 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 
 - Kod kabul edilip şifre kaydedilemezse ekran bunu hatırlar: kod alanı kapanır, sonraki [Kaydet] yalnız `updateUser` çağırır.
 - Kod kabul edilince Supabase bir oturum açar; bu oturum uygulamanın kabuğunu açmaz. Şifre kaydedilmeden ekrandan çıkılırsa oturum kapatılır.
+- `verifyReset` çağrısından önce uygulama auth akışını kurtarma olarak işaretler. Kurtarma süresince Supabase oturum saklayıcısının `persistSession` yazması engellenir ve oturum yalnız bellekte kullanılır. `lib/services/auth_session_storage.dart` içinde SDK'nın `LocalStorage` arayüzünü saran bir sınıf kullan ve `Supabase.initialize` çağrısının `FlutterAuthClientOptions.localStorage` seçeneği üzerinden bağla. Olağan durumda SDK'nın `SharedPreferencesLocalStorage` uygulamasına delege et. Kurtarma işareti `verifyOTP` çağrısından önce kurulur. Geri dönüşte depolanmış kurtarma oturumu olmadığını doğrulayan birim testi yaz. Bu modda auth olayı `openSession()` veya bonus çağrısı başlatmaz. İptalde ya da başarılı kayıtta önce yerel oturum temizlenir, sonra kurtarma modu kapatılır. Normal kayıt ve giriş oturumlarının saklanması değişmez.
 
 ## 6. Yetkilendirme
 
@@ -226,6 +230,7 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 | `signOut()` | `auth.signOut()` | hata yok sayılır; oturum telefondan silinir |
 | `fetchUniversities()` · `fetchDepartments(universityId)` | tablo okuma, ada göre; "Diğer" en sonda (Türkçe sıralama istemcide yapılır) | — |
 | `fetchProfile()` · `fetchRoles()` | `profiles` (üniversite ve bölümle), `user_roles` → `roles.code` | — |
+| `checkSession()` | `rpc check_session`, etkin oturumu doğrular | `account_suspended` → ortak oturum kapatma |
 
 `AppErrorCode`'a eklenenler: `emailTaken`, `invalidCredentials`, `emailNotConfirmed`, `invalidCode`, `samePassword`. E-posta küçük harfe çevrilip kırpılarak gönderilir.
 
@@ -249,12 +254,14 @@ Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, Strin
 ## 10. Çıktı
 
 - `supabase/migrations/20261228000100_auth.sql`, `supabase/templates/`, güncellenmiş `supabase/config.toml`
-- `lib/models/university.dart`, `department.dart`, `profile.dart`; `lib/services/auth_service.dart`; güncellenmiş `app_state.dart`, `app_exception.dart`, `app_services.dart`, `app.dart`, `main.dart`; `lib/screens/auth/` (5 dosya)
+- `lib/models/university.dart`, `department.dart`, `profile.dart`; `lib/services/auth_service.dart`; `lib/services/auth_session_storage.dart`; güncellenmiş `app_state.dart`, `app_exception.dart`, `app_services.dart`, `app.dart`, `main.dart`, `lib/widgets/format.dart`; `lib/screens/auth/` (5 dosya)
 - `tool/create_accounts.dart`, `tool/.env.example`
-- Testler: `supabase/tests/030_auth.sql`, `test/screens/auth/` (her ekran), `test/state/app_state_test.dart`
+- Testler: `supabase/tests/030_auth.sql`, `test/screens/auth/` (her ekran), `test/state/app_state_test.dart` ve `test/services/auth_session_storage_test.dart`
 - Bitince: analiz ve test sonuçları, varsayımlar ve **kullanıcının Supabase panelinde elle yapacağı adımların listesi** (SMTP: `smtp.gmail.com`, 465, Gmail adresi ve uygulama şifresi; gönderen adı "KampüsMentör"; yukarıdaki tablodaki ayarlar; iki e-posta şablonu).
 
 ## 11. Kabul kontrolü
+
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -274,10 +281,12 @@ Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, Strin
 | 14 | [FR-005 AC1] Doğru kod ve kurala uyan yeni şifreyle kaydedince şifre değişir; yanlış ya da süresi dolmuş kodla değişmez. | widget testi, elle |
 | 15 | [FR-005 AC2] Yeni şifre kaydedildikten sonra eski şifreyle giriş yapılamaz. | widget testi, elle |
 | 16 | [T17] ROLE-STUDENT: Askıya alındıktan sonra açık oturumuyla istek gönderir → reddedilir | pgTAP (`check_request()`) |
-| 17 | [T24] Oturumsuz: Üniversite ve bölüm listesini okur → izin verilir | pgTAP (`check_request()`) |
+| 17 | [T24] Oturumsuz: Üniversite ve bölüm listesini okur → izin verilir | pgTAP |
 | 18 | Kayıtla birlikte profil, `student` rolü ve bakiyesi 0 olan cüzdan oluşur | pgTAP |
 | 19 | [Tekrar gönder] düğmesi basıldıktan sonra "Tekrar gönder (59)"dan geriye sayar ve 60 saniye pasif kalır | widget testi |
 | 20 | Kurulum betiği iki kez çalıştırılınca dört hesap vardır; rolleri tablodaki gibidir | elle |
+| 21 | [FR-005 AC3] Kod doğrulandıktan sonra yeni şifre kaydedilmeden uygulama kapatılıp açılırsa giriş ekranı açılır, korumalı ekran görünmez. | widget testi, elle |
+| 22 | Askıdaki kayıtlı oturum açılışta ya da öne gelme denetiminde temizlenir ve SCR-001 askı metnini gösterir. Bağlantı hatası mevcut oturumu tek başına kapatmaz. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -288,6 +297,9 @@ Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, Strin
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-23 | — | Çıktı listesinde `format.dart`; T24 maddesinin doğrulama yöntemi |
+| 3 | 2026-12-25 | — | Modül kimliği |
+| 4 | 2026-12-25 | D-27 | Kurtarma oturumu kalıcılığı ve askı yaşam döngüsü |
 
 ## Çalıştırma günlüğü
 

@@ -2,15 +2,15 @@
 id: P-18
 baslik: Favoriler
 durum: taslak
-rev: 3
+rev: 5
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/listings.md@2
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/listings.md@3
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]
 onkosul: [P-09]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ cikti_dosyalari: []
 
 ## 2. Bağlam
 
-Öğrenci sonra bakmak istediği ilanı kalbe dokunarak saklar; Profil'deki Favoriler'den ulaşır.
+**[MOD-LISTINGS]** Öğrenci sonra bakmak istediği ilanı kalbe dokunarak saklar; Profil'deki Favoriler'den ulaşır.
 
 ## 3. Veri modeli
 
@@ -59,7 +59,7 @@ Tablo P-03'tedir: `favorites` (`user_id`, `listing_id`, `created_at`).
 
 | Tetikleyici | Sistem | Başarı | Hata |
 |---|---|---|---|
-| boş kalp | `favorites` ekleme; `23505` başarı sayılır | simge dolar | simge eski hâline döner, UX-007 |
+| boş kalp | `favorites` ekleme; `alreadyExists` başarı sayılır | simge dolar | simge eski hâline döner, UX-007 |
 | dolu kalp | kendi satırını silme | simge boşalır | aynı |
 
 Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. Mesaj gösterilmez.
@@ -116,6 +116,8 @@ Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. 
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Favorilerin sırası ilanın yayın tarihine göredir |
 | 3 | 2026-12-20 | D-010 | Favoriden çıkarma yalnız ilan detayında; kural ekran tanımında |
+| 4 | 2026-12-22 | D-011 | Yinelenen favoride `alreadyExists` |
+| 5 | 2026-12-25 | — | Modül kimliği |
 
 ## Çalıştırma günlüğü
 

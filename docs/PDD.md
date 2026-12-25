@@ -39,7 +39,7 @@ Kod promptlardan üretilir ve her zaman incelenir, test edilir.
 5. **Onaylı doküman yalnız kararla değişir.** `durum: onayli` bir doküman `pdd-decide` olmadan değiştirilmez. Her değişiklik bir karar kaydı açar ve dokümanın `rev`'ini bir artırır.
 6. **Kod kendiliğinden yeniden üretilmez.** Prompt değişince ilgili kod "bayat" işaretlenir; ne zaman yeniden üretileceğine kullanıcı karar verir.
 7. **Hiçbir şey silinmez.** Geçersiz karar `durum: yerine-gecti`, kullanılmayan prompt `durum: arsiv` olur.
-8. **Hazır olmayan prompttan kod yazılmaz.** Onaylanmamış dokümandan derlenmiş, içinde şablon yer tutucusu kalmış, başka bir belgeye referans veren ya da önkoşulu hazır olmayan prompt için `pdd-kontrol.mjs --prompt P-##` "ENGEL" der; ajan durur.
+8. **Hazır olmayan prompttan kod yazılmaz.** Onaylanmamış dokümandan derlenmiş, içinde şablon yer tutucusu kalmış, başka bir belgeye referans veren ya da önkoşulu hazır olmayan prompt için `pdd-kontrol.mjs --prompt P-##` "ENGEL" der; ajan durur. Derlenen veya gövdesi değişen prompt kullanıcı o revizyonu ayrıca okuyup onaylayıncaya kadar `taslak` kalır. Kaynak doküman onayı, prompt revizyonunun onayı yerine geçmez.
 9. **Her prompt çalıştırması kaydedilir.** Hangi rev, hangi tarih, hangi ajan, hangi dosyalar, sonuç ne oldu: promptun `Çalıştırma günlüğü` bölümüne.
 
 ## 3. Kimlikler (ID)
@@ -149,7 +149,7 @@ onkosul: [P-00]
 
 - **Teknoloji yığını:** Flutter / Dart istemci, Android'e özel kod Java; Supabase (Postgres, Auth, Realtime, Storage, Edge Functions). Durum yönetimi `setState` ve `ChangeNotifier` ile, paketsizdir. Paketler: `supabase_flutter`, `shared_preferences`.
 - **Hedef platformlar:** yalnız Android
-- **Kod klasörleri:** `frontend/` (Flutter), `supabase/` (migration, Edge Function, veritabanı testleri), `tool/` (kurulum betiği). İç düzen `03` → 2'dedir. `pdd-run` yalnız bu klasörlere yazar.
+- **Kod klasörleri:** `frontend/` (Flutter), `supabase/` (migration, Edge Function, veritabanı testleri), `tool/` (kurulum betiği). İç düzen `03` → 2'dedir. `pdd-run` bu klasörlere ve iki açık kök çıktıya yazar: P-01 için `.gitignore`, P-20 için `README.md`.
 - **Test / analiz komutları:** `flutter analyze`, `flutter test`; veritabanı için `npx supabase test db` (pgTAP, yerel Supabase; Docker açık olmalı).
 - **Wiki:** yok
 - **Ek kurallar:**

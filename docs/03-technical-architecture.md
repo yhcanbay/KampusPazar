@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 3
-son_karar: D-008
-guncelleme: 2026-12-20
+rev: 8
+son_karar: D-032
+guncelleme: 2026-12-25
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -34,6 +34,8 @@ guncelleme: 2026-12-20
 | `shared_preferences` | Yarım kalan bulmacayı telefonda saklama (FR-062) |
 | `flutter_test`, `flutter_lints` | Test ve kod denetimi; yalnız geliştirmede |
 
+Bağımlılık aralıkları `supabase_flutter ^2.18.5`, `shared_preferences ^2.5.6` ve `flutter_lints ^6.0.0`. `flutter_test` SDK ile gelir. P-01, SDK sürümüyle bağımlılık çözümlemesini ve APK derlemesini kontrol eder ve `frontend/pubspec.lock` dosyasını depoya ekler. Sürümler [Supabase Flutter 2.18.5](https://pub.dev/packages/supabase_flutter/versions/2.18.5), [Shared Preferences 2.5.6](https://pub.dev/packages/shared_preferences/versions/2.5.6) ve [Flutter Lints 6.0.0](https://pub.dev/packages/flutter_lints/versions/6.0.0) olarak yayımlanmıştır.
+
 Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır (CMP-MARGIN-ROW). Profil fotoğrafı, `MethodChannel` üzerinden Java koduyla açılan Android'in kendi dosya seçicisinden seçilir. Projede Kotlin kodu yoktur.
 
 ## 2. Mimari
@@ -53,6 +55,8 @@ Zamanlanmış görevler
 ```
 
 **Klasörler**
+
+Kök `.gitignore` kurulumda, kök `README.md` teslimde ilgili promptun çıktısıdır.
 
 ```
 frontend/                  Flutter uygulaması
@@ -119,13 +123,18 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 - Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
+- Aynı kaydın ikinci kez eklenmesi (benzersizlik hatası, `23505`) hata sınıfında `alreadyExists` kodudur. Mesaj, favori ve engelleme eklerken başarı sayılır; ilanda formdaki son içerik aynı ilana güncelleme olarak gönderilir (ARCH-010); değerlendirmede UX-007'deki değişen kayıttır; şikâyette "Bunu zaten şikâyet ettin." yazar.
 - Ham hata metni kullanıcıya gösterilmez.
 
 ### ARCH-010 — Zaman aşımı ve yeniden deneme
 
 - Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
-- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme, düğmeye ilk basıldığında üretilen benzersiz bir işlem anahtarıyla (UUID) gönderilir; yeniden denemede aynı anahtar kullanılır ve aynı anahtarla ikinci kayıt oluşmaz.
+- Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme benzersiz bir işlem anahtarıyla (UUID) gönderilir; aynı anahtarla ikinci kayıt oluşmaz.
+- İlan formunda ve bekleyen kaydı olmayan kredi düzeltme penceresinde anahtar açılışta üretilir. Mesaj anahtarı göndermede üretilir. Yeniden denemede ilk işlem anahtarı korunur.
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
+- **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
+- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
+- Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür. Durum sorgusu salt okunurdur ve defterde kaydı varsa hedefin güncel bakiyesini döner. Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz.
 
 ### ARCH-011 — Log
 
@@ -146,6 +155,7 @@ Uygulama yalnız Türkçe ve yalnız dikey çalışır. En düşük sürüm Andr
 
 - Yalnız simgeden oluşan her düğmenin ekran okuyucu için, yaptığı işi söyleyen bir adı vardır (ör. "Bildirimler").
 - Telefonun yazı boyutu %130 yapıldığında metinler kesilmez ve düzen taşmaz.
+- Görsel kabulde aynı ekran ölçüsü, yazı ölçeği, yerel ayar, saat ve örnek veri kullanılır. Ürün için sabit örnek düzen ve ölçüler ekran tanımlarındadır.
 
 ### NFR-003 — Bağlantısız kullanım
 

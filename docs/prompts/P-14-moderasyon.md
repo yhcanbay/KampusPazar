@@ -2,15 +2,15 @@
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
 durum: taslak
-rev: 3
+rev: 6
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/moderation.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029]
 onkosul: [P-11]
 cikti_dosyalari: []
@@ -26,7 +26,7 @@ cikti_dosyalari: []
 
 ## 2. Bağlam
 
-Her kullanıcı ilan, mesaj, değerlendirme ya da kullanıcı şikâyet edebilir. Moderatör ve admin Profil'deki "Moderasyon" bölümünden açık kayıtlara ulaşır, inceler ve karar verir. Askıyı kaldırma Kullanıcılar ekranındadır (P-15).
+**[MOD-MODERATION]** Her kullanıcı ilan, mesaj, değerlendirme ya da kullanıcı şikâyet edebilir. Moderatör ve admin Profil'deki "Moderasyon" bölümünden açık kayıtlara ulaşır, inceler ve karar verir. Askıyı kaldırma Kullanıcılar ekranındadır (P-15).
 
 ## 3. Veri modeli
 
@@ -66,7 +66,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - Admin hesabı uygulamadan askıya alınamaz. Hiç kimse kendi hesabını askıya alamaz ve askıdan çıkaramaz.
 - Askı, Kullanıcılar ekranından kaldırılır. Moderatör bu ekranda yalnız öğrencileri ve askı işlemini görür; rol ve kredi işlemlerini yalnız admin görür.
 - Askıdaki kullanıcının ilanları gizlenir ve başvuru almaz; askı kalkınca önceki durumlarıyla yeniden görünür. İptal edilen rezervasyonlar geri gelmez.
-- Askıdaki kullanıcı giriş yapamaz; açık oturumu hemen kapanır.
+- Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir.
 - Askıya alınan kullanıcının taraf olduğu `requested` ve `accepted` rezervasyonlar `cancelled` olur ve emanetteki kredi alıcıya iade edilir.
 - `delivered` rezervasyonlar normal akışla, `disputed` rezervasyonlar moderatör kararıyla biter.
 
@@ -84,7 +84,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 |---|---|
 | `public.get_open_reports()` | Açık şikâyetler, içerik başına tek satır, ilk şikâyeti en eski olan üstte. Çağıranın kendisi ya da içeriği hakkındakiler gelmez. Sütunlar: `report_id` (ilk şikâyet), `target_type`, `target_id`, `title` (ilanın başlığı; mesaj ve değerlendirmede yazanın, kullanıcıda kendi adı), `reasons` (nedenler, şikâyet sırasıyla, yinelenmeden), `report_count`, `first_reported_at` |
 | `public.get_reported_message(p_report_id)` | Yalnız o şikâyetin mesajı: yazanın adı, metin (silinmişse saklanan metin), `created_at`, `deleted_at`, `removed_at`. Şikâyet mesaj hakkında değilse, açık değilse ya da çağıranın kendi mesajıysa `forbidden` |
-| `public.get_dispute_messages(p_booking_id, p_before timestamptz default null)` | Rezervasyon `disputed` değilse ya da çağıran tarafıysa `forbidden`. İki taraf arasındaki sohbetin mesajları, silinen ve kaldırılan metinlerle; `created_at` azalan, 30 satır. Sütunlar: `id`, `sender_id`, `sender_name`, `kind`, `body`, `listing_title`, `created_at`, `deleted_at`, `removed_at` |
+| `public.get_dispute_messages(p_booking_id, p_before timestamptz default null, p_before_id uuid default null)` | Rezervasyon `disputed` değilse ya da çağıran tarafıysa `forbidden`. İki taraf arasındaki sohbetin mesajları, silinen ve kaldırılan metinlerle; `(created_at,id)` azalan, 30 satır. İki imleç de doluysa satır ikilisi sınırdan küçük olmalıdır. Yalnız biri doluysa `invalid_input`. Sütunlar: `id`, `sender_id`, `sender_name`, `kind`, `body`, `listing_title`, `created_at`, `deleted_at`, `removed_at` |
 | `public.resolve_report(p_report_id, p_decision text)` | Aşağıdaki kararı uygular; aynı içeriğin bütün `open` şikâyetlerini tek işlemde kapatır, `handled_by` ve `handled_at` yazar |
 | `public.set_user_suspension(p_user_id, p_suspended bool)` | Askıya alır ya da askıyı kaldırır. Kullanıcı zaten istenen durumdaysa `state_changed` |
 | `private.suspend_user(p_user_id)` | Ortak askı işlemi: yetki denetimi, `status = suspended`, rezervasyonların iptali |
@@ -121,7 +121,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | SCR-018, başkasının profili | üst çubukta üç nokta menüsü; kendi profilinde görünmez | kullanıcı |
 | SCR-018, değerlendirme satırı | satırın üç noktası; kendi yazdığı değerlendirmede görünmez | değerlendirme |
 
-- `23505` hatası "Bunu zaten şikâyet ettin." mesajıdır; pencere kapanır.
+- `alreadyExists` hatasında "Bunu zaten şikâyet ettin." mesajı gösterilir; pencere kapanır.
 
 ### Şikâyetler ve itirazlar (SCR-023)
 
@@ -148,7 +148,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Moderatör, başka bir moderatör hakkındaki askı seçeneğini pasif görür: "Bu hesabı yalnız admin askıya alabilir." Admin hesabında bu seçenek iki rolde de pasiftir: "Admin hesabı askıya alınamaz."
 - **Kaldırma onayları (UX-006):** "İlan kaldırılsın mı? Bekleyen başvurular reddedilir ve ilan yeniden açılamaz." · [İlanı kaldır]. "Mesaj kaldırılsın mı? Yerinde 'Bu mesaj kaldırıldı' yazar." · [Mesajı kaldır]. "Değerlendirme kaldırılsın mı? Puan ortalamasından da çıkar." · [Değerlendirmeyi kaldır]. Şikâyeti reddetmek onay sormaz; aynı içerik yeniden şikâyet edilebilir.
-- **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in oturumu kapanır. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır; bu durumda yalnız askı onayı sorulur, kaldırma onayı ayrıca sorulmaz.
+- **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in erişimi kesilir. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır; bu durumda yalnız askı onayı sorulur, kaldırma onayı ayrıca sorulmaz.
 - **İçerik bu arada kalktıysa:** "Bu içerik artık yok." ve yalnız [Şikâyeti kapat]. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa "Bu hesap zaten askıda." ve yalnız [Şikâyeti kapat]. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
 - **Mesaj:** "Karar kaydedildi."
 
@@ -160,14 +160,14 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | [Şikâyeti kapat] | içerik kalkmış ya da hesap askıda | `resolve_report(close)` | aynı | UX-007 |
 
 - İçeriğin kalktığı nasıl anlaşılır: ilan `removed`; mesaj `removed_at` dolu; değerlendirme okunamıyor ya da `removed_at` dolu. Yalnız göndereni tarafından silinmiş mesaj kalkmış sayılmaz.
-- Askı onayının ilk cümleciği içeriğe göre "İlan kaldırılır", "Mesaj kaldırılır", "Değerlendirme kaldırılır" olur; kullanıcı şikâyetinde cümle "Onur Tekin'in oturumu kapanır." diye başlar. Adın eki son ünlüye göre yazılır ("Selin Koç'un", "Elif Aydın'ın", "Ayşe Kaya'nın"); bunun için `widgets/format.dart`'a `possessive(String name)` eklenir.
+- Askı onayının ilk cümleciği içeriğe göre "İlan kaldırılır", "Mesaj kaldırılır", "Değerlendirme kaldırılır" olur; kullanıcı şikâyetinde cümle "Onur Tekin'in erişimi kesilir." diye başlar. Adın eki son ünlüye göre yazılır ("Selin Koç'un", "Elif Aydın'ın", "Ayşe Kaya'nın"); bunun için `widgets/format.dart`'a `possessive(String name)` eklenir.
 
 ### İnceleme: itiraz (SCR-024)
 
 - **Yerleşim:** Üst çubuk "İnceleme" · "İtiraz" (`text.title`) · ilanın başlığı ve CMP-CREDIT · Yardım alan, Yardım eden, Kabul, Tamamlandı (teslim edildiyse), İtiraz nedeni satırları · ikincil [Sohbetin tamamını oku] (SCR-014, salt okunur) · CMP-OPTION-LIST, başlığı "Karar" · Gerekçe, 0/500, altında "İki taraf da görür." · altta sabit [Kararı kaydet].
 - **Kararlar:** "Krediyi yardım alana iade et", altında "30 kredi" (`refunded`) · "Krediyi yardım edene aktar", altında "27 kredi, %10 kesinti" (`completed`).
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Hata: "Gerekçe yaz."
-- **Onay (UX-006):** "Karar kaydedilsin mi? Kredi hemen aktarılır ve karar geri alınamaz." · [Kararı kaydet].
+- **Onay (UX-006):** aktarmada "Karar kaydedilsin mi? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. Karar geri alınamaz.", iadede "Karar kaydedilsin mi? {tutar} kredi yardım alana hemen iade edilir. Karar geri alınamaz." · [Kararı kaydet]. `{net}` ve `{kesinti}` rezervasyonun dondurulmuş fiyat ve oranından hesaplanır. `{tutar}` emanetin tamamıdır.
 - **Mesaj:** "Karar kaydedildi."
 
 - **Sınıf:** `DisputeReviewScreen(bookingId)`. "Gerekçe yaz." hatası, gerekçe boşken [Kararı kaydet]'e basılınca alanın altında görünür.
@@ -207,7 +207,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | `fetchOpenReports()` | `rpc get_open_reports` | ilk şikâyeti en eski üstte |
 | `fetchDisputes()` | `bookings`, `disputed`, kendisi taraf değil; ilan, iki taraf, emanet | `status_changed_at` artan |
 | `fetchReportsOf(targetType, targetId)` | `reports`, `open`; yazanın adı | `created_at` artan |
-| `fetchReportedMessage(reportId)` · `fetchDisputeMessages(bookingId, before)` | aynı adlı `rpc` | — |
+| `fetchReportedMessage(reportId)` · `fetchDisputeMessages(bookingId, before, beforeId)` | aynı adlı `rpc` | — |
 | `resolveReport(reportId, decision)` · `resolveDispute(bookingId, outcome, note)` | `rpc resolve_report` · `rpc resolve_dispute` | — |
 
 ## 8. Kısıtlar
@@ -228,6 +228,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
+
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -269,6 +271,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | 36 | Admin hakkındaki kullanıcı şikâyetinde "Kullanıcıyı askıya al" pasiftir ve "Admin hesabı askıya alınamaz." yazar | widget testi |
 | 37 | "Diğer" seçilip ayrıntı boşken [Gönder]'e basılınca "Ne olduğunu yaz." görünür | widget testi |
 | 38 | İncelenen ilan bu arada kaldırıldıysa "Bu içerik artık yok." ve yalnız [Şikâyeti kapat] görünür | widget testi |
+| 39 | İtiraz kararında 30 kredi ve %10 ile aktarım 27 kredi net tutar ve 3 kredi kesinti gösterir. İade seçilince aynı pencerede 30 kredinin yardım alana iade edileceği yazılır. | widget testi |
+| 40 | [FR-074 AC9] Askıya alınan kullanıcı yeni canlı mesaj veya profil fotoğrafı alamaz. Sohbet yeniden bağlanırken ya da dosya işlemi yetki nedeniyle reddedildiğinde denetim giriş ekranını askı metniyle açar. | elle, P-04, P-07 ve P-11 kabulü |
 
 <!-- PROMPT:BITIS -->
 
@@ -281,6 +285,9 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Şikâyet ve itiraz listeleri sayfalara bölünmez |
 | 3 | 2026-12-20 | D-010 | İçerik kaldırma ve askı birlikteyse tek onay; kural ekran tanımında |
+| 4 | 2026-12-22 | D-011 | Yinelenen şikâyette `alreadyExists` |
+| 5 | 2026-12-25 | — | Modül kimliği |
+| 6 | 2026-12-25 | D-27, D-30, D-31 | Askı bildirimi, itiraz sohbeti imleci ve karar onayı |
 
 ## Çalıştırma günlüğü
 

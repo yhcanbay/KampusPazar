@@ -1,3 +1,5 @@
+> GEÇERSİZ: Bu dosya ilk taslaktır, kuralları değişti. Kod yazarken kullanma; güncel kaynak docs/ klasörüdür.
+
 # KampüsPazar — Taslak (01 · 02 · 04 · 06 için girdi)
 
 > Bu dosya PDD dokümanlarının **taslak** girdisidir. Claude Code'da `pdd-init taslak` ile ilgili dokümanlara (`01`, `02`, `04`, `06`, `modules/`) dağıtılmak üzere hazırlanmıştır. Kimlikler (FR, DM, ROLE…) PDD şemasına uygundur. Sayısal değerler **başlangıç değeridir**; admin tarafından `economy_settings` üzerinden değiştirilir.

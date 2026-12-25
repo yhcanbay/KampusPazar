@@ -2,14 +2,14 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: taslak
-rev: 1
+rev: 5
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006]
 onkosul: [P-01]
 cikti_dosyalari: []
@@ -65,7 +65,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `full_name` | text | ✓ | 2–60 karakter | |
 | `class_year` | int | ✓ | 1–6; 6 = yüksek lisans / diğer | |
 | `bio` | text | — | en çok 300 karakter | |
-| `avatar_url` | text | — | Supabase Storage adresi; dosya JPG ya da PNG, en çok 2 MB | |
+| `avatar_url` | text | — | Supabase Storage dosya yolu; dosya JPG ya da PNG, en çok 2 MB | |
 | `signup_bonus_given` | bool | ✓ | yalnız fonksiyonlar yazar | `false` |
 | `rating_avg` | numeric | — | DM-REVIEWS'tan trigger ile hesaplanır | |
 | `rating_count` | int | ✓ | DM-REVIEWS'tan trigger ile hesaplanır | 0 |
@@ -122,6 +122,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `status` | enum | ✓ | `active` \| `paused` \| `closed` \| `removed`; geçişler FR-034'te | `active` |
 
 - **Bütünlük kuralı:** `status` istemciden doğrudan yazılmaz; yalnız fonksiyonla değişir. Kapatma ve kaldırma, bekleyen başvuruların kredisini iade eder (FR-034). Kaldırılan ilan düzenlenemez.
+- Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur. Kapasite tetikleyicisi, kabul fonksiyonuyla birlikte P-08'de üretilir.
 
 ### DM-BOOKINGS — Rezervasyonlar
 
@@ -155,7 +156,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | | | `disputed` | alıcı |
 | `delivered` | Satıcı tamamlandı dedi | `completed` | alıcı ya da 48 saat sonra zamanlanmış görev |
 | | | `disputed` | alıcı |
-| `disputed` | Alıcı itiraz etti | `completed`, `refunded` | rezervasyona taraf olmayan moderatör |
+| `disputed` | Alıcı itiraz etti | `completed`, `refunded` | rezervasyona taraf olmayan moderatör ya da admin |
 | `completed` | Kredi satıcıya aktarıldı | — | |
 | `rejected` · `cancelled` · `refunded` | Kredi alıcıya döndü | — | |
 
@@ -173,7 +174,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `amount` | int | ✓ | `price_snapshot` değerine eşittir | |
 | `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; `released` olunca yazılır, `refunded` olunca boş kalır | |
 | `status` | enum | ✓ | `held` \| `released` \| `refunded` | `held` |
-| `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör | |
+| `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör ya da admin | |
 | `resolution_note` | text | koşullu | itiraz kararının gerekçesi; itirazda zorunlu; 1–500 karakter | |
 | `resolved_at` | timestamptz | — | | |
 
@@ -249,7 +250,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `code` | text | ✓ | `sudoku` \| `sudoku_mini` \| `queensguard`; benzersiz | |
 | `name` | text | ✓ | ekranda görünen ad: Sudoku, Mini Sudoku, Queensguard | |
 | `source_path` | text | ✓ | kaynak adresin yolu; değerler aşağıdaki ilk verilerdedir | |
-| `is_active` | bool | ✓ | | `true` |
+| `is_active` | bool | ✓ | etkin olmayan oyunun dosyası çekilmez. Oyun listede, yeni oynama işleminde ve Defter tamamlanma hesabında yer almaz | `true` |
 
 ### DM-DAILY-PUZZLES — Günlük bulmacalar
 
@@ -285,6 +286,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `puzzle_id` | uuid | ✓ | → DM-DAILY-PUZZLES | |
 | `rewarded` | bool | ✓ | günlük ödül yazıldı mı | `false` |
 | `ledger_id` | uuid | — | → DM-POINT-LEDGER; günlük ödül satırı | |
+| `result_snapshot` | jsonb | ✓ | ilk başarı yanıtı, çözüm dizisini içermez. Alanlar `correct`, `rewarded`, `reward_amount`, `limit_reached`, `streak`, `streak_completed`, `streak_bonus`, `streak_days` | |
 
 ### DM-CONVERSATIONS — Sohbetler
 
@@ -294,9 +296,13 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `user_a_id` | uuid | ✓ | → DM-PROFILES; `user_a_id < user_b_id` | |
 | `user_b_id` | uuid | ✓ | → DM-PROFILES | |
-| `user_a_last_read_at` | timestamptz | — | A'nın son okuma zamanı; `mark_conversation_read` yazar | |
-| `user_b_last_read_at` | timestamptz | — | B'nin son okuma zamanı; `mark_conversation_read` yazar | |
+| `user_a_last_read_at` | timestamptz | — | A için son okunan mesajın `created_at` değeri | |
+| `user_a_last_read_message_id` | uuid | — | A için son okunan mesajın `id` değeri | |
+| `user_b_last_read_at` | timestamptz | — | B için son okunan mesajın `created_at` değeri | |
+| `user_b_last_read_message_id` | uuid | — | B için son okunan mesajın `id` değeri | |
 | `last_message_at` | timestamptz | — | sohbet listesi buna göre sıralanır; trigger yazar | |
+
+- Her katılımcının `last_read_at` ve `last_read_message_id` alanları birlikte boş ya da birlikte doludur. `mark_conversation_read` aynı sohbete ait mesajı doğrular (P-11).
 
 ### DM-MESSAGES — Mesajlar
 
@@ -331,9 +337,27 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `user_id` | uuid | ✓ | → DM-PROFILES | |
-| `type` | text | ✓ | FR-070'teki türlerden biri | |
-| `payload` | jsonb | ✓ | içeriği türe göre FR-070'teki tablodadır | |
+| `type` | text | ✓ | aşağıdaki bildirim türlerinden biri | |
+| `payload` | jsonb | ✓ | aşağıdaki tablonun türe göre belirlediği alanları taşıyan JSON nesnesi | |
 | `read_at` | timestamptz | — | boşsa okunmamıştır | |
+
+**[FR-070] Bildirim türleri ve içerikleri.** Bildirimi yalnız backend yazar. Kimlik alanları JSON içinde UUID dizesi, `amount`, `days` ve `rating` ise tam sayıdır.
+
+| Bildirim türü | Payload alanları |
+|---|---|
+| `booking_requested` | `booking_id` |
+| `booking_accepted` | `booking_id` |
+| `booking_rejected` | `booking_id` |
+| `booking_withdrawn` | `booking_id` |
+| `booking_cancelled` | `booking_id` |
+| `booking_delivered` | `booking_id` |
+| `booking_completed` | `booking_id`, `amount` |
+| `booking_auto_completed` | `booking_id` |
+| `dispute_opened` | `booking_id` |
+| `dispute_resolved` | `booking_id` |
+| `new_message` | `conversation_id` |
+| `review_received` | `review_id`, `rating` |
+| `streak_bonus` | `days`, `amount` |
 
 ### DM-REPORTS — Şikâyetler
 
@@ -419,11 +443,11 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 
 **Oyunlar** (`{tarih}` yazısı olduğu gibi saklanır; bulmacayı çeken görev onu yıl-ay-gün biçimindeki tarihle değiştirir):
 
-| `code` | `name` | `source_path` |
-|---|---|---|
-| `sudoku` | Sudoku | `/games/sudoku/dailies/{tarih}.json` |
-| `sudoku_mini` | Mini Sudoku | `/games/sudoku/mini/dailies/{tarih}.json` |
-| `queensguard` | Queensguard | `/games/queensguard/dailies/{tarih}.json` |
+| `code` | `name` | `source_path` | `is_active` |
+|---|---|---|---|
+| `sudoku` | Sudoku | `/games/sudoku/dailies/{tarih}.json` | `true` |
+| `sudoku_mini` | Mini Sudoku | `/games/sudoku/mini/dailies/{tarih}.json` | `true` |
+| `queensguard` | Queensguard | `/games/queensguard/dailies/{tarih}.json` | `false` |
 
 **Kategoriler** (tablodaki sırayla):
 
@@ -506,7 +530,6 @@ Bu promptta istemci çağrısı yok.
 - FR-055: Mesaj içeriği ve silme (P-11, P-14)
 - FR-060: Bulmaca sunucuda çekilir ve gece yarısı yenilenir (P-12)
 - FR-062: Oynama ve doğrulama (P-12, P-19)
-- FR-070: Bildirimler (P-08, P-11, P-13)
 - FR-073: Şikâyet (P-14)
 - FR-074: İlan kaldırma, askıya alma ve askıyı kaldırma (P-14, P-15)
 - FR-080: Moderatör rolü verme ve geri alma (P-15)
@@ -535,6 +558,7 @@ Bu promptta istemci çağrısı yok.
 | 7 | Boş `body`'li `text` mesajı eklenemez; `deleted_at` dolu satırda `body` boş olabilir | pgTAP |
 | 8 | Aynı `ref_id` ile iki `admin_adjust` satırı eklenemez | pgTAP |
 | 9 | İlk veriler: 14 kategori (9 ana, 5 alt), 2 üniversite, 73 bölüm, 3 oyun, 3 rol, 7 ayar | pgTAP |
+| 10 | İlk veride yalnız Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -545,6 +569,10 @@ Bu promptta istemci çağrısı yok.
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-22 | D-016, D-018 | İtirazı admin de çözer; `avatar_url` dosya yoludur |
+| 3 | 2026-12-23 | D-024, D-025 | `games.is_active` ve `escrows.resolved_by` alanlarının açıklaması |
+| 4 | 2026-12-25 | — | Bildirim türleri ve payload alanları |
+| 5 | 2026-12-25 | D-26, D-29, D-30 | İlan bütünlüğü, oyun sonuç alanı ve mesaj okuma sınırı |
 
 ## Çalıştırma günlüğü
 

@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-LISTINGS
 durum: onayli
-rev: 2
-son_karar: D-003
-guncelleme: 2026-12-20
+rev: 3
+son_karar: D-026
+guncelleme: 2026-12-25
 ---
 
 # MOD-LISTINGS — İlanlar
@@ -46,6 +46,7 @@ FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-071, FR-075
 - Talep ilanında kapasite her zaman 1'dir ve bir başvuru kabul edilince ilan kapanır; bekleyen diğer başvurular otomatik reddedilir.
 - Kabul edilmiş talep rezervasyonu iptal edilirse ilan kapalı kalır; sahibi isterse yeniden açar.
 - Teklif ilanında yürüyen rezervasyon sayısı kapasiteyi aşamaz; itirazlı rezervasyon yer tutmaz.
+- Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
 - Yayınlanan ilanın türü değiştirilemez.
 - İlan `active` başlar. Sahibi duraklatır, kapatır ve yeniden açar; kaldırılan ilan geri açılamaz.
 - Duraklatılan ilanda bekleyen başvurular kalır. Kapatılan ya da kaldırılan ilanda bekleyenler reddedilir ve iade edilir. Yürüyen işler iki durumda da sürer.

@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-CHAT
 durum: onayli
-rev: 3
-son_karar: D-009
-guncelleme: 2026-12-20
+rev: 4
+son_karar: D-030
+guncelleme: 2026-12-25
 ---
 
 # MOD-CHAT — Sohbet
@@ -43,7 +43,7 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 - İki kişi arasında her zaman tek sohbet vardır.
 - Sistem mesajlarını yalnız backend yazar. Sistem mesajları, silinen ve kaldırılan mesajlar okunmamış sayısına girmez.
 - Okunmamış sayısı sohbet satırında, bütün sohbetlerin toplamı Sohbet sekmesinde görünür.
-- Sohbet okununca okunmamış sayısı sıfırlanır ve o sohbetin mesaj bildirimi okundu olur.
+- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
 - Engelleme olunca sohbet iki taraf için de salt okunur olur; engel kalkınca yeniden açılır.
 - Gönderenin sildiği mesajın yerinde "Bu mesaj silindi", moderatörün kaldırdığının yerinde "Bu mesaj kaldırıldı" görünür. Metin taraflara gönderilmez; moderatör itirazda ve şikâyette görür.
 - İtirazı inceleyen moderatör ve admin sohbetin tamamını salt okunur açar; mesajların kime ait olduğunu ve silinenleri etiketiyle görür.
@@ -53,8 +53,10 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 - Mesaj okuma ve yazma: RLS ile yalnız katılımcılar.
 - Canlı mesajlar: Supabase Realtime (Postgres Changes).
 - Son mesaj zamanını ve yeni mesaj bildirimini `messages` trigger'ı yazar.
-- Fonksiyonlar: `delete_message(message_id)`, `get_conversations(before)`, `get_unread_message_count()`, `mark_conversation_read(conversation_id)`, `is_conversation_blocked(conversation_id)`; itiraz incelemesinde `get_dispute_messages(booking_id, before)`.
+- Fonksiyonlar: `delete_message(message_id)`, `get_conversations(before, before_id)`, `get_unread_message_count()`, `mark_conversation_read(conversation_id, through_message_id)`, `is_conversation_blocked(conversation_id)`; itiraz incelemesinde `get_dispute_messages(booking_id, before, before_id)`.
 - Sohbet açılınca en yeni 30 mesaj gelir; eskiler 30'ar yüklenir.
+- Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
+- İlk yüklemede ve yeniden bağlanmada önce canlı abonelik kurulur, olaylar birleştirme için bekletilir. İlk açılışta en yeni 30 mesaj alınır. Yeniden bağlantıda son gösterilen mesajdan sonraki bütün mesajlar, 30'ar ve eskiden yeniye, arada boşluk kalmadan alınır. Sorgu ile canlı olaylar mesaj kimliğiyle birleştirilir. Senkronizasyon tamamlanmadan okuma sınırı ileri alınmaz. Yeniden bağlantı sorgusu, abonelik hazır olduğunda sunucuda bulunan en yeni mesaj ile sınırlanır. Daha sonra gelen olaylar canlı akıştan eklenir.
 
 ## 7. Yetki
 

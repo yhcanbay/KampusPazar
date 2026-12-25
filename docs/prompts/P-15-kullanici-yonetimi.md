@@ -2,14 +2,14 @@
 id: P-15
 baslik: Kullanıcı yönetimi
 durum: taslak
-rev: 2
+rev: 5
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031]
 onkosul: [P-14]
@@ -26,7 +26,7 @@ Kullanıcılar ekranını ve pencerelerini yaz: arama, moderatör rolü verme ve
 
 ## 2. Bağlam
 
-Ekrana Profil'deki "Moderasyon" bölümünden girilir. Admin bütün kullanıcıları ve bütün işlemleri, moderatör yalnız öğrencileri ve askı işlemini görür. Askı yalnız buradan kaldırılır.
+**[MOD-ADMIN]** Ekrana Profil'deki "Moderasyon" bölümünden girilir. Admin bütün kullanıcıları ve bütün işlemleri, moderatör yalnız öğrencileri ve askı işlemini görür. Askı yalnız buradan kaldırılır.
 
 ## 3. Veri modeli
 
@@ -52,7 +52,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 
 - Hareket deftere `admin_adjust` türüyle yazılır; gerekçe `note` alanında saklanır, zorunludur ve 1–200 karakterdir. Kullanıcı gerekçeyi kredi hareketlerinde görür.
 - Düzeltme bakiyeyi sıfırın altına düşüremez (FR-020).
-- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz (ARCH-010).
+- Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz. Kullanıcı, tutar ya da gerekçe ilk gönderilenden farklıysa düzeltme reddedilir (ARCH-010).
 
 **[FR-074] Askı:** Moderatör yalnız öğrencileri askıya alır ve askıdan çıkarır; moderatör hesapları için bunu yalnız admin yapar. Admin hesabı askıya alınamaz; hiç kimse kendi hesabının durumunu değiştiremez. Askı kalkınca ilanlar önceki durumlarıyla yeniden görünür; iptal edilen rezervasyonlar geri gelmez.
 
@@ -65,7 +65,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 
 Doğrulanmamış hesaplar da listede görünür.
 
-**Kredi düzeltme:** pencere açıldığında `newUuid()` ile bir işlem anahtarı üretilir; aynı penceredeki yeniden denemeler aynı anahtarı kullanır. "Çıkar" seçiliyse tutar eksi gönderilir.
+**Kredi düzeltme:** yeni pencere açılmadan önce oturumdaki admin kimliğine ve hedefe bağlı bekleyen kayıt denetlenir. Kayıt yoksa `newUuid()` ile yeni anahtar üretilir. Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. `admin_adjust_balance`, aynı anahtar aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiyeyi döner ve düzeltme başarılı sayılır; biri farklıysa `state_changed` döner ve hiçbir şey yazmaz. `state_changed` gelince pencere açık kalır, güncel bakiye gösterilir ve pencere için yeni bir anahtar üretilir. "Çıkar" seçiliyse tutar eksi gönderilir.
 
 ## 5. Ekranlar
 
@@ -81,6 +81,7 @@ Doğrulanmamış hesaplar da listede görünür.
 - **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" (düğmesi [Geri al]) · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
 - **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı."
 - **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
+- **Sonucu belirsiz düzeltme:** Sonuç sorgulanırken "Düzeltme denetleniyor." gösterilir. İşlem defterde bulunursa güncel bakiye yüklenir, düzeltme penceresi kapanır ve "Kredi düzeltildi." gösterilir. Bulunmazsa veya bağlantı kurulamazsa "Önceki düzeltmenin sonucu doğrulanamadı." ve [Tekrar dene] gösterilir. [Tekrar dene] ilk hedef, tutar, gerekçe ve işlem anahtarını gönderir. [Geri dön] pencereyi kapatır, bekleyen işlemi korur. Sunucudan kesin ret alındığında ilgili hata gösterilir ve yeni düzeltmeye izin verilir.
 
 - **Sınıf:** `UsersScreen` · **Giriş noktası:** Profil menüsünde "Moderasyon" başlığı altında, "Şikâyetler ve itirazlar"ın altındaki "Kullanıcılar" satırı; bu prompt ekler.
 - Satırın sağındaki rol adı: adminse "Admin", değilse moderatörse "Moderatör". Arama metni ve CMP-SEGMENT seçimi birlikte uygulanır. 1 harfle ara tuşuna basılırsa istek gönderilmez ve liste değişmez.
@@ -92,12 +93,12 @@ Doğrulanmamış hesaplar da listede görünür.
 | satır | — | — | kullanıcı penceresi | — |
 | [Moderatör yap] | "Can Demir moderatör yapılsın mı?" · [Moderatör yap] | `set_moderator_role(true)` | "Moderatör yapıldı." | UX-007 |
 | [Moderatörlüğü geri al] | "Moderatörlük geri alınsın mı?" · [Geri al] | `set_moderator_role(false)` | "Moderatörlük geri alındı." | UX-007 |
-| [Askıya al] | "Kullanıcı askıya alınsın mı?" ve altında "Can Demir'in oturumu kapanır. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." (adın eki `possessive()` ile) · [Askıya al] | `set_user_suspension(true)` | "Hesap askıya alındı." | UX-007 |
+| [Askıya al] | "Kullanıcı askıya alınsın mı?" ve altında "Can Demir'in erişimi kesilir. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." (adın eki `possessive()` ile) · [Askıya al] | `set_user_suspension(true)` | "Hesap askıya alındı." | UX-007 |
 | [Askıyı kaldır] | "Askı kaldırılsın mı?" · [Askıyı kaldır] | `set_user_suspension(false)` | "Askı kaldırıldı." | UX-007 |
-| [Kredi düzelt] → [Kaydet] | kredi düzeltme penceresi | `admin_adjust_balance` | "Kredi düzeltildi." | alan hataları · `insufficient_balance`: bakiye yenilenir ve "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." |
+| [Kredi düzelt] → [Kaydet] | kredi düzeltme penceresi | `admin_adjust_balance` | "Kredi düzeltildi." | alan hataları · `insufficient_balance`: bakiye yenilenir ve "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." · `state_changed`: bakiye yenilenir, yeni işlem anahtarı üretilir, UX-007'deki değişen kayıt mesajı · diğer: UX-007 |
 
 - Başarılı işlemden sonra kullanıcı penceresi güncel bilgiyle açık kalır, liste arkada yenilenir. Admin kendi kredisini düzelttiyse `AppState` bakiyesi de yenilenir.
-- Kredi düzeltme penceresinde alan adları "Kredi" ve "Gerekçe"dir; "Bakiyesi … krediye çıkar" satırı tutar geçerli bir sayı olunca görünür.
+- Kredi düzeltme penceresinde alan adları "Kredi" ve "Gerekçe"dir; "Bakiyesi … krediye çıkar" satırı tutar geçerli bir sayı olunca görünür. Bekleyen kayıt varken alanlar pasiftir. Şebeke isteği sürerken [Tekrar dene] pasiftir. `state_changed` gibi kesin ret UX-007 ile gösterilir, güncel bakiye yenilenir ve yeni düzenleme için yeni anahtar kullanılır.
 
 ## 6. Yetkilendirme
 
@@ -114,7 +115,9 @@ Doğrulanmamış hesaplar da listede görünür.
 
 ## 7. Backend iletişimi
 
-`AdminService` (`lib/services/admin_service.dart`): `searchUsers(query, filter, page)`, `setModerator(userId, value)`, `setSuspension(userId, value)`, `adjustBalance(userId, amount, note, requestId)`; her biri aynı işi yapan fonksiyonu çağırır. Sayfalama 20'şer, ada göre.
+`AdminService` (`lib/services/admin_service.dart`): `searchUsers(query, filter, page)`, `setModerator(userId, value)`, `setSuspension(userId, value)`, `adjustBalance(userId, amount, note, requestId)` ve `getAdjustmentStatus(requestId, userId)`; aynı işi yapan RPC'leri çağırır. Pencere ilk gönderimden önce isteğin değişmez kopyasını bekleyen istek deposuna ve `AppState`'e koyar. Başarı ve kesin ret kaydı siler. Bağlantı hatası kaydı tutar. Aynı hedef için pencere yeniden açılırsa önce `get_admin_adjustment_status` çağrılır. `applied: false` sonucu anahtarı çözmez ve [Tekrar dene] eski isteği aynen gönderir.
+
+**Bekleyen istek deposu.** Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz. `PendingAdjustmentStore`, `com.kampusmentor.app/pending_adjustment` MethodChannel üzerinden `load(adminId)`, `save(adminId, userId, requestId, amount, note)`, `remove(adminId, userId)` çağrılarını kullanır. Java tarafı kayıtların tamamını tek bir atomik güncellemeyle düzenler ve çağrıları sıraya alır. Admin oturumu açıldığında ilgili kayıtlar `AppState`'e alınır. Oturum kapanırken bellek temizlenir, tamamlanmamış kayıtlar cihazda kalır. Başarılı sonuç veya kesin ret işlem tamamlandıktan sonra kaydı kaldırır. Dosya silme başarısız olursa aynı anahtar korunur ve sonraki açılışta durum yeniden doğrulanır. Sayfalama 20'şer, ada göre.
 
 ## 8. Kısıtlar
 
@@ -130,8 +133,9 @@ Doğrulanmamış hesaplar da listede görünür.
 ## 10. Çıktı
 
 - `supabase/migrations/20261231000200_users.sql`, `supabase/tests/110_users.sql`
-- `lib/models/managed_user.dart`; `lib/services/admin_service.dart`; `lib/screens/admin/` (`users_screen.dart`, `user_sheet.dart`, `adjust_balance_sheet.dart`); güncellenmiş `app_services.dart`, `profile_screen.dart`
+- `lib/models/managed_user.dart`; `lib/services/admin_service.dart`; `lib/screens/admin/` (`users_screen.dart`, `user_sheet.dart`, `adjust_balance_sheet.dart`); güncellenmiş `app_services.dart`, `app_state.dart`, `profile_screen.dart`
 - Testler: `test/screens/admin/`
+- `lib/services/pending_adjustment_store.dart`, `android/app/src/main/java/com/kampusmentor/app/PendingAdjustmentStore.java` ve güncellenmiş `MainActivity.java`.
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
@@ -161,6 +165,9 @@ Doğrulanmamış hesaplar da listede görünür.
 | 21 | Admin kendi satırını açınca yalnız [Kredi düzelt] görünür | widget testi |
 | 22 | Bakiyesi 85 olan kullanıcıdan 25 çıkarırken "Bakiyesi 85 krediden 60 krediye iner." yazar; 90 yazılıp [Kaydet]'e basılınca hata görünür ve istek gönderilmez | widget testi |
 | 23 | [Kaydet] zaman aşımına uğrayıp yeniden denenince bakiye bir kez değişir | widget testi (aynı anahtar), pgTAP |
+| 24 | `state_changed` kesin ret olarak dönerse "Bu arada durum değişti. Ekran yenilendi." görünür, "Kredi düzeltildi." görünmez ve bekleyen kayıt temizlenir. Yeni düzeltme güncel bakiye ve yeni anahtarla başlar. | widget testi |
+| 25 | [FR-025 AC6] Zaman aşımı sonrası pencere yeniden açılınca önceki anahtar sorgulanır. Düzeltme uygulanmışsa güncel bakiye gösterilir. Sonuç doğrulanmamışsa yalnız aynı içerik ve anahtar tekrar gönderilebilir. | widget testi, pgTAP (P-06) |
+| 26 | [FR-025 AC8] Uygulama yeniden başlamış olsa da adminin önceki düzeltme isteği aynı anahtarla açılır. Başka adminin oturumunda bekleyen kayıt görünmez. İstek cihazda saklanamazsa fonksiyon çağrılmaz. | widget testi, elle |
 
 <!-- PROMPT:BITIS -->
 
@@ -172,6 +179,9 @@ Doğrulanmamış hesaplar da listede görünür.
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-010 | Moderatörlüğü geri alma onayının düğmesi |
+| 3 | 2026-12-23 | D-022 | Kredi düzeltmenin farklı içerikle yeniden gönderilmesi |
+| 4 | 2026-12-25 | — | Modül kimliği |
+| 5 | 2026-12-25 | D-27, D-28 | Kredi düzeltmesinin pencere kapanınca doğrulanması ve askı metni |
 
 ## Çalıştırma günlüğü
 

@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-ECONOMY
 durum: onayli
-rev: 1
-son_karar: null
-guncelleme: 2026-12-20
+rev: 3
+son_karar: D-028
+guncelleme: 2026-12-25
 ---
 
 # MOD-ECONOMY — Kredi ekonomisi
@@ -42,15 +42,17 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 
 - Kredi yalnız bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir; yalnız kesinti ve eksi yönlü admin düzeltmesiyle yakılır.
 - Her bakiye değişikliği tam bir defter satırı oluşturur.
+- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - Her ekonomi ayarının alt ve üst sınırı vardır. Açılmış rezervasyonlar açıldıkları andaki kesinti oranıyla tamamlanır.
 - Bakiye eksiye düşecekse işlemin tamamı reddedilir.
 - Admin düzeltmesinin gerekçesi 1–200 karakterdir; kullanıcı gerekçeyi kredi hareketlerinde görür.
+- Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz.
 - Ekonomi ayarları yedi sabit anahtardır; uygulamadan ayar eklenmez ve silinmez.
 
 ## 6. Backend iletişimi
 
 - Okuma: bakiye ve defter, RLS ile yalnız kendi kayıtları.
-- Fonksiyonlar: `admin_adjust_balance(user_id, amount, note, request_id)`, `update_economy_setting(key, value)`.
+- Fonksiyonlar: `admin_adjust_balance(user_id, amount, note, request_id)` ve `get_admin_adjustment_status(request_id, user_id)`, `update_economy_setting(key, value)`.
 
 ## 7. Yetki
 

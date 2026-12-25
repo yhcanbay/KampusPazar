@@ -2,16 +2,16 @@
 id: P-07
 baslik: Profil
 durum: taslak
-rev: 1
+rev: 5
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/auth.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019]
 onkosul: [P-06]
 cikti_dosyalari: []
@@ -27,7 +27,7 @@ Kullanıcının kendi profilini, başkasının profilini ve profil düzenlemeyi 
 
 ## 2. Bağlam
 
-Profil, alt menünün beşinci sekmesidir ve kişisel listelerin, moderasyon ve yönetim ekranlarının giriş kapısıdır. Başkasının profiline ilan, rezervasyon ve sohbet ekranlarından gelinir. Değerlendirmeler burada okunur; değerlendirme yazma P-10'un, puanın hesaplanması P-08'in işidir.
+**[MOD-AUTH]** Profil, alt menünün beşinci sekmesidir ve kişisel listelerin, moderasyon ve yönetim ekranlarının giriş kapısıdır. Başkasının profiline ilan, rezervasyon ve sohbet ekranlarından gelinir. Değerlendirmeler burada okunur; değerlendirme yazma P-10'un, puanın hesaplanması P-08'in işidir.
 
 ## 3. Veri modeli
 
@@ -81,7 +81,7 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 | | Favoriler | yok | SCR-010 | herkes |
 | | Değerlendirmelerim | değerlendirme sayısı | kendi profilinin başkalarına görünen hâli | herkes |
 | | Engellenenler | yok | SCR-021 | herkes |
-| Moderasyon | Şikâyetler ve itirazlar | "4 açık" (SCR-023'teki iki sekmenin toplamı) | SCR-023 | ROLE-MODERATOR, ROLE-ADMIN |
+| Moderasyon | Şikâyetler ve itirazlar | "4 açık" (SCR-023'teki iki sekmenin toplamı; 0 ise yazılmaz) | SCR-023 | ROLE-MODERATOR, ROLE-ADMIN |
 | | Kullanıcılar | yok | SCR-027 | ROLE-MODERATOR, ROLE-ADMIN |
 | Yönetim | Ekonomi ayarları | yok | SCR-025 | ROLE-ADMIN |
 | | İstatistikler | yok | SCR-026 | ROLE-ADMIN |
@@ -96,8 +96,8 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 ### Profil, başkasının (SCR-018)
 
 - **Yerleşim:** Üst çubuk "Profil", sağda üç nokta · kimlik bölümü ve hakkında yazısı, kendi profildeki gibi · "Değerlendirmeler (12)" başlığı ve liste. E-posta ve bakiye görünmez.
-- **Değerlendirme:** beş yıldız (dolular `color.primary`), yorum (varsa), "Elif Aydın · Bugün"; sağda üç nokta: Şikâyet et. En yeni üstte, 20'şer yüklenir.
-- **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır. Kullanıcı kendi profilini "Değerlendirmelerim"den açtıysa bu menü görünmez; değerlendirmelerdeki Şikâyet et kalır.
+- **Değerlendirme:** beş yıldız (dolular `color.primary`), yorum (varsa), "Elif Aydın · Bugün" (tarihte saat yazmaz; `dayText`); sağda üç nokta: Şikâyet et (kullanıcının kendi yazdığı değerlendirmede görünmez). En yeni üstte, 20'şer yüklenir.
+- **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır. Kullanıcı kendi profilini "Değerlendirmelerim"den ya da değerlendirme bildiriminden açtıysa bu menü görünmez; değerlendirmelerdeki Şikâyet et kalır.
 - **Engelleme onayı:** "Bu kişi engellensin mi? Birbirinizin ilanlarını göremez ve mesajlaşamazsınız. Süren işleriniz devam eder." · [Engelle]. Engeli kaldırmak onay sormaz.
 - **Boş:** "Henüz değerlendirme yok."
 - **Mesajlar:** "Kişi engellendi." · "Engel kaldırıldı."
@@ -146,7 +146,7 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | `updateProfile(...)` | `profiles` güncelleme, kendi satırı; ad ve hakkında yazısı kırpılır, boş hakkında yazısı `null` | — |
 | `fetchReviews(userId, offset)` | `reviews`, `reviewee_id = userId`, `removed_at` boş; yazanın adı | `created_at` azalan, 20'şer |
 
-`PhotoService` (`lib/services/photo_service.dart`): `pick()`, `upload(bytes, mimeType)` → yol, `load(path)`, `remove(path)`. Storage hataları `guard()` ile çevrilir: `StorageException` 413 ya da 415 → `invalidInput`, diğerleri `unexpected`.
+`PhotoService` (`lib/services/photo_service.dart`): `pick()`, `upload(bytes, mimeType)` → yol, `load(path)`, `remove(path)`. Storage hataları `guard()` ile çevrilir: `StorageException` 413 ya da 415 → `invalidInput`, diğerleri `unexpected`. Storage yetki reddi (401 veya 403) olursa önce P-05'teki `AuthService.checkSession()` çağrılır. Askı saptanırsa `guard()` oturumu kapatır. Hesap etkinse fotoğraf yükleme hatası UX-007'ye, görüntüleme hatası baş harflere döner. Askı reddinden sonra önbellekteki fotoğraflar oturum yeniden açılana kadar gösterilmez.
 
 ## 8. Kısıtlar
 
@@ -181,6 +181,7 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | 8 | [FR-004 AC2] Çıkış yapan kullanıcı uygulamayı yeniden açtığında oturumu kapalıdır. | elle |
 | 9 | Öğrenci profilinde "Yönetim" başlığı görünmez; admin görür | widget testi |
 | 10 | Değerlendirmesi olmayan kullanıcıda "Henüz değerlendirme yok" yazar | widget testi |
+| 11 | [SEC-101] Fotoğraf isteği yetki nedeniyle reddedildikten sonra hesap denetimi `account_suspended` döndürürse SCR-001 askı metniyle açılır. Hesap etkinse fotoğraf yükleme hatası oturumu kapatmaz. | widget testi, elle |
 
 <!-- PROMPT:BITIS -->
 
@@ -191,6 +192,10 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-22 | D-014, D-015 | Bildirimden açılan kendi profili, değerlendirme tarihinin saatsiz yazılması |
+| 3 | 2026-12-23 | D-024 | Kendi yazdığı değerlendirmede ve açık kayıt yokken görünmeyen bilgiler |
+| 4 | 2026-12-25 | — | Modül kimliği |
+| 5 | 2026-12-25 | D-27 | Storage yetki reddinden sonra askı denetimi |
 
 ## Çalıştırma günlüğü
 

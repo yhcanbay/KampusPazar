@@ -13,11 +13,11 @@
 
 ## Şimdi neredeyiz?
 
-**2. aşamadayız: promptlar.** 15 doküman onaylı, 10 karar kaydı var (D-001…D-010). 21 promptun hepsi (P-00…P-20) 20 Aralık 2026'da derlendi ve `taslak` durumunda; kod yok.
+**2. aşamadayız: promptlar.** 15 doküman onaylı, 32 karar kaydı var (D-001…D-032). P-00…P-20 güncel kaynaklardan derlendi ve kullanıcı incelemesi için `taslak` durumda. Uygulama kodu aşaması prompt onayından sonra başlar.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **Promptların okunması:** Kullanıcı promptları okur ve uygun bulduklarını `aktif` yaptırır. Önce P-00 okunur; öteki promptların hepsi ona dayanır.
+1. **Promptların okunması:** Kullanıcı promptları okur ve uygun bulduğu revizyonları `aktif` yaptırır. Derlenen veya gövdesi değişen prompt incelemeye kadar `taslak` kalır. Önce P-00 okunur; öteki promptların hepsi ona dayanır.
 2. **Kodlama:** 27 Aralık'ta `/pdd-run P-01`.
 
 **27 Aralık'a kadar hazır olması gerekenler:** Supabase projesi, uygulama şifresi alınmış Gmail hesabı, çalışan Docker, test telefonu.
@@ -52,7 +52,7 @@
 | Roller, yetki matrisi, güvenlik kuralları | [06](06-authentication-authorization.md) → 2, 3, 4 |
 | Görsel tasarım, bileşenler, 28 ekran, menü | [05](05-ui-ux-guidelines.md) → 1–6 · kaynak: `design/kampuspazar_kareli_defter_v3.html` |
 | Çalışma kuralları, en az 15 tablo ve 15 ekran şartı | [PDD.md](PDD.md) → 2, 7 |
-| Onaydan sonra değişen kararlar | `docs/decisions/` → D-001…D-010; liste: [00-index](00-index.md) → Kararlar |
+| Onaydan sonra değişen kararlar | `docs/decisions/` → D-001…D-032; liste: [00-index](00-index.md) → Kararlar |
 | Yapay zekâya verilen nihai şartnameler | `docs/prompts/` → P-00…P-20; liste: [00-index](00-index.md) → Promptlar |
 
 Bütün dokümanlar 20 Aralık 2026'da onaylandı. Güncel `rev` değerleri [00-index](00-index.md)'dedir.
@@ -246,6 +246,9 @@ Bir prompt derlenip denetimden geçince kutusu işaretlenir. Okunması ayrı bir
 - [x] P-19 Queensguard ekranı
 - [x] P-20 Uçtan uca senaryolar ve yetki testleri
 - [x] Promptlarda olup dokümanlarda yazmayan on yedi ayrıntı onaylandı ve dokümanlara işlendi (D-009, D-010)
+- [x] Tutarlılık analizinden çıkan on bir karar dokümanlara ve promptlara işlendi (D-011…D-021)
+- [x] 22 Aralık lint raporundan çıkan dört karar dokümanlara ve promptlara işlendi (D-022…D-025)
+- [x] Tekrarlanabilir çıktı için yedi karar dokümanlara ve promptlara işlendi (D-026…D-032)
 - [ ] **Aşama kontrolü:** bütün promptlar okundu, `aktif` ve denetimde "ENGEL" yok
 
 ### Aşama 3: Kodlama
@@ -271,7 +274,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa 
 - [ ] P-08 Rezervasyon fonksiyonları
 - [ ] P-09 İlanlar
 - [ ] P-10 Rezervasyon ekranları
-- [ ] **Ara kontrol:** gecikme varsa 1.3'teki işlevler şu sırayla plandan çıkarılır: Queensguard (P-19), favoriler (P-18), istatistikler (P-17), engelleme (P-16)
+- [ ] **Ara kontrol:** gecikme varsa 1.3 kapsamındaki daraltma proje sahibinin ayrı kararıyla uygulanır. Değerlendirme sırası Queensguard (P-19), favoriler (P-18), istatistikler (P-17), engelleme (P-16). Çıkarılan promptlar ve uygulanamayan testler karar kaydında belirtilir, P-20 yeniden derlenir.
 
 **Gün 11 · 30 Aralık Çarşamba · Sohbet, bildirim ve oyun**
 
@@ -294,6 +297,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa 
 **Gün 13 · 1 Ocak Cuma (resmî tatil) · Test ve düzeltme**
 
 - [ ] P-20 Uçtan uca senaryolar ve yetki testleri
+- [ ] Tam teslimde P-16–P-19 dahil modüller hazır ve 39 yetki testi geçiyor. 15 ekran ve 15 tablo kanıtı P-20 raporuna işlenir.
 - [ ] İki telefonla tam akış denendi: ilan → başvuru → sohbet → teslim → onay → kredi
 - [ ] İtiraz, iptal ve iade akışları denendi
 - [ ] Toplam kredi eşitliği doğrulandı (FR-024)

@@ -2,14 +2,14 @@
 id: P-17
 baslik: İstatistikler
 durum: taslak
-rev: 1
+rev: 2
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026]
 onkosul: [P-15]
@@ -26,7 +26,7 @@ Adminin sistemin genel durumunu gördüğü İstatistikler ekranını ve verisin
 
 ## 2. Bağlam
 
-Admin bu ekranda kullanıcı, ilan, iş ve şikâyet sayılarını ve kredi denetiminin tutup tutmadığını görür. Denetimin tutması, projenin başarı ölçütlerindendir: bütün denemelerden sonra fark 0 olmalıdır.
+**[MOD-ADMIN]** Admin bu ekranda kullanıcı, ilan, iş ve şikâyet sayılarını ve kredi denetiminin tutup tutmadığını görür. Denetimin tutması, projenin başarı ölçütlerindendir: bütün denemelerden sonra fark 0 olmalıdır.
 
 ## 3. Veri modeli
 
@@ -115,6 +115,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-25 | — | Modül kimliği |
 
 ## Çalıştırma günlüğü
 

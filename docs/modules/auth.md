@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-AUTH
 durum: onayli
-rev: 1
-son_karar: null
-guncelleme: 2026-12-20
+rev: 2
+son_karar: D-027
+guncelleme: 2026-12-25
 ---
 
 # MOD-AUTH — Kimlik doğrulama
@@ -50,10 +50,11 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 ## 5. İş kuralları
 
 - E-posta, `@` ve seçilen üniversitenin `email_domain` değeriyle biter.
-- Doğrulanmamış ve askıdaki hesap giriş yapamaz; askıya alınan hesabın açık oturumu hemen kapanır.
+- Doğrulanmamış ve askıdaki hesap giriş yapamaz. Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir.
 - Şifre en az 8 karakterdir; en az bir harf ve bir rakam içerir.
 - Doğrulama ve şifre kodları 6 hanelidir ve 1 saat geçerlidir. Yeni kod en erken 60 saniye sonra istenir.
 - Oturumun süre sınırı yoktur.
+- Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
 - Kullanıcı ad soyad, bölüm, sınıf, hakkında yazısı ve fotoğrafını değiştirebilir. Fotoğraf JPG ya da PNG, en çok 2 MB'tır.
 - Başlangıç bonusu hesap başına bir kez verilir.
 
@@ -63,7 +64,7 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 - Kayıt kurallarının kontrolü ile profil, rol ve cüzdanın oluşturulması: `auth.users` trigger'ı.
 - Profil fotoğrafı: Android'in dosya seçicisi `MethodChannel` üzerinden Java koduyla açılır; seçilen dosya Supabase Storage'a yüklenir.
 - Fonksiyon: `claim_signup_bonus()`.
-- Askı kontrolü: `check_request()` her veri isteğinden önce çalışır; `account_suspended` hatası gelince uygulama oturumu kapatır (SEC-101).
+- Askı denetimi: `check_request()` ve `check_session()` kullanılır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz.
 - Bölüm değişikliğinde yeni bölümün kullanıcının üniversitesinden olduğunu `profiles` trigger'ı denetler.
 
 ## 7. Yetki

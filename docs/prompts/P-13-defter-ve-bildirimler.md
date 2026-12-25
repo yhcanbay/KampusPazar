@@ -2,17 +2,17 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: taslak
-rev: 1
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/03-technical-architecture.md@3
-  - docs/04-database-design.md@3
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/06-authentication-authorization.md@2
-  - docs/modules/listings.md@2
-  - docs/modules/notifications.md@1
+  - docs/02-functional-requirements.md@17
+  - docs/03-technical-architecture.md@8
+  - docs/04-database-design.md@13
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/06-authentication-authorization.md@4
+  - docs/modules/listings.md@3
+  - docs/modules/notifications.md@2
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
 onkosul: [P-11, P-12]
 cikti_dosyalari: []
@@ -28,7 +28,7 @@ Uygulamanın ana ekranı Defter'i, Bildirimler ekranını ve bildirim zilini yaz
 
 ## 2. Bağlam
 
-Defter birinci sekmedir; giriş yapan kullanıcı onunla başlar. Bakiyesini, bölümündeki yardım isteklerini ve günün bulmacasını görür, oradan ilgili ekrana geçer. Bildirimlere zil simgesinden ulaşılır.
+**[MOD-LISTINGS]** **[MOD-NOTIFICATIONS]** Defter birinci sekmedir; giriş yapan kullanıcı onunla başlar. Bakiyesini, bölümündeki yardım isteklerini ve günün bulmacasını görür, oradan ilgili ekrana geçer. Bildirimlere zil simgesinden ulaşılır.
 
 ## 3. Veri modeli
 
@@ -42,7 +42,7 @@ Tablolar P-03'tedir: `notifications`, `wallets`, `bookings`, `listings`, `profil
 
 Giriş yapan kullanıcı bakiyesini, bölümündeki yardım isteklerini ve günün bulmacasını tek ekranda görür.
 
-- "Yardım iste" talep ilanı açma ekranını, "İstekleri gör" talep ilanları seçili hâlde ilan listesini açar.
+- "Yardım iste" talep ilanı açma ekranını, "İstekleri gör" talep ilanları seçili hâlde ilan listesini açar; oradaki arama ve filtreler temizlenir.
 - "Bölümünden istekler" listesinde, kullanıcıyla aynı bölümdeki başka öğrencilerin `active` talep ilanlarının en yeni 5 tanesi, en yeni üstte görünür. FR-033 ve FR-075'teki görünürlük kuralları geçerlidir.
 - Bu hafta yardım edilen kişi sayısı: pazartesi 00.00'dan (Türkiye saati) beri `completed` olan ve kullanıcının satıcı olduğu rezervasyonlardaki farklı alıcı sayısıdır.
 - Günün bulmacası satırı Oyunlar ekranını açar.
@@ -52,7 +52,7 @@ Giriş yapan kullanıcı bakiyesini, bölümündeki yardım isteklerini ve gün�
 Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 - Bildirim türleri aşağıdaki tablodadır. Bildirimi yalnız backend yazar.
-- Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Kullanıcı sohbeti nereden açarsa açsın, o sohbetin bildirimi okundu olur.
+- Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
 - Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir.
 - Kullanıcı bildirimi okundu işaretler; okunmamış sayısı gösterilir.
 - Bildirimler yalnız uygulama içindedir; telefona anlık bildirim gönderilmez.
@@ -70,7 +70,7 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 | `dispute_opened` | satıcı | İtiraz açıldı | ilanın başlığı | `booking_id` | SCR-012 |
 | `dispute_resolved` | iki taraf | İtiraz sonuçlandı | ilanın başlığı | `booking_id` | SCR-012 |
 | `new_message` | karşı taraf | Yeni mesaj | gönderenin adı | `conversation_id` | SCR-014 |
-| `review_received` | değerlendirilen | Yeni değerlendirme: ★ 5 | değerlendirenin adı | `review_id`, `rating` | SCR-018 (kendi profili) |
+| `review_received` | değerlendirilen | Yeni değerlendirme: ★ 5 | değerlendirenin adı | `review_id`, `rating` | SCR-018 (Değerlendirmelerim görünümü: kullanıcının kendi kimliğiyle `UserProfileScreen`) |
 | `streak_bonus` | kullanıcı | 7 günlük seri tamamlandı | 50 kredi hesabına geçti | `days`, `amount` | SCR-015 |
 
 **[FR-006]** İlk oturumdaki hoş geldin mesajı P-06'da yazılmıştır ve bu ekranın üstünde görünür.
@@ -92,12 +92,12 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **Sınıf:** `HomeScreen` (1. sekme). Üst çubuk olmadığından içerik durum çubuğunun altından başlar.
 - Kenar notlarında yalnız ilk satırda bugünün tarihi vardır: "Bugün" yerine gün ve ay ("20 Ara"), `color.note`. İlan satırlarında kenar notu ilanın yayın tarihidir (CMP-MARGIN-ROW).
 - Bulmaca satırının metni `color.note` ve `text.item`, alt satırı `text.secondary`'dir; kenar notu sütununda `extension_outlined` simgesi `color.note` rengindedir.
-- Günün bulmacaları: bugün dosyası olan etkin oyunlar. Hepsi çözüldüyse "Bugünkü bulmacaları bitirdin." yazar; bugün hiç dosya yoksa satır olağan metniyle görünür. `game_reward` 0 ise satır "Günün bulmacası"dır. Seri gösterimi P-12'deki kurala uyar (dünden eski seri yok sayılır).
+- Günün bulmacaları: Oyunlar ile aynı hizmetten gelen, bugün dosyası bulunan ve `is_active = true` olan oyunlar. Queensguard ekranı migration ile etkinleşene kadar sayılmaz. Hepsi çözüldüyse "Bugünkü bulmacaları bitirdin." yazar; bugün hiç dosya yoksa satır olağan metniyle görünür. `game_reward` 0 ise satır "Günün bulmacası"dır. Seri gösterimi P-12'deki kurala uyar (dünden eski seri yok sayılır).
 
 | Tetikleyici | Sonuç |
 |---|---|
 | [Yardım iste] | SCR-008, tür "Yardım istiyorum" |
-| [İstekleri gör], [Bütün istekleri gör] | İlanlar sekmesi, CMP-SEGMENT "İstekler" (`AppState.openListings`) |
+| [İstekleri gör], [Bütün istekleri gör] | İlanlar sekmesi, CMP-SEGMENT "İstekler"; oradaki arama ve filtreler temizlenir (`AppState.openListings`) |
 | istek satırı | SCR-007 |
 | bulmaca satırı | SCR-015 |
 | zil | SCR-022 |
@@ -108,11 +108,11 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
 - **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
-- **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. 20'şer yüklenir.
+- **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
 - **Boş:** "Henüz bildirimin yok."
 
 - **Sınıf:** `NotificationsScreen`. Satırda alt satır (ilanın başlığı, kişinin adı) `text.secondary`'dir; "başvuran, ilanın başlığı" iki bilgiyi virgülle ayırır: "Elif Aydın, Calculus 1-2 eğitimi".
-- Dokununca önce okundu yapılır, sonra ekran açılır; okundu yapılamazsa ekran yine açılır. Alt satırın bilgisi artık okunamıyorsa (ör. kaldırılan değerlendirme) alt satır boş kalır.
+- Dokununca önce okundu yapılır, sonra ekran açılır. Okundu yapılamazsa ekran yine açılır. `new_message` satırı sohbeti açar, okundu durumunu P-11'deki mesaj sınırı belirler. Alt satırın bilgisi artık okunamıyorsa (ör. kaldırılan değerlendirme) alt satır boş kalır.
 - "Hepsini okundu işaretle" simgesi (`done_all`, ekran okuyucu adı aynı) okunmamış bildirim yokken pasiftir.
 - Boş durum simgesi `notifications_none`; düğme yoktur.
 
@@ -178,6 +178,8 @@ Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id`
 | 9 | Bölümünde istek olmayan kullanıcı "Bölümünde henüz istek yok." ve [Bütün istekleri gör] görür | widget testi |
 | 10 | Bu hafta kimseye yardım etmemiş kullanıcıda haftalık satır görünmez | widget testi |
 | 11 | "Hepsini okundu işaretle" sonrası zildeki sayı kalkar | widget testi |
+| 12 | İki etkin Sudoku bitirilip Queensguard veritabanında pasif kaldığında Defter "Bugünkü bulmacaları bitirdin." yazar. Queensguard etkinleşip o günün dosyası geldiğinde çözülmemişse metin günlük bulmacayı gösterir. | widget testi |
+| 13 | Yeni mesaj bildiriminden sohbet açılınca, ekrana alınmamış yeni mesaj kalmışsa bildirim okunmamış kalır. Son mesaj ekrana alınınca bildirim ve rozet güncellenir. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -188,6 +190,9 @@ Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id`
 | Rev | Tarih | Karar | Değişiklik |
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
+| 2 | 2026-12-22 | D-014, D-019 | Değerlendirme bildiriminin açtığı görünüm, istekler açılınca filtrelerin temizlenmesi |
+| 3 | 2026-12-25 | — | Modül kimliği |
+| 4 | 2026-12-25 | D-29, D-30 | Defter etkin oyun kümesi ve mesaj bildirim sınırı |
 
 ## Çalıştırma günlüğü
 

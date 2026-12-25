@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 5
-son_karar: D-009
-guncelleme: 2026-12-20
+rev: 17
+son_karar: D-031
+guncelleme: 2026-12-25
 ---
 
 # İşlevsel Gereksinimler
@@ -84,6 +84,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
 - **İş kuralları:**
   - Kod 1 saat geçerlidir. Kullanıcı kodu ve yeni şifresini aynı ekranda yazar.
   - Yeni şifre FR-001'deki şifre kuralına uyar ve eskisinden farklıdır.
+  - Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
   - E-postanın hesabı olup olmadığı kullanıcıya söylenmez.
   - E-postanın konusu: "KampüsMentör şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 - **Yetki:** SEC-101
@@ -91,12 +92,14 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
 - **Kabul kriterleri:**
   - [ ] AC1: Doğru kod ve kurala uyan yeni şifreyle kaydedince şifre değişir; yanlış ya da süresi dolmuş kodla değişmez.
   - [ ] AC2: Yeni şifre kaydedildikten sonra eski şifreyle giriş yapılamaz.
+  - [ ] AC3: Kod doğrulandıktan sonra yeni şifre kaydedilmeden uygulama kapatılıp açılırsa giriş ekranı açılır, korumalı ekran görünmez.
 
 ### FR-006 — Başlangıç bonusu
 
 - **Açıklama:** Hesap doğrulanıp ilk kez oturum açılınca `signup_bonus` (50) kredi yüklenir.
 - **İş kuralları:**
   - Hesap başına bir kez verilir; `signup_bonus_given` ile izlenir.
+  - Bonus yüklenemezse oturum yine açılır; sonraki açılışta yeniden denenir.
 - **Veri:** DM-PROFILES, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS
 - **Yetki:** SEC-007
 - **Ekran:** SCR-028
@@ -152,10 +155,12 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
 - **Açıklama:** Bakiye, defter ve emanet yalnız `SECURITY DEFINER` Postgres fonksiyonlarıyla değişir.
 - **İş kuralları:**
   - İstemcinin bu verilere yazma izni yoktur.
+  - Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - **Veri:** DM-WALLETS, DM-POINT-LEDGER, DM-ESCROWS
 - **Yetki:** SEC-007
 - **Kabul kriterleri:**
   - [ ] AC1: Oturum açmış bir kullanıcının kendi bakiyesini doğrudan güncelleme denemesi reddedilir.
+  - [ ] AC2: `service_role` dahil uygulama bağlantı rolleri kredi tablolarına doğrudan yazamaz. Yetkili fonksiyon yoluyla işlem yapılır ve defter satırı eklenir.
 
 ### FR-023 — Ekonomi ayarları
 
@@ -204,7 +209,8 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
 - **İş kuralları:**
   - Hareket deftere `admin_adjust` türüyle yazılır; gerekçe `note` alanında saklanır, zorunludur ve 1–200 karakterdir. Kullanıcı gerekçeyi kredi hareketlerinde görür.
   - Düzeltme bakiyeyi sıfırın altına düşüremez (FR-020).
-  - Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz (ARCH-010).
+  - Aynı işlem anahtarıyla yeniden gönderilen düzeltme ikinci kez uygulanmaz. Kullanıcı, tutar ya da gerekçe ilk gönderilenden farklıysa düzeltme reddedilir (ARCH-010).
+  - Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz.
 - **Veri:** DM-POINT-LEDGER, DM-WALLETS
 - **Yetki:** SEC-014
 - **Ekran:** SCR-020, SCR-027
@@ -213,6 +219,10 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - [ ] AC2: Bakiyesi 10 olan kullanıcıdan 15 kredi çıkarma denemesi reddedilir.
   - [ ] AC3: Düzeltme yapılan kullanıcı, kredi hareketlerinde tutarı ve gerekçeyi görür.
   - [ ] AC4: Aynı işlem anahtarıyla iki kez gönderilen 25 kredilik düzeltme bakiyeyi yalnız 25 artırır.
+  - [ ] AC5: 25 kredilik düzeltmenin işlem anahtarı başka bir tutar, gerekçe ya da kullanıcıyla yeniden gönderilince düzeltme reddedilir; bakiye ve defter değişmez.
+  - [ ] AC6: Zaman aşımı sonrası pencere yeniden açılınca önceki anahtar sorgulanır. Düzeltme uygulanmışsa güncel bakiye gösterilir. Sonuç doğrulanmamışsa yalnız aynı içerik ve anahtar tekrar gönderilebilir.
+  - [ ] AC7: Aynı anahtarlı iki eşzamanlı çağrı en çok bir defter satırı yazar. Farklı hedef, tutar veya gerekçe taşıyan ikinci çağrı `state_changed` alır.
+  - [ ] AC8: Uygulama yeniden başlamış olsa da adminin önceki düzeltme isteği aynı anahtarla açılır. Başka adminin oturumunda bekleyen kayıt görünmez.
 
 ## MOD-LISTINGS — İlanlar
 
@@ -235,6 +245,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - İlana bir ana kategori ya da alt kategori seçilir (ör. "Dersler" ya da "Dersler › Matematik").
   - İlan kaydedildiği anda yayına girer (`active`); taslak olarak kaydetme yoktur.
   - Yayınlanan ilanın türü değiştirilemez; alıcı ve satıcı türden belirlenir. Diğer bilgiler düzenlenebilir.
+  - Kaydedildiği hâlde yanıtı gelmeyen ilan yeniden gönderilince ikinci ilan oluşmaz; formdaki son içerik aynı ilana yazılır (ARCH-010).
 - **Veri:** DM-LISTINGS, DM-CATEGORIES
 - **Yetki:** SEC-001
 - **Ekran:** SCR-008
@@ -242,23 +253,27 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - [ ] AC1: Alan sınırlarına uyan ilan oluşur ve sahibinin ilanları arasında görünür.
   - [ ] AC2: Yüz yüze ilan konum metni olmadan kaydedilemez.
   - [ ] AC3: Yayınlanmış ilanın türünü değiştirme denemesi backend tarafından reddedilir.
+  - [ ] AC4: Kaydedildiği hâlde yanıtı gelmeyen ilan, içeriği değiştirilip yeniden gönderilince tek ilan vardır ve son içeriği taşır.
 
 ### FR-031 — Kapasite
 
 - **Açıklama:** Kapasite, bir teklif ilanında aynı anda yürüyebilecek rezervasyon sayısını sınırlar.
 - **İş kuralları:**
   - Teklif ilanında `accepted` ve `delivered` durumundaki rezervasyonların toplamı kapasiteyi aşamaz. İtirazlı (`disputed`) rezervasyon yer tutmaz.
+  - Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
   - Talep ilanında kapasite 1'dir; bir başvuru kabul edilince ilan `closed` olur ve bekleyen diğer başvurular otomatik olarak `rejected` olur.
   - Talep ilanında kabul edilmiş rezervasyon iptal edilirse ilan sahibi ilanı yeniden açabilir (`closed` → `active`). İlan kendiliğinden açılmaz. `accepted` ya da `delivered` rezervasyonu olan talep ilanı yeniden açılamaz.
 - **Veri:** DM-LISTINGS, DM-BOOKINGS
 - **Yetki:** SEC-003
-- **Ekran:** SCR-008
+- **Ekran:** SCR-007, SCR-008
 - **Kabul kriterleri:**
   - [ ] AC1: Kapasitesi 2 olan teklif ilanında iki rezervasyon `accepted` iken üçüncüyü kabul etme denemesi reddedilir.
   - [ ] AC2: Bu iki rezervasyondan biri `completed` olunca üçüncü kabul edilebilir.
   - [ ] AC3: Üç başvurusu olan talep ilanında biri kabul edilince ilan `closed`, diğer iki başvuru `rejected` olur.
   - [ ] AC4: Kabul edilmiş rezervasyon iptal edilince ilan `closed` kalır; sahibi yeniden açınca `active` olur ve yeni başvuru alır.
   - [ ] AC5: Kapasitesi 1 olan teklif ilanında tek rezervasyon `disputed` olunca yeni bir başvuru kabul edilebilir.
+  - [ ] AC6: `accepted` ya da `delivered` rezervasyonu olan talep ilanını yeniden açma denemesi reddedilir.
+  - [ ] AC7: Biri `accepted`, biri `delivered` iki süren işi olan teklif ilanında kapasite 1 olarak kaydedilemez. 2 olarak kaydedilebilir. Eşzamanlı kabul ve kapasite düzenlemesinde süren iş sayısı kaydedilen kapasiteyi aşmaz.
 
 ### FR-032 — İlan fiyatı
 
@@ -294,6 +309,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
 | `active` | Listelenir, başvuru alır | `paused`, `closed` | ilan sahibi |
 | | | `closed` | sistem: talep ilanında bir başvuru kabul edilince (FR-031) |
 | `paused` | Listelenmez, yeni başvuru almaz | `active`, `closed` | ilan sahibi |
+| | | `closed` | sistem: talep ilanında bir başvuru kabul edilince (FR-031) |
 | `closed` | Listelenmez, başvuru almaz | `active` | ilan sahibi (FR-031'deki sınırla) |
 | `removed` | Moderatör kaldırdı | — | geri alınamaz |
 
@@ -309,12 +325,13 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - [ ] AC1: Duraklatılan ilan aramada görünmez ve başvuru almaz; bekleyen başvurusu `requested` kalır.
   - [ ] AC2: İki bekleyen ve bir `accepted` rezervasyonu olan teklif ilanı kapatılınca bekleyen ikisi `rejected` olur ve kredileri iade edilir; `accepted` olan değişmez.
   - [ ] AC3: İlan sahibinin `removed` ilanı yeniden açma denemesi reddedilir.
+  - [ ] AC4: Duraklatılmış talep ilanında bekleyen başvuru kabul edilince ilan `closed` olur.
 
 ### FR-035 — Defter ekranı (ana ekran)
 
 - **Açıklama:** Giriş yapan kullanıcı bakiyesini, bölümündeki yardım isteklerini ve günün bulmacasını tek ekranda görür.
 - **İş kuralları:**
-  - "Yardım iste" talep ilanı açma ekranını, "İstekleri gör" talep ilanları seçili hâlde ilan listesini açar.
+  - "Yardım iste" talep ilanı açma ekranını, "İstekleri gör" talep ilanları seçili hâlde ilan listesini açar; oradaki arama ve filtreler temizlenir.
   - "Bölümünden istekler" listesinde, kullanıcıyla aynı bölümdeki başka öğrencilerin `active` talep ilanlarının en yeni 5 tanesi, en yeni üstte görünür. FR-033 ve FR-075'teki görünürlük kuralları geçerlidir.
   - Bu hafta yardım edilen kişi sayısı: pazartesi 00.00'dan (Türkiye saati) beri `completed` olan ve kullanıcının satıcı olduğu rezervasyonlardaki farklı alıcı sayısıdır.
   - Günün bulmacası satırı Oyunlar ekranını açar.
@@ -415,6 +432,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **İş kuralları:**
   - Kesinti `floor(price_snapshot × fee_percent_snapshot / 100)` yakılır, kalanı satıcıya yazılır. Yakılan tutar emanet kaydında `fee_amount` olarak saklanır.
   - Örnek: 30 kredi, %10 → 3 kredi yakılır, satıcıya 27 kredi yazılır. 5 kredi, %10 → kesinti 0, satıcıya 5 kredi yazılır.
+  - Onay penceresinde yardım edene geçen net tutar ve kesilen tutar ayrı ayrı gösterilir.
 - **Veri:** DM-BOOKINGS, DM-ESCROWS, DM-POINT-LEDGER, DM-WALLETS, DM-ECONOMY-SETTINGS
 - **Yetki:** SEC-003, SEC-007
 - **Ekran:** SCR-012
@@ -441,6 +459,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Moderatör iki taraf arasındaki sohbetin tamamını görür, `completed` ya da `refunded` kararı verir ve gerekçe yazar; gerekçe zorunludur ve 1–500 karakterdir.
   - Hiç kimse taraf olduğu rezervasyonun itirazını çözemez; bu kural admin için de geçerlidir.
   - `completed` kararında kredi FR-042'deki kesintiyle satıcıya geçer; `refunded` kararında tamamı alıcıya döner.
+  - İtiraz kararı onayında iade için alıcıya dönecek tam tutar, aktarım için satıcıya geçecek net tutar ve kesinti gösterilir.
   - İtiraz nedenini ve karardan sonra moderatörün gerekçesini rezervasyonun iki tarafı da görür.
   - Moderatörün sohbeti okuyabildiği, itirazı açana itiraz penceresinde, iki tarafa da sohbetteki sistem mesajında bildirilir (FR-051).
 - **Veri:** DM-BOOKINGS, DM-ESCROWS, DM-MESSAGES
@@ -544,18 +563,21 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **İş kuralları:**
   - Supabase Realtime (Postgres Changes) kullanılır ve RLS'ye tabidir.
   - Sohbet açılınca en yeni 30 mesaj gelir; eski mesajlar 30'ar yüklenir.
+  - Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
+  - İlk yüklemede ve yeniden bağlanmada önce canlı abonelik kurulur, olaylar birleştirme için bekletilir. İlk açılışta en yeni 30 mesaj alınır. Yeniden bağlantıda son gösterilen mesajdan sonraki bütün mesajlar, 30'ar ve eskiden yeniye, arada boşluk kalmadan alınır. Sorgu ile canlı olaylar mesaj kimliğiyle birleştirilir. Senkronizasyon tamamlanmadan okuma sınırı ileri alınmaz. Yeniden bağlantı sorgusu, abonelik hazır olduğunda sunucuda bulunan en yeni mesaj ile sınırlanır. Daha sonra gelen olaylar canlı akıştan eklenir.
 - **Veri:** DM-MESSAGES
 - **Yetki:** SEC-005
 - **Ekran:** SCR-014
 - **Kabul kriterleri:**
   - [ ] AC1: İki cihazda açık sohbette bir tarafın yazdığı mesaj diğerinde yenileme yapılmadan görünür.
   - [ ] AC2: 70 mesajlık sohbette ilk yüklemede en yeni 30 mesaj gelir; sonraki yüklemeler 30 ve 10 mesaj getirir.
+  - [ ] AC3: Açık sohbet bağlantı kesikken 65 yeni mesaj alırsa yeniden bağlantıda 30, 30, 5 mesaj alınır. Eşit zaman damgalarında da kayıt kaybolmaz ve yinelenmez.
 
 ### FR-054 — Okunmamış sayısı
 
 - **Açıklama:** Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 - **İş kuralları:**
-  - Her katılımcının son okuma zamanı tutulur. Sohbet açılınca ve sohbet açıkken yeni mesaj gelince güncellenir; o sohbetin `new_message` bildirimi de okundu olur (FR-070).
+  - Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. (FR-070)
   - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 - **Veri:** DM-CONVERSATIONS, DM-MESSAGES
 - **Ekran:** SCR-013
@@ -563,6 +585,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC1: Okunmamış 3 mesajı olan sohbet listede 3 gösterir; sohbet açıldıktan sonra sayı kalkar.
   - [ ] AC2: Yalnız yeni sistem mesajı olan sohbet okunmamış sayısı göstermez.
   - [ ] AC3: Bir sohbette 3, diğerinde 2 okunmamış mesajı olan kullanıcının Sohbet sekmesinde 5 görünür.
+  - [ ] AC4: Ekrana alınan ilk iki mesaj okunduğunda arada gelen üçüncü, henüz ekrana alınmadıysa, okunmamış kalır. Üçüncü alınınca sayı ve mesaj bildirimi güncellenir.
 
 ### FR-055 — Mesaj içeriği ve silme
 
@@ -592,14 +615,15 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 
 ### FR-060 — Bulmaca sunucuda çekilir ve gece yarısı yenilenir
 
-- **Açıklama:** Günün üç bulmacası sunucu tarafından alınır ve Türkiye saatiyle 00:00'da yenilenir.
+- **Açıklama:** Sunucu etkin oyunların bulmacalarını alır ve Türkiye saatiyle 00:00'da yeniler.
 - **İş kuralları:**
   - Coronet her tarih için ayrı bir bulmaca yayımlar ve oyuncuya kendi takvim gününün bulmacasını gösterir. Uygulama da aynı düzeni izler: gün, Türkiye saatine göre takvim günüdür.
-  - Zamanlanmış bir Edge Function her gün 23:00'te ertesi günün üç dosyasını çekip `daily_puzzles`'a yazar. Alınamayan dosya için 00:05'te yeniden dener. (Dosyalar bir önceki gün 13:00'ten beri yayındadır.)
+  - Zamanlanmış bir Edge Function her gün 23:00'te ertesi günün etkin oyun dosyalarını çekip `daily_puzzles`'a yazar. Alınamayan dosya için 00:05'te yeniden dener. (Dosyalar bir önceki gün 13:00'ten beri yayındadır.)
   - Ertesi günün bulmacası 00:00'dan önce istemciye görünmez.
   - Yalnız bugünün bulmacası oynanır. 00:00'dan sonra önceki günün bulmacası için gönderilen çözüm kabul edilmez; kullanıcı yeni bulmacaya yönlendirilir.
   - İstemci Coronet API'sini hiçbir zaman doğrudan çağırmaz.
   - Dosya yoksa (404) o oyun o gün oynanamaz.
+  - Yalnız etkin (`games.is_active = true`) oyunların dosyaları çekilir ve bu oyunlar Oyunlar ile Defter hesaplarında kullanılır. İlk verilerde Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. Queensguard ekranı teslim edilince onun migration dosyası oyunu etkinleştirir.
 - **Veri:** DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS
 - **Ekran:** SCR-015
 - **Kabul kriterleri:**
@@ -607,6 +631,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC2: Bir dosya 404 dönerse diğer iki oyunun bulmacası yine kaydedilir.
   - [ ] AC3: 23:30'da istemci ertesi günün bulmacasını okuyamaz; 00:00'da okuyabilir.
   - [ ] AC4: 20 Aralık bulmacası için 21 Aralık 00:01'de gönderilen doğru çözüm reddedilir; ödül yazılmaz ve seri ilerlemez.
+  - [ ] AC5: Etkin olmayan oyun için dosya isteği gönderilmez. Oyun listede, doğrudan oynama işleminde ve Defter tamamlanma hesabında yer almaz.
 
 ### FR-061 — Çözüm gizli
 
@@ -633,6 +658,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Sunucunun yanlış bulduğu dolu Sudoku tahtası, kullanıcı bir hücreyi değiştirmeden yeniden gönderilmez.
   - Kazanılan bulmaca yeniden açılmaz.
   - Doğru çözüm gönderilince kullanıcı o bulmacayı kazanmış olur ve `game_plays`'e tek bir satır yazılır.
+  - İlk başarılı gönderimde kullanıcıya dönen sonuç `game_plays.result_snapshot` alanına aynı transaction içinde yazılır. Aynı Türkiye gününde aynı kullanıcı ve bulmaca için yeniden gönderim bu JSON nesnesini döner. Ayarlar veya seri daha sonra değişse de ilk yanıtın değerleri korunur. Önceki günün gönderimi, kazanılmış olsa da `puzzle_expired` ile reddedilir.
   - Sudoku ve Mini Sudoku: gönderilen dizi `solution` ile aynıdır ve bütün `givens` korunmuştur.
   - Queensguard: her satırda, her sütunda ve her bölgede tam bir taç vardır; hiçbir iki taç çapraz dahil komşu değildir.
 - **Veri:** DM-GAME-PLAYS, DM-PUZZLE-SOLUTIONS
@@ -644,6 +670,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC3: Önce yanlış, ardından doğru çözüm gönderen kullanıcı bulmacayı kazanır ve ödülü tam alır.
   - [ ] AC4: Yarım bırakılan bulmaca, uygulama kapatılıp aynı gün açıldığında dolu hücreleriyle gelir; ertesi gün yeni bulmaca boş gelir.
   - [ ] AC5: Bağlantı yokken tamamlanan doğru çözüm, bağlantı gelince yeniden gönderildiğinde kabul edilir ve ödül yazılır.
+  - [ ] AC6: İlk yanıt kaybolduktan sonra aynı gün yeniden gönderim, arada başka oyun kazanılsa ve ayarlar değişse bile ilk başarı yanıtını aynen döndürür. Yeni kazanma, ödül veya seri hareketi yazılmaz.
 
 ### FR-063 — Günlük ödül
 
@@ -682,7 +709,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **Açıklama:** Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **İş kuralları:**
   - Bildirim türleri aşağıdaki tablodadır. Bildirimi yalnız backend yazar.
-  - Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Kullanıcı sohbeti nereden açarsa açsın, o sohbetin bildirimi okundu olur.
+  - Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Kullanıcı sohbeti nereden açarsa açsın, mesajlar FR-054 sınırına kadar okundu olarak işaretlenir. Karşı tarafın daha yeni okunmamış mesajı kalmayınca bildirimi de okundu olur.
   - Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir.
   - Kullanıcı bildirimi okundu işaretler; okunmamış sayısı gösterilir.
   - Bildirimler yalnız uygulama içindedir; telefona anlık bildirim gönderilmez.
@@ -700,7 +727,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 | `dispute_opened` | satıcı | İtiraz açıldı | ilanın başlığı | `booking_id` | SCR-012 |
 | `dispute_resolved` | iki taraf | İtiraz sonuçlandı | ilanın başlığı | `booking_id` | SCR-012 |
 | `new_message` | karşı taraf | Yeni mesaj | gönderenin adı | `conversation_id` | SCR-014 |
-| `review_received` | değerlendirilen | Yeni değerlendirme: ★ 5 | değerlendirenin adı | `review_id`, `rating` | SCR-018 (kendi profili) |
+| `review_received` | değerlendirilen | Yeni değerlendirme: ★ 5 | değerlendirenin adı | `review_id`, `rating` | SCR-018 (Değerlendirmelerim: kendi profilinin başkalarına görünen hâli) |
 | `streak_bonus` | kullanıcı | 7 günlük seri tamamlandı | 50 kredi hesabına geçti | `days`, `amount` | SCR-015 |
 
 - **Veri:** DM-NOTIFICATIONS
@@ -776,7 +803,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Admin hesabı uygulamadan askıya alınamaz. Hiç kimse kendi hesabını askıya alamaz ve askıdan çıkaramaz.
   - Askı, Kullanıcılar ekranından kaldırılır. Moderatör bu ekranda yalnız öğrencileri ve askı işlemini görür; rol ve kredi işlemlerini yalnız admin görür.
   - Askıdaki kullanıcının ilanları gizlenir ve başvuru almaz; askı kalkınca önceki durumlarıyla yeniden görünür. İptal edilen rezervasyonlar geri gelmez.
-  - Askıdaki kullanıcı giriş yapamaz; açık oturumu hemen kapanır.
+  - Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. Sohbet yeniden bağlanırken, uygulama öne gelince ve Storage yetki hatasından sonra da hesap denetlenir.
   - Askıya alınan kullanıcının taraf olduğu `requested` ve `accepted` rezervasyonlar `cancelled` olur ve emanetteki kredi alıcıya iade edilir.
   - `delivered` rezervasyonlar normal akışla, `disputed` rezervasyonlar moderatör kararıyla biter.
 - **Veri:** DM-LISTINGS, DM-PROFILES, DM-BOOKINGS, DM-ESCROWS
@@ -791,6 +818,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC6: Askıya alınan kullanıcının `active` ilanı aramada görünmez; askı kalkınca yeniden görünür.
   - [ ] AC7: Moderatörün kullanıcı aramasında moderatör ve admin hesapları gelmez.
   - [ ] AC8: Adminin bir admin hesabını askıya alma denemesi reddedilir.
+  - [ ] AC9: Askıya alınan kullanıcı yeni canlı mesaj veya profil fotoğrafı alamaz. Sohbet yeniden bağlanırken ya da dosya işlemi yetki nedeniyle reddedildiğinde denetim giriş ekranını askı metniyle açar.
 
 ## MOD-ADMIN — Yönetim
 
@@ -802,6 +830,7 @@ Ekonomi ayarları FR-023, kredi düzeltme FR-025, askıya alma FR-074'tedir. Ün
 - **İş kuralları:**
   - Admin kullanıcıyı ad soyad ya da e-posta ile arar. Moderatör yalnız öğrencileri ve yalnız ad soyadla arar; e-postaları görmez.
   - Arama en az 2 harfle başlar; büyük ve küçük harf ayırmaz. Sonuçlar ada göre sıralı, 20'şer gelir; admin yalnız moderatörleri, iki rol de yalnız askıdaki kullanıcıları listeleyebilir.
+  - E-postasını doğrulamamış hesaplar da listede ve arama sonuçlarında görünür.
   - Hiç kimse kendi rolünü değiştiremez.
   - Uygulamadan yalnız `moderator` rolü verilir ve geri alınır. `admin` rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir.
   - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.

@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 2
-son_karar: D-008
-guncelleme: 2026-12-20
+rev: 4
+son_karar: D-027
+guncelleme: 2026-12-25
 ---
 
 # Kimlik Doğrulama ve Yetkilendirme
@@ -88,15 +88,19 @@ Moderatör ve admin hesapları kendi işlemlerinde öğrenciyle aynı haklara sa
 
 Matrisin her satırı RLS politikasıyla, her durum geçişi ilgili Postgres fonksiyonunun içindeki kontrolle zorlanır. İstemcide buton ya da ekran gizlemek yalnız kullanıcı deneyimi içindir.
 
+Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
+
 `messages` tablosunun RLS politikası yalnız sohbetin katılımcılarına izin verir. Moderatör ve admin, katılımcısı olmadıkları mesajları yalnız `get_dispute_messages` ve `get_reported_message` fonksiyonlarıyla okur (SEC-005).
 
 ### SEC-101 — Korumalı ekranlar
 
 Kayıt, giriş, e-posta doğrulama ve şifre sıfırlama dışındaki ekranlar oturum ister. Doğrulanmamış hesap "E-postanı doğrula" ekranına yönlendirilir; askıdaki hesap giriş yapamaz.
 
-Kullanıcı askıya alındığında açık oturumu hemen kapanır. Backend her istekte hesabın `active` olduğunu kontrol eder; süresi dolmamış bir oturumla gelen istek de reddedilir.
+Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir.
 
-Kontrolü, her veri isteğinden önce çalışan `check_request()` fonksiyonu yapar ve askıdaki hesaba `account_suspended` hatası döner (`04` → 4). Canlı mesajlarda ve dosya işlemlerinde aynı kontrol yetki kurallarındadır. Uygulama bu hatayı alınca oturumu kapatır ve giriş ekranında askı metnini gösterir. Askıdaki hesapla giriş denemesi de ilk istekte böyle durdurulur; hiçbir ekran açılmaz.
+Her PostgREST veri isteğinden önce `check_request()` çalışır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz.
+
+Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
 
 ### SEC-102 — Gizli bilgiler
 

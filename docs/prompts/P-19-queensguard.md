@@ -2,13 +2,14 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: taslak
-rev: 2
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/05-ui-ux-guidelines.md@9
-  - docs/modules/games.md@1
+  - docs/04-database-design.md@13
+  - docs/02-functional-requirements.md@17
+  - docs/05-ui-ux-guidelines.md@23
+  - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017]
 onkosul: [P-12]
 cikti_dosyalari: []
@@ -24,7 +25,7 @@ Queensguard oyununun ekranını, tahta kurallarını ve çizilen taç simgesini 
 
 ## 2. Bağlam
 
-Queensguard, renkli bölgelere ayrılmış bir tahtaya taç yerleştirme oyunudur. Ödülü ve seriye etkisi Sudoku ile aynıdır.
+**[MOD-GAMES]** Queensguard, renkli bölgelere ayrılmış bir tahtaya taç yerleştirme oyunudur. Ödülü ve seriye etkisi Sudoku ile aynıdır.
 
 ## 3. Veri modeli
 
@@ -52,8 +53,8 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 - **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
 - **Sınıf:** `QueensguardScreen(puzzle)`. Tahta, ekranın genişliğine sığan karedir; 12 karede her kare en az 26 birimdir.
-- **Bölge tonları:** dört ton, komşu bölgeler farklı olacak biçimde bölge sırasıyla atanır; dört tonla çözülemezse komşuluğu en çok olan bölgeler arasında tekrar edilir, kalın çizgi ayrımı korur.
-- **Taç:** `CrownIcon(size, color)`, `CustomPainter` ile çizilen üç sivri uçlu dolu taç; tahtada `color.primary`, hatalıysa `color.note` ve altı çizilidir. Çarpı, `color.text-secondary` ince iki çizgidir.
+- **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`, farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır. `24 × 24` çizim alanında dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir.
+- **Taç:** `CrownIcon(size, color)` taç yolunu `CustomPainter` ile, verilen boyuta ölçekleyerek çizer. Çarpı, hücrenin merkezinde `color.text-secondary` renginde 1 birim kalınlıklı iki çizgidir. Çizgiler hücrenin yatay ve dikey uzunluğunun %35 ile %65 konumları arasındadır.
 - Her karenin ekran okuyucu adı konumunu ve durumunu söyler: "3. satır, 5. sütun, taç".
 - Gönderme sırasında tahtanın kilitlenmesi, gece yarısı ve bağlantı hatası davranışı P-12'deki Sudoku ekranıyla aynıdır. Kazanma penceresi P-12'deki bileşendir.
 - İstemci ile sunucu aynı kuralları denetlediği için sunucunun "yanlış" yanıtı beklenmez; gelirse UX-007'deki beklenmeyen hata gösterilir ve tahta yeniden açılır.
@@ -66,12 +67,12 @@ Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 
 ## 7. Backend iletişimi
 
-`GameService.submit(puzzleId, solution)`; yeni sorgu yok.
+`GameService.submit(puzzleId, solution)`. Yeni istemci sorgusu yok. `20261231000400_enable_queensguard.sql` migration dosyası `games.code = 'queensguard'` satırında `is_active = true` yapar. Oyun, sunucuda etkinleştirildikten ve günün dosyası geldikten sonra oynanır.
 
 ## 8. Kısıtlar
 
 - **Kullanılacak paketler:** yeni paket yok. Taç için simge paketi ya da resim dosyası eklenmez.
-- Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır. Migration yazılmaz.
+- Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır. Etkinleştirme migration dosyası, tamamlanmış Queensguard ekranıyla birlikte uygulanır.
 
 ## 9. Kapsam dışı
 
@@ -79,6 +80,7 @@ Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 
 ## 10. Çıktı
 
+- `supabase/migrations/20261231000400_enable_queensguard.sql`, `supabase/tests/150_queensguard.sql`
 - `lib/models/queensguard_board.dart`, `lib/screens/games/queensguard_screen.dart`, `lib/screens/games/queensguard_board_view.dart`, `lib/widgets/crown_icon.dart`; güncellenmiş `games_screen.dart`
 - Testler: `test/models/queensguard_board_test.dart`, `test/screens/games/queensguard_screen_test.dart`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
@@ -93,6 +95,8 @@ Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 | 4 | Çapraz komşu iki taç kırmızı ve altı çizili görünür ve çözüm gönderilmez | widget testi |
 | 5 | 10 karelik örnek bulmacada `[3,0,6,4,7,5,2,8,1,9]` dizilişi gönderilir ve kazanma penceresi açılır | widget testi |
 | 6 | 5 ve 12 karelik tahtalar 360 birim genişlikte taşmadan çizilir | widget testi |
+| 7 | Aynı bölge verisinde renk sırası, dış çizgi kalınlığı ve taç yolu SCR-017 tarifine eşittir. 360 × 800 görünüm %100 ve %130 yazı ölçeğiyle kontrol edilir. | widget testi |
+| 8 | İlk veri Queensguard'ı pasif ekler. Ekranla gelen migration uygulandığında yalnız Queensguard satırının etkinliği `true` olur. | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -104,6 +108,8 @@ Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-010 | Temizleme onayının düğmesi ve boş tahta; kural ekran tanımında |
+| 3 | 2026-12-25 | — | Modül kimliği |
+| 4 | 2026-12-25 | D-29, D-31 | Etkinleştirme ve ölçülü tahta çizimi |
 
 ## Çalıştırma günlüğü
 

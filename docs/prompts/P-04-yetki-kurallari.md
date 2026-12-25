@@ -2,13 +2,13 @@
 id: P-04
 baslik: Yetki kuralları ve askı kontrolü
 durum: taslak
-rev: 2
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/02-functional-requirements.md@5
-  - docs/04-database-design.md@3
-  - docs/06-authentication-authorization.md@2
+  - docs/02-functional-requirements.md@17
+  - docs/04-database-design.md@13
+  - docs/06-authentication-authorization.md@4
 kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101]
 onkosul: [P-03]
 cikti_dosyalari: []
@@ -77,7 +77,7 @@ Bulmacanın çözümü istemciye gönderilmez.
 - İstemciye yalnız `givens` ya da `size` + `regions` ile zorluk bilgisi gider.
 - Kaynak dosyalar herkese açıktır. Çözümün uygulama dışından görülebilmesi kabul edilen bir risktir; buna karşı ek önlem alınmaz.
 
-**İzinler.** Önce `anon` ve `authenticated` rollerinin `public` şemasındaki bütün tablo izinleri geri alınır. Sonra iki role de bütün `public` tablolarında `select` verilir; hangi satırın görüneceğini politikalar belirler ve politikası olmayan rol 0 satır görür. Yazma izinleri yalnız aşağıdaki tablodaki kadardır ve yalnız `authenticated` içindir. `service_role` bütün tablolarda tam izinlidir. `private` şemasında istemci rollerine tablo izni verilmez.
+**İzinler.** Önce `anon` ve `authenticated` rollerinin `public` şemasındaki bütün tablo izinleri geri alınır. Sonra iki role de bütün `public` tablolarında `select` verilir; hangi satırın görüneceğini politikalar belirler ve politikası olmayan rol 0 satır görür. Yazma izinleri yalnız aşağıdaki tablodaki kadardır ve yalnız `authenticated` içindir. `service_role` diğer tablolardaki izinlerini korur. `wallets`, `point_ledger` ve `escrows` tablolarında uygulamanın bağlantı rolleri (`anon`, `authenticated`, `service_role`) için doğrudan yazma ve `truncate` izinlerini kaldır. `service_role` bu üç tabloyu okuyabilir. Bu tablolardaki bütün yazmalar yetkili `SECURITY DEFINER` Postgres fonksiyonları içinden yapılır. Defter satırını güncelleyen ya da silen bir uygulama fonksiyonu yazılmaz. `private` şemasında istemci rollerine tablo izni verilmez.
 
 | Tablo | Okuma politikası (`select`) | Yazma |
 |---|---|---|
@@ -107,9 +107,9 @@ Bulmacanın çözümü istemciye gönderilmez.
 
 Kayıt, giriş, e-posta doğrulama ve şifre sıfırlama dışındaki ekranlar oturum ister. Doğrulanmamış hesap "E-postanı doğrula" ekranına yönlendirilir; askıdaki hesap giriş yapamaz.
 
-Kullanıcı askıya alındığında açık oturumu hemen kapanır. Backend her istekte hesabın `active` olduğunu kontrol eder; süresi dolmamış bir oturumla gelen istek de reddedilir.
+Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir.
 
-Kontrolü, her veri isteğinden önce çalışan `check_request()` fonksiyonu yapar ve askıdaki hesaba `account_suspended` hatası döner. Canlı mesajlarda ve dosya işlemlerinde aynı kontrol yetki kurallarındadır. Uygulama bu hatayı alınca oturumu kapatır ve giriş ekranında askı metnini gösterir. Askıdaki hesapla giriş denemesi de ilk istekte böyle durdurulur; hiçbir ekran açılmaz.
+Her PostgREST veri isteğinden önce `check_request()` çalışır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz.
 
 **Askı kontrolü.** `public.check_request()`; `security definer`. Oturumsuz istek (`auth.uid()` boş) ve `service_role` isteği geçer. Oturumdaki kullanıcının profili `suspended` ise `raise exception 'account_suspended'`. İstekten önce çalışması için migration şunu içerir:
 
@@ -120,6 +120,8 @@ notify pgrst, 'reload config';
 ```
 
 Bu ayar yalnız tablo sorgularını ve fonksiyon çağrılarını kapsar. Canlı mesajlar için `messages` politikası, profil fotoğrafları için P-07'deki dosya politikası `is_active()` denetimini ayrıca yapar.
+
+**`public.check_session()` → bool**. Yalnız `authenticated` çağırır. Profil yoksa `forbidden`, askıdaysa `account_suspended`, etkinse `true` döner. `security definer` ve boş `search_path` kullanır. PostgREST ön denetiminden geçerken askı hatası aynı kodla döner. Bu fonksiyonu veri, sohbet ve Storage kullanan istemci servisleri SEC-101 gerektirdiğinde çağırır.
 
 ## 5. Ekranlar
 
@@ -224,6 +226,9 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 | 28 | Sahibi askıda olan `active` ilan başka öğrenciye görünmez, sahibine ve moderatöre görünür | pgTAP |
 | 29 | `tr_lower('İNGİLİZCE IŞIK')` sonucu `ingilizce ışık` olur | pgTAP |
 | 30 | İstemci yarının tarihli bulmaca satırını okuyamaz | pgTAP |
+| 31 | [FR-021 AC2] `service_role` ile mevcut bir defter satırını güncelleme ve silme denemesi reddedilir. Satır aynı kalır. | pgTAP |
+| 32 | [FR-022 AC2] `service_role` dahil uygulama bağlantı rolleri kredi tablolarına doğrudan yazamaz. Yetkili fonksiyon yoluyla işlem yapılır ve defter satırı eklenir. Uygulama bağlantı rollerinin doğrudan ekleme, güncelleme, silme ve `truncate` izinleri yoktur. Yetkili fonksiyon yolunun olumlu testi P-06'dadır. | pgTAP |
+| 33 | [SEC-101] `check_session()` etkin hesapta `true`, askıdaki hesapta `account_suspended`, profili olmayan oturumlu hesapta `forbidden` döndürür. Oturumsuz çağrı reddedilir. | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -235,6 +240,8 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Engelleme varken başvurunun reddi (FR-033) |
+| 3 | 2026-12-25 | — | FR-021 ve FR-022 sunucu rolü izinlerinde ve kabul testlerinde açıkça zorlanır |
+| 4 | 2026-12-25 | D-26, D-27 | Uygulama bağlantı rolleri ve oturum denetimi |
 
 ## Çalıştırma günlüğü
 

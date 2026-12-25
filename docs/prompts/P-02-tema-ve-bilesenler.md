@@ -2,13 +2,13 @@
 id: P-02
 baslik: Tema ve ortak bileşenler
 durum: taslak
-rev: 2
+rev: 4
 kod_rev: 0
-son_karar: D-010
+son_karar: D-032
 kaynaklar:
-  - docs/03-technical-architecture.md@3
-  - docs/05-ui-ux-guidelines.md@9
-kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002]
+  - docs/03-technical-architecture.md@8
+  - docs/05-ui-ux-guidelines.md@23
+kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
 cikti_dosyalari: []
 ---
@@ -33,13 +33,14 @@ Bu promptta tablo yok.
 
 1. **Tokenlar:** `theme/app_colors.dart` (`AppColors.primary`…), `theme/app_text.dart` (`AppText.item`…), `theme/app_sizes.dart` (`AppSpace.lg`, `AppRadius.sm`, `AppSize.grid`…). Token adındaki nokta sınıfa, tire büyük harfe dönüşür: `color.text-secondary` → `AppColors.textSecondary`.
 2. **Tema:** `theme/app_theme.dart`, `buildTheme()`. Material 3; `ColorScheme`'in bütün renkleri tokenlardan gelir, `ColorScheme.fromSeed` kullanılmaz. Dokunma dalgası `color.grid`, imleç ve metin seçimi `color.primary` tonundadır. Bileşenlerde gölge ve yükseklik tonu (`surfaceTint`) yoktur.
-3. **Yazı tipi:** `AtkinsonHyperlegibleNext-Regular.ttf` (400) ve `AtkinsonHyperlegibleNext-Bold.ttf` (700), `googlefonts/atkinson-hyperlegible-next` deposunun `fonts/ttf` klasöründen indirilir ve `frontend/assets/fonts/` altına, lisans metni `OFL.txt` ile birlikte konur. Aile adı `AtkinsonHyperlegibleNext`.
+3. **Yazı tipi:** `AtkinsonHyperlegibleNext-Regular.ttf` (400) ve `AtkinsonHyperlegibleNext-Bold.ttf` (700), googlefonts/atkinson-hyperlegible-next deposunun `7925f50f649b3813257faf2f4c0b381011f434f1` revizyonundaki `fonts/ttf` klasöründen indirilir ve `frontend/assets/fonts/` altına, lisans metni `OFL.txt` ile birlikte konur. Aile adı `AtkinsonHyperlegibleNext`.
 4. **Tarih yazımı** (`theme` değil, `widgets/format.dart`): aylar "Oca, Şub, Mar, Nis, May, Haz, Tem, Ağu, Eyl, Eki, Kas, Ara"; saat "14.30".
 
 | Fonksiyon | Örnek sonuç |
 |---|---|
 | `marginDate(DateTime)` | bugün: "Bugün" ve ikinci satırda "14.30" · dün: "Dün" · daha eski: "18 Ara" · önceki yıllar: "18 Ara 2025" |
 | `inlineDate(DateTime)` | aynı kural, tek satırda: "Bugün 14.30", "Dün", "18 Ara" |
+| `dayText(DateTime)` | aynı kural, saatsiz: "Bugün", "Dün", "18 Ara", "18 Ara 2025" |
 | `dateTimeText(DateTime)` | "22 Ara 16.20" |
 | `ratingText(double)` | "4,8"; tam sayıda "5,0" |
 | `creditText(int)` | "30 kredi" (basamak ayırıcı yoktur) |
@@ -57,7 +58,7 @@ Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 | Bileşen | Sınıf ve başlıca değerleri | Not |
 |---|---|---|
 | CMP-PAPER | `PaperBackground(child)` | `CustomPainter`; kaydırınca sabit kalır |
-| — | `PageScaffold(title, actions, body, bottom, floatingButton)` | CMP-TOP-BAR, CMP-PAPER ve altta sabit düğme alanını birleştiren sayfa iskeleti; `title` boşsa üst çubuk yoktur |
+| CMP-PAGE-SCAFFOLD | `PageScaffold(title, actions, body, bottom, floatingButton)` | CMP-TOP-BAR, CMP-PAPER ve altta sabit düğme alanı. P-00'daki ölçüler uygulanır. `title` boşsa üst çubuk yoktur. |
 | CMP-MARGIN-ROW | `MarginRow(date, child)`; `MarginRow.icon(icon, color, child)`; `MarginRow.empty(child)` | Kenar çizgisi satırlar arasında kesilmez; liste kısa olsa da ekranın altına kadar iner |
 | CMP-LIST-ITEM | `ListItem(title, lines, trailing, onTap, titleStyle)` | `lines`: ikincil satırlar; satırlar arası 2 birim |
 | CMP-CREDIT | `CreditCircle(amount)`; `CreditCircle.text("+2")` | |
@@ -121,6 +122,7 @@ Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; b
 | 8 | [NFR-002] Yazı boyutu %130 iken bütün bileşenler 360 birim genişlikte taşmadan çizilir | widget testi |
 | 9 | [NFR-002] Yalnız simgeden oluşan her düğmenin ekran okuyucu adı vardır | widget testi |
 | 10 | "İĞÜŞÖÇ ığüşöç" metni uygulamanın yazı tipiyle doğru görünür; simge telefonda kareli zeminde mavi "K"dir | elle |
+| 11 | 360 × 800 örnek ekranda standart içerik ve sabit düğme alanı P-00'daki `space.lg` boşluklarını, iki düğme arası `space.sm` boşluğu kullanır. İçerik kaydırılırken alttaki düğmeler aynı konumdadır. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -132,6 +134,8 @@ Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; b
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-20 | D-009 | Tam sayı puanın yazımı; kısa mesajın süresi P-00'da |
+| 3 | 2026-12-22 | D-015 | Tarihi saatsiz yazan `dayText` |
+| 4 | 2026-12-25 | D-31 | Ortak sayfa ölçüleri ve görsel kabul |
 
 ## Çalıştırma günlüğü
 
