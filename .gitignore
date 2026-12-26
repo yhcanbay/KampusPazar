@@ -1,1 +1,6 @@
 .obsidian/
+node_modules/
+supabase/.temp/
+supabase/.branches/
+*.env
+.env
