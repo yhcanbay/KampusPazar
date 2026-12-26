@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 15 | D-044 |
 | [04-database-design.md](04-database-design.md) | onayli | 16 | D-037 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 31 | D-048 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 33 | D-050 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 2 | D-027 |
@@ -37,9 +37,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 9 | — | — |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 10 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
-| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 7 | 0 | P-01 | çalıştırılmadı |
+| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | taslak | 7 | 0 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
@@ -113,6 +113,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-046](decisions/D-046-metin-menusunun-diger-dugmesi.md) | Metin menüsünde sığmayanları açan düğmenin adı "Diğer"dir | 2026-12-26 | kabul | UX-011 |
 | [D-047](decisions/D-047-alt-menu-tek-satir.md) | Alt menüdeki adlar her yazı boyutunda tek satırdır | 2026-12-26 | kabul | CMP-BOTTOM-NAV, NFR-002 |
 | [D-048](decisions/D-048-bilesen-yazi-bicimleri.md) | Ortak bileşenlerin yazı biçimleri onaylı çizimlerden alınır | 2026-12-26 | kabul | CMP-BUTTON-PRIMARY, CMP-INPUT, CMP-SEGMENT, CMP-MESSAGE, UX-001, UX-006 |
+| [D-049](decisions/D-049-yenileme-hatasi.md) | Yenilenemeyen liste ekranda kalır | 2026-12-26 | kabul | UX-008 |
+| [D-050](decisions/D-050-not-kredi-avatar-ve-hata-gorunumu.md) | Kenar notu, kredi, avatar ve yükleme hatasının görünümü | 2026-12-26 | kabul | CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-INPUT, CMP-AVATAR, UX-001 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama

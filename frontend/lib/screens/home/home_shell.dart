@@ -2,14 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../services/app_services.dart';
 import '../../state/app_state.dart';
-
-const _tabs = [
-  (label: 'Defter', icon: Icons.menu_book_outlined),
-  (label: 'İlanlar', icon: Icons.search),
-  (label: 'Rezervasyon', icon: Icons.handshake_outlined),
-  (label: 'Sohbet', icon: Icons.chat_bubble_outline),
-  (label: 'Profil', icon: Icons.person_outline),
-];
+import '../../widgets/app_bottom_nav.dart';
+import '../../widgets/paper_background.dart';
 
 /// Beş sekmeli ana kabuk.
 class HomeShell extends StatefulWidget {
@@ -40,22 +34,20 @@ class _HomeShellState extends State<HomeShell> {
             if (!didPop) widget.state.selectTab(0);
           },
           child: Scaffold(
-            body: IndexedStack(
-              index: selected,
-              children: [
-                for (final (index, tab) in _tabs.indexed)
-                  _openedTabs.contains(index)
-                      ? Center(child: Text(tab.label))
-                      : const SizedBox.shrink(),
-              ],
+            body: PaperBackground(
+              child: IndexedStack(
+                index: selected,
+                children: [
+                  for (final (index, tab) in AppBottomNav.tabs.indexed)
+                    _openedTabs.contains(index)
+                        ? Center(child: Text(tab.label))
+                        : const SizedBox.shrink(),
+                ],
+              ),
             ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: selected,
-              onDestinationSelected: widget.state.selectTab,
-              destinations: [
-                for (final tab in _tabs)
-                  NavigationDestination(icon: Icon(tab.icon), label: tab.label),
-              ],
+            bottomNavigationBar: AppBottomNav(
+              index: selected,
+              onSelected: widget.state.selectTab,
             ),
           ),
         );

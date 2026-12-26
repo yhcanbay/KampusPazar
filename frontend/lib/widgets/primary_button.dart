@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_sizes.dart';
+import '../theme/app_text.dart';
+
+/// CMP-BUTTON-PRIMARY: birincil düğme. [onPressed] boşsa pasiftir.
+class PrimaryButton extends StatelessWidget {
+  const PrimaryButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.loading = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButtonFrame(
+      label: label,
+      onPressed: onPressed,
+      loading: loading,
+      background: AppColors.primary,
+      foreground: AppColors.onPrimary,
+      pressed: AppColors.grid.withValues(alpha: 0.2),
+      textStyle: AppText.button,
+    );
+  }
+}
+
+/// Birincil ve ikincil düğmenin ortak yapısı; ekranlar bunu kullanmaz.
+class AppButtonFrame extends StatelessWidget {
+  const AppButtonFrame({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    required this.loading,
+    required this.background,
+    required this.foreground,
+    required this.pressed,
+    required this.textStyle,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final Color background;
+  final Color foreground;
+  final Color pressed;
+  final TextStyle textStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final disabled = onPressed == null && !loading;
+    return Opacity(
+      opacity: disabled ? 0.4 : 1,
+      child: TextButton(
+        onPressed: loading ? null : onPressed,
+        style: ButtonStyle(
+          backgroundColor: WidgetStatePropertyAll(background),
+          foregroundColor: WidgetStatePropertyAll(foreground),
+          overlayColor: WidgetStatePropertyAll(pressed),
+          textStyle: WidgetStatePropertyAll(textStyle),
+          elevation: const WidgetStatePropertyAll(0),
+          minimumSize: const WidgetStatePropertyAll(
+            Size(AppSize.touch, AppSize.touch),
+          ),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          ),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: AppColors.primary, width: AppSize.line),
+          ),
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),
+            ),
+          ),
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Metin yer tutmaya ve okunmaya devam eder; düğme daralmaz.
+            Opacity(
+              opacity: loading ? 0 : 1,
+              alwaysIncludeSemantics: true,
+              child: Text(label, textAlign: TextAlign.center),
+            ),
+            if (loading)
+              SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: foreground,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

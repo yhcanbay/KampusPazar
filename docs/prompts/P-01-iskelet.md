@@ -4,11 +4,11 @@ baslik: Proje iskeleti ve Supabase bağlantısı
 durum: aktif
 rev: 9
 kod_rev: 9
-son_karar: D-048
+son_karar: D-050
 kaynaklar:
   - docs/01-project-overview.md@3
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@31
+  - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
 onkosul: [P-00]

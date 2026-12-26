@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 31
-son_karar: D-048
+rev: 33
+son_karar: D-050
 guncelleme: 2026-12-26
 ---
 
@@ -83,14 +83,14 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### CMP-MARGIN-ROW — Kenar notlu satır
 
-- **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır.
+- **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır. Not sola yaslıdır; solunda `space.md`, sağında 6 birim boşluk vardır ve ilk satırı liste öğesinin başlığıyla aynı hizadadır.
 - **Not:** satırın tarihi. İlan satırında ilanın yayın tarihidir (`created_at`). Bugünse "Bugün" ve altında saat ("14.30"), dünse "Dün", daha eskiyse gün ve ay ("18 Ara"), önceki yıllardaysa yıl da ("18 Ara 2025") yazar. Bütün ekranlarda tarihler böyle yazılır; değerlendirmenin tarihinde saat yazmaz (SCR-018).
 - **Not rengi:** tarih bugünse `color.note`, değilse `color.text-secondary`.
 - **Kullanım:** yalnız UX-005'teki ekranlar.
 
 ### CMP-LIST-ITEM — Liste öğesi
 
-- **Görünüm:** Başlık `text.item` `color.primary`; altında 2 birim boşlukla ikincil satır `text.secondary` `color.text-secondary`; sağda CMP-CREDIT. Üstten ve alttan `space.md` boşluk. Öğeler arasında 1 birimlik `color.divider` çizgisi.
+- **Görünüm:** Başlık `text.item` `color.primary`; altında 2 birim boşlukla ikincil satır `text.secondary` `color.text-secondary`; sağda, satırın üstüne hizalı CMP-CREDIT. Üstten ve alttan `space.md` boşluk. Öğeler arasında 1 birimlik `color.divider` çizgisi.
 - **Davranış:** Bütün satıra dokunulabilir. Uzun başlık alt satıra geçer.
 
 ### CMP-CREDIT — Kredi dairesi
@@ -126,7 +126,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 - **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, yatay iç boşluk `space.md`, metin `text.body`, en az 48 birim yükseklik. Örnek metin `text.body`, yardım metni ve Unicode kod noktası sayacı ("0/80") `text.note`; üçü de `color.text-secondary`. Yardım metni alanın altında solda, sayaç sağdadır; alanla araları `space.xs`. Arama alanlarında ad yerine örnek metin bulunur.
 - **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (2 birimlik `color.error` çerçeve; alanın altında `space.xs` boşlukla, solda 18 birimlik hata simgesi ve `text.note` `color.error` hata metni, UX-002).
-- **Şifre alanı:** Sağda göz simgesi bulunur. Ekran okuyucu adı şifre gizliyken "Şifreyi göster", görünürken "Şifreyi gizle"dir.
+- **Şifre alanı:** Sağda `color.text-secondary` göz simgesi bulunur. Ekran okuyucu adı şifre gizliyken "Şifreyi göster", görünürken "Şifreyi gizle"dir.
 
 ### CMP-SELECT — Seçim alanı
 
@@ -147,7 +147,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### CMP-AVATAR — Profil görseli
 
-- **Görünüm:** 44 × 44 kare, profil ekranlarında 72 × 72; köşe `radius.sm`. Fotoğraf yoksa `color.nav-border` zemin üzerinde `color.primary` 700 baş harfler.
+- **Görünüm:** 44 × 44 kare, profil ekranlarında 72 × 72; köşe `radius.sm`. Fotoğraf yoksa `color.nav-border` zemin üzerinde `color.primary` 700 baş harfler; boyutu 44 birimlik görselde 16, 72 birimlikte 24.
 
 ### CMP-SHEET — Alttan açılan pencere
 
@@ -163,7 +163,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 - **Yükleniyor:** Ekranın ortasında dönen gösterge.
 - **Boş:** Simge (UX-009), kısa açıklama (`text.body` `color.text`) ve varsa ilgili eylemin ikincil düğmesi; sola hizalı, araları `space.md`.
-- **Hata:** Hata mesajı ve ikincil "Tekrar dene" düğmesi.
+- **Hata:** Ekranın ortasında, alt alta ve ortalı: 24 birimlik `color.error` hata simgesi, hata mesajı (`text.body` `color.error`) ve ikincil "Tekrar dene" düğmesi; araları `space.md`.
 
 ### UX-002 — Form hataları
 
@@ -199,7 +199,7 @@ Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle 
 
 ### UX-008 — Yenileme ve sayfalama
 
-- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
+- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Liste yenilenemezse satırlar kalır ve hata CMP-MESSAGE ile gösterilir. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
 - Sayfalı listelerde sona yaklaşınca sonraki sayfa kendiliğinden yüklenir; bu sırada listenin altında dönen gösterge bulunur. Yüklenemezse yerinde "Tekrar dene" düğmesi çıkar, yüklenmiş satırlar kalır.
 - Bakiye ve okunmamış sayıları ayrıca uygulama öne gelince, alt menüde sekme değişince ve kullanıcının bu bilgileri değiştiren her işleminden sonra yenilenir.
 - Kendiliğinden güncellenen tek ekran açık sohbettir (FR-053).

@@ -1,0 +1,83 @@
+/// Şu anı veren saat. Testlerde yerine sabit bir an verilir.
+typedef Clock = DateTime Function();
+
+const _months = [
+  'Oca',
+  'Şub',
+  'Mar',
+  'Nis',
+  'May',
+  'Haz',
+  'Tem',
+  'Ağu',
+  'Eyl',
+  'Eki',
+  'Kas',
+  'Ara',
+];
+
+String _two(int value) => value.toString().padLeft(2, '0');
+
+String _time(DateTime local) => '${_two(local.hour)}.${_two(local.minute)}';
+
+/// Tarihin telefon saatine göre kaç gün önce olduğu; bugün 0, dün 1.
+int _daysAgo(DateTime local, DateTime now) {
+  // Gün farkı UTC'de alınır; yaz saati geçişinde bir gün 24 saat olmayabilir.
+  final today = DateTime.utc(now.year, now.month, now.day);
+  return today
+      .difference(DateTime.utc(local.year, local.month, local.day))
+      .inDays;
+}
+
+String _date(DateTime date, Clock now, {required String todaySuffix}) {
+  final local = date.toLocal();
+  final current = now().toLocal();
+  final days = _daysAgo(local, current);
+  if (days == 0) return 'Bugün$todaySuffix';
+  if (days == 1) return 'Dün';
+  final dayAndMonth = '${local.day} ${_months[local.month - 1]}';
+  return local.year == current.year
+      ? dayAndMonth
+      : '$dayAndMonth ${local.year}';
+}
+
+/// Tarih, telefonun saatine göre bugün mü?
+bool isToday(DateTime date, {Clock now = DateTime.now}) =>
+    _daysAgo(date.toLocal(), now().toLocal()) == 0;
+
+/// Kenar notu: "Bugün" ve ikinci satırda saat · "Dün" · "18 Ara" ·
+/// "18 Ara 2025".
+String marginDate(DateTime date, {Clock now = DateTime.now}) =>
+    _date(date, now, todaySuffix: '\n${_time(date.toLocal())}');
+
+/// Kenar notuyla aynı kural, tek satırda: "Bugün 14.30".
+String inlineDate(DateTime date, {Clock now = DateTime.now}) =>
+    _date(date, now, todaySuffix: ' ${_time(date.toLocal())}');
+
+/// Kenar notuyla aynı kural, saatsiz: "Bugün".
+String dayText(DateTime date, {Clock now = DateTime.now}) =>
+    _date(date, now, todaySuffix: '');
+
+/// "22 Ara 16.20"
+String dateTimeText(DateTime date) {
+  final local = date.toLocal();
+  return '${local.day} ${_months[local.month - 1]} ${_time(local)}';
+}
+
+/// "4,8"; tam sayıda "5,0".
+String ratingText(double rating) =>
+    rating.toStringAsFixed(1).replaceAll('.', ',');
+
+/// "30 kredi"; basamak ayırıcı yoktur.
+String creditText(int amount) => '$amount kredi';
+
+/// Türkiye saatiyle (UTC+3) şu an. Yıl, ay, gün ve saat alanları Türkiye'ye
+/// göredir.
+DateTime turkeyNow({Clock now = DateTime.now}) =>
+    now().toUtc().add(const Duration(hours: 3));
+
+/// Türkiye'de bugünün tarihi; veritabanındaki `date` gibi `YYYY-AA-GG`.
+String turkeyToday({Clock now = DateTime.now}) {
+  final today = turkeyNow(now: now);
+  return '${today.year}-${_two(today.month)}-${_two(today.day)}';
+}

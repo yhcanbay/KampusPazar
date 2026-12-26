@@ -13,12 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 48 karar kaydı var (D-001…D-048). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00, P-01 ve P-02 `aktif`, P-01 kodlandı ve kabul edildi, P-03…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 50 karar kaydı var (D-001…D-050). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00, P-01 ve P-02 `aktif`, P-01 ve P-02 kodlandı ve kabul edildi, P-03…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **Kodlama:** `/pdd-run P-02`.
-2. **P-03'ün okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur.
+1. **P-03'ün okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur.
+2. **Kodlama:** `/pdd-run P-03`. Yerel veritabanı için Docker çalışır olmalıdır.
 
 **27 Aralık'a kadar hazır olması gerekenler:** uygulama şifresi alınmış Gmail hesabı, çalışan Docker.
 
@@ -259,7 +259,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 - [ ] Supabase projesi, uygulama şifresi alınmış Gmail hesabı, Docker ve test telefonu hazır
 - [x] P-01 Proje iskeleti ve Supabase bağlantısı
-- [ ] P-02 Tema ve ortak bileşenler
+- [x] P-02 Tema ve ortak bileşenler
 - [ ] P-03 Tablolar ve ilk veriler
 - [ ] P-04 Yetki kuralları
 

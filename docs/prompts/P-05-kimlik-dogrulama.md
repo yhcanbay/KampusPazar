@@ -4,12 +4,12 @@ baslik: Kayıt, giriş, şifre ve test hesapları
 durum: taslak
 rev: 6
 kod_rev: 0
-son_karar: D-048
+son_karar: D-050
 kaynaklar:
   - docs/02-functional-requirements.md@18
   - docs/03-technical-architecture.md@15
   - docs/04-database-design.md@16
-  - docs/05-ui-ux-guidelines.md@31
+  - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102, ARCH-013]

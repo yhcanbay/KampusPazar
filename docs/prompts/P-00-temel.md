@@ -2,14 +2,14 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 9
+rev: 10
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-048
+son_karar: D-050
 kaynaklar:
   - docs/01-project-overview.md@3
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@31
+  - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
@@ -349,14 +349,14 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-MARGIN-ROW] Kenar notlu satır
 
-- **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır.
+- **Görünüm:** Solda `size.margin-column` genişliğinde not sütunu (`text.note`), kenar çizgisi (`color.margin`), sağda içerik. İçerik solundan `space.lg`, sağından `space.xl` boşluk bırakır. Not sola yaslıdır; solunda `space.md`, sağında 6 birim boşluk vardır ve ilk satırı liste öğesinin başlığıyla aynı hizadadır.
 - **Not:** satırın tarihi. İlan satırında ilanın yayın tarihidir (`created_at`). Bugünse "Bugün" ve altında saat ("14.30"), dünse "Dün", daha eskiyse gün ve ay ("18 Ara"), önceki yıllardaysa yıl da ("18 Ara 2025") yazar. Bütün ekranlarda tarihler böyle yazılır; değerlendirmenin tarihinde saat yazmaz (SCR-018).
 - **Not rengi:** tarih bugünse `color.note`, değilse `color.text-secondary`.
 - **Kullanım:** yalnız UX-005'teki ekranlar.
 
 ### [CMP-LIST-ITEM] Liste öğesi
 
-- **Görünüm:** Başlık `text.item` `color.primary`; altında 2 birim boşlukla ikincil satır `text.secondary` `color.text-secondary`; sağda CMP-CREDIT. Üstten ve alttan `space.md` boşluk. Öğeler arasında 1 birimlik `color.divider` çizgisi.
+- **Görünüm:** Başlık `text.item` `color.primary`; altında 2 birim boşlukla ikincil satır `text.secondary` `color.text-secondary`; sağda, satırın üstüne hizalı CMP-CREDIT. Üstten ve alttan `space.md` boşluk. Öğeler arasında 1 birimlik `color.divider` çizgisi.
 - **Davranış:** Bütün satıra dokunulabilir. Uzun başlık alt satıra geçer.
 
 ### [CMP-CREDIT] Kredi dairesi
@@ -392,7 +392,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 - **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, yatay iç boşluk `space.md`, metin `text.body`, en az 48 birim yükseklik. Örnek metin `text.body`, yardım metni ve sayaç ("0/80") `text.note`; üçü de `color.text-secondary`. Yardım metni alanın altında solda, sayaç sağdadır; alanla araları `space.xs`. Arama alanlarında ad yerine örnek metin bulunur.
 - **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (2 birimlik `color.error` çerçeve; alanın altında `space.xs` boşlukla, solda 18 birimlik hata simgesi ve `text.note` `color.error` hata metni, UX-002).
-- **Şifre alanı:** Sağda göz simgesi bulunur. Ekran okuyucu adı şifre gizliyken "Şifreyi göster", görünürken "Şifreyi gizle"dir.
+- **Şifre alanı:** Sağda `color.text-secondary` göz simgesi bulunur. Ekran okuyucu adı şifre gizliyken "Şifreyi göster", görünürken "Şifreyi gizle"dir.
 
 ### [CMP-SELECT] Seçim alanı
 
@@ -413,7 +413,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-AVATAR] Profil görseli
 
-- **Görünüm:** 44 × 44 kare, profil ekranlarında 72 × 72; köşe `radius.sm`. Fotoğraf yoksa `color.nav-border` zemin üzerinde `color.primary` 700 baş harfler.
+- **Görünüm:** 44 × 44 kare, profil ekranlarında 72 × 72; köşe `radius.sm`. Fotoğraf yoksa `color.nav-border` zemin üzerinde `color.primary` 700 baş harfler; boyutu 44 birimlik görselde 16, 72 birimlikte 24.
 
 ### [CMP-SHEET] Alttan açılan pencere
 
@@ -429,7 +429,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 - **Yükleniyor:** Ekranın ortasında dönen gösterge.
 - **Boş:** Simge (UX-009), kısa açıklama (`text.body` `color.text`) ve varsa ilgili eylemin ikincil düğmesi; sola hizalı, araları `space.md`.
-- **Hata:** Hata mesajı ve ikincil "Tekrar dene" düğmesi.
+- **Hata:** Ekranın ortasında, alt alta ve ortalı: 24 birimlik `color.error` hata simgesi, hata mesajı (`text.body` `color.error`) ve ikincil "Tekrar dene" düğmesi; araları `space.md`.
 
 ### [UX-002] Form hataları
 
@@ -465,7 +465,7 @@ Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle 
 
 ### [UX-008] Yenileme ve sayfalama
 
-- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
+- Ekranın verisi ekran açılınca, başka bir ekrandan geri dönülünce ve içerik aşağı çekilince yeniden yüklenir. Yenileme sürerken eski içerik ekranda kalır. Liste yenilenemezse satırlar kalır ve hata CMP-MESSAGE ile gösterilir. Formlar ve bulmaca tahtaları geri dönünce yeniden yüklenmez.
 - Sayfalı listelerde sona yaklaşınca sonraki sayfa kendiliğinden yüklenir; bu sırada listenin altında dönen gösterge bulunur. Yüklenemezse yerinde "Tekrar dene" düğmesi çıkar, yüklenmiş satırlar kalır.
 - Bakiye ve okunmamış sayıları ayrıca uygulama öne gelince, alt menüde sekme değişince ve kullanıcının bu bilgileri değiştiren her işleminden sonra yenilenir.
 - Kendiliğinden güncellenen tek ekran açık sohbettir (FR-053).
@@ -627,6 +627,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 7 | 2026-12-26 | D-040 | Geliştiricinin elle yaptığı adımların kuralı (ARCH-013) |
 | 8 | 2026-12-26 | D-044 | Deponun klasör yolu; ARCH-009 maddeleri tek listede |
 | 9 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; bileşenlerin yazı biçimleri ve pasif düğmenin opaklığı |
+| 10 | 2026-12-26 | D-049, D-050 | Listede yenileme hatası; kenar notu, kredi, avatar ve yükleme hatasının görünümü |
 
 ## Çalıştırma günlüğü
 
