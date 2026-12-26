@@ -2,14 +2,14 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 8
+rev: 9
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-045
+son_karar: D-048
 kaynaklar:
   - docs/01-project-overview.md@3
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@28
+  - docs/05-ui-ux-guidelines.md@31
   - docs/06-authentication-authorization.md@5
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
@@ -367,7 +367,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### [CMP-BUTTON-PRIMARY] Birincil düğme
 
 - **Görünüm:** Zemin `color.primary`, metin `text.button` 700 `color.on-primary`, köşe `radius.sm`, iç boşluk 14 × 9. Dokunma alanı en az 48 birim yüksekliğindedir.
-- **Durumlar:** normal · basılı · pasif · yükleniyor (metin yerine dönen gösterge).
+- **Durumlar:** normal · basılı · pasif (%40 opaklık) · yükleniyor (metin yerine dönen gösterge).
 - **Davranış:** Yükleniyorken ikinci dokunma yok sayılır.
 
 ### [CMP-BUTTON-SECONDARY] İkincil düğme
@@ -376,7 +376,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-BOTTOM-NAV] Alt menü
 
-- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür. Güvenli alan hariç yükseklik 64 dp. Beş hücre eşit genişlikte, içlerinde simge ve etiket 3 dp aralıkla dikey ortalı. Kutu, simge ve metin aynı yatay merkezdedir. Her hücrenin tamamı dokunma alanıdır; seçili simgenin altında ek bir gösterge yoktur. %130 ölçekte etiketler hücre içinde iki satıra sarılabilir.
+- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür. Güvenli alan hariç yükseklik 64 dp. Beş hücre eşit genişlikte, içlerinde simge ve etiket 4 dp aralıkla dikey ortalı. Kutu, simge ve metin aynı yatay merkezdedir. Her hücrenin tamamı dokunma alanıdır; seçili simgenin altında ek bir gösterge yoktur. Adlar her yazı ölçeğinde tek satırdır: telefonun yazı boyutu büyütülünce en uzun ad hücresine sığdığı kadar büyür, çubuğun yüksekliği değişmez.
 
 ### [CMP-BADGE] Sayı rozeti
 
@@ -390,8 +390,9 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-INPUT] Giriş alanı
 
-- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`, en az 48 birim yükseklik. Örnek metin ve sayaç ("0/80") `color.text-secondary`; sayaç alanın altında, sağdadır. Arama alanlarında ad yerine örnek metin bulunur.
-- **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (çerçeve `color.error`; hata metni alanın altında, UX-002).
+- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, yatay iç boşluk `space.md`, metin `text.body`, en az 48 birim yükseklik. Örnek metin `text.body`, yardım metni ve sayaç ("0/80") `text.note`; üçü de `color.text-secondary`. Yardım metni alanın altında solda, sayaç sağdadır; alanla araları `space.xs`. Arama alanlarında ad yerine örnek metin bulunur.
+- **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (2 birimlik `color.error` çerçeve; alanın altında `space.xs` boşlukla, solda 18 birimlik hata simgesi ve `text.note` `color.error` hata metni, UX-002).
+- **Şifre alanı:** Sağda göz simgesi bulunur. Ekran okuyucu adı şifre gizliyken "Şifreyi göster", görünürken "Şifreyi gizle"dir.
 
 ### [CMP-SELECT] Seçim alanı
 
@@ -401,7 +402,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-SEGMENT] Yan yana seçim düğmeleri
 
-- **Görünüm:** Bitişik 2–3 seçenek, 1 birimlik `color.primary` çerçeve, köşe `radius.sm`, yükseklik en az 48. Seçili olan `color.primary` zemin ve `color.on-primary` 700 metin, diğerleri `color.surface` zemin ve `color.primary` metin.
+- **Görünüm:** Bitişik 2–3 seçenek, 1 birimlik `color.primary` çerçeve, köşe `radius.sm`, yükseklik en az 48, metin `text.secondary`. Seçili olan `color.primary` zemin ve `color.on-primary` 700 metin, diğerleri `color.surface` zemin ve `color.primary` metin.
 - **Davranış:** Her zaman tam bir seçenek seçilidir.
 
 ### [CMP-OPTION-LIST] Seçenek listesi
@@ -420,15 +421,15 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-MESSAGE] Kısa mesaj
 
-- **Görünüm:** Ekranın altında 4 saniye görünen şerit; zemin `color.primary`, metin `color.on-primary`. Hata bildiriyorsa metnin başında `color.on-primary` hata simgesi bulunur.
+- **Görünüm:** Ekranın altında 4 saniye görünen şerit; zemin `color.primary`, metin `text.body` `color.on-primary`. Hata bildiriyorsa metnin başında `color.on-primary` hata simgesi bulunur.
 
 ## Ortak arayüz kuralları
 
 ### [UX-001] Yükleniyor, boş ve hata durumları
 
 - **Yükleniyor:** Ekranın ortasında dönen gösterge.
-- **Boş:** Simge (UX-009), kısa açıklama ve varsa ilgili eylem düğmesi.
-- **Hata:** Hata mesajı ve "Tekrar dene" düğmesi.
+- **Boş:** Simge (UX-009), kısa açıklama (`text.body` `color.text`) ve varsa ilgili eylemin ikincil düğmesi; sola hizalı, araları `space.md`.
+- **Hata:** Hata mesajı ve ikincil "Tekrar dene" düğmesi.
 
 ### [UX-002] Form hataları
 
@@ -448,7 +449,7 @@ Kenar çizgisi ve not sütunu yalnız Defter ekranında (SCR-028) ve liste ekran
 
 ### [UX-006] Geri alınamayan işlemler
 
-Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru, ikincil [Geri dön] ve işlemin adını taşıyan ana düğme.
+Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru (`text.item` `color.primary`), varsa açıklama (`text.body` `color.text`) ve yan yana iki eşit düğme; solda ikincil [Geri dön], sağda işlemin adını taşıyan ana düğme.
 
 ### [UX-007] Her ekranda geçerli hatalar
 
@@ -625,6 +626,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 6 | 2026-12-26 | D-033, D-034, D-036, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin elle yaptığı adımların kuralı (ARCH-013) |
 | 8 | 2026-12-26 | D-044 | Deponun klasör yolu; ARCH-009 maddeleri tek listede |
+| 9 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; bileşenlerin yazı biçimleri ve pasif düğmenin opaklığı |
 
 ## Çalıştırma günlüğü
 

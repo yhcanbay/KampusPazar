@@ -4,10 +4,10 @@ baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
 rev: 7
 kod_rev: 0
-son_karar: D-045
+son_karar: D-048
 kaynaklar:
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@28
+  - docs/05-ui-ux-guidelines.md@31
   - docs/01-project-overview.md@3
   - docs/02-functional-requirements.md@18
   - docs/04-database-design.md@16

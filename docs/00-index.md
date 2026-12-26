@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 15 | D-044 |
 | [04-database-design.md](04-database-design.md) | onayli | 16 | D-037 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 28 | D-045 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 31 | D-048 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 2 | D-027 |
@@ -37,9 +37,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 8 | — | — |  |
-| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 8 | 0 | P-00 | çalıştırılmadı |
-| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | taslak | 6 | 0 | P-01 |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 9 | — | — |  |
+| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
+| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 7 | 0 | P-01 | çalıştırılmadı |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | taslak | 7 | 0 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
@@ -110,6 +110,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-043](decisions/D-043-kodlarken-geri-yazma.md) | Kodlarken öğrenilen dokümana ve prompta geri yazılır | 2026-12-26 | kabul |  |
 | [D-044](decisions/D-044-proje-klasoru-yolu.md) | Proje, yolunda Türkçe karakter olmayan bir klasörde durur | 2026-12-26 | kabul | ARCH-013 |
 | [D-045](decisions/D-045-flutterin-kendi-metinleri.md) | Flutter'ın kendi metinleri Türkçe yazılır | 2026-12-26 | kabul | UX-011 |
+| [D-046](decisions/D-046-metin-menusunun-diger-dugmesi.md) | Metin menüsünde sığmayanları açan düğmenin adı "Diğer"dir | 2026-12-26 | kabul | UX-011 |
+| [D-047](decisions/D-047-alt-menu-tek-satir.md) | Alt menüdeki adlar her yazı boyutunda tek satırdır | 2026-12-26 | kabul | CMP-BOTTOM-NAV, NFR-002 |
+| [D-048](decisions/D-048-bilesen-yazi-bicimleri.md) | Ortak bileşenlerin yazı biçimleri onaylı çizimlerden alınır | 2026-12-26 | kabul | CMP-BUTTON-PRIMARY, CMP-INPUT, CMP-SEGMENT, CMP-MESSAGE, UX-001, UX-006 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama

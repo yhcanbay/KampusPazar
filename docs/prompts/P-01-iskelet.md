@@ -2,17 +2,38 @@
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
 durum: aktif
-rev: 8
-kod_rev: 0
-son_karar: D-045
+rev: 9
+kod_rev: 9
+son_karar: D-048
 kaynaklar:
   - docs/01-project-overview.md@3
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@28
+  - docs/05-ui-ux-guidelines.md@31
   - docs/06-authentication-authorization.md@5
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
 onkosul: [P-00]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - .gitignore
+  - frontend/pubspec.yaml
+  - frontend/pubspec.lock
+  - frontend/analysis_options.yaml
+  - frontend/android/app/build.gradle.kts
+  - frontend/android/app/src/main/AndroidManifest.xml
+  - frontend/android/app/src/main/java/com/kampusmentor/app/MainActivity.java
+  - frontend/lib/main.dart
+  - frontend/lib/app.dart
+  - frontend/lib/config.dart
+  - frontend/lib/services/app_exception.dart
+  - frontend/lib/services/supabase_call.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/state/app_state.dart
+  - frontend/lib/theme/turkish_localizations.dart
+  - frontend/lib/screens/home/home_shell.dart
+  - frontend/test/services/supabase_call_test.dart
+  - frontend/test/theme/turkish_localizations_test.dart
+  - frontend/test/screens/home/home_shell_test.dart
+  - supabase/.gitignore
+  - supabase/config.toml
 ---
 
 # P-01 — Proje iskeleti ve Supabase bağlantısı
@@ -54,6 +75,7 @@ Bu promptta tablo yok. Yalnız `npx --yes supabase@2.122.1 init` ile `supabase/c
    |---|---|
    | `backButtonTooltip` · `closeButtonTooltip` | "Geri" · "Kapat" |
    | `cutButtonLabel` · `copyButtonLabel` · `shareButtonLabel` · `pasteButtonLabel` · `selectAllButtonLabel` | "Kes" · "Kopyala" · "Paylaş" · "Yapıştır" · "Tümünü seç" |
+   | `moreButtonTooltip` (metin menüsünde sığmayanları açan üç nokta düğmesi) | "Diğer" |
    | `tabLabel` | "Sekme 1 / 5" (sıra / sekme sayısı) |
    | `refreshIndicatorSemanticLabel` | "Yenile" |
    | `dialogLabel` ve `bottomSheetLabel` | "Pencere" |
@@ -172,7 +194,7 @@ class AppException implements Exception {
 |---|---|---|
 | 1 | Uygulama bir telefonda ya da öykünücüde açılır; altta beş sekme görünür ve Defter seçilidir | elle |
 | 2 | Sekmeye dokununca içerik değişir; başka sekmedeyken geri tuşu Defter'e döner | widget testi |
-| 3 | Geri düğmesinin ekran okuyucu adı "Geri"dir; metin menüsünde yalnız "Kes", "Kopyala", "Paylaş", "Yapıştır" ve "Tümünü seç" bulunabilir | widget testi |
+| 3 | Geri düğmesinin ekran okuyucu adı "Geri"dir; metin menüsünde yalnız "Kes", "Kopyala", "Paylaş", "Yapıştır" ve "Tümünü seç" bulunabilir, sığmayanları açan düğmenin ekran okuyucu adı "Diğer"dir | widget testi |
 | 4 | Telefon yan çevrilince ekran dönmez | elle |
 | 5 | Kurulu uygulamanın adı "KampüsMentör", kimliği `com.kampusmentor.app`'tir | elle |
 | 6 | 10 saniyeden uzun süren çağrı `network` koduyla biter ve ikinci kez gönderilmez | birim testi |
@@ -200,7 +222,26 @@ class AppException implements Exception {
 | 6 | 2026-12-26 | D-034, D-036, D-038 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-26 | D-044, D-045 | Deponun klasör yolu; Flutter'ın kendi metinlerinin tam listesi ve Cupertino yerelleştirmesi |
+| 9 | 2026-12-26 | D-046 | Metin menüsünde sığmayanları açan düğmenin adı |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-26 — rev 8 (geri yazmadan sonra rev 9) — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `frontend/` (`flutter create` iskeleti, `lib/`, `test/`, Android ayarları), `supabase/config.toml`, `supabase/.gitignore`, kök `.gitignore`
+- **Doğrulama:** analiz: temiz · test: 43/43 geçti · `flutter build apk --release` tamamlandı (45,5 MB) · kilit özeti P-00 ile aynı · derleme JDK'sı JetBrains Runtime 25.0.3, Gradle 9.3.1, AGP 9.1.0
+- **Kabul kontrolü:** 13/13. Elle denenen 1, 4, 5 ve 9. maddeler Android 15 öykünücüsünde (Pixel 7) denendi; gerçek telefonda denenmedi. 9. maddede internet bağlantısı, kurulum dosyasının geçici bir giriş noktasıyla derlenen sürümünde Supabase'e sorgu gönderilerek görüldü; geçici dosya silindi.
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Metin menüsünde sığmayanları açan düğmenin adı promptta yoktu (ne) → D-046. Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımları (`login`, `link`) geliştiricidedir.
+
+### 2026-12-26 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları ve telefonda deneme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Supabase CLI girişi yapıldı, depo bulut projesine bağlandı; Postgres ana sürümü 17 (17.12)
+- **Kabul kontrolü:** 1, 2, 4 ve 5. maddeler Android 13 telefonda (Redmi, 360 birim genişlik) release sürümüyle denendi ve karşılandı.
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** 360 birim genişlikte alt menüdeki "Rezervasyon" adı, Flutter'ın varsayılan yazı biçimiyle iki satıra bölünüyor. Alt menünün yazısı P-02'nin işidir; P-02 çalıştırılırken telefonda denetlenir.

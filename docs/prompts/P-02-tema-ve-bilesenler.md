@@ -1,13 +1,13 @@
 ---
 id: P-02
 baslik: Tema ve ortak bileşenler
-durum: taslak
-rev: 6
+durum: aktif
+rev: 7
 kod_rev: 0
-son_karar: D-045
+son_karar: D-048
 kaynaklar:
   - docs/03-technical-architecture.md@15
-  - docs/05-ui-ux-guidelines.md@28
+  - docs/05-ui-ux-guidelines.md@31
 kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
 cikti_dosyalari: []
@@ -68,7 +68,7 @@ Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 | CMP-MARGIN-ROW | `MarginRow(date, child)`; `MarginRow.icon(icon, color, child)`; `MarginRow.empty(child)` | Kenar çizgisi satırlar arasında kesilmez; liste kısa olsa da ekranın altına kadar iner |
 | CMP-LIST-ITEM | `ListItem(title, lines, trailing, onTap, titleStyle)` | `lines`: ikincil satırlar; satırlar arası 2 birim |
 | CMP-CREDIT | `CreditCircle(amount)`; `CreditCircle.text("+2")` | |
-| CMP-BUTTON-PRIMARY · SECONDARY | `PrimaryButton(label, onPressed, loading)` · `SecondaryButton(...)` | `onPressed` boşsa pasif; pasif görünüş %40 saydamlık |
+| CMP-BUTTON-PRIMARY · SECONDARY | `PrimaryButton(label, onPressed, loading)` · `SecondaryButton(...)` | `onPressed` boşsa pasif; pasif görünüş %40 opaklık |
 | CMP-BOTTOM-NAV | `AppBottomNav(index, onSelected, unreadMessages)` | `NavigationBar` üzerine kurulur; seçim göstergesi (hap) yoktur |
 | CMP-BADGE | `CountBadge(count)`; `CountBadge.over(count, child)` | |
 | CMP-TOP-BAR | `TopBar(title, actions)`; geri simgesi kendiliğinden gelir | sekme ekranlarında geri simgesi yoktur |
@@ -80,7 +80,7 @@ Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 | CMP-SHEET | `showAppSheet<T>(context, builder)`; `confirmAction(context, question, confirmLabel, detail)` → `Future<bool>` | `confirmAction` UX-006 onayıdır; klavye açılınca pencere yukarı kayar |
 | CMP-MESSAGE | `showMessage(context, text)`; `showError(context, AppException)` | `showError` UX-007 metinlerini kullanır |
 | UX-001 | `LoadingView()`, `EmptyView(icon, text, actionLabel, onAction)`, `ErrorView(error, onRetry)` | `ErrorView` metni UX-007'den, simgesi `error_outline` |
-| UX-008 | `PagedList<T>(load, itemBuilder, empty, header)`; `ReloadOnReturn` | `load(int offset)` sayfa döner; sayfa boyutundan az satır gelince son sayfadır; sona 300 birim kala sonraki sayfa yüklenir; aynı `id` iki kez gösterilmez |
+| UX-008 | `PagedList<T>(load, idOf, itemBuilder, empty, header)`; `ReloadOnReturn` | `load(int offset)` sayfa döner; sayfa boyutundan az satır gelince son sayfadır; sona 300 birim kala sonraki sayfa yüklenir; `idOf(T)` satırın kimliğini verir ve aynı kimlik iki kez gösterilmez |
 
 **Uygulama simgesi:** `color.surface` zemin üzerinde `color.grid` kareli çizgiler, ortada `color.primary` 700 "K". Uyarlanabilir simge (`mipmap-anydpi-v26`): arka plan kareli kâğıt, ön plan "K" (108 birimlik alanın ortadaki 66 birimine sığar). Android 7 için beş yoğunlukta (48, 72, 96, 144, 192 piksel) kare PNG. PNG'ler, uygulamanın yazı tipiyle çizen `frontend/tool/render_launcher_icon.dart` dosyasıyla üretilir (`flutter test tool/render_launcher_icon.dart`); üretilen dosyalar depoya girer, resim paketi eklenmez.
 
@@ -111,7 +111,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 
 ## 10. Çıktı
 
-Ortak dosyalar `frontend/lib/widgets/` altında`paper_background.dart`, `page_scaffold.dart`, `margin_row.dart`, `list_item.dart`, `credit_circle.dart`, `primary_button.dart`, `secondary_button.dart`, `app_bottom_nav.dart`, `count_badge.dart`, `top_bar.dart`, `app_input.dart`, `app_select.dart`, `app_segment.dart`, `option_list.dart`, `app_avatar.dart`, `app_sheet.dart`, `app_message.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart`, `paged_list.dart`, `reload_on_return.dart`, `format.dart`, `text_validation.dart`bulunur. Bileşen testleri `frontend/test/widgets/app_components_test.dart`, Unicode testleri `frontend/test/widgets/text_validation_test.dart` ve tarih testleri `frontend/test/widgets/format_test.dart`.
+Ortak dosyalar `frontend/lib/widgets/` altında `paper_background.dart`, `page_scaffold.dart`, `margin_row.dart`, `list_item.dart`, `credit_circle.dart`, `primary_button.dart`, `secondary_button.dart`, `app_bottom_nav.dart`, `count_badge.dart`, `top_bar.dart`, `app_input.dart`, `app_select.dart`, `app_segment.dart`, `option_list.dart`, `app_avatar.dart`, `app_sheet.dart`, `app_message.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart`, `paged_list.dart`, `reload_on_return.dart`, `format.dart`, `text_validation.dart` bulunur. Bileşen testleri `frontend/test/widgets/app_components_test.dart`, Unicode testleri `frontend/test/widgets/text_validation_test.dart` ve tarih testleri `frontend/test/widgets/format_test.dart`.
 
 - `lib/theme/` (4 dosya), `lib/widgets/` (bileşen başına bir dosya), `assets/fonts/`, `tool/render_launcher_icon.dart`, `android/app/src/main/res/` altında simge ve açılış renkleri
 - `lib/app.dart` ve `lib/screens/home/home_shell.dart` güncellenir
@@ -133,6 +133,7 @@ Ortak dosyalar `frontend/lib/widgets/` altında`paper_background.dart`, `page_sc
 | 9 | [NFR-002] Yalnız simgeden oluşan her düğmenin ekran okuyucu adı vardır | widget testi |
 | 10 | "İĞÜŞÖÇ ığüşöç" metni uygulamanın yazı tipiyle doğru görünür; simge telefonda kareli zeminde mavi "K"dir | elle |
 | 11 | 360 × 800 örnek ekranda standart içerik ve sabit düğme alanı P-00'daki `space.lg` boşluklarını, iki düğme arası `space.sm` boşluğu kullanır. İçerik kaydırılırken alttaki düğmeler aynı konumdadır. | widget testi |
+| 12 | [NFR-002] 360 birim genişlikte yazı boyutu %130 iken alt menüdeki beş ad tek satırdır ve 64 birimlik çubuğun içinde kalır. | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -148,6 +149,7 @@ Ortak dosyalar `frontend/lib/widgets/` altında`paper_background.dart`, `page_sc
 | 4 | 2026-12-25 | D-31 | Ortak sayfa ölçüleri ve görsel kabul |
 | 5 | 2026-12-25 | — | Tema ve ortak bileşenlerin kullanım sözleşmesi doğrudan yazıldı |
 | 6 | 2026-12-26 | D-033, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; pasif düğmenin opaklığı; `PagedList` satır kimliği |
 
 ## Çalıştırma günlüğü
 
