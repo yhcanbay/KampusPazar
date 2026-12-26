@@ -2,15 +2,15 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
-kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006]
+kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
 onkosul: [P-01]
 cikti_dosyalari: []
 ---
@@ -528,7 +528,7 @@ Bu promptta istemci çağrısı yok.
 
 - RLS politikaları ve sütun izinleri (P-04); fonksiyonlar, trigger'lar ve zamanlanmış görevler (P-05 ve sonrası).
 - Test hesapları (P-05) ve örnek ilanlar: ilk veriler arasında kullanıcı ya da ilan yoktur.
-- Buluta gönderme: yalnız kullanıcı isteyince `npx --yes supabase@2.122.1 db push`.
+- Buluta gönderme: geliştirici adımıdır; "Çıktı" bölümünün sonundadır.
 
 **Adı geçen ama burada ya da önkoşullarda açıklanmayan kimlikler:**
 
@@ -552,6 +552,12 @@ Bu promptta istemci çağrısı yok.
 - `supabase/migrations/20261227000100_tables.sql`, `supabase/migrations/20261227000200_seed.sql`
 - `supabase/tests/010_tables.sql`
 - Bitince: `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` sonuçlarını ve varsayımları raporla.
+
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
 
 ## 11. Kabul kontrolü
 
@@ -582,6 +588,7 @@ Bu promptta istemci çağrısı yok.
 | 4 | 2026-12-25 | — | Bildirim türleri ve payload alanları |
 | 5 | 2026-12-25 | D-26, D-29, D-30 | İlan bütünlüğü, oyun sonuç alanı ve mesaj okuma sınırı |
 | 6 | 2026-12-26 | D-034, D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

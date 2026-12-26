@@ -2,17 +2,17 @@
 id: P-11
 baslik: Sohbet
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/chat.md@4
-kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015]
+kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
 onkosul: [P-10]
 cikti_dosyalari: []
 ---
@@ -204,6 +204,12 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 - Testler: `test/screens/chat/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -243,6 +249,7 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 4 | 2026-12-25 | — | Modül kimliği |
 | 5 | 2026-12-25 | D-27, D-30 | Askı denetimi, yeniden bağlanma ve iki alanlı okuma sınırı |
 | 6 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

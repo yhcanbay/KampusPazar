@@ -2,16 +2,17 @@
 id: P-06
 baslik: Kredi ekonomisi
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/economy.md@4
-kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025]
+kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025, ARCH-013]
 onkosul: [P-05]
 cikti_dosyalari: []
 ---
@@ -245,6 +246,12 @@ Ekran test dosyaları `frontend/test/screens/economy/ledger_screen_test.dart`, `
 - Testler: `test/screens/economy/`, `test/state/app_state_test.dart`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_exceeded` ile reddedilir; bakiye ve defter değişmez. Sıfır bakiye ve −1 işlemi `insufficient_balance` verir.
@@ -290,6 +297,7 @@ Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_ex
 | 3 | 2026-12-25 | — | Modül kimliği, ayar testi kapsamı |
 | 4 | 2026-12-25 | D-26, D-28 | Kredi tabloları izinleri ve eşzamanlı düzeltme doğrulaması |
 | 5 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

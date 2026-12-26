@@ -2,17 +2,17 @@
 id: P-12
 baslik: Günlük oyunlar ve Sudoku
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/games.md@2
-kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003]
+kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003, ARCH-013]
 onkosul: [P-06]
 cikti_dosyalari: []
 ---
@@ -226,7 +226,18 @@ Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `fro
 - `supabase/functions/fetch-daily-puzzles/index.ts`, `supabase/migrations/20261230000200_games.sql`, `supabase/tests/090_games.sql`, güncellenmiş `supabase/config.toml`
 - `lib/models/daily_puzzle.dart`, `game_result.dart`, `sudoku_board.dart`; `lib/services/game_service.dart`, `puzzle_store.dart`; `lib/screens/games/` (`games_screen.dart`, `sudoku_screen.dart`, `sudoku_board_view.dart`, `win_sheet.dart`); güncellenmiş `app_services.dart`
 - Testler: `test/models/sudoku_board_test.dart`, `test/screens/games/`
-- Bitince: analiz ve test sonuçları, varsayımlar ve **kullanıcının elle yapacağı adımlar**: `CRON_SECRET` değerini Edge Function ortamına, `project_url` ve `cron_secret` değerlerini Vault'a girmek, fonksiyonu yayımlamak, ilk gün için `select private.request_puzzles(bugünün tarihi)` çalıştırmak.
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince**
+
+1. Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+2. Bir gizli değer belirle. Supabase panelinde bu değeri Edge Function ortamına `CRON_SECRET`, Vault'a `cron_secret` adıyla gir. Proje adresini Vault'a `project_url` adıyla gir.
+3. Edge Function'ı yayımla: `npx --yes supabase@2.122.1 functions deploy fetch-daily-puzzles`.
+4. İlk günün bulmacasını iste; panelin SQL düzenleyicisinde çalıştır: `select private.request_puzzles((now() at time zone 'Europe/Istanbul')::date);`
 
 ## 11. Kabul kontrolü
 
@@ -276,6 +287,7 @@ Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `fro
 | 5 | 2026-12-25 | — | Modül kimliği, onaylı zorluk sınırı ve ödül değişikliğinin kabul testi |
 | 6 | 2026-12-25 | D-29 | Etkin oyun sözleşmesi ve değişmez ilk kazanma yanıtı |
 | 7 | 2026-12-26 | D-033, D-035, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

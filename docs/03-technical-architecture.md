@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 12
-son_karar: D-039
+rev: 14
+son_karar: D-041
 guncelleme: 2026-12-26
 ---
 
@@ -258,6 +258,23 @@ Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30
 - **Uygulama:** Supabase'in ücretsiz bulut projesine bağlanır. Proje bir hafta az kullanılırsa duraklatılır; gösterimden önce panelden kontrol edilir.
 - **Veritabanı testleri:** pgTAP ile yazılır ve bilgisayardaki yerel Supabase'de çalışır. Docker'ın açık olması gerekir.
 - **E-posta:** Gmail uygulama şifresi yalnız Supabase paneline girilir; depoya yazılmaz (SEC-102). Kendi SMTP'si açılınca Supabase'in gönderme sınırı saatte 30 e-postadır; gerekirse panelden yükseltilir.
+
+### ARCH-013 — Geliştiricinin yapacakları
+
+Geliştirici, promptu çalıştıran kişidir. Bulut projesi, Supabase paneli, gizli değerler ve telefonla ilgili elle yapılan adımlar onundur.
+
+- Elle adımı olan her promptun "Çıktı" bölümünde **Geliştiricinin yapacakları** başlığı bulunur; adımlar **Başlamadan önce** ve **Bitince** diye ikiye ayrılır. Başlık yoksa o promptta geliştirici adımı yoktur.
+- Ajan bu adımları kendisi yapmaz. "Başlamadan önce" adımları tamam değilse durup sorar; iş bitince "Bitince" adımlarını raporunda hatırlatır.
+- `db push` komutunu ajan yalnız geliştirici isterse çalıştırır.
+
+| Prompt | Başlamadan önce | Bitince |
+|---|---|---|
+| P-01 | Supabase bulut projesi açılır, Postgres ana sürümünün 17 olduğu doğrulanır; proje adresi ve herkese açık anahtar hazırlanır; Docker çalışır; test telefonu hazırdır | `npx --yes supabase@2.122.1 login`, ardından `npx --yes supabase@2.122.1 link --project-ref` ve proje kimliği |
+| Migration ekleyen her prompt: P-03…P-09, P-11, P-12, P-14, P-15, P-17, P-19 | — | Yerelde `db reset` ve `test db` hatasız bittikten sonra `npx --yes supabase@2.122.1 db push` |
+| P-05 | Kodları gönderecek Gmail hesabı açılır, uygulama şifresi alınır | `db push`'tan sonra: panele SMTP bilgileri, oturum ayarları ve iki e-posta şablonu girilir; `tool/.env` doldurulur, test hesapları eklenir |
+| P-12 | — | `db push`'tan sonra: `CRON_SECRET` Edge Function ortamına, `project_url` ve `cron_secret` Vault'a girilir; `npx --yes supabase@2.122.1 functions deploy fetch-daily-puzzles`; ilk günün bulmacası istenir |
+| P-19 | — | `db push`'tan sonra bugünün Queensguard bulmacası istenir |
+| P-20 | Bütün migration'lar bulut projesine gönderilmiştir; iki telefon ve test hesapları hazırdır | APK iki telefona kurulur, elle denemeler yapılır; ardından panelde kredi farkının 0 olduğu sorgulanır; test hesaplarının şifreleri hocaya ayrıca verilir |
 
 ## Açık sorular
 

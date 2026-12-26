@@ -2,15 +2,15 @@
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
-kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102]
+kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013]
 onkosul: [P-00]
 cikti_dosyalari: []
 ---
@@ -140,6 +140,19 @@ class AppException implements Exception {
 - Testler: `test/services/supabase_call_test.dart`, `test/screens/home/home_shell_test.dart`
 - Bitince: analiz ve test sonuçlarını, kullanılan Java ve Gradle sürümünü, yapılan varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce**
+
+1. Supabase'de ücretsiz bulut projesini aç; panelden Postgres ana sürümünün 17 olduğunu doğrula.
+2. Proje adresini ve herkese açık anahtarı hazırla; ikisi `lib/config.dart` dosyasına yazılacaktır.
+3. Docker'ı çalıştır, test telefonunu bilgisayara bağla.
+
+**Bitince**
+
+1. Supabase hesabına giriş yap: `npx --yes supabase@2.122.1 login`.
+2. Depoyu bulut projesine bağla: `npx --yes supabase@2.122.1 link --project-ref PROJE_KIMLIGI`. `PROJE_KIMLIGI` yerine proje adresinin `https://` ile `.supabase.co` arasındaki bölümünü yaz.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -171,6 +184,7 @@ class AppException implements Exception {
 | 4 | 2026-12-25 | D-32 | SDK ve bağımlılık çözümleme kabulü |
 | 5 | 2026-12-25 | — | İskelet, modül sahipliği ve arşiv kodu kısıtları doğrudan tanımlandı |
 | 6 | 2026-12-26 | D-034, D-036, D-038 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

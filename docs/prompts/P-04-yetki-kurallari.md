@@ -2,14 +2,15 @@
 id: P-04
 baslik: Yetki kuralları ve askı kontrolü
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/06-authentication-authorization.md@5
-kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101]
+kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101, ARCH-013]
 onkosul: [P-03]
 cikti_dosyalari: []
 ---
@@ -194,6 +195,12 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 - `supabase/tests/000_setup.sql`, `supabase/tests/020_access.sql`
 - Bitince: test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -245,6 +252,7 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 | 3 | 2026-12-25 | — | FR-021 ve FR-022 sunucu rolü izinlerinde ve kabul testlerinde açıkça zorlanır |
 | 4 | 2026-12-25 | D-26, D-27 | Uygulama bağlantı rolleri ve oturum denetimi |
 | 5 | 2026-12-26 | D-035, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

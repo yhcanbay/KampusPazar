@@ -76,6 +76,7 @@ Projeye yeni ön ek gerekiyorsa (`API-###`, `TC-###` gibi) bu tabloya eklenir.
 docs/
 ├── PDD.md                          ← bu dosya
 ├── 00-index.md                     ← katalog (lint tarafından güncellenir)
+├── RUNBOOK.md                      ← promptları pdd-run olmadan çalıştırma kılavuzu
 ├── 01-project-overview.md
 ├── 02-functional-requirements.md
 ├── 03-technical-architecture.md

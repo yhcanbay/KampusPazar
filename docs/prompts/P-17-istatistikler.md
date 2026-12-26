@@ -2,16 +2,17 @@
 id: P-17
 baslik: İstatistikler
 durum: taslak
-rev: 3
+rev: 4
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/admin.md@2
-kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026]
+kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026, ARCH-013]
 onkosul: [P-15]
 cikti_dosyalari: []
 ---
@@ -112,6 +113,12 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 - Testler: `test/screens/admin/stats_screen_test.dart`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -133,6 +140,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-25 | — | Modül kimliği |
 | 3 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 4 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

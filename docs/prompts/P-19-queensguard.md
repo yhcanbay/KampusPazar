@@ -2,15 +2,16 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: taslak
-rev: 5
+rev: 7
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/02-functional-requirements.md@18
   - docs/05-ui-ux-guidelines.md@27
   - docs/modules/games.md@2
-kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017]
+kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017, ARCH-013]
 onkosul: [P-12]
 cikti_dosyalari: []
 ---
@@ -99,6 +100,15 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 - Testler: `test/models/queensguard_board_test.dart`, `test/screens/games/queensguard_screen_test.dart`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince**
+
+1. Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+2. Bugünün Queensguard bulmacasını iste; panelin SQL düzenleyicisinde çalıştır: `select private.request_puzzles((now() at time zone 'Europe/Istanbul')::date);` Bugün kaydı olan Sudoku bulmacaları yeniden çekilmez.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -125,6 +135,8 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-29, D-31 | Etkinleştirme ve ölçülü tahta çizimi |
 | 5 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 7 | 2026-12-26 | D-041 | Etkinleştirilen günün bulmacasını isteme adımı |
 
 ## Çalıştırma günlüğü
 

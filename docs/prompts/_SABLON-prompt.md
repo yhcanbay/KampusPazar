@@ -130,6 +130,18 @@ Her ekran için:
 - <Yazılacak testler.>
 - Bitince: analiz ve test sonuçlarını, yapılan varsayımları ve uygulanamayan maddeleri raporla.
 
+### Geliştiricinin yapacakları
+
+<!-- Promptu çalıştıran kişinin elle yaptığı adımlar; ajan yapmaz. Hiç elle adım yoksa bu başlık yazılmaz. -->
+
+**Başlamadan önce**
+
+1. <Hazırlanacak hesap, anahtar, cihaz ya da çalışan servis.>
+
+**Bitince**
+
+1. <Sırasıyla elle yapılacak adım: komut, panel ayarı, gizli değer, yayımlama.>
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo (Verilen / Olduğunda / Beklenen) | Doğrulama |

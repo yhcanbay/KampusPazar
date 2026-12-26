@@ -2,16 +2,16 @@
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/06-authentication-authorization.md@5
   - docs/modules/bookings.md@3
-kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002]
+kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002, ARCH-013]
 onkosul: [P-06]
 cikti_dosyalari: []
 ---
@@ -259,6 +259,12 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 - `supabase/tests/060_bookings.sql`, `supabase/tests/061_disputes.sql`, `supabase/tests/062_listing_status.sql`, `supabase/tests/063_reviews.sql`
 - Bitince: test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 2.147.483.647 kredilik fiyatın %10 kesintisi `214748364`, neti `1932735283`. Satıcı bakiyesi 2.147.483.647 iken bir kredi net aktarımı `credit_limit_exceeded` verir; rezervasyon `delivered`, emanet `held`, defter satır sayısı aynı kalır.
@@ -332,6 +338,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-25 | D-26 | Kapasite değişikliği ve kabul aynı ilan kilidinde |
 | 7 | 2026-12-26 | D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

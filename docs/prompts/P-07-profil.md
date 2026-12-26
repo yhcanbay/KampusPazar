@@ -2,17 +2,17 @@
 id: P-07
 baslik: Profil
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
-kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019]
+kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019, ARCH-013]
 onkosul: [P-06]
 cikti_dosyalari: []
 ---
@@ -184,6 +184,12 @@ Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, 
 - Testler: `test/screens/profile/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -215,6 +221,7 @@ Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, 
 | 5 | 2026-12-25 | D-27 | Storage yetki reddinden sonra askı denetimi |
 | 6 | 2026-12-25 | — | Profil giriş noktaları geçerli ekran sözleşmesiyle tanımlandı |
 | 7 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

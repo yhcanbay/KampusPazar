@@ -2,16 +2,17 @@
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/moderation.md@2
-kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029]
+kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]
 onkosul: [P-11]
 cikti_dosyalari: []
 ---
@@ -246,6 +247,12 @@ Ekran test dosyaları `frontend/test/screens/moderation/moderation_screen_test.d
 - Testler: `test/screens/moderation/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
@@ -308,6 +315,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-25 | D-27, D-30, D-31 | Askı bildirimi, itiraz sohbeti imleci ve karar onayı |
 | 7 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

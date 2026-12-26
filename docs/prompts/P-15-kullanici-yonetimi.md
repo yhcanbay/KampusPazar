@@ -2,16 +2,17 @@
 id: P-15
 baslik: Kullanıcı yönetimi
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/admin.md@2
-kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031]
+kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031, ARCH-013]
 onkosul: [P-14]
 cikti_dosyalari: []
 ---
@@ -160,6 +161,12 @@ Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `fro
 - `lib/services/pending_adjustment_store.dart`, `android/app/src/main/java/com/kampusmentor/app/PendingAdjustmentStore.java` ve güncellenmiş `MainActivity.java`.
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce:** adım yok.
+
+**Bitince:** Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -205,6 +212,7 @@ Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `fro
 | 4 | 2026-12-25 | — | Modül kimliği |
 | 5 | 2026-12-25 | D-27, D-28 | Kredi düzeltmesinin pencere kapanınca doğrulanması ve askı metni |
 | 6 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

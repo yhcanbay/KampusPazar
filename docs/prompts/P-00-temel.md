@@ -2,16 +2,16 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: taslak
-rev: 6
+rev: 7
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
-kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101]
+kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
 cikti_dosyalari: []
 ---
@@ -188,6 +188,13 @@ Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta
 - Android uygulama kimliği `com.kampusmentor.app`, telefonda görünen ad "KampüsMentör", ilk sürüm 1.0.0'dır.
 - Supabase proje adresi ve herkese açık anahtar `frontend/lib/config.dart` dosyasında iki sabit olarak durur ve depoya yazılır. Gizli anahtar bu dosyaya girmez (SEC-102).
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+Geliştirici, promptu çalıştıran kişidir. Bulut projesi, Supabase paneli, gizli değerler ve telefonla ilgili elle yapılan adımlar onundur.
+
+- Elle adımı olan her görev promptunun "Çıktı" bölümünde **Geliştiricinin yapacakları** başlığı bulunur; adımlar **Başlamadan önce** ve **Bitince** diye ikiye ayrılır. Başlık yoksa o promptta geliştirici adımı yoktur.
+- Bu adımları kendin yapma. "Başlamadan önce" adımları tamam değilse dur ve sor; iş bitince "Bitince" adımlarını raporunda hatırlat.
+
 ### [NFR-001] Dil, yön ve sürüm
 
 Uygulama yalnız Türkçe ve yalnız dikey çalışır. En düşük sürüm Android 7.0'dır (API 24).
@@ -252,7 +259,7 @@ PgTAP’ta saat kullanan gün ve teslim kuralları `private.clock_now() RETURNS 
 İlan fiyatı 1–2.147.483.647 kredidir. Bakiye ve saklanan işlem tutarları PostgreSQL `int`, bakiye 0–2.147.483.647 aralığındadır. Kredi farkı, toplama, çarpım ve işaret değiştirme işlemlerinde girdiler önce `bigint` olur. Düzenleme, bonus, ödül, iade ve aktarımda yeni bakiye cüzdan kilidi altında hesaplanır. Sonuç negatifse `insufficient_balance`, `int` üst sınırını aşarsa `credit_limit_exceeded` verilir. Taşma halinde bakiye, hareket, emanet, rezervasyon, bulmaca ve diğer işlem kayıtları bir bütün olarak geri alınır. `int` sınırı denetlemeden dar türe dönüşüm yapılmaz. Kullanıcı metni "Kredi tutarı desteklenen sınırı aşıyor."
 
 - **Migration dosyaları** `supabase/migrations/` altındadır; her görev promptu kendi dosyasının adını verir. Uygulanmış migration değiştirilmez; düzeltme yeni dosyayla yapılır.
-- **Yerelde deneme:** `npx --yes supabase@2.122.1 start`, `npx --yes supabase@2.122.1 db reset`, `npx --yes supabase@2.122.1 test db`. **Buluta gönderme:** `npx --yes supabase@2.122.1 db push`; yalnız kullanıcı isteyince çalıştırılır.
+- **Yerelde deneme:** `npx --yes supabase@2.122.1 start`, `npx --yes supabase@2.122.1 db reset`, `npx --yes supabase@2.122.1 test db`. **Buluta gönderme:** `npx --yes supabase@2.122.1 db push`; geliştirici adımıdır, ajan yalnız geliştirici isterse çalıştırır (ARCH-013).
 - **İstemcinin çağırdığı fonksiyonlar** `public`, yalnız veritabanının kullandığı yardımcılar `private` şemasındadır. `private` şeması API'ye açılmaz.
 - Veri değiştiren ve başkasının verisine bakan fonksiyonlar `security definer` ve `set search_path = ''` ile yazılır; bütün adlar şemasıyla birlikte yazılır (`public.bookings`).
 - Parametre adları `p_` ile başlar: `apply_booking(p_listing_id, p_price, p_note)`.
@@ -621,6 +628,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 4 | 2026-12-23 | D-022 | İşlem anahtarının üretildiği an; içerik değişince ilanın güncellenmesi ve kredi düzeltmenin reddi |
 | 5 | 2026-12-25 | D-26, D-27, D-28, D-31, D-32 | Yetki, oturum, yeniden deneme, görsel kabul ve yazma kapsamı |
 | 6 | 2026-12-26 | D-033, D-034, D-036, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-26 | D-040 | Geliştiricinin elle yaptığı adımların kuralı (ARCH-013) |
 
 ## Çalıştırma günlüğü
 

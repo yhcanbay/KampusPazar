@@ -2,16 +2,17 @@
 id: P-20
 baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
+  - docs/03-technical-architecture.md@14
   - docs/05-ui-ux-guidelines.md@27
   - docs/01-project-overview.md@3
   - docs/02-functional-requirements.md@18
   - docs/04-database-design.md@16
   - docs/06-authentication-authorization.md@5
-kapsar: [FR-024, SEC-100, SEC-101, SEC-026, SEC-102, NFR-002]
+kapsar: [FR-024, SEC-100, SEC-101, SEC-026, SEC-102, NFR-002, ARCH-013]
 onkosul: [P-13, P-16, P-17, P-18, P-19]
 cikti_dosyalari: []
 ---
@@ -147,6 +148,19 @@ Yeni çağrı yok.
 - Kök `README.md`: projenin adı ve kısa tanıtımı, Flutter 3.47.5 ve Dart 3.13.4, Android 7 alt sınırı, yerel Supabase ve Flutter kurulum/test komutları, bulut yapılandırmasının gizli olmayan adımları, APK konumu ve P-05'teki dört test hesabının e-posta adresi ile rolü. Şifre, gizli anahtar, doğrulama veya cron gizli değeri yazılmaz (SEC-102).
 - Bitince: bütün test sonuçları, elle denenen adımların sonucu, bulunan ve düzeltilen hatalar, açık kalanlar.
 
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce**
+
+1. Önceki promptların "Bitince" adımlarının yapıldığını ve bütün migration'ların bulut projesine gönderildiğini doğrula.
+2. İki telefonu ve test hesaplarının şifrelerini hazırla.
+
+**Bitince**
+
+1. APK'yı iki telefona kur ve "Elle denenecek adımlar" listesindeki dokuz adımı tamamla.
+2. Denemeler bitince panelin SQL düzenleyicisinde çalıştır: `select circulating + held - minted + burned as fark from private.credit_totals();` Sonuç 0 olmalıdır.
+3. Dört test hesabının şifrelerini hocaya ayrıca ver; şifreler README'ye ve depoya yazılmaz.
+
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
@@ -211,6 +225,7 @@ Yeni çağrı yok.
 | 3 | 2026-12-25 | D-27, D-31, D-32 | Tam teslim zinciri, görsel kabul ve kök kurulum kılavuzu |
 | 4 | 2026-12-25 | — | Çıktı eşdeğerliği ölçütleri ve düzeltme sahipliği açık yazıldı |
 | 5 | 2026-12-26 | D-033, D-034, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 

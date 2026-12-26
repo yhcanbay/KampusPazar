@@ -13,7 +13,7 @@
 
 ## Şimdi neredeyiz?
 
-**2. aşamadayız: promptlar.** 15 doküman onaylı, 39 karar kaydı var (D-001…D-039). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. Kullanıcı incelemesi için `taslak` durumdadır. Uygulama kodu aşaması prompt onayından sonra başlar.
+**2. aşamadayız: promptlar.** 15 doküman onaylı, 42 karar kaydı var (D-001…D-042). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. Kullanıcı incelemesi için `taslak` durumdadır. Uygulama kodu aşaması prompt onayından sonra başlar.
 
 **Sıradaki iş, bu sırayla:**
 
@@ -52,7 +52,7 @@
 | Roller, yetki matrisi, güvenlik kuralları | [06](06-authentication-authorization.md) → 2, 3, 4 |
 | Görsel tasarım, bileşenler, 28 ekran, menü | [05](05-ui-ux-guidelines.md) → 1–6 · kaynak: `design/kampuspazar_kareli_defter_v3.html` |
 | Çalışma kuralları, en az 15 tablo ve 15 ekran şartı | [PDD.md](PDD.md) → 2, 7 |
-| Onaydan sonra değişen kararlar | `docs/decisions/` → D-001…D-039; liste: [00-index](00-index.md) → Kararlar |
+| Onaydan sonra değişen kararlar | `docs/decisions/` → D-001…D-042; liste: [00-index](00-index.md) → Kararlar |
 | Yapay zekâya verilen nihai şartnameler | `docs/prompts/` → P-00…P-20; liste: [00-index](00-index.md) → Promptlar |
 
 Bütün dokümanlar 20 Aralık 2026'da onaylandı. Güncel `rev` değerleri [00-index](00-index.md)'dedir.
@@ -253,7 +253,7 @@ Bir prompt derlenip denetimden geçince kutusu işaretlenir. Okunması ayrı bir
 
 ### Aşama 3: Kodlama
 
-Her prompt `/pdd-run P-##` ile çalıştırılır. Bir kutu şu dördü tamamsa işaretlenir: `flutter analyze` temiz, testler geçiyor, sonuç telefonda denendi, çalıştırma günlüğü yazıldı.
+Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUNBOOK.md](RUNBOOK.md) izlenir. Bir kutu şu beşi tamamsa işaretlenir: `flutter analyze` temiz, testler geçiyor, promptun "Geliştiricinin yapacakları" adımları yapıldı, sonuç telefonda denendi, çalıştırma günlüğü yazıldı.
 
 **Gün 8 · 27 Aralık Pazar · Temel**
 

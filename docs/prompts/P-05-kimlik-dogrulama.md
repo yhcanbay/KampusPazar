@@ -2,17 +2,17 @@
 id: P-05
 baslik: Kayıt, giriş, şifre ve test hesapları
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-039
+son_karar: D-041
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@12
+  - docs/03-technical-architecture.md@14
   - docs/04-database-design.md@16
   - docs/05-ui-ux-guidelines.md@27
   - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
-kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102]
+kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102, ARCH-013]
 onkosul: [P-02, P-04]
 cikti_dosyalari: []
 ---
@@ -291,7 +291,20 @@ Ekran test dosyaları `frontend/test/screens/auth/login_screen_test.dart`, `fron
 - `lib/models/university.dart`, `department.dart`, `profile.dart`; `lib/services/auth_service.dart`; `lib/services/auth_session_storage.dart`; güncellenmiş `app_state.dart`, `app_exception.dart`, `app_services.dart`, `app.dart`, `main.dart`, `lib/widgets/format.dart`; `lib/screens/auth/` (5 dosya)
 - `tool/create_accounts.dart`, `tool/.env.example`
 - Testler: `supabase/tests/030_auth.sql`, `test/screens/auth/` (her ekran), `test/state/app_state_test.dart` ve `test/services/auth_session_storage_test.dart`
-- Bitince: analiz ve test sonuçları, varsayımlar ve **kullanıcının Supabase panelinde elle yapacağı adımların listesi** (SMTP: `smtp.gmail.com`, 465, Gmail adresi ve uygulama şifresi; gönderen adı "KampüsMentör"; yukarıdaki tablodaki ayarlar; iki e-posta şablonu).
+- Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
+
+### [ARCH-013] Geliştiricinin yapacakları
+
+**Başlamadan önce**
+
+1. Kodları gönderecek Gmail hesabını aç ve bu hesap için uygulama şifresi al.
+
+**Bitince**
+
+1. Yerelde `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` hatasız bittikten sonra migration'ları bulut projesine gönder: `npx --yes supabase@2.122.1 db push`.
+2. Supabase panelinde SMTP bilgilerini gir: sunucu `smtp.gmail.com`, bağlantı noktası 465, Gmail adresi ve uygulama şifresi, gönderen adı "KampüsMentör".
+3. Panelde "E-posta gönderimi" tablosundaki ayarları ve iki e-posta şablonunu gir.
+4. `tool/.env.example` dosyasını `tool/.env` adıyla kopyala ve değerlerini doldur. Depo kökünde `dart tool/create_accounts.dart` çalıştır; dört hesap için de "eklendi" ya da "zaten var" yazmalıdır.
 
 ## 11. Kabul kontrolü
 
@@ -335,6 +348,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-27 | Kurtarma oturumu kalıcılığı ve askı yaşam döngüsü |
 | 5 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 
 ## Çalıştırma günlüğü
 
