@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 15
-son_karar: D-044
+rev: 16
+son_karar: D-056
 guncelleme: 2026-12-26
 ---
 
@@ -251,12 +251,13 @@ Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30
 | Çalıştır | `flutter run` |
 | Statik analiz | `flutter analyze` |
 | Test | `flutter test` |
+| Yerel Supabase'i başlat | `npx --yes supabase@2.122.1 start -x postgrest` |
 | Veritabanı testi | `npx --yes supabase@2.122.1 test db` |
 | Kurulum dosyası (APK) | `flutter build apk --release` |
 | Test hesaplarını ekleme | `dart tool/create_accounts.dart` |
 
 - **Uygulama:** Supabase'in ücretsiz bulut projesine bağlanır. Proje bir hafta az kullanılırsa duraklatılır; gösterimden önce panelden kontrol edilir.
-- **Veritabanı testleri:** pgTAP ile yazılır ve bilgisayardaki yerel Supabase'de çalışır. Docker'ın açık olması gerekir.
+- **Veritabanı testleri:** pgTAP ile yazılır ve bilgisayardaki yerel Supabase'de çalışır; PostgREST kullanmaz. Docker'ın açık olması gerekir.
 - **E-posta:** Gmail uygulama şifresi yalnız Supabase paneline girilir; depoya yazılmaz (SEC-102). Kendi SMTP'si açılınca Supabase'in gönderme sınırı saatte 30 e-postadır; gerekirse panelden yükseltilir.
 
 ### ARCH-013 — Geliştiricinin yapacakları

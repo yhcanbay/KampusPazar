@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 19
-son_karar: D-053
+rev: 21
+son_karar: D-055
 guncelleme: 2026-12-26
 ---
 
@@ -369,7 +369,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `user_id` | uuid | ✓ | → DM-PROFILES | |
 | `type` | text | ✓ | FR-070'teki türlerden biri | |
-| `payload` | jsonb | ✓ | içeriği türe göre FR-070'teki tablodadır | |
+| `payload` | jsonb | ✓ | içeriği türe göre FR-070'teki tablodadır; tablo kısıtı yalnız JSON nesnesi olduğunu denetler, alanları bildirimi yazan fonksiyon doldurur | |
 | `read_at` | timestamptz | — | boşsa okunmamıştır | |
 
 ### DM-REPORTS — Şikâyetler
@@ -418,7 +418,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid` birincil anahtardır.
 - Her tabloda `created_at timestamptz default now()` bulunur; yalnız `point_ledger`'da varsayılan `clock_timestamp()`'tır.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
-- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
+- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur. `insert`, `update`, `delete` ve `truncate` izinleri, tabloları oluşturan migration'da bu rollerden geri alınır.
 - `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).
 - Hiçbir içerik kaydı kalıcı silinmez: mesaj `deleted_at` ya da `removed_at` ile işaretlenir, ilan kapatılır ya da kaldırılır, kullanıcı askıya alınır. Yalnız favori, engelleme ve moderatör rolü satırları geri alındığında silinir.
 

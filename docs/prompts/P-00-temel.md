@@ -2,13 +2,13 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 10
+rev: 11
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-050
+son_karar: D-056
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@15
+  - docs/03-technical-architecture.md@16
   - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
@@ -254,7 +254,7 @@ PgTAP’ta saat kullanan gün ve teslim kuralları `private.clock_now() RETURNS 
 İlan fiyatı 1–2.147.483.647 kredidir. Bakiye ve saklanan işlem tutarları PostgreSQL `int`, bakiye 0–2.147.483.647 aralığındadır. Kredi farkı, toplama, çarpım ve işaret değiştirme işlemlerinde girdiler önce `bigint` olur. Düzenleme, bonus, ödül, iade ve aktarımda yeni bakiye cüzdan kilidi altında hesaplanır. Sonuç negatifse `insufficient_balance`, `int` üst sınırını aşarsa `credit_limit_exceeded` verilir. Taşma halinde bakiye, hareket, emanet, rezervasyon, bulmaca ve diğer işlem kayıtları bir bütün olarak geri alınır. `int` sınırı denetlemeden dar türe dönüşüm yapılmaz. Kullanıcı metni "Kredi tutarı desteklenen sınırı aşıyor."
 
 - **Migration dosyaları** `supabase/migrations/` altındadır; her görev promptu kendi dosyasının adını verir. Uygulanmış migration değiştirilmez; düzeltme yeni dosyayla yapılır.
-- **Yerelde deneme:** `npx --yes supabase@2.122.1 start`, `npx --yes supabase@2.122.1 db reset`, `npx --yes supabase@2.122.1 test db`. **Buluta gönderme:** `npx --yes supabase@2.122.1 db push`; geliştirici adımıdır, ajan yalnız geliştirici isterse çalıştırır (ARCH-013).
+- **Yerelde deneme:** `npx --yes supabase@2.122.1 start -x postgrest` (veritabanı testleri PostgREST kullanmaz), `npx --yes supabase@2.122.1 db reset`, `npx --yes supabase@2.122.1 test db`. **Buluta gönderme:** `npx --yes supabase@2.122.1 db push`; geliştirici adımıdır, ajan yalnız geliştirici isterse çalıştırır (ARCH-013).
 - **İstemcinin çağırdığı fonksiyonlar** `public`, yalnız veritabanının kullandığı yardımcılar `private` şemasındadır. `private` şeması API'ye açılmaz.
 - Veri değiştiren ve başkasının verisine bakan fonksiyonlar `security definer` ve `set search_path = ''` ile yazılır; bütün adlar şemasıyla birlikte yazılır (`public.bookings`).
 - Parametre adları `p_` ile başlar: `apply_booking(p_listing_id, p_price, p_note)`.
@@ -628,6 +628,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 8 | 2026-12-26 | D-044 | Deponun klasör yolu; ARCH-009 maddeleri tek listede |
 | 9 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; bileşenlerin yazı biçimleri ve pasif düğmenin opaklığı |
 | 10 | 2026-12-26 | D-049, D-050 | Listede yenileme hatası; kenar notu, kredi, avatar ve yükleme hatasının görünümü |
+| 11 | 2026-12-26 | D-056 | Yerel Supabase'i başlatma komutu |
 
 ## Çalıştırma günlüğü
 

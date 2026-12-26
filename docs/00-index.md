@@ -15,8 +15,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 3 | D-032 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 15 | D-044 |
-| [04-database-design.md](04-database-design.md) | onayli | 19 | D-053 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 16 | D-056 |
+| [04-database-design.md](04-database-design.md) | onayli | 21 | D-055 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 33 | D-050 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
@@ -37,10 +37,10 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 10 | — | — |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 11 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
-| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 8 | 0 | P-01 | çalıştırılmadı |
+| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 9 | 9 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 6 | 0 | P-05 |  |
@@ -118,6 +118,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-051](decisions/D-051-defter-satirinin-saati.md) | Defter satırının saati yazıldığı andır | 2026-12-26 | kabul | DM-POINT-LEDGER |
 | [D-052](decisions/D-052-kategori-benzersizligi.md) | Aynı düzeyde aynı adlı iki kategori olmaz | 2026-12-26 | kabul | DM-CATEGORIES |
 | [D-053](decisions/D-053-zorunlu-metin-ve-emanet-kisitlari.md) | Zorunlu metin ve emanet kısıtları | 2026-12-26 | kabul | DM-ESCROWS, DM-LISTINGS, DM-REPORTS |
+| [D-054](decisions/D-054-kredi-tablolarinin-yazma-izni.md) | Kredi tablolarının yazma izni tablolarla birlikte kapatılır | 2026-12-26 | kabul | DM-WALLETS, DM-POINT-LEDGER, DM-ESCROWS |
+| [D-055](decisions/D-055-bildirim-iceriginin-denetimi.md) | Bildirim içeriğini yazan fonksiyon doldurur | 2026-12-26 | kabul | DM-NOTIFICATIONS |
+| [D-056](decisions/D-056-yerel-supabase-baslatma.md) | Yerel Supabase PostgREST olmadan başlatılır | 2026-12-26 | kabul | ARCH-013 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama

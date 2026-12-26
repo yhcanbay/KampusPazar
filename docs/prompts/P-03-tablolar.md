@@ -2,17 +2,20 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: aktif
-rev: 8
-kod_rev: 0
-son_karar: D-053
+rev: 9
+kod_rev: 9
+son_karar: D-056
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@15
-  - docs/04-database-design.md@19
+  - docs/03-technical-architecture.md@16
+  - docs/04-database-design.md@21
   - docs/05-ui-ux-guidelines.md@33
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
 onkosul: [P-01]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - supabase/migrations/20261227000100_tables.sql
+  - supabase/migrations/20261227000200_seed.sql
+  - supabase/tests/010_tables.sql
 ---
 
 # P-03 — Tablolar ve ilk veriler
@@ -338,7 +341,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 |---|---|---|---|---|
 | `user_id` | uuid | ✓ | → DM-PROFILES | |
 | `type` | text | ✓ | aşağıdaki bildirim türlerinden biri | |
-| `payload` | jsonb | ✓ | aşağıdaki tablonun türe göre belirlediği alanları taşıyan JSON nesnesi | |
+| `payload` | jsonb | ✓ | aşağıdaki tablonun türe göre belirlediği alanları taşıyan JSON nesnesi; tablo kısıtı yalnız JSON nesnesi olduğunu denetler, alanları bildirimi yazan fonksiyon doldurur | |
 | `read_at` | timestamptz | — | boşsa okunmamıştır | |
 
 **[FR-070] Bildirim türleri ve içerikleri.** Bildirimi yalnız backend yazar. Kimlik alanları JSON içinde UUID dizesi, `amount`, `days` ve `rating` ise tam sayıdır.
@@ -511,6 +514,7 @@ Bu promptta ekran yok.
 ## 6. Yetkilendirme
 
 - 24 tablonun hepsinde `enable row level security` yazılır; bu promptta politika yazılmaz.
+- `wallets`, `point_ledger` ve `escrows` tablolarında `anon`, `authenticated` ve `service_role` rollerinin `insert`, `update`, `delete` ve `truncate` izinleri tablolar oluşturulurken geri alınır.
 - `private` şeması oluşturulur; `anon` ve `authenticated` rollerine bu şemada hiçbir izin verilmez. `config.toml`'daki API şemalarına `private` eklenmez.
 
 ## 7. Backend iletişimi
@@ -594,7 +598,26 @@ Bu promptta istemci çağrısı yok.
 | 6 | 2026-12-26 | D-034, D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-26 | D-051, D-052, D-053 | Defter satırının saati; kategori benzersizliği; zorunlu metin ve emanet kısıtları |
+| 9 | 2026-12-26 | D-054, D-055 | Kredi tablolarının yazma izni; bildirim içeriğinin denetimi |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-26 — rev 8 (geri yazmadan sonra rev 9) — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261227000100_tables.sql`, `supabase/migrations/20261227000200_seed.sql`, `supabase/tests/010_tables.sql`
+- **Doğrulama:** `db reset` iki migration'ı hatasız uyguladı · pgTAP: 186/186 geçti · `frontend/` değişmediği için Flutter analizi ve testleri çalıştırılmadı. Alanların türü, zorunluluğu ve varsayılanı ile bölüm listesi prompttan okunup veritabanıyla karşılaştırıldı; fark yok (24 tablo, 126 alan, 70 bölüm). Kurallar 204 ayrı biçimde geçici olarak bozuldu; testler hepsinde düştü. İlk veri dosyası ikinci kez çalıştırıldı; satır eklenmedi.
+- **Kabul kontrolü:** 13/13
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Kredi tablolarının yazma izninin hangi adımda kapatılacağı yazmıyordu (ne) → D-054. Bildirim içeriğini kimin denetlediği açık değildi (ne) → D-055. `supabase start`, buluttaki PostgREST sürümünün imajı yayımlanmadığı için tamamlanmadı (ne) → D-056. Ondalıklı fiyat testte, API'deki gibi JSON'dan çevrilerek denenir; SQL içinde yazılan 10.5 değerini Postgres 11'e yuvarlar (nasıl). Queensguard testi, P-19'un `20261231000400` numaralı migration'ı uygulanana kadar oyunun pasif olmasını bekler (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-26 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; iki migration bulut projesine (Postgres 17.12) hatasız uygulandı. Buluttaki sütunlar, kısıtlar, indeksler ve ilk veriler yereldekiyle aynı. Kredi tablolarında bağlantı rollerinin yazma izni yok; herkese açık anahtarla hiçbir satır okunamıyor.
+- **Kabul kontrolü:** 13/13
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
