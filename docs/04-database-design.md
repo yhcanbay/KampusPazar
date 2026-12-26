@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 16
-son_karar: D-037
+rev: 19
+son_karar: D-053
 guncelleme: 2026-12-26
 ---
 
@@ -118,12 +118,12 @@ erDiagram
 
 ### DM-CATEGORIES — Kategoriler
 
-- **Tablo:** `categories`
+- **Tablo:** `categories`; unique(`parent_id`, `name`), boş `parent_id` değerleri eşit sayılır (`nulls not distinct`)
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `parent_id` | uuid | — | → DM-CATEGORIES; boşsa ana kategoridir | |
-| `name` | text | ✓ | | |
+| `name` | text | ✓ | aynı düzeyde benzersiz | |
 | `sort_order` | int | ✓ | listedeki sırası; aynı düzeydeki kategoriler arasında | |
 
 ### DM-LISTINGS — İlanlar
@@ -194,10 +194,10 @@ erDiagram
 |---|---|---|---|---|
 | `booking_id` | uuid | ✓ | → DM-BOOKINGS; benzersiz | |
 | `amount` | int | ✓ | `price_snapshot` değerine eşittir | |
-| `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; `released` olunca yazılır, `refunded` olunca boş kalır | |
+| `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; yalnız `released` iken doludur, `held` ve `refunded` iken boştur | |
 | `status` | enum | ✓ | `held` \| `released` \| `refunded` | `held` |
 | `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör ya da admin | |
-| `resolution_note` | text | koşullu | itiraz kararının gerekçesi; itirazda zorunlu; 1–500 karakter | |
+| `resolution_note` | text | koşullu | itiraz kararının gerekçesi; `resolved_by` doluysa zorunlu; 1–500 karakter | |
 | `resolved_at` | timestamptz | — | | |
 
 ### DM-REVIEWS — Değerlendirmeler
@@ -229,7 +229,7 @@ erDiagram
 ### DM-POINT-LEDGER — Kredi defteri
 
 - **Tablo:** `point_ledger`
-- **Kural:** Yalnız ekleme yapılır; satır güncellenmez ve silinmez.
+- **Kural:** Yalnız ekleme yapılır; satır güncellenmez ve silinmez. `created_at` satırın yazıldığı andır (varsayılanı `clock_timestamp()`); aynı işlemde yazılan satırlar da yazılış sırasıyla durur.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
@@ -413,9 +413,10 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 - `CHECK` koşulu yalnız kendi satırındaki değerlere bakar. `escrows.amount = bookings.price_snapshot` koşulunu emanet oluşturan rezervasyon fonksiyonu, `reviews` eklemesinde rezervasyonun `completed` olmasını RLS politikası, `daily_puzzles.difficulty = 'expert'` için Queensguard şartını Edge Function dosya doğrulaması zorlar. Başka tablo okuyan `CHECK` veya tablo okumasını sarmalayan `CHECK` fonksiyonu yazılmaz.
 - Kredi hesaplarında işleme girmeden önce `bigint` kullanılır. `int` aralığı doğrulanıp yazılır. Bakiye 0–2.147.483.647, fiyat ve fiyat anlık değeri 1–2.147.483.647. Depolanan diğer kredi alanları kendi işaret ve değer kurallarıyla birlikte `int` aralığına uyar. Beklenen taşma `credit_limit_exceeded` ve tek transaction geri alımıdır.
 - Metin uzunluğu UTF-8 Postgres değerinde `char_length(btrim(deger, ' '))` ile ölçülür; U+0020 dışındaki karakterler korunur. Parolada `btrim` uygulanmaz.
+- Zorunlu metin ve koşulu gerçekleşen koşullu metin bu ölçüyle en az 1 karakterdir; yalnız boşluktan oluşamaz.
 
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid` birincil anahtardır.
-- Her tabloda `created_at timestamptz default now()` bulunur.
+- Her tabloda `created_at timestamptz default now()` bulunur; yalnız `point_ledger`'da varsayılan `clock_timestamp()`'tır.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
 - Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).

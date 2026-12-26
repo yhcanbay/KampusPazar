@@ -1,14 +1,14 @@
 ---
 id: P-03
 baslik: Tablolar ve ilk veriler
-durum: taslak
-rev: 7
+durum: aktif
+rev: 8
 kod_rev: 0
-son_karar: D-050
+son_karar: D-053
 kaynaklar:
   - docs/02-functional-requirements.md@18
   - docs/03-technical-architecture.md@15
-  - docs/04-database-design.md@16
+  - docs/04-database-design.md@19
   - docs/05-ui-ux-guidelines.md@33
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
 onkosul: [P-01]
@@ -96,12 +96,12 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 
 ### DM-CATEGORIES — Kategoriler
 
-- **Tablo:** `categories`
+- **Tablo:** `categories`; unique(`parent_id`, `name`), boş `parent_id` değerleri eşit sayılır (`nulls not distinct`)
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `parent_id` | uuid | — | → DM-CATEGORIES; boşsa ana kategoridir | |
-| `name` | text | ✓ | | |
+| `name` | text | ✓ | aynı düzeyde benzersiz | |
 | `sort_order` | int | ✓ | listedeki sırası; aynı düzeydeki kategoriler arasında | |
 
 ### DM-LISTINGS — İlanlar
@@ -172,10 +172,10 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 |---|---|---|---|---|
 | `booking_id` | uuid | ✓ | → DM-BOOKINGS; benzersiz | |
 | `amount` | int | ✓ | `price_snapshot` değerine eşittir | |
-| `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; `released` olunca yazılır, `refunded` olunca boş kalır | |
+| `fee_amount` | int | koşullu | yakılan kesinti (FR-042); ≥ 0; yalnız `released` iken doludur, `held` ve `refunded` iken boştur | |
 | `status` | enum | ✓ | `held` \| `released` \| `refunded` | `held` |
 | `resolved_by` | uuid | — | → DM-PROFILES; itirazı çözen moderatör ya da admin | |
-| `resolution_note` | text | koşullu | itiraz kararının gerekçesi; itirazda zorunlu; 1–500 karakter | |
+| `resolution_note` | text | koşullu | itiraz kararının gerekçesi; `resolved_by` doluysa zorunlu; 1–500 karakter | |
 | `resolved_at` | timestamptz | — | | |
 
 ### DM-REVIEWS — Değerlendirmeler
@@ -205,7 +205,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 ### DM-POINT-LEDGER — Kredi defteri
 
 - **Tablo:** `point_ledger`
-- **Kural:** Yalnız ekleme yapılır; satır güncellenmez ve silinmez.
+- **Kural:** Yalnız ekleme yapılır; satır güncellenmez ve silinmez. `created_at` satırın yazıldığı andır (varsayılanı `clock_timestamp()`); aynı işlemde yazılan satırlar da yazılış sırasıyla durur.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
@@ -398,11 +398,12 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 **Ortak kurallar**
 
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid primary key default gen_random_uuid()` bulunur.
-- Her tabloda `created_at timestamptz not null default now()` bulunur.
+- Her tabloda `created_at timestamptz not null default now()` bulunur; yalnız `point_ledger`'da varsayılan `clock_timestamp()`'tır.
 - Kural sütunundaki satır içi uzunluk, aralık ve bağıntılar tablo `CHECK` kısıtıdır.
 - `CHECK` koşulu yalnız kendi satırındaki değerlere bakar. `escrows.amount = bookings.price_snapshot` koşulunu emanet oluşturan rezervasyon fonksiyonu, `reviews` eklemesinde rezervasyonun `completed` olmasını RLS politikası, `daily_puzzles.difficulty = 'expert'` için Queensguard şartını Edge Function dosya doğrulaması zorlar. Başka tablo okuyan `CHECK` veya tablo okumasını sarmalayan `CHECK` fonksiyonu yazılmaz.
 - Kredi hesaplarında işleme girmeden önce `bigint` kullanılır. `int` aralığı doğrulanıp yazılır. Bakiye 0–2.147.483.647, fiyat ve fiyat anlık değeri 1–2.147.483.647. Depolanan diğer kredi alanları kendi işaret ve değer kurallarıyla birlikte `int` aralığına uyar. Beklenen taşma `credit_limit_exceeded` ve tek transaction geri alımıdır.
 - Metin uzunluğu UTF-8 Postgres değerinde `char_length(btrim(deger, ' '))` ile ölçülür; U+0020 dışındaki karakterler korunur. Parolada `btrim` uygulanmaz.
+- Zorunlu metin ve koşulu gerçekleşen koşullu metin bu ölçüyle en az 1 karakterdir; yalnız boşluktan oluşamaz.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
 - Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
 - `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).
@@ -415,7 +416,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | Tablo | Kısıt ya da indeks |
 |---|---|
 | `bookings` | `buyer_id <> seller_id`; `applicant_id in (buyer_id, seller_id)`; açık durumlarda (`requested`, `accepted`, `delivered`, `disputed`) benzersiz (`listing_id`, `applicant_id`); `disputed` iken `dispute_reason` dolu |
-| `escrows` | `released` iken `fee_amount` dolu ve `fee_amount <= amount`; `refunded` iken boş |
+| `escrows` | `released` iken `fee_amount` dolu ve `fee_amount <= amount`; `held` ve `refunded` iken boş; `resolved_by` doluysa `resolution_note` dolu |
 | `point_ledger` | `amount`'ın işareti türün yönüyle aynı; `admin_adjust` iken `note` ve `ref_id` dolu; `admin_adjust` satırlarında `ref_id` benzersiz; `ref_type` yalnız `booking`, `game_play`, `admin_adjust` ya da boş |
 | `economy_settings` | anahtar yedi anahtardan biridir ve `value` o anahtarın sınırları içindedir; tek bir `check` iki kuralı birlikte zorlar |
 | `messages` | `text` iken `sender_id` dolu, `booking_id` boş; `system` iken `sender_id` boş, `booking_id` ve `body` dolu; `text` mesajın `body`'si yalnız `deleted_at` ya da `removed_at` doluysa boş olabilir |
@@ -573,6 +574,9 @@ Bu promptta istemci çağrısı yok.
 | 8 | Aynı `ref_id` ile iki `admin_adjust` satırı eklenemez | pgTAP |
 | 9 | İlk veriler: 14 kategori (9 ana, 5 alt), 2 üniversite, 73 bölüm, 3 oyun, 3 rol, 7 ayar | pgTAP |
 | 10 | İlk veride yalnız Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. | pgTAP |
+| 11 | Aynı işlemde art arda eklenen iki defter satırından ikincisinin `created_at` değeri daha ileridir | pgTAP |
+| 12 | İkinci bir "Dersler" ana kategorisi ve Dersler altında ikinci bir "Fizik" eklenemez; başka bir ana kategorinin altında "Fizik" eklenebilir | pgTAP |
+| 13 | Konumu yalnız boşluk olan `in_person` ilan, `held` iken `fee_amount` dolu emanet ve `resolved_by` dolu, gerekçesi boş emanet eklenemez | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -589,6 +593,7 @@ Bu promptta istemci çağrısı yok.
 | 5 | 2026-12-25 | D-26, D-29, D-30 | İlan bütünlüğü, oyun sonuç alanı ve mesaj okuma sınırı |
 | 6 | 2026-12-26 | D-034, D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 8 | 2026-12-26 | D-051, D-052, D-053 | Defter satırının saati; kategori benzersizliği; zorunlu metin ve emanet kısıtları |
 
 ## Çalıştırma günlüğü
 

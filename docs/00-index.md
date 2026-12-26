@@ -16,7 +16,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [01-project-overview.md](01-project-overview.md) | onayli | 3 | D-032 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 15 | D-044 |
-| [04-database-design.md](04-database-design.md) | onayli | 16 | D-037 |
+| [04-database-design.md](04-database-design.md) | onayli | 19 | D-053 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 33 | D-050 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
@@ -40,7 +40,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 10 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
-| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | taslak | 7 | 0 | P-01 |  |
+| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 8 | 0 | P-01 | çalıştırılmadı |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 6 | 0 | P-05 |  |
@@ -115,6 +115,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-048](decisions/D-048-bilesen-yazi-bicimleri.md) | Ortak bileşenlerin yazı biçimleri onaylı çizimlerden alınır | 2026-12-26 | kabul | CMP-BUTTON-PRIMARY, CMP-INPUT, CMP-SEGMENT, CMP-MESSAGE, UX-001, UX-006 |
 | [D-049](decisions/D-049-yenileme-hatasi.md) | Yenilenemeyen liste ekranda kalır | 2026-12-26 | kabul | UX-008 |
 | [D-050](decisions/D-050-not-kredi-avatar-ve-hata-gorunumu.md) | Kenar notu, kredi, avatar ve yükleme hatasının görünümü | 2026-12-26 | kabul | CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-INPUT, CMP-AVATAR, UX-001 |
+| [D-051](decisions/D-051-defter-satirinin-saati.md) | Defter satırının saati yazıldığı andır | 2026-12-26 | kabul | DM-POINT-LEDGER |
+| [D-052](decisions/D-052-kategori-benzersizligi.md) | Aynı düzeyde aynı adlı iki kategori olmaz | 2026-12-26 | kabul | DM-CATEGORIES |
+| [D-053](decisions/D-053-zorunlu-metin-ve-emanet-kisitlari.md) | Zorunlu metin ve emanet kısıtları | 2026-12-26 | kabul | DM-ESCROWS, DM-LISTINGS, DM-REPORTS |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -124,8 +127,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
-| DM | 24 | 0 | DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS … |
-| FR | 45 | 0 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-020 … |
+| DM | 24 | 24 |  |
+| FR | 45 | 3 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-021 … |
 | MOD | 9 | 0 | MOD-ADMIN, MOD-AUTH, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION … |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
