@@ -15,8 +15,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 3 | D-032 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 16 | D-056 |
-| [04-database-design.md](04-database-design.md) | onayli | 21 | D-055 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 17 | D-060 |
+| [04-database-design.md](04-database-design.md) | onayli | 24 | D-059 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 33 | D-050 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
@@ -41,7 +41,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 9 | 9 | P-01 |  |
-| [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
+| [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | aktif | 7 | 7 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 6 | 0 | P-05 |  |
 | [P-07](prompts/P-07-profil.md) | Profil | taslak | 8 | 0 | P-06 |  |
@@ -121,6 +121,10 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-054](decisions/D-054-kredi-tablolarinin-yazma-izni.md) | Kredi tablolarının yazma izni tablolarla birlikte kapatılır | 2026-12-26 | kabul | DM-WALLETS, DM-POINT-LEDGER, DM-ESCROWS |
 | [D-055](decisions/D-055-bildirim-iceriginin-denetimi.md) | Bildirim içeriğini yazan fonksiyon doldurur | 2026-12-26 | kabul | DM-NOTIFICATIONS |
 | [D-056](decisions/D-056-yerel-supabase-baslatma.md) | Yerel Supabase PostgREST olmadan başlatılır | 2026-12-26 | kabul | ARCH-013 |
+| [D-057](decisions/D-057-bulmaca-gununun-yardimcisi.md) | Bulmaca politikası Türkiye'deki günü yardımcı fonksiyondan alır | 2026-12-26 | kabul | DM-DAILY-PUZZLES |
+| [D-058](decisions/D-058-emanet-gorunurlugunun-yardimcisi.md) | Emanetin görünürlüğü rezervasyon kuralına bakan yardımcıyla denetlenir | 2026-12-26 | kabul | DM-ESCROWS, SEC-030 |
+| [D-059](decisions/D-059-sunucu-rolunun-tablo-izinleri.md) | Sunucu rolünün tablo izinleri açıkça verilir | 2026-12-26 | kabul | FR-022, SEC-100 |
+| [D-060](decisions/D-060-kalici-test-yardimcilari.md) | Test yardımcıları yerel veritabanında kalıcı durur | 2026-12-26 | kabul | ARCH-006 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -131,11 +135,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 3 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-021 … |
+| FR | 45 | 7 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-024 … |
 | MOD | 9 | 0 | MOD-ADMIN, MOD-AUTH, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION … |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
 | SCR | 28 | 0 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008 … |
-| SEC | 34 | 3 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008 … |
+| SEC | 34 | 23 | SEC-002, SEC-003, SEC-004, SEC-008, SEC-009, SEC-010, SEC-012, SEC-014 … |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

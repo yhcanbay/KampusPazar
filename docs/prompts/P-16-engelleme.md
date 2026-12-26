@@ -4,10 +4,10 @@ baslik: Engelleme
 durum: taslak
 rev: 4
 kod_rev: 0
-son_karar: D-055
+son_karar: D-059
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/04-database-design.md@21
+  - docs/04-database-design.md@24
   - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
   - docs/modules/moderation.md@2

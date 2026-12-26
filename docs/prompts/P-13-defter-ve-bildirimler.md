@@ -4,11 +4,11 @@ baslik: Defter ekranı ve bildirimler
 durum: taslak
 rev: 5
 kod_rev: 0
-son_karar: D-056
+son_karar: D-060
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@16
-  - docs/04-database-design.md@21
+  - docs/03-technical-architecture.md@17
+  - docs/04-database-design.md@24
   - docs/05-ui-ux-guidelines.md@33
   - docs/06-authentication-authorization.md@5
   - docs/modules/listings.md@4

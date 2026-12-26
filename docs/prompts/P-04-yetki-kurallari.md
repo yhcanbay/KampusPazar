@@ -1,18 +1,21 @@
 ---
 id: P-04
 baslik: Yetki kuralları ve askı kontrolü
-durum: taslak
-rev: 6
-kod_rev: 0
-son_karar: D-056
+durum: aktif
+rev: 7
+kod_rev: 7
+son_karar: D-060
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@16
-  - docs/04-database-design.md@21
+  - docs/03-technical-architecture.md@17
+  - docs/04-database-design.md@24
   - docs/06-authentication-authorization.md@5
 kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101, ARCH-013]
 onkosul: [P-03]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - supabase/migrations/20261227000300_access.sql
+  - supabase/tests/000_setup.sql
+  - supabase/tests/020_access.sql
 ---
 
 # P-04 — Yetki kuralları ve askı kontrolü
@@ -40,10 +43,12 @@ Tablolar P-03'tekilerdir; yeni tablo yok.
 | `private.is_staff()` | çağıranda `moderator` ya da `admin` rolü var mı |
 | `private.is_blocked_between(p_a uuid, p_b uuid)` | iki kullanıcıdan biri diğerini engellemiş mi |
 | `private.is_party_to_listing(p_listing_id uuid)` | çağıran, ilanın herhangi bir rezervasyonunda alıcı ya da satıcı mı |
+| `private.can_see_booking(p_booking_id uuid)` | çağıran SEC-030'a göre rezervasyonu görebilir mi; `bookings` okuma politikasıyla aynı kural |
 | `private.is_participant(p_conversation_id uuid)` | çağıran sohbetin iki katılımcısından biri mi |
 | `private.is_conversation_closed(p_conversation_id uuid)` | sohbetin iki katılımcısı arasında engelleme var mı |
 | `private.report_subject(p_type public.report_target, p_id uuid)` | şikâyet edilen içeriğin sahibi: kullanıcının kendisi, ilanın sahibi, mesajı yazan, değerlendirmeyi yazan; kayıt yoksa ya da sistem mesajıysa `null` |
 | `private.can_see_listing(p_listing_id uuid)` | çağıran SEC-027'ye göre ilanı görebilir mi |
+| `private.turkey_today()` → date | Türkiye'deki gün: `(private.clock_now() at time zone 'Europe/Istanbul')::date`. İstemci rolleri `private.clock_now()` fonksiyonunu çalıştıramadığı için politika günü buradan alır |
 | `private.tr_lower(p_text text)` | Türkçe küçük harf: önce `İ`→`i`, `I`→`ı`, sonra `lower()`; `immutable` |
 
 ## 4. İş kuralları
@@ -80,7 +85,7 @@ Bulmacanın çözümü istemciye gönderilmez.
 - İstemciye yalnız `givens` ya da `size` + `regions` ile zorluk bilgisi gider.
 - Kaynak dosyalar herkese açıktır. Çözümün uygulama dışından görülebilmesi kabul edilen bir risktir; buna karşı ek önlem alınmaz.
 
-**İzinler.** Önce `anon` ve `authenticated` rollerinin `public` şemasındaki bütün tablo izinleri geri alınır. Sonra iki role de bütün `public` tablolarında `select` verilir; hangi satırın görüneceğini politikalar belirler ve politikası olmayan rol 0 satır görür. Yazma izinleri yalnız aşağıdaki tablodaki kadardır ve yalnız `authenticated` içindir. `service_role` diğer tablolardaki izinlerini korur. `wallets`, `point_ledger` ve `escrows` tablolarında uygulamanın bağlantı rolleri (`anon`, `authenticated`, `service_role`) için doğrudan yazma ve `truncate` izinlerini kaldır. `service_role` bu üç tabloyu okuyabilir. Bu tablolardaki bütün yazmalar yetkili `SECURITY DEFINER` Postgres fonksiyonları içinden yapılır. Defter satırını güncelleyen ya da silen bir uygulama fonksiyonu yazılmaz. `private` şemasında istemci rollerine tablo izni verilmez.
+**İzinler.** Önce `anon` ve `authenticated` rollerinin `public` şemasındaki bütün tablo izinleri geri alınır. Sonra iki role de bütün `public` tablolarında `select` verilir; hangi satırın görüneceğini politikalar belirler ve politikası olmayan rol 0 satır görür. Yazma izinleri yalnız aşağıdaki tablodaki kadardır ve yalnız `authenticated` içindir. `service_role` rolüne `wallets`, `point_ledger` ve `escrows` dışındaki bütün `public` tablolarında `select`, `insert`, `update` ve `delete` izinleri açıkça verilir; Supabase'in varsayılan izinlerine güvenilmez. `wallets`, `point_ledger` ve `escrows` tablolarında uygulamanın bağlantı rolleri (`anon`, `authenticated`, `service_role`) için doğrudan yazma ve `truncate` izinlerini kaldır. `service_role` rolüne bu üç tabloda yalnız `select` verilir. Bu tablolardaki bütün yazmalar yetkili `SECURITY DEFINER` Postgres fonksiyonları içinden yapılır. Defter satırını güncelleyen ya da silen bir uygulama fonksiyonu yazılmaz. `private` şemasında istemci rollerine tablo izni verilmez.
 
 | Tablo | Okuma politikası (`select`) | Yazma |
 |---|---|---|
@@ -90,10 +95,10 @@ Bulmacanın çözümü istemciye gönderilmez.
 | `user_roles` | kendi satırları; `is_staff()` ise hepsi | yok |
 | `wallets`, `point_ledger` | kendi satırları; `admin` ise hepsi | yok |
 | `bookings` | alıcısı ya da satıcısı olduğu; `is_staff()` ise ayrıca `disputed` olanlar | yok |
-| `escrows` | rezervasyonu yukarıdaki kurala uyanlar | yok |
+| `escrows` | `can_see_booking(booking_id)`: rezervasyonu yukarıdaki kurala uyanlar | yok |
 | `listings` | `is_staff()` ise hepsi; değilse kendi ilanları, `is_party_to_listing`, ve `active` olup sahibi askıda olmayan ve arada engelleme bulunmayanlar | `insert`: `owner_id` kendisi; `id`, `owner_id`, `type`, `category_id`, `title`, `description`, `price`, `capacity`, `delivery_mode`, `location_text` sütunları. `update`: kendi ilanı ve `removed` değil; `category_id`, `title`, `description`, `price`, `capacity`, `delivery_mode`, `location_text` sütunları |
 | `reviews` | `removed_at` boş olanlar; ayrıca kendi yazdıkları | `insert`: `reviewer_id` kendisi, rezervasyon `completed`, kendisi tarafı ve `reviewee_id` diğer taraf; `booking_id`, `reviewer_id`, `reviewee_id`, `rating`, `comment` sütunları |
-| `daily_puzzles` | `puzzle_date` Türkiye gününden ileri olmayanlar | yok |
+| `daily_puzzles` | `puzzle_date` değeri `private.turkey_today()` gününden ileri olmayanlar | yok |
 | `game_plays` | kendi satırları | yok |
 | `conversations` | katılımcısı olduğu | yok |
 | `messages` | katılımcısı olduğu sohbetin mesajları **ve** `is_active()` | `insert`: `sender_id` kendisi, `kind` `text`, katılımcı, `is_conversation_closed` değil, `is_active()`; `id`, `conversation_id`, `sender_id`, `kind`, `body` sütunları |
@@ -178,7 +183,7 @@ Bu promptta istemci çağrısı yok.
 | `tests.set_balance(p_user, p_amount)` | testin başlangıç bakiyesini yazar |
 | `tests.create_listing(p_owner, p_type, p_price, p_capacity)` → uuid | geçerli alanlarla `active` ilan ekler |
 
-Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları kullanır.
+`000_setup.sql`, `tests` şemasını yerel veritabanında kalıcı oluşturur, her çalıştırmada yeniden kurar ve yardımcıları kısa testlerle dener. Sonraki test dosyaları `begin; … rollback;` içinde çalışır ve yardımcıları kullanır.
 
 ## 9. Kapsam dışı
 
@@ -253,7 +258,26 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 | 4 | 2026-12-25 | D-26, D-27 | Uygulama bağlantı rolleri ve oturum denetimi |
 | 5 | 2026-12-26 | D-035, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 7 | 2026-12-26 | D-057, D-058, D-059, D-060 | Türkiye günü ve emanet görünürlüğü yardımcıları; sunucu rolünün tablo izinleri; kalıcı test yardımcıları |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-26 — rev 6 (geri yazmadan sonra rev 7) — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261227000300_access.sql`, `supabase/tests/000_setup.sql`, `supabase/tests/020_access.sql`
+- **Doğrulama:** `db reset` üç migration'ı hatasız uyguladı · pgTAP: 407/407 geçti (yardımcılar 12, P-03 186, P-04 209) · `flutter analyze` temiz, `flutter test` 106/106. Kurallar 207 ayrı biçimde geçici olarak bozuldu; testler 203'ünde düştü, kalan 4 bozma sonucu değiştirmiyor. Askı kontrolü ayrıca PostgREST 16.6 ile gerçek isteklerle denendi: askıdaki hesabın açık oturumla okuması, yazması ve `check_session` çağrısı `account_suspended` ile reddedildi. Buluttaki PostgREST sürümünde henüz denenmedi.
+- **Kabul kontrolü:** 33/33 (32. maddedeki yetkili fonksiyon yolunun olumlu testi P-06'dadır)
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Politikanın Türkiye gününü nereden alacağı yazmıyordu (ne) → D-057. Emanetten rezervasyona bakan yardımcı tanımlı değildi (ne) → D-058. `service_role` izinleri varsayılana bırakılmıştı (ne) → D-059. Bütün test dosyaları verilerini geri alsaydı ortak yardımcılar öteki dosyalarda bulunmazdı (ne) → D-060. `tests.create_user` sınıfı 1, bölümü ada göre ilk bölüm yapar (nasıl). `check_session` çalıştırma izni `service_role` rolünden de geri alındı; `can_see_listing` oturumsuz çağrıda ilan göstermez (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-26 — rev 7 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261227000300_access.sql` bulut projesine hatasız uygulandı. Buluttaki 33 politika, 15 fonksiyon, tablo, sütun ve çalıştırma izinleri yereldekiyle aynı; `tests` şeması bulutta yok. Herkese açık anahtarla yalnız üniversite ve bölüm listesi okunuyor, öteki 20 tablo boş dönüyor, yazma reddediliyor. Buluttaki PostgREST'in (v17.2) isteklerden önce `check_request()` çalıştırdığı sorgu kayıtlarından görüldü. Bulutta hesap olmadığı için askıdaki hesabın reddi orada denenmedi.
+- **Kabul kontrolü:** 33/33
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

@@ -13,12 +13,11 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 56 karar kaydı var (D-001…D-056). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-03 `aktif`, P-01, P-02 ve P-03 kodlandı ve kabul edildi, P-04…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 60 karar kaydı var (D-001…D-060). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-04 `aktif`, P-01…P-04 kodlandı ve kabul edildi, P-05…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-04'ün okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-04` ile yazılır; yerel veritabanı için Docker çalışır olmalıdır.
-2. **P-04 okunurken bakılacak:** `daily_puzzles` politikası Türkiye gününü `private.clock_now()` ile bulur, ama istemci rollerinin bu fonksiyonu çalıştırma izni yoktur; politika için `security definer` bir yardımcı gerekir. `service_role` tablo izinleri de varsayılana bırakılmadan açıkça yazılmalıdır.
+1. **P-05'in okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-05` ile yazılır; uygulama şifresi alınmış Gmail hesabı hazır, yerel veritabanı için Docker çalışır olmalıdır.
 
 **27 Aralık'a kadar hazır olması gerekenler:** uygulama şifresi alınmış Gmail hesabı, çalışan Docker.
 
@@ -261,7 +260,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 - [x] P-01 Proje iskeleti ve Supabase bağlantısı
 - [x] P-02 Tema ve ortak bileşenler
 - [x] P-03 Tablolar ve ilk veriler
-- [ ] P-04 Yetki kuralları
+- [x] P-04 Yetki kuralları
 
 **Gün 9 · 28 Aralık Pazartesi · Hesap ve kredi**
 

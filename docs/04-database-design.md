@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 21
-son_karar: D-055
+rev: 24
+son_karar: D-059
 guncelleme: 2026-12-26
 ---
 
@@ -189,6 +189,7 @@ erDiagram
 
 - **Tablo:** `escrows`
 - **Kural:** Teklif ilanında başvuru anında, talep ilanında kabul anında oluşur. Kabul edilmemiş talep başvurusunun emanet kaydı yoktur.
+- **Okuma:** Rezervasyonu görebilen, emanetini de görür (SEC-030). Politika bunu, `bookings` okuma kuralının aynısına bakan `private.can_see_booking(p_booking_id)` ile denetler.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
@@ -282,7 +283,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 ### DM-DAILY-PUZZLES — Günlük bulmacalar
 
 - **Tablo:** `daily_puzzles`; unique(`game_id`, `puzzle_date`)
-- **Kural:** İstemci yalnız `puzzle_date` değeri bugünden (Türkiye saati) ileri olmayan satırları okur (FR-060).
+- **Kural:** İstemci yalnız `puzzle_date` değeri bugünden (Türkiye saati) ileri olmayan satırları okur (FR-060). Okuma politikası bugünü `private.turkey_today()` fonksiyonundan alır; bu fonksiyon `private.clock_now()` değerini kullanır. İstemci rolleri `private.clock_now()` fonksiyonunu doğrudan çalıştıramaz.
 
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
@@ -419,6 +420,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 - Her tabloda `created_at timestamptz default now()` bulunur; yalnız `point_ledger`'da varsayılan `clock_timestamp()`'tır.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
 - Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur. `insert`, `update`, `delete` ve `truncate` izinleri, tabloları oluşturan migration'da bu rollerden geri alınır.
+- `service_role` rolüne bu üç tablo dışındaki bütün `public` tablolarında `select`, `insert`, `update` ve `delete`, üç kredi tablosunda yalnız `select` izni migration'da açıkça verilir; Supabase'in varsayılan izinlerine güvenilmez.
 - `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).
 - Hiçbir içerik kaydı kalıcı silinmez: mesaj `deleted_at` ya da `removed_at` ile işaretlenir, ilan kapatılır ya da kaldırılır, kullanıcı askıya alınır. Yalnız favori, engelleme ve moderatör rolü satırları geri alındığında silinir.
 
