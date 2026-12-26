@@ -57,8 +57,8 @@ Her hedef prompt için:
    - Gövde değiştiyse `rev` +1. Değişmediyse (`kaynak-ilerledi` durumu) `rev` aynı kalır; yalnız `kaynaklar` ve `son_karar` güncellenir.
    - `kaynaklar`: başvurulan her dokümanın **şu anki** rev'i (`docs/…md@N`).
    - `son_karar`: derlemeye dahil edilen en son karar.
-   - `kapsar`, `onkosul` güncel; kaynaklar onaylıysa `durum: aktif`.
-   - `kod_rev`'e **dokunmayın** (tek istisna: pdd-decide "kod zaten uyumlu" dediyse yeni rev'e çekin ve günlüğe `### <tarih> — rev N — elle değişiklik` girişi ekleyin: "Kod, D-### ile kaydedilen elle değişikliği zaten içeriyor.").
+   - `kapsar`, `onkosul` güncel. `durum`, `PDD.md` → 2, kural 8'e göre belirlenir: yeni derlenen prompt `taslak`tır; gövdesi değişen `aktif` prompt, kullanıcı değişen satırları onaylarsa `aktif` kalır, onaylamazsa `taslak` olur.
+   - `kod_rev`'e **dokunmayın** (tek istisna: pdd-decide "kod zaten uyumlu" dediyse yeni rev'e çekin. Çağrı `pdd-run`'dan geliyorsa günlüğü o yazar; değilse günlüğe `### <tarih> — rev N — elle değişiklik` girişi ekleyin: "Kod, D-### ile kaydedilen elle değişikliği zaten içeriyor.").
 5. **Revizyonlar** tablosuna satır: rev, tarih, karar(lar), tek cümlelik değişiklik. `Çalıştırma günlüğü`ne (istisna dışında) dokunmayın.
 
 **P-00 değiştiğinde:** P-00 kod üretmez, ama ona bağlı bütün promptların kodu yeni kurala uymayabilir. Bu promptların rev'ini artırmayın; raporda "P-00 kuralı değişti: <kural>. Şu promptların kodu gözden geçirilmeli: …" diye listeleyin.

@@ -15,9 +15,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 3 | D-032 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 14 | D-041 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 15 | D-044 |
 | [04-database-design.md](04-database-design.md) | onayli | 16 | D-037 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 27 | D-039 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 28 | D-045 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 2 | D-027 |
@@ -37,8 +37,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | taslak | 7 | — | — |  |
-| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | taslak | 7 | 0 | P-00 |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 8 | — | — |  |
+| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 8 | 0 | P-00 | çalıştırılmadı |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | taslak | 6 | 0 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | taslak | 7 | 0 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | taslak | 6 | 0 | P-03 |  |
@@ -57,7 +57,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 4 | 0 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 6 | 0 | P-09 |  |
 | [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 7 | 0 | P-12 |  |
-| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 6 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
+| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 7 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
 ## Kararlar
@@ -107,6 +107,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-040](decisions/D-040-gelistiricinin-yapacaklari.md) | Geliştiricinin elle yapacağı adımlar promptlarda yazılır | 2026-12-26 | kabul | ARCH-013 |
 | [D-041](decisions/D-041-queensguard-ilk-bulmaca.md) | Queensguard açılınca bugünün bulmacası elle istenir | 2026-12-26 | kabul | ARCH-013 |
 | [D-042](decisions/D-042-runbook.md) | Promptları pdd-run olmadan çalıştırmak için kılavuz | 2026-12-26 | kabul |  |
+| [D-043](decisions/D-043-kodlarken-geri-yazma.md) | Kodlarken öğrenilen dokümana ve prompta geri yazılır | 2026-12-26 | kabul |  |
+| [D-044](decisions/D-044-proje-klasoru-yolu.md) | Proje, yolunda Türkçe karakter olmayan bir klasörde durur | 2026-12-26 | kabul | ARCH-013 |
+| [D-045](decisions/D-045-flutterin-kendi-metinleri.md) | Flutter'ın kendi metinleri Türkçe yazılır | 2026-12-26 | kabul | UX-011 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -114,14 +117,14 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:KAPSAMA:BASLANGIC -->
 | Tür | Tanımlı | Aktif promptta | Kapsanmayan |
 |---|---|---|---|
-| ARCH | 13 | 0 | ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008 … |
-| CMP | 17 | 0 | CMP-PAGE-SCAFFOLD, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV … |
+| ARCH | 13 | 13 |  |
+| CMP | 17 | 17 |  |
 | DM | 24 | 0 | DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS … |
 | FR | 45 | 0 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-020 … |
 | MOD | 9 | 0 | MOD-ADMIN, MOD-AUTH, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION … |
-| NFR | 3 | 0 | NFR-001, NFR-002, NFR-003 |
-| ROLE | 3 | 0 | ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT |
+| NFR | 3 | 3 |  |
+| ROLE | 3 | 3 |  |
 | SCR | 28 | 0 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008 … |
-| SEC | 34 | 0 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008 … |
-| UX | 10 | 0 | UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008 … |
+| SEC | 34 | 3 | SEC-001, SEC-002, SEC-003, SEC-004, SEC-005, SEC-006, SEC-007, SEC-008 … |
+| UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

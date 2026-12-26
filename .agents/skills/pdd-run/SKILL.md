@@ -1,9 +1,9 @@
 ---
 name: pdd-run
-description: Bir PDD promptunu (docs/prompts/P-##) çalıştırıp kodu üretmek, doğrulamak ve sonucu promptun çalıştırma günlüğüne kaydetmek için kullanılır. Beğenilmeyen çıktıyı sınıflandırıp doğru yola (pdd-decide, düzeltme ya da elle düzeltme) yönlendirir.
+description: Bir PDD promptunu (docs/prompts/P-##) çalıştırıp kodu üretmek, doğrulamak, kodlarken çıkan eksikleri dokümana ve prompta geri yazmak ve sonucu çalıştırma günlüğüne kaydetmek için kullanılır. Beğenilmeyen çıktıyı sınıflandırıp doğru yola (pdd-decide, düzeltme ya da elle düzeltme) yönlendirir.
 ---
 
-# Prompt → kod
+# Prompt → kod → prompt
 
 Önce [`docs/PDD.md`](../../../docs/PDD.md)'yi okuyun.
 
@@ -29,7 +29,9 @@ Uygulama yalnız şu bağlamla yapılır:
 2. Hedef promptun aynı bloğu
 3. Depodaki mevcut kod
 
-**Uygulama sırasında `docs/` altındaki dokümanları (numaralı dokümanlar, modules, decisions) okumayın.** Bu, promptun kendine yeterliliğinin testidir. Uygulamak için gereken bir bilgi promptta yoksa tahmin etmeyin; o noktada durun ve eksikliği raporlayın. Bu bir `pdd-decide` / `pdd-compile` konusudur.
+**Uygulama sırasında `docs/` altındaki dokümanları (numaralı dokümanlar, modules, decisions) okumayın.** Bu, promptun kendine yeterliliğinin testidir. Uygulamak için gereken bir bilgi promptta yoksa tahmin etmeyin; bulgu listesine yazın ve önerinizle birlikte kullanıcıya sorun. Yanıta bağlı olmayan işe devam edin.
+
+**Bulgu listesi:** Çalıştırma boyunca promptun eksik, yanlış ya da belirsiz çıktığı ve kullanıcının fikrini değiştirdiği her noktayı tutun: ne eksikti, kullanıcı ne karar verdi, kodda ne yapıldı. Küçük uygulama ayrıntısı ("nasıl") bu listeye girmez, günlüğe not düşülür. Liste 6. adımda dokümana ve prompta işlenir.
 
 Mümkünse (alt ajan aracı varsa) uygulamayı yalnız bu bağlamla başlatılan bir alt ajana yaptırın; ana oturum doğrulama ve kayıtla ilgilensin.
 
@@ -53,17 +55,30 @@ Beğenilmeyen her nokta için `PDD.md` → 6'daki karar ağacını uygulayın ve
 
 | Sorun | Yol |
 |---|---|
-| Gereksinim eksik / yanlış / belirsiz | `pdd-decide P-##` → doküman → `pdd-compile` → yeniden `pdd-run` |
+| Gereksinim eksik / yanlış / belirsiz | Kullanıcı karar verir → kodu bu çalıştırmada düzeltin → bulgu listesine ekleyin (6. adım) |
+| Değişiklik bu çalıştırmaya sığmayacak kadar büyük | `pdd-decide P-##` → doküman → `pdd-compile` → yeniden `pdd-run` |
 | Prompt netti, ajan uymadı | `pdd-run P-## düzeltme <ne>` (doküman ve prompt değişmez) |
 | Küçük uygulama ayrıntısı | Elle ya da kısa düzeltme; günlüğe not |
 | Aynı hata birden fazla modülde | `pdd-decide` ile `ARCH-###` kuralı |
 
-## 6. Günlüğe yaz
+## 6. Bulguları geri yaz
+
+Bulgu listesi boşsa bu adımı atlayın. Doluysa sonraki prompta geçmeden tamamlayın:
+
+1. Düzeltilen kodda 4. adımın analiz ve testlerini yeniden çalıştırın.
+2. `.agents/skills/pdd-decide/SKILL.md` dosyasını okuyun ve `P-##` girdisiyle, bulgu listesini vererek uygulayın. Kullanıcının çalıştırma sırasında karar verdiği maddeyi yeniden sormayın; yalnız henüz sorulmamış olanı onaylatın. `pdd-decide` dokümanı günceller ve etkilenen promptlar için `pdd-compile`'ı çalıştırır.
+3. Gövdeyi okuyun: metin, bilgi baştan beri oradaymış gibi mi? Sona eklenmiş not, "artık", "sonradan" gibi ifade kalmamalı.
+4. Promptlarda değişen satırları kullanıcıya gösterin ve onaylatın (`PDD.md` → 2, kural 8). Onaylanan `aktif` prompt `aktif` kalır.
+5. Kod yeni gövdeye uyuyorsa çalıştırılan promptun `kod_rev`'i yeni rev olur. Değişiklik daha önce çalıştırılmış başka bir promptu etkilediyse onun kodunu da denetleyin; uymuyorsa bayat kalır ve raporda listelenir.
+
+Bu adımda `docs/` altını okumak serbesttir; 2. adımdaki kısıt yalnız uygulama içindir.
+
+## 7. Günlüğe yaz
 
 Promptun `Çalıştırma günlüğü` bölümünün **sonuna** ekleyin. Önceki girişlere dokunmayın.
 
 ```markdown
-### YYYY-MM-DD — rev N — <ajan / model>
+### YYYY-MM-DD — rev N (geri yazmadan sonra rev M) — <ajan / model>
 
 - **Mod:** ilk çalıştırma | yeniden üretim | düzeltme | elle (günlük)
 - **Değişen dosyalar:** `<yol>`, `<yol>`
@@ -73,9 +88,11 @@ Promptun `Çalıştırma günlüğü` bölümünün **sonuna** ekleyin. Önceki 
 - **Sapmalar ve düzeltmeler:** <ajan neye uymadı / ne eksikti; sınıfı (ne / nasıl / uymadı); yönlendirme (D-###, düzeltme, elle)>
 ```
 
+Geri yazma yapılmadıysa başlıktaki parantez yazılmaz.
+
 Frontmatter:
 
-- Sonuç **kabul** ya da **kısmen** ise `kod_rev: N` (çalıştırılan rev). **Ret** ise ve değişiklikler geri alındıysa `kod_rev` aynı kalır.
+- Sonuç **kabul** ya da **kısmen** ise `kod_rev: N` (çalıştırılan rev; geri yazma yapıldıysa ve kod yeni gövdeye uyuyorsa yeni rev). **Ret** ise ve değişiklikler geri alındıysa `kod_rev` aynı kalır.
 - `cikti_dosyalari`: değişen dosyaları ekleyin (birleşim).
 
 Sonra:

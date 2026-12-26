@@ -4,12 +4,12 @@ baslik: Profil
 durum: taslak
 rev: 8
 kod_rev: 0
-son_karar: D-041
+son_karar: D-045
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@14
+  - docs/03-technical-architecture.md@15
   - docs/04-database-design.md@16
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/05-ui-ux-guidelines.md@28
   - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019, ARCH-013]

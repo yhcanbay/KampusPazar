@@ -7,15 +7,15 @@ description: Sohbette, prompt çalıştırmasında ya da kodda ortaya çıkan ka
 
 Önce [`docs/PDD.md`](../../../docs/PDD.md)'yi okuyun.
 
-**Girdi** (Claude Code'da `$ARGUMENTS`): boş → bu sohbet · karar metni → o karar · `kod` ya da `git <aralık>` → koddaki değişiklikler (varsayılan: commit edilmemiş değişiklikler) · `P-##` → o promptun son çalıştırmasındaki sapmalar.
+**Girdi** (Claude Code'da `$ARGUMENTS`): boş → bu sohbet · karar metni → o karar · `kod` ya da `git <aralık>` → koddaki değişiklikler (varsayılan: commit edilmemiş değişiklikler) · `P-##` → o promptun çalıştırmasında çıkan bulgular ve sapmalar (`pdd-run` çağırır).
 
-**Bu skill'in "sormadan" modu yoktur.** Karar kullanıcınındır; onaysız hiçbir karar yazılmaz.
+**Bu skill'in "sormadan" modu yoktur.** Karar kullanıcınındır; onaysız hiçbir karar yazılmaz. Kullanıcının `pdd-run` sırasında zaten karar verdiği madde yeniden sorulmaz.
 
 ## 1. Kaynakları topla
 
 - **Sohbet:** Kullanıcının söyledikleri ve sizin önerileriniz. Kimin ne dediğini ayırın.
 - **Kod (kod önce değiştiyse):** `git status`, `git diff [aralık]`. Davranış değiştiren her değişiklik için sorun: dokümanda karşılığı var mı?
-- **Prompt çalıştırması:** İlgili promptun `Çalıştırma günlüğü` → `Sapmalar ve düzeltmeler`.
+- **Prompt çalıştırması:** `pdd-run`'ın bulgu listesi; ayrı oturumdaysa ilgili promptun `Çalıştırma günlüğü` → `Sapmalar ve düzeltmeler`.
 
 ## 2. Karar adaylarını çıkar ve sınıfla
 
@@ -89,6 +89,8 @@ Dokümanlarda yeni **Y** bulgusu (çift kimlik, kırık kimlik, tutarsız rev) b
 `.agents/skills/pdd-compile/SKILL.md` dosyasını okuyun ve **etkilenen** modunda, bu oturumda yazılan kararlarla uygulayın. Ayrıca onay istemeyin; kararlar zaten onaylandı.
 
 **Kod önce değiştiyse** (girdi `kod` / `git`): Hangi promptların kodunun değişikliği zaten içerdiğini kullanıcıya sorun. "İçeriyor" denen promptlar için pdd-compile'a bunu iletin; o promptun `kod_rev`'i yeni rev'e çekilir ve günlüğe "elle yapılan değişiklikle uyumlu" girişi eklenir. Emin olunmayanlar bayat kalır.
+
+**Girdi `P-##` ise:** Çalıştırılan promptun kodu düzeltilmiş ve testleri geçmiştir; bunu sormadan pdd-compile'a "kod zaten uyumlu" diye iletin. Soru yalnız daha önce çalıştırılmış öteki promptlar içindir.
 
 ## 8. Rapor
 

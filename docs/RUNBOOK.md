@@ -6,7 +6,7 @@ KampüsMentör, bu kılavuzla `pdd-run` komutu olmadan da promptlardan üretileb
 
 ## 1. İlk hazırlık
 
-- Depoyu bilgisayarınıza alın. Promptlar `docs/prompts/` klasöründedir.
+- Depoyu, yolunda Türkçe karakter olmayan bir klasöre alın (ör. `C:\Projeler\KampusPazar`). Promptlar `docs/prompts/` klasöründedir.
 - Araçları [P-00](prompts/P-00-temel.md) içindeki "Ortak başlangıç" paragrafında yazan sürümlerle kurun.
 - P-00'ın ve çalıştıracağınız promptun başında `durum: aktif` yazmalıdır. `taslak` promptu önce proje sahibi okur; uygun bulursa bu satırı `aktif` yapar.
 
@@ -86,7 +86,7 @@ Tablo, promptların başındaki `onkosul` alanlarından çıkarılmıştır. Bir
 
 **Uygularken**
 
-5. Yalnız bu promptları ve depodaki mevcut kodu kullan. `docs/` altındaki numaralı dokümanları, `docs/modules/` ve `docs/decisions/` klasörlerini okuma. Gereken bir bilgi promptlarda yoksa tahmin etme; dur ve eksiği yaz.
+5. Yalnız bu promptları ve depodaki mevcut kodu kullan. `docs/` altındaki numaralı dokümanları, `docs/modules/` ve `docs/decisions/` klasörlerini okuma. Gereken bir bilgi promptlarda yoksa tahmin etme; önerinle birlikte geliştiriciye sor ve verdiği kararı not et.
 6. Birlikte okunan promptların işini yeniden yapma; onların kodu depoda hazırdır. Yalnız çalıştırılan promptu uygula.
 7. P-00'ın "Çalışma kuralları" bölümüne uy. Promptta yazmayan özellik ya da paket ekleme; "Çıktı" bölümünde sayılmayan dosyayı değiştirme.
 
@@ -95,7 +95,7 @@ Tablo, promptların başındaki `onkosul` alanlarından çıkarılmıştır. Bir
 8. P-00'ın istediği analiz ve test komutlarını çalıştır. Başarısız olanı çıktısıyla birlikte yaz.
 9. "Kabul kontrolü" tablosundaki her madde için şunlardan birini yaz: testle doğrulandı, elle denenecek, karşılanmadı. Yetki kurallarının yalnız ekranda değil, veritabanında zorlandığını kontrol et.
 10. Raporla: değişen dosyalar, test sonuçları, kabul tablosu, varsayımlar, eksik bilgiler ve geliştiricinin "Bitince" adımları. Commit ve `db push` komutlarını yalnız geliştirici isterse çalıştır.
-11. Geliştirici sonucu bildirince promptun "Çalıştırma günlüğü" bölümünün sonuna aşağıdaki kaydı ekle. Önceki kayıtları ve prompt gövdesini değiştirme.
+11. Geliştirici sonucu bildirince promptun "Çalıştırma günlüğü" bölümünün sonuna aşağıdaki kaydı ekle. Önceki kayıtları değiştirme. Prompt gövdesi yalnız 6. bölümdeki yolla değişir.
 
 ```markdown
 ### YYYY-AA-GG — rev N — (araç ve model adı)
@@ -116,7 +116,13 @@ Tablo, promptların başındaki `onkosul` alanlarından çıkarılmıştır. Bir
 |---|---|
 | Prompt açık, yapay zekâ uymamış | 3. bölümdeki düzeltme mesajını gönderin. |
 | Küçük bir uygulama ayrıntısı | Kodu düzeltin, günlüğe not düşün. |
-| Promptta bilgi eksik, yanlış ya da belirsiz | Kodu düzeltip geçmeyin. Önce karar kaydedilir, sonra doküman ve prompt güncellenir, en son prompt yeniden çalıştırılır. Sıra [PDD.md](PDD.md) → 6'dadır. |
+| Promptta bilgi eksik, yanlış ya da belirsiz; ya da kararınız değişti | Kararı siz verirsiniz, yapay zekâ kodu düzeltir. Sonraki prompta geçmeden aşağıdaki mesajı gönderin. |
+
+```text
+docs/PDD.md ve .agents/skills/pdd-decide/SKILL.md dosyalarını oku. P-01 çalıştırmasında verdiğimiz kararları kaydet; dokümanlara ve promptlara baştan beri öyle planlanmış gibi işle. Promptlarda değişen satırları bana göster.
+```
+
+Değişen satırları uygun bulursanız prompt `aktif` kalır.
 
 Bulut projesine gönderilmiş bir migration dosyası değiştirilmez; düzeltme yeni bir migration dosyasıyla yapılır.
 

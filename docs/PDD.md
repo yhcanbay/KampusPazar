@@ -39,8 +39,9 @@ Kod promptlardan üretilir ve her zaman incelenir, test edilir.
 5. **Onaylı doküman yalnız kararla değişir.** `durum: onayli` bir doküman `pdd-decide` olmadan değiştirilmez. Her değişiklik bir karar kaydı açar ve dokümanın `rev`'ini bir artırır.
 6. **Kod kendiliğinden yeniden üretilmez.** Prompt değişince ilgili kod "bayat" işaretlenir; ne zaman yeniden üretileceğine kullanıcı karar verir.
 7. **Hiçbir şey silinmez.** Geçersiz karar `durum: yerine-gecti`, kullanılmayan prompt `durum: arsiv` olur.
-8. **Hazır olmayan prompttan kod yazılmaz.** Onaylanmamış dokümandan derlenmiş, içinde şablon yer tutucusu kalmış, başka bir belgeye referans veren ya da önkoşulu hazır olmayan prompt için `pdd-kontrol.mjs --prompt P-##` "ENGEL" der; ajan durur. Derlenen veya gövdesi değişen prompt kullanıcı o revizyonu ayrıca okuyup onaylayıncaya kadar `taslak` kalır. Kaynak doküman onayı, prompt revizyonunun onayı yerine geçmez.
+8. **Hazır olmayan prompttan kod yazılmaz.** Onaylanmamış dokümandan derlenmiş, içinde şablon yer tutucusu kalmış, başka bir belgeye referans veren ya da önkoşulu hazır olmayan prompt için `pdd-kontrol.mjs --prompt P-##` "ENGEL" der; ajan durur. Derlenen veya gövdesi değişen prompt kullanıcı o revizyonu ayrıca okuyup onaylayıncaya kadar `taslak` kalır. Kaynak doküman onayı, prompt revizyonunun onayı yerine geçmez. `aktif` bir promptun gövdesi değiştiğinde değişen satırlar kullanıcıya gösterilir; kullanıcı onları onaylarsa revizyon onaylanmış sayılır ve prompt `aktif` kalır.
 9. **Her prompt çalıştırması kaydedilir.** Hangi rev, hangi tarih, hangi ajan, hangi dosyalar, sonuç ne oldu: promptun `Çalıştırma günlüğü` bölümüne.
+10. **Kodlarken öğrenilen geri yazılır.** Promptlar kod yazıldıkça olgunlaşır. Çalıştırma sırasında çıkan eksik ya da yanlış bilgi ve değişen karar, sonraki prompta geçilmeden dokümana ve prompta işlenir. Kararı kullanıcı verir (kural 1), gövde baştan beri öyleymiş gibi yazılır (kural 3); neyin ne zaman ve neden değiştiği karar kaydında, revizyon tablosunda ve çalıştırma günlüğünde kalır.
 
 ## 3. Kimlikler (ID)
 
@@ -130,7 +131,7 @@ onkosul: [P-00]
 2. TASLAK       sohbet        dokümanlar serbestçe yazılır (durum: taslak)
 3. ONAY         pdd-init onayla   durum: onayli, rev: 1 (baseline)
 4. DERLEME      pdd-compile   onaylı dokümanlardan kendine yeten promptlar
-5. UYGULAMA     pdd-run       prompt → kod → test → çalıştırma günlüğü
+5. UYGULAMA     pdd-run       prompt → kod → test → bulguları geri yaz → günlük
 6. DEĞİŞİKLİK   pdd-decide    karar → onay → karar kaydı → doküman (rev+1)
                    └─ otomatik → pdd-compile (etkilenen promptlar, rev+1, kod bayat)
 7. KONTROL      pdd-lint      tutarlılık, kapsama, bayatlık raporu
@@ -140,6 +141,7 @@ onkosul: [P-00]
 
 | Sorun | Yol |
 |---|---|
+| Çalıştırma sırasında çıkan eksik, yanlış ya da değişen karar | Kullanıcı karar verir → kod aynı çalıştırmada düzeltilir → `pdd-decide P-##` → `pdd-compile` (kod zaten uyumlu) |
 | Gereksinim eksik ya da yanlış ("ne" sorunu) | `pdd-decide` → doküman → `pdd-compile` → `pdd-run` |
 | Gereksinim vardı ama belirsiz yazılmıştı | `pdd-decide` (ifadeyi netleştir) → aynı yol |
 | Gereksinim netti, ajan uymadı | Doküman doğru. Düzeltme çalıştırması ya da elle düzeltme; günlüğe "sapma" olarak yaz |

@@ -4,10 +4,10 @@ baslik: Rezervasyon ve emanet fonksiyonları
 durum: taslak
 rev: 8
 kod_rev: 0
-son_karar: D-041
+son_karar: D-044
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@14
+  - docs/03-technical-architecture.md@15
   - docs/04-database-design.md@16
   - docs/06-authentication-authorization.md@5
   - docs/modules/bookings.md@3

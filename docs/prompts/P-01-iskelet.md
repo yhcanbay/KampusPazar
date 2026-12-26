@@ -1,16 +1,16 @@
 ---
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
-durum: taslak
-rev: 7
+durum: aktif
+rev: 8
 kod_rev: 0
-son_karar: D-041
+son_karar: D-045
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@14
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/03-technical-architecture.md@15
+  - docs/05-ui-ux-guidelines.md@28
   - docs/06-authentication-authorization.md@5
-kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013]
+kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
 onkosul: [P-00]
 cikti_dosyalari: []
 ---
@@ -48,7 +48,19 @@ Bu promptta tablo yok. Yalnız `npx --yes supabase@2.122.1 init` ile `supabase/c
 3. `MainActivity.java` dosyasını `java/com/kampusmentor/app/` klasörüne taşı ve `package com.kampusmentor.app;` yap; boş kalan eski klasörü sil.
 4. `android/app/src/main/AndroidManifest.xml`: `android:label="KampüsMentör"`, etkinliğe `android:screenOrientation="portrait"`, en üste `<uses-permission android:name="android.permission.INTERNET"/>`. (Flutter bu izni yalnız geliştirme sürümüne koyar; kurulum dosyasında da gerekir.)
 5. `pubspec.yaml`: `sdk: ^3.13.4`, P-00'daki paketler ve sürümleri; `cupertino_icons` ve örnek sayaç kodu kaldırılır. `analysis_options.yaml` `package:flutter_lints/flutter.yaml` dosyasını içerir. `flutter --version` ile Flutter 3.47.5 ve Dart 3.13.4 değerlerini doğrula. `P-01-pubspec.lock` dosyasını içerik değiştirmeden `frontend/pubspec.lock` olarak kopyala. P-00’daki SHA-256 özetiyle doğrula. `frontend/` içinde `flutter pub get --enforce-lockfile` çalıştır, kilit özeti ve doğrudan paket sürümlerini raporla. Bu çözümleme ve APK doğrulaması başarı ölçütüdür.
-6. `MaterialApp` yalnız `Locale('tr', 'TR')` dilini destekler. `flutter_localizations` eklenmez (paket listesinde yoktur). Flutter'ın kendiliğinden gösterdiği ya da ekran okuyucuya söylediği metinler, `DefaultMaterialLocalizations`'tan türeyen `lib/theme/turkish_localizations.dart` sınıfıyla Türkçe yazılır: "Geri", "Kapat", "Kopyala", "Yapıştır", "Kes", "Tümünü seç", "Sekme 1 / 5".
+6. **[UX-011]** `MaterialApp` yalnız `Locale('tr', 'TR')` dilini destekler. `flutter_localizations` eklenmez (paket listesinde yoktur). Flutter'ın kendiliğinden gösterdiği ya da ekran okuyucuya söylediği metinler, `lib/theme/turkish_localizations.dart` dosyasında `DefaultMaterialLocalizations`'tan türeyen sınıfla Türkçe yazılır:
+
+   | `MaterialLocalizations` üyesi | Metin |
+   |---|---|
+   | `backButtonTooltip` · `closeButtonTooltip` | "Geri" · "Kapat" |
+   | `cutButtonLabel` · `copyButtonLabel` · `shareButtonLabel` · `pasteButtonLabel` · `selectAllButtonLabel` | "Kes" · "Kopyala" · "Paylaş" · "Yapıştır" · "Tümünü seç" |
+   | `tabLabel` | "Sekme 1 / 5" (sıra / sekme sayısı) |
+   | `refreshIndicatorSemanticLabel` | "Yenile" |
+   | `dialogLabel` ve `bottomSheetLabel` | "Pencere" |
+   | `scrimLabel` · `scrimOnTapHint` | "Arka plan" · "Pencereyi kapat" |
+   | `modalBarrierDismissLabel` | "Kapat" |
+
+   Aynı dosyada, `DefaultCupertinoLocalizations`'ı `tr` dili için yükleyen ikinci bir `LocalizationsDelegate` bulunur; uygulama Cupertino bileşeni göstermediği için metinleri çevrilmez. İki delege de `MaterialApp.localizationsDelegates` listesindedir. İkincisi olmazsa Flutter, `tr_TR` dilinin desteklenmediğini hata olarak bildirir ve widget testleri geçmez.
 7. Depo kökünde `npx --yes supabase@2.122.1 init`. Üretilen `supabase/config.toml`'da `project_id = "kampusmentor"`, `[db] major_version = 17` ve `[edge_runtime] deno_version = 2`.
 8. `flutter doctor -v` ile derleme JDK’sının JetBrains Runtime 25.0.3 olduğunu, şablonda Gradle Wrapper 9.3.1 ve AGP 9.1.0 kullanıldığını doğrula. Doğrulama başarısızsa ortam hatasını raporla; JDK kurma, şablon veya Gradle sürümü değiştirme.
 
@@ -137,16 +149,17 @@ class AppException implements Exception {
 
 - `frontend/` Flutter projesi; `pubspec.yaml` ve `pubspec.lock`, `lib/main.dart`, `lib/app.dart`, `lib/config.dart`, `lib/services/app_exception.dart`, `lib/services/supabase_call.dart`, `lib/services/app_services.dart`, `lib/state/app_state.dart`, `lib/theme/turkish_localizations.dart`, `lib/screens/home/home_shell.dart`
 - `supabase/config.toml`, kökte güncellenmiş `.gitignore`
-- Testler: `test/services/supabase_call_test.dart`, `test/screens/home/home_shell_test.dart`
+- Testler: `test/services/supabase_call_test.dart`, `test/theme/turkish_localizations_test.dart`, `test/screens/home/home_shell_test.dart`
 - Bitince: analiz ve test sonuçlarını, kullanılan Java ve Gradle sürümünü, yapılan varsayımları raporla.
 
 ### [ARCH-013] Geliştiricinin yapacakları
 
 **Başlamadan önce**
 
-1. Supabase'de ücretsiz bulut projesini aç; panelden Postgres ana sürümünün 17 olduğunu doğrula.
-2. Proje adresini ve herkese açık anahtarı hazırla; ikisi `lib/config.dart` dosyasına yazılacaktır.
-3. Docker'ı çalıştır, test telefonunu bilgisayara bağla.
+1. Depoyu, tam yolunda Türkçe ya da başka ASCII dışı karakter olmayan bir klasöre koy (ör. `C:\Projeler\KampusPazar`).
+2. Supabase'de ücretsiz bulut projesini aç; panelden Postgres ana sürümünün 17 olduğunu doğrula.
+3. Proje adresini ve herkese açık anahtarı hazırla; ikisi `lib/config.dart` dosyasına yazılacaktır.
+4. Docker'ı çalıştır, test telefonunu bilgisayara bağla.
 
 **Bitince**
 
@@ -159,7 +172,7 @@ class AppException implements Exception {
 |---|---|---|
 | 1 | Uygulama bir telefonda ya da öykünücüde açılır; altta beş sekme görünür ve Defter seçilidir | elle |
 | 2 | Sekmeye dokununca içerik değişir; başka sekmedeyken geri tuşu Defter'e döner | widget testi |
-| 3 | Geri düğmesinin ekran okuyucu adı "Geri", metin menüsündeki seçenekler Türkçedir | widget testi |
+| 3 | Geri düğmesinin ekran okuyucu adı "Geri"dir; metin menüsünde yalnız "Kes", "Kopyala", "Paylaş", "Yapıştır" ve "Tümünü seç" bulunabilir | widget testi |
 | 4 | Telefon yan çevrilince ekran dönmez | elle |
 | 5 | Kurulu uygulamanın adı "KampüsMentör", kimliği `com.kampusmentor.app`'tir | elle |
 | 6 | 10 saniyeden uzun süren çağrı `network` koduyla biter ve ikinci kez gönderilmez | birim testi |
@@ -169,6 +182,7 @@ class AppException implements Exception {
 | 10 | Depoda `.kt` uzantılı dosya ve gizli anahtar yoktur | elle |
 | 11 | `23505` kodlu `PostgrestException` `alreadyExists` koduna çevrilir | birim testi |
 | 12 | Sabit araç zinciri ve `flutter pub get --enforce-lockfile` doğrulanır. Ortak `pubspec.lock` özeti P-00 ile, doğrudan sürümler kilitle aynıdır. | komut çıktısı |
+| 13 | Uygulama `tr_TR` diliyle yerelleştirme hatası vermeden açılır; alttan açılan pencerenin ekran okuyucu metinleri "Pencere", "Arka plan" ve "Pencereyi kapat"tır | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -185,6 +199,7 @@ class AppException implements Exception {
 | 5 | 2026-12-25 | — | İskelet, modül sahipliği ve arşiv kodu kısıtları doğrudan tanımlandı |
 | 6 | 2026-12-26 | D-034, D-036, D-038 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 8 | 2026-12-26 | D-044, D-045 | Deponun klasör yolu; Flutter'ın kendi metinlerinin tam listesi ve Cupertino yerelleştirmesi |
 
 ## Çalıştırma günlüğü
 

@@ -2,12 +2,12 @@
 id: P-20
 baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-041
+son_karar: D-045
 kaynaklar:
-  - docs/03-technical-architecture.md@14
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/03-technical-architecture.md@15
+  - docs/05-ui-ux-guidelines.md@28
   - docs/01-project-overview.md@3
   - docs/02-functional-requirements.md@18
   - docs/04-database-design.md@16
@@ -145,7 +145,7 @@ Yeni çağrı yok.
 
 - `supabase/tests/900_access_matrix.sql`, `supabase/tests/910_credit_audit.sql`
 - `frontend/build/app/outputs/flutter-apk/app-release.apk` (depoya eklenmez)
-- Kök `README.md`: projenin adı ve kısa tanıtımı, Flutter 3.47.5 ve Dart 3.13.4, Android 7 alt sınırı, yerel Supabase ve Flutter kurulum/test komutları, bulut yapılandırmasının gizli olmayan adımları, APK konumu ve P-05'teki dört test hesabının e-posta adresi ile rolü. Şifre, gizli anahtar, doğrulama veya cron gizli değeri yazılmaz (SEC-102).
+- Kök `README.md`: projenin adı ve kısa tanıtımı, Flutter 3.47.5 ve Dart 3.13.4, Android 7 alt sınırı, deponun yolunda Türkçe karakter bulunmaması şartı, yerel Supabase ve Flutter kurulum/test komutları, bulut yapılandırmasının gizli olmayan adımları, APK konumu ve P-05'teki dört test hesabının e-posta adresi ile rolü. Şifre, gizli anahtar, doğrulama veya cron gizli değeri yazılmaz (SEC-102).
 - Bitince: bütün test sonuçları, elle denenen adımların sonucu, bulunan ve düzeltilen hatalar, açık kalanlar.
 
 ### [ARCH-013] Geliştiricinin yapacakları
@@ -226,6 +226,7 @@ Yeni çağrı yok.
 | 4 | 2026-12-25 | — | Çıktı eşdeğerliği ölçütleri ve düzeltme sahipliği açık yazıldı |
 | 5 | 2026-12-26 | D-033, D-034, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 7 | 2026-12-26 | D-044 | Kurulum kılavuzunda klasör yolu şartı |
 
 ## Çalıştırma günlüğü
 

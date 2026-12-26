@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 27
-son_karar: D-039
+rev: 28
+son_karar: D-045
 guncelleme: 2026-12-26
 ---
 
@@ -233,6 +233,18 @@ Queensguard'ın tacı hazır simge değildir; uygulamada çizilir ve oyun listes
 - Girilen metnin başındaki ve sonundaki boşluklar kaydedilmez; uzunluk sınırı kalan metne uygulanır. Şifreye dokunulmaz.
 - Tarih ve saatler telefonun yerel saatiyle gösterilir. Günün bulmacası, seri ve bu hafta yardım edilen kişi sayısı Türkiye saatine göre hesaplanır.
 - Puan ortalaması her zaman tek ondalıkla ve virgülle yazılır: "4,8", "5,0".
+
+### UX-011 — Flutter'ın kendi metinleri
+
+Flutter'ın kendiliğinden gösterdiği ya da ekran okuyucuya söylediği metinler Türkçedir. `flutter_localizations` paketi eklenmez; metinler uygulamanın kendi Material yerelleştirme sınıfıyla verilir. Cupertino yerelleştirmesi de `tr_TR` dilini destekler; uygulama Cupertino bileşeni göstermediği için metinleri çevrilmez.
+
+| Yer | Metin |
+|---|---|
+| Geri düğmesi · kapatma düğmesi | "Geri" · "Kapat" |
+| Metin menüsü | "Kes" · "Kopyala" · "Paylaş" · "Yapıştır" · "Tümünü seç" |
+| Alt menüdeki sekmenin sırası | "Sekme 1 / 5" |
+| Aşağı çekip yenileme göstergesi | "Yenile" |
+| Alttan açılan pencere · arkasındaki perde · perdeye dokunma ipucu · pencereyi kapatma | "Pencere" · "Arka plan" · "Pencereyi kapat" · "Kapat" |
 
 ## 4. Navigasyon
 

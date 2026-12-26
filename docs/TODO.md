@@ -13,16 +13,16 @@
 
 ## Şimdi neredeyiz?
 
-**2. aşamadayız: promptlar.** 15 doküman onaylı, 42 karar kaydı var (D-001…D-042). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. Kullanıcı incelemesi için `taslak` durumdadır. Uygulama kodu aşaması prompt onayından sonra başlar.
+**2. aşamadayız: promptlar.** 15 doküman onaylı, 45 karar kaydı var (D-001…D-045). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00 ve P-01 `aktif`, P-02…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **Promptların okunması:** Kullanıcı promptları okur ve uygun bulduğu revizyonları `aktif` yaptırır. Derlenen veya gövdesi değişen prompt incelemeye kadar `taslak` kalır. Önce P-00 okunur; öteki promptların hepsi ona dayanır.
-2. **Kodlama:** 27 Aralık'ta `/pdd-run P-01`.
+1. **Kodlama:** `/pdd-run P-01`. Proje, yolunda Türkçe karakter olmayan klasöre 26 Aralık'ta taşındı (D-044).
+2. **Sıradaki promptların okunması:** Kullanıcı P-02'den başlayarak promptları okur ve uygun bulduğu revizyonları `aktif` yaptırır.
 
 **27 Aralık'a kadar hazır olması gerekenler:** Supabase projesi, uygulama şifresi alınmış Gmail hesabı, çalışan Docker, test telefonu.
 
-**Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur.
+**Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
 **Nasıl kullanılır**
 

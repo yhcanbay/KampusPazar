@@ -1,15 +1,15 @@
 ---
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
-durum: taslak
-rev: 7
+durum: aktif
+rev: 8
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-041
+son_karar: D-045
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@14
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/03-technical-architecture.md@15
+  - docs/05-ui-ux-guidelines.md@28
   - docs/06-authentication-authorization.md@5
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
@@ -75,7 +75,7 @@ KampüsMentör, üniversite öğrencilerinin ders, ödev ve benzeri konularda bi
 
 Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır; işlem anahtarı (UUID v4) `Random.secure()` ile üretilir; profil fotoğrafı `MethodChannel` üzerinden Java koduyla açılan Android dosya seçicisinden alınır; simgeler Flutter'ın `Icons` sınıfındandır.
 
-**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
+**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. Deponun tam yolunda Türkçe ya da başka ASCII dışı karakter bulunmaz (ör. `C:\Projeler\KampusPazar`); böyle bir karakter varsa Windows'ta kurulum dosyası derlenmez. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
 
 **Paket kilidi.** P-01 ile birlikte verilen `P-01-pubspec.lock` girdi dosyasının SHA-256 özeti `7b66620bed915aa5434ace9f04c7aa510af747d19108c9230aca7c20643342a4`. İçerik değiştirilmeden `frontend/pubspec.lock` dosyasına kopyalanır. `flutter pub get --enforce-lockfile` başarıyla bitmeli ve kilit özeti aynı olmalıdır. Doğrudan çözüm `supabase_flutter 2.18.6`, `shared_preferences 2.5.6` ve `flutter_lints 6.0.0`. İki uygulama aynı kilidi kullanır. Ayrı çözümleme, sürüm yükseltme veya ek bağımlılık kullanılmaz.
 
@@ -158,11 +158,6 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 ### [ARCH-009] Hata yönetimi
 
 **Hata dönüşüm sırası.** Her çağrıda `guard<T>` ve `onAuthError`, `onStorageAccessDenied`, `onAccountSuspended` geri çağrıları 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve `AuthRetryableFetchException` ağ koduna çevrilir. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
-
-- Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
-- Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
-- Aynı kaydın ikinci kez eklenmesi (benzersizlik hatası, `23505`) hata sınıfında `alreadyExists` kodudur. Mesaj, favori ve engelleme eklerken başarı sayılır; ilanda formdaki son içerik aynı ilana güncelleme olarak gönderilir (ARCH-010); değerlendirmede UX-007'deki değişen kayıttır; şikâyette "Bunu zaten şikâyet ettin." yazar.
-- Ham hata metni kullanıcıya gösterilmez.
 
 - Postgres fonksiyonları, beklenen her ret için aşağıdaki "Hata kodları" tablosundaki sabit kodlardan birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre görev promptunda yazan metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
@@ -629,6 +624,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 5 | 2026-12-25 | D-26, D-27, D-28, D-31, D-32 | Yetki, oturum, yeniden deneme, görsel kabul ve yazma kapsamı |
 | 6 | 2026-12-26 | D-033, D-034, D-036, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin elle yaptığı adımların kuralı (ARCH-013) |
+| 8 | 2026-12-26 | D-044 | Deponun klasör yolu; ARCH-009 maddeleri tek listede |
 
 ## Çalıştırma günlüğü
 

@@ -36,7 +36,8 @@ Bu proje PDD ile geliştirilir. Kurallar [`docs/PDD.md`](docs/PDD.md)'dedir; iş
 - **Katmanlar:** Dokümanlar (`docs/01…06`, `docs/modules/`) kararların tutulduğu çalışma katmanıdır; promptlar (`docs/prompts/`) yapay zekâya verilen nihai ve eksiksiz şartnamedir. Değişiklik yönü: karar → doküman → prompt → kod.
 - **Onaylı dokümanı doğrudan değiştirmeyin.** Sohbette bir karar değişikliği sezerseniz kullanıcıya `pdd-decide` önerin; kararı kendiniz vermeyin.
 - **Kod, promptlardan üretilir.** Bir modülde çalışırken ilgili `docs/prompts/P-##` dosyasını kullanın (`pdd-run`). Promptta olmayan özelliği eklemeyin; öneri olarak raporlayın.
-- **Kod önce değiştiyse** (elle düzeltme, hızlı deneme), iş bitince `pdd-decide kod` ile dokümana ve prompta geri yansıtılmasını önerin.
+- **Kodlarken öğrenilen geri yazılır.** Kod yazarken çıkan eksik, yanlış ya da değişen karar kullanıcıya sorulur; sonraki prompta geçilmeden dokümana ve prompta, baştan beri öyle planlanmış gibi işlenir (`docs/PDD.md` → 2, kural 10). Tarihçesi karar kaydında kalır.
+- **Kod `pdd-run` dışında değiştiyse** (elle düzeltme, hızlı deneme), iş bitince `pdd-decide kod` ile dokümana ve prompta geri yansıtılmasını önerin.
 - **Promptlar kendine yeter.** Prompt gövdesine doküman referansı ("bkz. 04-database-design.md") yazmayın.
 
 | Skill | Ne zaman |

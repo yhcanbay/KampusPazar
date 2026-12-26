@@ -4,11 +4,11 @@ baslik: Favoriler
 durum: taslak
 rev: 6
 kod_rev: 0
-son_karar: D-039
+son_karar: D-045
 kaynaklar:
   - docs/02-functional-requirements.md@18
   - docs/04-database-design.md@16
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/05-ui-ux-guidelines.md@28
   - docs/06-authentication-authorization.md@5
   - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]

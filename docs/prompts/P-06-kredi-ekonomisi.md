@@ -4,12 +4,12 @@ baslik: Kredi ekonomisi
 durum: taslak
 rev: 6
 kod_rev: 0
-son_karar: D-041
+son_karar: D-045
 kaynaklar:
   - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@14
+  - docs/03-technical-architecture.md@15
   - docs/04-database-design.md@16
-  - docs/05-ui-ux-guidelines.md@27
+  - docs/05-ui-ux-guidelines.md@28
   - docs/06-authentication-authorization.md@5
   - docs/modules/economy.md@4
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025, ARCH-013]

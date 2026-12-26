@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 14
-son_karar: D-041
+rev: 15
+son_karar: D-044
 guncelleme: 2026-12-26
 ---
 
@@ -26,7 +26,7 @@ guncelleme: 2026-12-26
 
 **Sürüm:** Flutter 3.47.5, Dart 3.13.4 (`sdk: ^3.13.4`).
 
-**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
+**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. Deponun tam yolunda Türkçe ya da başka ASCII dışı karakter bulunmaz (ör. `C:\Projeler\KampusPazar`); böyle bir karakter varsa Windows'ta kurulum dosyası derlenmez. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
 
 **Paket kilidi.** P-01 ile birlikte verilen `P-01-pubspec.lock` girdi dosyasının SHA-256 özeti `7b66620bed915aa5434ace9f04c7aa510af747d19108c9230aca7c20643342a4`. İçerik değiştirilmeden `frontend/pubspec.lock` dosyasına kopyalanır. `flutter pub get --enforce-lockfile` başarıyla bitmeli ve kilit özeti aynı olmalıdır. Doğrudan çözüm `supabase_flutter 2.18.6`, `shared_preferences 2.5.6` ve `flutter_lints 6.0.0`. İki uygulama aynı kilidi kullanır. Ayrı çözümleme, sürüm yükseltme veya ek bağımlılık kullanılmaz.
 
@@ -269,7 +269,7 @@ Geliştirici, promptu çalıştıran kişidir. Bulut projesi, Supabase paneli, g
 
 | Prompt | Başlamadan önce | Bitince |
 |---|---|---|
-| P-01 | Supabase bulut projesi açılır, Postgres ana sürümünün 17 olduğu doğrulanır; proje adresi ve herkese açık anahtar hazırlanır; Docker çalışır; test telefonu hazırdır | `npx --yes supabase@2.122.1 login`, ardından `npx --yes supabase@2.122.1 link --project-ref` ve proje kimliği |
+| P-01 | Depo, yolunda Türkçe karakter olmayan bir klasöre alınır; Supabase bulut projesi açılır, Postgres ana sürümünün 17 olduğu doğrulanır; proje adresi ve herkese açık anahtar hazırlanır; Docker çalışır; test telefonu hazırdır | `npx --yes supabase@2.122.1 login`, ardından `npx --yes supabase@2.122.1 link --project-ref` ve proje kimliği |
 | Migration ekleyen her prompt: P-03…P-09, P-11, P-12, P-14, P-15, P-17, P-19 | — | Yerelde `db reset` ve `test db` hatasız bittikten sonra `npx --yes supabase@2.122.1 db push` |
 | P-05 | Kodları gönderecek Gmail hesabı açılır, uygulama şifresi alınır | `db push`'tan sonra: panele SMTP bilgileri, oturum ayarları ve iki e-posta şablonu girilir; `tool/.env` doldurulur, test hesapları eklenir |
 | P-12 | — | `db push`'tan sonra: `CRON_SECRET` Edge Function ortamına, `project_url` ve `cron_secret` Vault'a girilir; `npx --yes supabase@2.122.1 functions deploy fetch-daily-puzzles`; ilk günün bulmacası istenir |
