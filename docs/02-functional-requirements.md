@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 17
-son_karar: D-031
-guncelleme: 2026-12-25
+rev: 18
+son_karar: D-036
+guncelleme: 2026-12-26
 ---
 
 # İşlevsel Gereksinimler
@@ -127,6 +127,8 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
 ## MOD-ECONOMY — Kredi ekonomisi
 
 ### FR-020 — Negatif bakiye yok
+
+İlan fiyatı 1–2.147.483.647 kredidir. Bakiye ve saklanan işlem tutarları PostgreSQL `int`, bakiye 0–2.147.483.647 aralığındadır. Kredi farkı, toplama, çarpım ve işaret değiştirme işlemlerinde girdiler önce `bigint` olur. Düzenleme, bonus, ödül, iade ve aktarımda yeni bakiye cüzdan kilidi altında hesaplanır. Sonuç negatifse `insufficient_balance`, `int` üst sınırını aşarsa `credit_limit_exceeded` verilir. Taşma halinde bakiye, hareket, emanet, rezervasyon, bulmaca ve diğer işlem kayıtları bir bütün olarak geri alınır. `int` sınırı denetlemeden dar türe dönüşüm yapılmaz. Kullanıcı metni "Kredi tutarı desteklenen sınırı aşıyor."
 
 - **Açıklama:** Hiçbir kullanıcının bakiyesi sıfırın altına düşmez.
 - **İş kuralları:**
@@ -277,7 +279,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
 
 ### FR-032 — İlan fiyatı
 
-- **Açıklama:** İlan fiyatı 1 veya daha büyük bir tam sayıdır; üst sınır yoktur.
+- **Açıklama:** İlan fiyatı 1–2.147.483.647 arasında bir tam sayıdır.
 - **Veri:** DM-LISTINGS
 - **Yetki:** SEC-001
 - **Ekran:** SCR-008

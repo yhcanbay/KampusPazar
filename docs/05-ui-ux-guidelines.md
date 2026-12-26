@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 23
-son_karar: D-031
-guncelleme: 2026-12-25
+rev: 27
+son_karar: D-039
+guncelleme: 2026-12-26
 ---
 
 # Arayüz ve Kullanıcı Deneyimi
@@ -11,6 +11,10 @@ guncelleme: 2026-12-25
 > Görsel dil, ekran listesi, navigasyon ve her ekranın davranışı.
 
 **Görsel kaynak:** `design/kampuspazar_kareli_defter_v3.html` ("kareli defter" tasarımı). Uygulama bir okul defteri sayfası gibi görünür: beyaz kareli kâğıt, mavi mürekkeple yazılmış başlıklar ve solda kırmızı kenar çizgisi. Renk, yazı tipi, çizgi ve bileşen biçimleri bu dosyadan alınmıştır. Dosyadaki örnek içerik (kredi tutarları, kişi adları, dört sekmeli menü) bağlayıcı değildir. Dosyadaki `#888888` ve `#7A7A7A` grileri beyaz üstünde zor okunduğu için uygulamada `#666666` kullanılır.
+
+**Ekran çizimleri:** [Ana ekran, hesap, ilanlar](<../KampüsPazar ekranları - 1. Ana ekran, hesap, ilanlar.html>), [Rezervasyon, sohbet, oyunlar](<../KampüsPazar ekranları - 2. Rezervasyon, sohbet, oyunlar.html>), [Profil, kredi, moderasyon, yönetim](<../KampüsPazar ekranları - 3. Profil, kredi, moderasyon, yönetim.html>).
+
+Telefon panoları ortak bileşen ve ekran yerleşimi için kullanılır. Uygulama adı KampüsMentör, hesap doğrulaması ve şifre yenileme 6 haneli kodla, görsel kabul 360 × 800 dp ile uygulanır. İş kuralları, metinler ve renkler aşağıdaki tanımlardan gelir. Taslak panonun yüksekliği sabit ekran veya içerik yüksekliği olarak kullanılmaz.
 
 ## 1. Tasarım tokenları
 
@@ -62,6 +66,8 @@ Tasarım 290 birim genişliğinde bir telefona çizilmiştir. Ölçüler, oranla
 | `size.credit` | 38 | Kredi dairesinin çapı; çizgi kalınlığı 2 |
 | `size.nav-icon` | 24 | Alt menü simgesi |
 
+**Renk eşlemesi.** Material 3 `ColorScheme.light`: `primary`, `secondary`, `tertiary` = `color.primary`; karşılık gelen `on*` = `color.on-primary`. Bu renklerin `*Container` ve `*Fixed` = `color.grid`; `*FixedDim` = `color.nav-border`; `on*Container` ve `on*Fixed` = `color.primary`; `on*FixedVariant` = `color.text-secondary`. `surface`, `surfaceContainer*`, `surfaceBright`, `surfaceDim` = `color.surface`; `onSurface` = `color.text`; `onSurfaceVariant` = `color.text-secondary`. `outline` = `color.divider`, `outlineVariant` = `color.nav-border`. `error` ve `onErrorContainer` = `color.error`; `onError` = `color.on-primary`; `errorContainer` = `color.surface`. `inverseSurface`, `shadow` ve `scrim` = `color.text`; `onInverseSurface` = `color.surface`; `inversePrimary` = `color.grid`. Renkleri sistem temasından veya tohumdan üretme.
+
 ## 2. Ortak bileşenler
 
 Flutter'ın hazır Material 3 bileşenleri kullanılır ve yukarıdaki tokenlarla temalanır. Simgeler Flutter'ın hazır Material simgeleridir; simge için paket eklenmez.
@@ -90,7 +96,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### CMP-CREDIT — Kredi dairesi
 
 - **Görünüm:** Çapı `size.credit`; çizgisi `color.primary`, zemini `color.surface`, sayı `text.credit` `color.primary`.
-- **Uzun sayı:** Fiyatın üst sınırı olmadığı için dört ve daha çok haneli sayıda daire yana doğru uzar; yüksekliği değişmez.
+- **Uzun sayı:** Dört ve daha çok haneli sayıda daire yana doğru uzar; yüksekliği değişmez.
 
 ### CMP-BUTTON-PRIMARY — Birincil düğme
 
@@ -104,7 +110,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### CMP-BOTTOM-NAV — Alt menü
 
-- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür.
+- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür. Güvenli alan hariç yükseklik 64 dp. Beş hücre eşit genişlikte, içlerinde simge ve etiket 3 dp aralıkla dikey ortalı. Kutu, simge ve metin aynı yatay merkezdedir. Her hücrenin tamamı dokunma alanıdır; seçili simgenin altında ek bir gösterge yoktur. %130 ölçekte etiketler hücre içinde iki satıra sarılabilir.
 
 ### CMP-BADGE — Sayı rozeti
 
@@ -114,11 +120,11 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### CMP-TOP-BAR — Üst çubuk
 
-- **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi.
+- **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi. Çubuk %100 yazı ölçeğinde güvenli alanın altında 56 dp. Üst çubuğun ilk simgesine 4 dp sol, son eylemine 8 dp sağ pay ver. Geri simgesi olmayan sekme başlığı soldan 20 dp başlar. Düğme alanı en az 48 × 48 dp, simge 24 dp. Simge ve başlık dikey ortalanır, komşu öğeler arasında 4 dp bulunur. Başlık %100 ölçekte tek satırdır ve sığmazsa üç noktayla kısalır. %130 ölçekte başlık sarılır ve gerektiğinde çubuk yüksekliği artar. Ekran okuyucu tam başlığı okur.
 
 ### CMP-INPUT — Giriş alanı
 
-- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`, en az 48 birim yükseklik. Örnek metin ve sayaç ("0/80") `color.text-secondary`; sayaç alanın altında, sağdadır. Arama alanlarında ad yerine örnek metin bulunur.
+- **Görünüm:** Alanın adı üstte, `text.secondary` `color.text`; altında `space.xs` boşlukla alan. Zemin `color.surface`, 1 birimlik `color.divider` çerçeve, köşe `radius.sm`, metin `text.body`, en az 48 birim yükseklik. Örnek metin ve Unicode kod noktası sayacı ("0/80") `color.text-secondary`; sayaç alanın altında, sağdadır. Arama alanlarında ad yerine örnek metin bulunur.
 - **Durumlar:** normal · seçili (çerçeve `color.primary`) · hatalı (çerçeve `color.error`; hata metni alanın altında, UX-002).
 
 ### CMP-SELECT — Seçim alanı
@@ -144,7 +150,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### CMP-SHEET — Alttan açılan pencere
 
-- **Görünüm:** Zemin `color.surface`, üst kenarında `color.primary` çizgi.
+- **Görünüm:** Zemin `color.surface`, üst kenarında `color.primary` çizgi. Pencere kullanılabilir genişliği doldurur ve güvenli alt alanın üstüne oturur. Üst çizgi 3 dp. Ekran perdesi %45 opaklıkta `color.text`. Pencere iç boşluğu üstte 18, yatayda ve altta 20 dp. Bölümler arası 15 dp, aynı sıradaki eşit eylemler arası 12 dp. Pencere klavyenin üstüne çıkar, içerik sığmazsa kayar.
 
 ### CMP-MESSAGE — Kısa mesaj
 
@@ -179,6 +185,8 @@ Kenar çizgisi ve not sütunu yalnız Defter ekranında (SCR-028) ve liste ekran
 Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru, ikincil [Geri dön] ve işlemin adını taşıyan ana düğme.
 
 ### UX-007 — Her ekranda geçerli hatalar
+
+- `creditLimitExceeded`: "Kredi tutarı desteklenen sınırı aşıyor." Formdaki sınır ihlalinde ilgili alanın altında, sunucu reddinde ortak hata ile gösterilir.
 
 Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle başlatılan bir işlemde olursa CMP-MESSAGE ile gösterilir.
 
@@ -320,17 +328,23 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Giriş (SCR-001)
 
+- **Ölçü ve hizalama:** Üst ve alt çubuk yok. Güvenli alanın üstünden 120 dp sonra sol hizalı başlık başlar. Başlık ve altındaki açıklama arasında 6 dp, açıklama ile ilk alan arasında 34 dp bırak. Alanlar arasında 16 dp, şifrenin altında sağdaki bağlantıya 12 dp bırak. Ana düğme içerik genişliğini doldurur, kayıt bağlantılı son satır ortalanır ve düğmenin 24 dp altındadır. Klavye açılınca içerik kayar.
+
 - **Yerleşim:** "KampüsMentör" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
 - **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın."
 - **Davranış:** Doğrulanmamış hesapla girişte SCR-003 açılır. Hesap ilk kez oturum açınca Defter ekranında mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." Tutar `signup_bonus` ayarından gelir; 0 ise mesaj gösterilmez.
 
 ### Kayıt (SCR-002)
 
+- **Ölçü ve hizalama:** Üst çubuğun altında form tek sütundur. Alan grupları arasında 14 dp, alan altı açıklama ile sonraki grup arasında 14 dp bulunur. Kayıt düğmesi tam içerik genişliğinde, giriş bağlantılı satır düğmenin 16 dp altında ve ortalıdır. Uzayan açıklama veya alan hatası formu aşağı doğru genişletir.
+
 - **Yerleşim:** Üst çubuk "Kayıt ol" · Ad soyad · Üniversite (seçim) · Okul e-postası · Bölüm (seçim) · Sınıf (seçim) · Şifre (göz simgesi; altında "En az 8 karakter; en az bir harf ve bir rakam.") · [Kayıt ol] · "Zaten hesabın var mı? Giriş yap".
 - **Davranış:** Üniversite seçilmeden Bölüm pasiftir. Bölümler ada göre sıralanır, "Diğer" en sondadır. Sınıf seçenekleri: "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "Yüksek lisans / diğer". Şifre bir kez yazılır.
 - **Hatalar:** "Bu alanı doldur." · "Ad soyad 2–60 karakter olmalı." · "E-postan @ogr.ornekuni.edu.tr ile bitmeli." (seçilen üniversitenin alan adıyla) · "Bu e-postayla bir hesap var. Giriş yap." ("Giriş yap" SCR-001'i açar) · "Şifren en az 8 karakter olmalı; en az bir harf ve bir rakam içermeli."
 
 ### E-postanı doğrula (SCR-003)
+
+- **Ölçü ve hizalama:** Üst çubuk altında zarf, başlık ve açıklama ortalanır. Bu grup güvenli gövdenin üstünden 110 dp sonra başlar. 14 dp dikey aralıkla devam eder. Kod alanı ve iki düğme tam içerik genişliğindedir. Yardım metni ortalıdır. İçerik klavye açıkken kayar.
 
 - **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
 - **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir.
@@ -339,16 +353,22 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Şifremi unuttum (SCR-004)
 
+- **Ölçü ve hizalama:** Üst çubuğun altında açıklama, giriş alanı ve tam genişlikte ana düğme sol hizalı tek sütundur. Gruplar arası 16 dp bırakılır.
+
 - **Yerleşim:** Üst çubuk "Şifremi unuttum" · "Okul e-postanı yaz. Yeni şifre belirlemen için sana 6 haneli bir kod gönderelim." · Okul e-postası · [Kod gönder].
 - **Davranış:** Gönderince SCR-005 açılır. Hesabın var olup olmadığı söylenmez.
 
 ### Yeni şifre (SCR-005)
+
+- **Ölçü ve hizalama:** Üst çubuğun altında açıklama, kod, şifre, kural ve eylemler tek sütunda. Gruplar arasında 16 dp bulunur. Şifre kuralı alanın 4 dp altındadır. Kaydet ve Tekrar gönder içerik genişliğini doldurur.
 
 - **Yerleşim:** Üst çubuk "Yeni şifre" · "**{e-posta}** adresiyle bir hesap varsa 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · Yeni şifren (göz simgesi; altında şifre kuralı) · [Kaydet] · ikincil [Tekrar gönder] (SCR-003'teki gibi) · "Gelmediyse istenmeyen klasörüne bak."
 - **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · SCR-002'deki şifre hatası · "Yeni şifren eskisinden farklı olmalı."
 
 ### Defter (SCR-028)
+
+- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
 
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
 - **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." `game_reward` 0 ise satır yalnız "Günün bulmacası" olur. Bugün hiç bulmaca dosyası yoksa satır olağan metniyle kalır.
@@ -358,6 +378,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### İlanlar (SCR-006)
 
+- **Ölçü ve hizalama:** Üst çubuğun altında arama alanı ve filtre düğmesi aynı 48 dp yüksekliğinde. Filtre eylemi sağda, arayla 8 dp. Tür seçici arama sırasının 12 dp altında tam genişliktedir. Satırlar kenar notlu. İlan ver eylemi sağ altta, alt menünün üzerinde durur. Filtre penceresindeki iki kredi alanı eşit genişlikte ve 12 dp aralıklıdır.
+
 - **Yerleşim:** Üst çubuk "İlanlar" ve zil · arama alanı "İlanlarda ara", yanında filtre düğmesi (seçili filtre sayısı rozetle) · CMP-SEGMENT: Hepsi / İstekler / Teklifler · CMP-LIST-ITEM listesi · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Uzaktan", altında "Selin Koç · ★ 4,8". Puanı olmayan kullanıcıda yalnız ad.
 - **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste; başlangıçta "Bütün kategoriler") · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hata: "En az kredi, en çok krediden büyük olamaz."
@@ -365,6 +387,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Boş:** sonuç yoksa "Aramana uyan ilan yok." ve [Filtreleri temizle]; hiç ilan yoksa "Henüz ilan yok." ve [İlan ver].
 
 ### İlan detayı (SCR-007)
+
+- **Ölçü ve hizalama:** Tür ve zaman satırından 8 dp sonra başlık ve kredi aynı üst hizadadır, araları 12 dp. Başlık alanı genişleyip satıra bölünür. Bilgi satırları sol etiket ve sağ değer kullanır, açıklama bunların altında ayrı bölümdür. Bölümler 16 dp arayla, kişi satırında avatar ile metin 12 dp arayla yerleşir. Alt eylem tam genişliktedir. Başvuruda tutar özeti, not ve eylemler aynı CMP-SHEET akışında görünür.
 
 - **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
 - **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
@@ -389,6 +413,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### İlan ver / İlanı düzenle (SCR-008)
 
+- **Ölçü ve hizalama:** Tür seçici, alanlar ve eylemler tek sütunda. Gruplar arası 14 dp, bitişik yöntem seçenekleri tam içerik genişliğinde. Çok satırlı açıklama en az 96 dp yüksekliğinde, sayaç alanın altında sağda. Kaydet veya Yayınla tam içerik genişliğinde, klavyeyle birlikte kaydırılabilir.
+
 - **Yerleşim:** Üst çubuk "İlan ver" ya da "İlanı düzenle" · CMP-SEGMENT: Yardım istiyorum (`request`) / Yardım ediyorum (`offer`) · Başlık, 0/80 · Kategori (seçim) · Açıklama, 0/2000 · Kredi · Kontenjan (yalnız teklifte): "Aynı anda kaç kişiye yardım edebilirsin?" · Yapılış şekli (Uzaktan / Yüz yüze / İkisi de) · Konum, örnek metin "Ör. Merkez kütüphane, 2. kat" · [Yayınla]; düzenlerken [Kaydet].
 - **Kredi alanının altı:** istekte "Birini kabul ettiğinde bakiyenden ayrılır."; teklifte "Her iş tamamlanınca %10 kesintiyle hesabına geçer." (oran `platform_fee_percent`).
 - **Başlangıç değerleri:** yeni ilanda "Yardım istiyorum" ve "Uzaktan" seçili, kontenjan 1'dir.
@@ -400,6 +426,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### İlanlarım (SCR-009)
 
+- **Ölçü ve hizalama:** Kenar notlu satırda durum ve başvuru/kontenjan metni başlığın altına açılır. Kredi sağda ortalı durur. Liste satırları kayar. İlan ver düğmesi sağ altta ve içerikten ayrı sabit eylem alanındadır.
+
 - **Yerleşim:** Üst çubuk "İlanlarım" · CMP-LIST-ITEM listesi, en yeni ilan üstte, 20'şer · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Yayında", altında varsa "2 başvuru bekliyor" ve teklifte "Kontenjan: 3 kişi, 2 yer dolu".
 - **Davranış:** Satır SCR-007'yi açar; düzenleme ve durum değiştirme oradadır.
@@ -407,11 +435,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Favoriler (SCR-010)
 
+- **Ölçü ve hizalama:** Dolu listede SCR-006 satır geometrisi kullanılır. Boş görünümde simge, ortalı metin ve İlanlara göz at dikey bir grup oluşturur, öğeler arasında 12 dp bulunur.
+
 - **Yerleşim:** Üst çubuk "Favoriler" · satırlar SCR-006 ile aynıdır; en yeni ilan üstte, 20'şer.
 - **Davranış:** Satır SCR-007'yi açar. İlan favoriden yalnız orada çıkarılır; listede çıkarma düğmesi yoktur.
 - **Boş:** kalp simgesi, "Henüz favori ilanın yok. Beğendiğin ilanda kalbe dokun, burada görünsün." ve [İlanlara göz at].
 
 ### Rezervasyonlarım (SCR-011)
+
+- **Ölçü ve hizalama:** Üst çubuk altında tam genişlikte iki eşit sekme bulunur. Grup başlıkları içerik sütunuyla sol hizalanır. Satırlarda kenar notu solda, başlık ve kişi/durum metinleri ortadaki içerikte, kredi sağda. Bölümler arasında 16 dp boşluk bulunur.
 
 - **Yerleşim:** Üst çubuk "Rezervasyonlarım" ve zil · CMP-SEGMENT: Süren / Geçmiş · CMP-LIST-ITEM listesi. Kenar notu, durumun son değiştiği tarihtir (`status_changed_at`); en yeni üstte.
 - **Satır:** ilanın başlığı; ikincil "Selin Koç · Yardım alıyorsun" ya da "Yardım ediyorsun"; altında durum adı.
@@ -433,6 +465,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Boş:** Süren: "Süren bir işin yok." ve [İlanlara göz at]. Geçmiş: "Henüz biten bir işin yok."
 
 ### Rezervasyon detayı (SCR-012)
+
+- **Ölçü ve hizalama:** Durum başlığı ve açıklama 8 dp aralıkla. İlan ve kişi sıraları bölüm olarak ayrılır, ikonlar ve kredi öğeleri dikey ortalanır. Başvuru notu varsa kendi başlığının altında, Adımlar dikey zaman çizelgesidir. İki alt eylem aynı sırada eşit genişliğe sahiptir. %130 ölçekte sığmazsa sıraları korunarak alt alta geçer. Değerlendirme ve itiraz CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-018'i açar) · Başvuru notu (varsa) · Adımlar · altta sabit düğmeler.
 - **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
@@ -463,11 +497,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Sohbetler (SCR-013)
 
+- **Ölçü ve hizalama:** Kenar notlu konuşma satırında karşı taraf ve son mesaj sol hizalı. Son mesaj tek satıra sığmazsa üç noktayla kısalır. Rozet sağda dikey ortalıdır. Satırlar arasında 1 dp ayırıcı vardır.
+
 - **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste, en yeni üstte, 20'şer; kenar notu son mesajın tarihidir.
 - **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400.
 - **Boş:** "Henüz sohbetin yok. İlk başvuruyla birlikte sohbet açılır." ve [İlanlara göz at].
 
 ### Sohbet (SCR-014)
+
+- **Ölçü ve hizalama:** Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
 
 - **Yerleşim:** Üst çubukta karşı tarafın adı (SCR-018'i açar) ve üç nokta · gün ayırıcılarıyla mesajlar · altta "Mesaj yaz" alanı ve gönder simgesi.
 - **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Saat, mesajın altında `text.nav` boyutundadır.
@@ -486,12 +524,16 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Bildirimler (SCR-022)
 
+- **Ölçü ve hizalama:** Kenar notu solda, başlık ve varsa alt satır içerik sütununda. Başlık ile alt satır arası 2 dp, satır çerçevesi 1 dp ayırıcı. Okundu ve okunmadı aynı satır ölçülerini kullanır.
+
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
 - **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
 - **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir. Okunmamış bildirim yokken "Hepsini okundu işaretle" pasiftir. İlgili kayıt artık okunamıyorsa (ör. kaldırılan değerlendirme) bildirimin alt satırı boş kalır.
 - **Boş:** "Henüz bildirimin yok."
 
 ### Oyunlar (SCR-015)
+
+- **Ölçü ve hizalama:** Seri başlığı, açıklaması ve kareler blok halinde. Kareler eşit genişlikli ve 4 dp aralıklı. Oyun satırları tam içerik genişliğinde. Oyun adı üstte, durum 2 dp altında, kredi sağda. Gün yenilenme metni liste bitiminin 16 dp altında ortalıdır.
 
 - **Yerleşim:** Üst çubuk "Günün bulmacaları" · "Serin 5 gün" (`text.title`) ve "2 gün daha oyna, 50 kredi kazan." · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
 - **Seri kareleri:** `streak_days` kadar 40 × 40 bitişik kare; geçen günler `color.primary` zemin ve onay simgesi, kalanlar gün sayısı. Sığmayan kareler alt satıra geçer. Seri yoksa "Serin yok" ve "7 gün üst üste oyna, 50 kredi kazan."
@@ -500,6 +542,10 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Sudoku ve Mini Sudoku (SCR-016)
 
+**Sabit Sudoku girdileri.** Diziler satır sırasıyla, 0 boş. Sol üstten itibaren ilk boş seçili. 9 × 9 başlangıç `530070000 / 600195000 / 098000060 / 800060003 / 400803001 / 700020006 / 060000280 / 000419005 / 000080079`; çözüm `534678912 / 672195348 / 198342567 / 859761423 / 426853791 / 713924856 / 961537284 / 287419635 / 345286179`. 6 × 6 başlangıç `100406 / 050120 / 204060 / 060200 / 305010 / 012045`; çözüm `123456 / 456123 / 234561 / 561234 / 345612 / 612345`. Çözümler yalnız yerel veritabanı testi ve sahte servis girdisindedir.
+
+- **Ölçü ve hizalama:** Tahta ortalı ve kare. 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp. Rakam ortalı 20 dp. Notlar hücrede artan sıra ile eşit sütunlara yerleşir, en çok 10 dp. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada. Kazanma penceresi CMP-SHEET kullanır.
+
 - **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
 - **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
 - **Davranış:** Aynı satır, sütun ya da kutuda tekrar eden rakam kırmızı ve altı çizilidir. Not seçiliyken hücreye küçük aday rakamlar yazılır. Hücredeki rakamın tuşuna yeniden basınca rakam silinir. Süre, ipucu ve geri alma yoktur.
@@ -507,6 +553,10 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Mini Sudoku:** 6 × 6 tahta, 1–6 tuşları, 3 sütun × 2 satır kutular; metinde "1–6".
 
 ### Queensguard (SCR-017)
+
+**Sabit Queensguard girdisi.** Görsel 8 × 8’de satır ve sütun sıfır indeksli. Bölge satırları `00000011 / 00000111 / 00022211 / 00222333 / 44422333 / 44455566 / 44556666 / 77556666`; `(0,0)` çarpı, `(1,2)` taç. 10 × 10 çözüm testinde 100 hücreyi `region(row,column)=row` ile üret. Taç sütunları sıfır indeksli `[3,0,6,4,7,5,2,8,1,9]`. 5 ve 12 boyutları da satır bölgeli boş tahta ile sınanır.
+
+- **Ölçü ve hizalama:** Tahta kare ve ortalıdır. 360 dp’de 8 × 8 örneğinde hücre 39 dp. Diğer boyutlar 316 dp dış çerçeveye eşit hücrelerle sığar; kullanılabilir alan darsa tahta küçülür. Her bölge ve tahta çizgisi aşağıdaki kendi 2 dp kuralına uyar. Tahta, açıklama, dokunma yönergesi ve temizleme düğmesi arasında 16 dp aralık bulunur. Kazanma penceresi CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
@@ -521,6 +571,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Gece yarısı geçtiyse** kazanma yerine: "Yeni gün başladı. Bu bulmacanın süresi doldu." ve [Yeni bulmacalar].
 
 ### Profil, kendi (SCR-018)
+
+- **Ölçü ve hizalama:** Kimlik sırası: 72 dp avatar solda, kimlik bloğu 12 dp sağında ve üstten hizalı. Hakkında yazısı kimlik alanının 16 dp altında. Kendi profilinde menü satırında sol simge ve etiket, varsa değer sağda; bölümler arası 16 dp ve satır ayırıcısı 1 dp. Başkasının profilinde değerlendirme satırında yıldız, yorum ve imza solda, varsa menü sağ üstte.
 
 - **Yerleşim:** Üst çubuk "Profil" ve zil · CMP-AVATAR (72 × 72), yanında ad (`text.title`), "Bilgisayar Mühendisliği, 3. sınıf", üniversite ve "★ 4,7 (9)" · hakkında yazısı (varsa) · ikincil [Profili düzenle] (SCR-019) · menü satırları · alt menü.
 - **Menü satırı:** en az 50 birim yükseklik, üstte `color.divider` çizgi; solda `color.primary` simge, ad, sağda `color.text-secondary` bilgi ve sağ ok.
@@ -551,12 +603,16 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Profili düzenle (SCR-019)
 
+- **Ölçü ve hizalama:** Fotoğraf kutusu 72 dp ve işlem bağlantıları 12 dp sağında. Ardından 14 dp aralıklı bir sütunda düzenlenebilir alanlar, salt okunur hesap bilgileri ve geniş Kaydet düğmesi. Hakkında kutusu en az 96 dp ve sayaç sağ altındadır.
+
 - **Yerleşim:** Üst çubuk "Profili düzenle" · CMP-AVATAR (72 × 72), yanında kamera simgeli "Fotoğraf seç" bağlantısı, altında "JPG ya da PNG, en çok 2 MB" · Ad soyad · Bölüm (seçim) · Sınıf (seçim) · Hakkında, 0/300 · ikincil metinle e-posta, üniversite ve "E-posta ve üniversite değiştirilemez." · [Kaydet].
 - **Davranış:** Fotoğraf varsa ayrıca "Fotoğrafı kaldır" bağlantısı görünür. Bölümler SCR-002'deki gibi sıralanır.
 - **Hatalar:** "Ad soyad 2–60 karakter olmalı." · "Fotoğraf JPG ya da PNG olmalı ve 2 MB'ı geçmemeli."
 - **Mesaj:** "Profilin güncellendi."
 
 ### Kredi hareketleri (SCR-020)
+
+- **Ölçü ve hizalama:** Bakiye satırı ve emanet açıklaması üstte. Defter satırında kenar notu solda, hareket ve açıklama içerik sütununda, imzalı tutar ve hareket sonrası bakiye sağda aynı sağ eksende. Açıklama 2 dp satır aralığıyla koyulur. Satırlar 1 dp ayırıcıyla ayrılır.
 
 - **Yerleşim:** Üst çubuk "Kredi hareketleri" · bakiye (`text.display`) ve "kredi" · "45 kredi emanette bekliyor" (alıcı olduğu `held` emanetlerin toplamı; 0 ise görünmez) · hareketler, en yeni üstte, 20'şer. Kenar notu hareketin tarihidir.
 - **Satır:** ad (`text.item`) ve altında ikincil satır; sağda tutar ("+2" `color.primary`, "−30" `color.text`) ve altında o hareketten sonraki bakiye (`balance_after`).
@@ -582,11 +638,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Engellenenler (SCR-021)
 
+- **Ölçü ve hizalama:** Kenar notu solda, kişi ve bölüm içerik sütununda, Kaldır sağda. Uzun ad alt satıra geçebilir. Eylem ve kişi alanı arasında 8 dp bulunur.
+
 - **Yerleşim:** Üst çubuk "Engellenenler" · satırlar: ad, altında bölüm, sağda ikincil [Kaldır]. Kenar notu engellediğin tarihtir; en son engellenen üstte, 20'şer.
 - **Davranış:** Satır o kişinin profilini (SCR-018) açar. [Kaldır] onay sormaz. Mesaj: "Engel kaldırıldı."
 - **Boş:** "Engellediğin kimse yok."
 
 ### Şikâyetler ve itirazlar (SCR-023)
+
+- **Ölçü ve hizalama:** Üst çubuğun altında iki eşit sekme. Liste kenar notlu; başlık, neden ve varsa şikâyet sayısı solda. Şikâyette ok, itirazda kredi sağda ve dikey ortalanır.
 
 - **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
 - **Şikâyet satırı:** "İlan: {başlık}", "Mesaj: {yazanın adı}", "Değerlendirme: {yazanın adı}" ya da "Kullanıcı: {ad}"; ikincil satırda neden; birden çok şikâyet varsa altında "2 şikâyet"; sağda sağ ok. Kenar notu ilk şikâyetin tarihidir. Satır SCR-024'ü açar.
@@ -595,6 +655,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Boş:** "Bekleyen şikâyet yok." · "Bekleyen itiraz yok."
 
 ### İnceleme: şikâyet (SCR-024)
+
+- **Ölçü ve hizalama:** Üst çubuk altında başlık, içerik kartı veya olay bilgileri, karar ve gerekçe tek sütunda 16 dp aralıklı. İçerik kartı yatay 12 ve dikey 10 dp iç boşluklu. Bilgi satırında etiket solda, sağdaki değer satıra bölünebilir. Kaydet tam içerik genişliğinde sabit alt alandadır. Askı ve karar onayları CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden (ad ve tarih, her biri ayrı satırda), Ayrıntı ("Can: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
 - **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesaj ve değerlendirmede yalnız o metin ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
@@ -622,6 +684,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Ekonomi ayarları (SCR-025)
 
+- **Ölçü ve hizalama:** Açıklama ile ilk satır arasında 12 dp. Satır iki sütundadır; sol tarafta başlık, 2 dp altında açıklama, sağda değer. Arada 12 dp, üst ayırıcı 1 dp, dikey satır iç boşluğu 11 dp. Ayarı düzenleme CMP-SHEET kullanır.
+
 - **Yerleşim:** Üst çubuk "Ekonomi ayarları" · "Değişiklik sonraki işlemlerde geçerli olur. Geçmiş işlemler değişmez." · yedi ayar satırı: ad (`text.item`), altında açıklama, sağda değer (700). Satır, ayar penceresini açar.
 
 | Anahtar | Ad | Açıklama (`description`) | Değerin yazılışı | Alanın adı |
@@ -638,12 +702,16 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### İstatistikler (SCR-026)
 
+- **Ölçü ve hizalama:** Dört kutu iki eşit sütun, araları yatay ve dikey 10 dp. Kutu iç boşluğu yatay 12, dikey 10 dp. Bölüm satırları tam genişlik, etiket solda ve değer sağda, iç boşluk üst ve altta 9 dp. Denetim sonucu son satırın 12 dp altında simge ve metin olarak görünür.
+
 - **Yerleşim:** Üst çubuk "İstatistikler", sağda yenile simgesi · iki sütunda dört sayı kutusu: "kullanıcı", "yayındaki ilan", "tamamlanan iş", "açık şikâyet" · "Krediler": Dolaşan, Emanette, Yakılan · "Denetim": Üretilen − yakılan, Dolaşan + emanette · onay simgesiyle "Krediler eşit".
 - **Sayı kutusu:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`; sayı `text.title` `color.primary`, altında ad `text.secondary`.
 - **Eşitlik bozuksa:** hata simgesi ve `color.error` ile "Krediler eşit değil. Fark: 12 kredi".
 - **Davranış:** Sayılar ekran açılınca ve yenile simgesine basınca hesaplanır.
 
 ### Kullanıcılar (SCR-027)
+
+- **Ölçü ve hizalama:** Arama tam içerik genişliğinde 48 dp; seçim sırası 10 dp aşağıda. Kullanıcı satırı solda 44 dp avatar, metin 12 dp sağında, durum sağ kenarda. Dikey satır iç boşluğu 11 dp. Kullanıcı ayrıntısı ve kredi düzeltme CMP-SHEET kullanır. Düzeltmede tür düğmeleri eşit genişlikte, alt onay düğmeleri eşit genişlikte ve 12 dp aralıklıdır.
 
 - **Yerleşim:** Üst çubuk "Kullanıcılar" · arama alanı "Ad soyad ya da e-posta" · CMP-SEGMENT: Hepsi / Moderatörler / Askıdakiler · liste, ada göre sıralı, 20'şer.
 - **Satır:** CMP-AVATAR, ad, "Fizik, 2. sınıf"; sağda hesap askıdaysa "Askıda", değilse ve kullanıcı moderatör ya da adminse rolünün adı.
@@ -657,6 +725,41 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
 - **Kesin ret:** `state_changed` kesin ret olarak gelirse UX-007'deki değişen kayıt mesajı çıkar ve bakiye yenilenir. Sonraki [Kaydet] yeni bir düzeltme sayılır.
 - **Sonucu belirsiz düzeltme:** Sonuç sorgulanırken "Düzeltme denetleniyor." gösterilir. İşlem defterde bulunursa güncel bakiye yüklenir, düzeltme penceresi kapanır ve "Kredi düzeltildi." gösterilir. Bulunmazsa veya bağlantı kurulamazsa "Önceki düzeltmenin sonucu doğrulanamadı." ve [Tekrar dene] gösterilir. [Tekrar dene] ilk hedef, tutar, gerekçe ve işlem anahtarını gönderir. [Geri dön] pencereyi kapatır, bekleyen işlemi korur. Sunucudan kesin ret alındığında ilgili hata gösterilir ve yeni düzeltmeye izin verilir.
+
+## 7. Sabit görsel kabul verisi
+
+Her ekran 360 × 800 dp ve 14.30 kabul saatiyle aşağıdaki örnek veriyi kullanır. Sayfalarda gerçek kullanıcı verisi ve resim yoktur; avatar baş harflerle gösterilir. Adı verilmemiş alanlar, ilgili ekranın belgesindeki örnek ve varsayılan değeri alır. A = “Calculus 1-2 eğitimi veriyorum”, satıcı Selin Koç, Matematik 4. sınıf, 30 kredi, Yüz yüze, konum “Merkez kütüphane, 2. kat”, kategori Dersler › Matematik, 20 Aralık 12.10. B = “Java ödevinde hata ayıklama”, sahibi Elif Aydın, Bilgisayar Mühendisliği 3. sınıf, 20 kredi, Uzaktan, Dersler › Programlama, 20 Aralık 13.05. Süreç testleri için her rol ve durum kendi kopyasında açılır. Ekrana uygulanabilir ilk yükleme, bağlantı hatası, boş, başarı ve yenileme durumları kendi tanımıyla sınanır. Ortak hata senaryosunda çağrı `network` sonucuyla biter, [Tekrar dene] aynı çağrıyı başlatır. Ekranın belirttiği yerel durum ve metinler ortak bileşenin üstünde önceliklidir.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-001 | alanlar boş; ikinci görüntü geçersiz giriş, üçüncü görüntü bekleyen çağrı |
+| SCR-002 | Elif Aydın, Örnek Üniversitesi, Bilgisayar Mühendisliği, 3. sınıf; okul e-postası elif.aydin@ogr.ornekuni.edu.tr; gönderme öncesi |
+| SCR-003 | Elif’in aynı adresi; kod boş, yeniden gönderim sayacı 45 sn; ikinci görüntü 123456 ile sahte geçersiz kod |
+| SCR-004 | Elif’in aynı adresi; Kod gönder hazır, sonra aynı değerle bekleyen çağrı |
+| SCR-005 | Elif’in aynı adresi; boş kod ve şifre; ikinci görüntü geçersiz kod, üçüncü görüntü bekleyen çağrı |
+| SCR-006 | A ve B ilanları; filtrede Dersler, Yüz yüze, alt sınır 10 ve üst 40; ayrı boş sonuç ve ilk hata |
+| SCR-007 | A ilanı, Selin sahibi; Elif başvuran görünümü. Başvuru penceresinde not “İntegral çalışmak istiyorum.”; ayrı ilan sahibi ve bulunamadı |
+| SCR-008 | İstek formu “Java ödevinde hata ayıklama”, açıklama “Döngüyü birlikte inceleyelim.”, fiyat 20, Uzaktan; teklif ve düzenleme varyantı |
+| SCR-009 | Elif’in B ilanı ve bir bekleyen başvuru; ayrı boş liste |
+| SCR-010 | Elif için önce boş favori listesi; ayrı A ilanını içeren dolu liste |
+| SCR-011 | A rezervasyonu delivered ve B rezervasyonu requested; geçmiş görüntüde A completed. Her rol için kendi satırındaki Başvuru/Durum metni |
+| SCR-012 | A delivered Elif, B requested Elif; A için değerlendirme ve itiraz pencereleri. Gerekçe “Eksik teslim”, puan 5. Durum ve rol tablosundaki her eylem ayrı görüntü |
+| SCR-013 | Selin sohbeti, son mesaj “Birlikte bakalım.”, okunmamış 1; Kerem sohbeti, son mesaj “Kerem Tunç başvurdu.”, okunmamış 0 |
+| SCR-014 | Selin ve Elif; sistem mesajı A başlığı, ardından Selin “Birlikte bakalım.”, Elif “Olur.”, bir silinmiş ve bir moderasyonla kaldırılmış mesaj; ayrı salt okunur görünüm |
+| SCR-015 | Seri 5 gün ve üç etkin oyun; Sudoku yarım, Mini Sudoku tamam, Queensguard açık; ayrı eksik dosya ve boş etkin oyun kümesi |
+| SCR-016 | Sabit 9 × 9 ve 6 × 6 tahta, sol üst ilk boş hücre seçili; not, doğrulama hatası ve kazanma penceresi |
+| SCR-017 | 8 × 8 tahta, (0,0) çarpı, (1,2) taç; 10 × 10 doğrulama örneği; ayrı temizleme ve kazanma pencereleri |
+| SCR-018 | Elif 240 kredi, öğrenci görünümü; ayrı aynı profil moderatör ve admin. Selin profili 4,8 ve 12 değerlendirme; ilk yorum “İntegrali açık anlattı.” |
+| SCR-019 | Elif, avatar baş harfleri, “Java ve veri yapılarında yardımcı olabilirim.”; ayrı yanlış fotoğraf türü hatası |
+| SCR-020 | Elif 240 kredi, emanette 30; hareketler 14.30 +2 oyun, 12.10 −30 emanet; ayrı boş defter |
+| SCR-021 | Onur Tekin ve Derya Uçar; en yeni engel Onur, ayrı boş liste ve tek satır kaldırma beklerken |
+| SCR-022 | Selin yeni mesajı 14.30 okunmamış; A başvuru kabulü 12.10 okunmuş, ayrı boş liste |
+| SCR-023 | Bir açık ilan şikâyeti ve bir itiraz; iki sekme ve ayrı boş liste |
+| SCR-024 | İlan şikâyeti, neden Akademik dürüstlüğe aykırı; A itirazı, emanet 30, yardım alan Elif ve eden Selin. Onay, içerik yok ve askı durumları ayrı |
+| SCR-025 | Doğrulanmış varsayılan yedi ekonomi ayarı; Bulmaca ödülü düzenleme penceresi, değer 2; hata ve kayıt görünümü ayrı |
+| SCR-026 | 128 kullanıcı, 46 yayındaki ilan, 73 tamamlanan iş, 3 açık şikâyet; dolaşan 9412, emanette 615, üretilen 10258 ve yakılan 231; ikinci görüntüde dolaşan 9424, fark 12 |
+| SCR-027 | Elif, Selin, Can, Onur; Can öğrenci ve 85 kredi, Onur askıda. Admin ve moderatör görünümü; Can’a +20 ve “Test düzeltmesi” önizlemesi; ayrı belirsiz sonuç |
+| SCR-028 | Elif, 240 kredi, 2 okunmamış bildirim, 2 tamamlanan iş. Bölüm isteği B ve oyun bonusu 2, seri 4. Ayrı boş bölüm, bütün bulmacalar çözülmüş ve bağlantı hatası |
 
 ## Açık sorular
 

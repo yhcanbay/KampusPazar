@@ -2,15 +2,15 @@
 id: P-07
 baslik: Profil
 durum: taslak
-rev: 5
+rev: 7
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019]
 onkosul: [P-06]
@@ -71,6 +71,8 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 
 ### Profil, kendi (SCR-018)
 
+- **Ölçü ve hizalama:** Kimlik sırası: 72 dp avatar solda, kimlik bloğu 12 dp sağında ve üstten hizalı. Hakkında yazısı kimlik alanının 16 dp altında. Kendi profilinde menü satırında sol simge ve etiket, varsa değer sağda; bölümler arası 16 dp ve satır ayırıcısı 1 dp. Başkasının profilinde değerlendirme satırında yıldız, yorum ve imza solda, varsa menü sağ üstte.
+
 - **Yerleşim:** Üst çubuk "Profil" ve zil · CMP-AVATAR (72 × 72), yanında ad (`text.title`), "Bilgisayar Mühendisliği, 3. sınıf", üniversite ve "★ 4,7 (9)" · hakkında yazısı (varsa) · ikincil [Profili düzenle] (SCR-019) · menü satırları · alt menü.
 - **Menü satırı:** en az 50 birim yükseklik, üstte `color.divider` çizgi; solda `color.primary` simge, ad, sağda `color.text-secondary` bilgi ve sağ ok.
 
@@ -95,6 +97,8 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 
 ### Profil, başkasının (SCR-018)
 
+- **Ölçü ve hizalama:** SCR-018 ortak ölçüleri ve bu görünümün aşağıdaki öğe dizilişi uygulanır.
+
 - **Yerleşim:** Üst çubuk "Profil", sağda üç nokta · kimlik bölümü ve hakkında yazısı, kendi profildeki gibi · "Değerlendirmeler (12)" başlığı ve liste. E-posta ve bakiye görünmez.
 - **Değerlendirme:** beş yıldız (dolular `color.primary`), yorum (varsa), "Elif Aydın · Bugün" (tarihte saat yazmaz; `dayText`); sağda üç nokta: Şikâyet et (kullanıcının kendi yazdığı değerlendirmede görünmez). En yeni üstte, 20'şer yüklenir.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır. Kullanıcı kendi profilini "Değerlendirmelerim"den ya da değerlendirme bildiriminden açtıysa bu menü görünmez; değerlendirmelerdeki Şikâyet et kalır.
@@ -102,12 +106,14 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 - **Boş:** "Henüz değerlendirme yok."
 - **Mesajlar:** "Kişi engellendi." · "Engel kaldırıldı."
 
-- **Sınıf:** `UserProfileScreen(userId)` · **Erişim:** oturum açmış herkes · **Giriş noktaları:** Değerlendirmelerim satırı ve sonraki promptların ekranları.
+- **Sınıf:** `UserProfileScreen(userId)` · **Erişim:** oturum açmış herkes · **Giriş noktaları:** Değerlendirmelerim, İlan detayında ilan sahibi, Rezervasyon detayında karşı taraf, Sohbette üst çubuktaki ad, değerlendirme bildirimi, İncelemede kullanıcı kartı ve Engellenenler satırı.
 - Üst çubuktaki üç nokta menüsünü P-14 (Şikâyet et) ve P-16 (Engelle) ekler; değerlendirme satırındaki üç nokta P-14'tedir. Bu promptta ikisi de yoktur.
 - **Durumlar:** kimlik bölümü yüklenemezse UX-001 hata görünümü. Değerlendirme yoksa kimlik bölümünün altında yıldız simgesi ve boş metni görünür.
 - Puan satırı: hiç değerlendirme yoksa "Henüz değerlendirme yok". Değerlendiren adına dokununca bir şey açılmaz.
 
 ### Profili düzenle (SCR-019)
+
+- **Ölçü ve hizalama:** Fotoğraf kutusu 72 dp ve işlem bağlantıları 12 dp sağında. Ardından 14 dp aralıklı bir sütunda düzenlenebilir alanlar, salt okunur hesap bilgileri ve geniş Kaydet düğmesi. Hakkında kutusu en az 96 dp ve sayaç sağ altındadır.
 
 - **Yerleşim:** Üst çubuk "Profili düzenle" · CMP-AVATAR (72 × 72), yanında kamera simgeli "Fotoğraf seç" bağlantısı, altında "JPG ya da PNG, en çok 2 MB" · Ad soyad · Bölüm (seçim) · Sınıf (seçim) · Hakkında, 0/300 · ikincil metinle e-posta, üniversite ve "E-posta ve üniversite değiştirilemez." · [Kaydet].
 - **Davranış:** Fotoğraf varsa ayrıca "Fotoğrafı kaldır" bağlantısı görünür. Bölümler SCR-002'deki gibi sıralanır.
@@ -123,6 +129,13 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 | [Kaydet] | ad 2–60 karakter | fotoğraf adımları, ardından profil güncelleme | SCR-018'e döner, mesaj "Profilin güncellendi." | UX-007; form korunur |
 
 Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekleri kayıttakiyle aynıdır. Bölümler ada göre sıralanır, "Diğer" en sondadır. Değişiklik yokken de [Kaydet] etkindir.
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-018 | Profil (kendi ve başkasının) | MOD-AUTH | oturum açmış herkes | FR-004, FR-007, FR-046, FR-072, FR-073 |
+| SCR-019 | Profili düzenle | MOD-AUTH | oturum açmış herkes | FR-007 |
 
 ## 6. Yetkilendirme
 
@@ -146,9 +159,11 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | `updateProfile(...)` | `profiles` güncelleme, kendi satırı; ad ve hakkında yazısı kırpılır, boş hakkında yazısı `null` | — |
 | `fetchReviews(userId, offset)` | `reviews`, `reviewee_id = userId`, `removed_at` boş; yazanın adı | `created_at` azalan, 20'şer |
 
-`PhotoService` (`lib/services/photo_service.dart`): `pick()`, `upload(bytes, mimeType)` → yol, `load(path)`, `remove(path)`. Storage hataları `guard()` ile çevrilir: `StorageException` 413 ya da 415 → `invalidInput`, diğerleri `unexpected`. Storage yetki reddi (401 veya 403) olursa önce P-05'teki `AuthService.checkSession()` çağrılır. Askı saptanırsa `guard()` oturumu kapatır. Hesap etkinse fotoğraf yükleme hatası UX-007'ye, görüntüleme hatası baş harflere döner. Askı reddinden sonra önbellekteki fotoğraflar oturum yeniden açılana kadar gösterilmez.
+`PhotoService` (`lib/services/photo_service.dart`): `pick()`, `upload(bytes, mimeType)` → yol, `load(path)`, `remove(path)`. Storage hataları `guard()` ile çevrilir. `onStorageAccessDenied` olarak P-05’teki `AuthService.checkSession()` çağrısı beklenir; 401 veya 403 gelmeden bu geri çağrı çalıştırılmaz. Askı saptanırsa `guard()` oturumu kapatır. Hesap etkinse fotoğraf yükleme hatası UX-007'ye, görüntüleme hatası baş harflere döner. Askı reddinden sonra önbellekteki fotoğraflar oturum yeniden açılana kadar gösterilmez.
 
 ## 8. Kısıtlar
+
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
 
 - **Kullanılacak paketler:** `supabase_flutter` (Storage dahil). Fotoğraf seçici paketi eklenmez; Java kodu yazılır.
 - Kotlin kullanılmaz. `AndroidManifest.xml`'e depolama izni eklenmez.
@@ -160,6 +175,8 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 - Değerlendirme yazma (P-10), puanın hesaplanması (P-08), şikâyet (P-14), engelleme (P-16).
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, `frontend/test/screens/profile/user_profile_screen_test.dart`, `frontend/test/screens/profile/edit_profile_screen_test.dart`.
 
 - `supabase/migrations/20261228000300_profiles.sql`, `supabase/tests/050_profiles.sql`
 - `android/app/src/main/java/com/kampusmentor/app/MainActivity.java`
@@ -196,6 +213,8 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | 3 | 2026-12-23 | D-024 | Kendi yazdığı değerlendirmede ve açık kayıt yokken görünmeyen bilgiler |
 | 4 | 2026-12-25 | — | Modül kimliği |
 | 5 | 2026-12-25 | D-27 | Storage yetki reddinden sonra askı denetimi |
+| 6 | 2026-12-25 | — | Profil giriş noktaları geçerli ekran sözleşmesiyle tanımlandı |
+| 7 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

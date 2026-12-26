@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 8
-son_karar: D-032
-guncelleme: 2026-12-25
+rev: 12
+son_karar: D-039
+guncelleme: 2026-12-26
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -26,6 +26,10 @@ guncelleme: 2026-12-25
 
 **Sürüm:** Flutter 3.47.5, Dart 3.13.4 (`sdk: ^3.13.4`).
 
+**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
+
+**Paket kilidi.** P-01 ile birlikte verilen `P-01-pubspec.lock` girdi dosyasının SHA-256 özeti `7b66620bed915aa5434ace9f04c7aa510af747d19108c9230aca7c20643342a4`. İçerik değiştirilmeden `frontend/pubspec.lock` dosyasına kopyalanır. `flutter pub get --enforce-lockfile` başarıyla bitmeli ve kilit özeti aynı olmalıdır. Doğrudan çözüm `supabase_flutter 2.18.6`, `shared_preferences 2.5.6` ve `flutter_lints 6.0.0`. İki uygulama aynı kilidi kullanır. Ayrı çözümleme, sürüm yükseltme veya ek bağımlılık kullanılmaz.
+
 **Paketler**
 
 | Paket | Ne için |
@@ -34,7 +38,7 @@ guncelleme: 2026-12-25
 | `shared_preferences` | Yarım kalan bulmacayı telefonda saklama (FR-062) |
 | `flutter_test`, `flutter_lints` | Test ve kod denetimi; yalnız geliştirmede |
 
-Bağımlılık aralıkları `supabase_flutter ^2.18.5`, `shared_preferences ^2.5.6` ve `flutter_lints ^6.0.0`. `flutter_test` SDK ile gelir. P-01, SDK sürümüyle bağımlılık çözümlemesini ve APK derlemesini kontrol eder ve `frontend/pubspec.lock` dosyasını depoya ekler. Sürümler [Supabase Flutter 2.18.5](https://pub.dev/packages/supabase_flutter/versions/2.18.5), [Shared Preferences 2.5.6](https://pub.dev/packages/shared_preferences/versions/2.5.6) ve [Flutter Lints 6.0.0](https://pub.dev/packages/flutter_lints/versions/6.0.0) olarak yayımlanmıştır.
+Bağımlılık aralıkları `supabase_flutter ^2.18.5`, `shared_preferences ^2.5.6` ve `flutter_lints ^6.0.0`. `flutter_test` SDK ile gelir. P-01, ortak paket kilidini ve APK derlemesini doğrular. Sürümler [Supabase Flutter 2.18.5](https://pub.dev/packages/supabase_flutter/versions/2.18.5), [Shared Preferences 2.5.6](https://pub.dev/packages/shared_preferences/versions/2.5.6) ve [Flutter Lints 6.0.0](https://pub.dev/packages/flutter_lints/versions/6.0.0) olarak yayımlanmıştır.
 
 Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır (CMP-MARGIN-ROW). Profil fotoğrafı, `MethodChannel` üzerinden Java koduyla açılan Android'in kendi dosya seçicisinden seçilir. Projede Kotlin kodu yoktur.
 
@@ -109,6 +113,17 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### ARCH-007 — Katmanlar
 
+**Metin ölçüsü.** Kullanıcı metninde Unicode kod noktaları sayılır. Uzunluk denetimi ve gönderimden önce yalnız baştaki ve sondaki U+0020 boşlukları silinir. Metin yeniden normalleştirilmez. Parolada boşluk silme veya normalleştirme yapılmaz. Flutter sayaç ve giriş sınırı `trimAsciiSpace(value).runes.length`, Postgres `char_length(btrim(value, ' '))` ölçüsünü kullanır. Flutter’ın grafem sayan hazır `maxLength` kısıtlaması veya UTF-16 `String.length` ile sınır koyulmaz. Düzenleme ve yapıştırmada aday değer sınırı aşıyorsa son geçerli `TextEditingValue` korunur; IME bileşimi tamamlanınca aynı kural uygulanır. Ek bağımlılık eklenmez.
+
+| Kabul girdisi | Beklenen |
+|---|---|
+| `"  İ "` | `"İ"`, 1 kod noktası |
+| `"İ"` | Aynı dizi, 2 kod noktası |
+| `"👨‍👩‍👧‍👦"` | Aynı dizi, 7 kod noktası |
+| `"   "` | Boş, 0 kod noktası |
+| 79 adet `a` üzerine `"İ"` yapıştırma, sınır 80 | Aday reddedilir, önceki 79 karakter ve seçim korunur |
+| Parola `" Abc1234 "` | Her iki boşluk korunur, 9 kod noktası |
+
 - Çağrı yönü: `screens` ve `state` → `services` → Supabase. Ekranlar, bileşenler ve ortak durum Supabase'i doğrudan çağırmaz.
 - Servis, onu kullanan ekrana ya da sınıfa kurucudan verilir. Testlerde yerine sahtesi verilir; testler ağa bağlanmaz.
 
@@ -120,6 +135,8 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 - Dart ve SQL dosyaları `snake_case`, sınıflar `PascalCase`, değişken ve fonksiyonlar `camelCase` yazılır. Veritabanı adları `snake_case`'tir.
 
 ### ARCH-009 — Hata yönetimi
+
+**Hata dönüşüm sırası.** Her çağrıda `guard<T>(call, onAuthError: ..., onStorageAccessDenied: ..., onAccountSuspended: ...)` 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve `AuthRetryableFetchException` ağ koduna çevrilir. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
 
 - Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
@@ -145,6 +162,66 @@ Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta
 - Android uygulama kimliği `com.kampusmentor.app`, telefonda görünen ad "KampüsMentör", ilk sürüm 1.0.0'dır.
 - Supabase proje adresi ve herkese açık anahtar `frontend/lib/config.dart` dosyasında iki sabit olarak durur ve depoya yazılır. Gizli anahtar bu dosyaya girmez (SEC-102).
 
+**Ortak arayüz sözleşmesi.** Modüller arası sınıflar, servisler ve test çıktıları kendi promptunun tam dosya yolunda bulunur. `frontend/lib/models` model ve enum, `frontend/lib/services` servis, `frontend/lib/state` ortak durum, `frontend/lib/screens` ekran, `frontend/lib/widgets` ortak bileşen, `frontend/lib/theme` tasarım, `frontend/test` Flutter testleri, `supabase/tests` pgTAP testleri içindir. Her çağrı `Future<T>` ile döner; eşzamanlı tarih, biçimlendirme ve olay kaydını iptal eden fonksiyonlar kendi açık imzalarını kullanır.
+
+| Postgres/API | JSON | Dart |
+|---|---|---|
+| `uuid` | küçük harfli UUID string | `String` |
+| `timestamptz` | UTC’ye çevrilebilir ISO 8601 offset’li string | UTC `DateTime` |
+| `date` | ISO `YYYY-MM-DD` string | `String` |
+| `int`, `bigint` | JSON tam sayısı | `int` |
+| `numeric`, puan | JSON sayısı | `double` |
+| `bool` | JSON boolean | `bool` |
+| `text`, enum | JSON string, enum veritabanındaki adıyla | `String` veya ilgili Dart enum |
+| `jsonb` nesne ve dizi | JSON nesne veya dizi | `Map<String, Object?>` ya da ilgili tipte liste |
+
+Anahtarlar backend’de `snake_case`, Dart’ta `camelCase`. İlişki tekse açık alias ile nesne veya null, çoğulsa dizi ve kayıtsızsa boş dizi. Gerekli alan eksikse, tür uymuyorsa veya enum bilinmiyorsa servis `AppException(unexpected)` döndürür ve kısmi sonuç ekrana kabul edilmez. İsteğe bağlı alanlar nullable’dır; boş metin ve null ayrımı modül kuralına uyar. Bilinmeyen fazladan anahtarlar yok sayılır. Boş liste ile sorgu hatası birbirinden ayrıdır. Düzenlenmiş bir veri modelinde yalnız bu sözleşmeye uygun, açık tipli alanlar kullanılır. Sayfalı zamansal listelerde ana tarihin yanına benzersiz `id` aynı yönde eklenir. Birleşik anahtarlı satırda o listeye özgü kimlik `listing_id` veya `blocked_id` olur. Birleştirme kimlikle yapılır, yenileme ilk sayfayı baştan alır.
+
+**Model ve servis sınırı.** Modüller aşağıdaki alan ve çağrı sözleşmelerini kullanır.
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `University` | `frontend/lib/models/university.dart` | `String id, name, emailDomain` |
+| `Department` | `frontend/lib/models/department.dart` | `String id, name` |
+| `Profile` | `frontend/lib/models/profile.dart` | `String id, fullName`; `University university`; `Department department`; `int classYear, ratingCount, currentStreak`; `String? bio, avatarUrl, lastPlayDate`; `double ratingAvg`; `bool signupBonusGiven` |
+| `Listing` | `frontend/lib/models/listing.dart` | `String id, ownerId, categoryId, title, description`; `int price, capacity`; `String? locationText`; `DateTime createdAt`; `ListingType type`; `DeliveryMode deliveryMode`; `ListingStatus status`; `ListingOwner owner` |
+| `ListingOwner` | `frontend/lib/models/listing.dart` | `String id, fullName, departmentName`; `String? avatarUrl`; `double ratingAvg`; `int ratingCount, classYear` |
+| `Category` | `frontend/lib/models/category.dart` | `String id, name`; `String? parentId`; `int sortOrder` |
+| `ListingFilter` | `frontend/lib/models/listing.dart` | `String? categoryId, universityId`; `DeliveryMode? deliveryMode`; `int? minPrice, maxPrice` |
+| `Booking` | `frontend/lib/models/booking.dart` | `String id, listingId, listingTitle, listingOwnerId`; `ListingType listingType`; `ListingOwner applicant, buyer, seller`; `int price, feePercent`; `BookingStatus status`; `String? note, disputeReason`; `DateTime createdAt, statusChangedAt`; `DateTime? acceptedAt, deliveredAt, completedAt, cancelledAt`; `Escrow? escrow`; `Review? myReview` |
+| `Escrow` | `frontend/lib/models/booking.dart` | `int amount`; `int? feeAmount`; `EscrowStatus status`; `String? resolutionNote` |
+| `ConversationSummary` | `frontend/lib/models/conversation_summary.dart` | `String id, otherUserId, otherName`; `DateTime? lastMessageAt`; `MessageKind? lastMessageKind`; `String? lastMessageBody, lastMessageState`; `bool lastMessageMine`; `int unreadCount` |
+| `Message` | `frontend/lib/models/message.dart` | `String id, conversationId`; `String? senderId, body, bookingId, listingTitle`; `MessageKind kind`; `DateTime createdAt`; `DateTime? deletedAt, removedAt`; `MessageSendState sendState` |
+| `AppNotification` | `frontend/lib/models/app_notification.dart` | `String id, type`; `Map<String, Object?> payload`; `DateTime? readAt`; `DateTime createdAt`; `String? subtitle` |
+| `ManagedUser` | `frontend/lib/models/managed_user.dart` | `String id, fullName, departmentName, universityName`; `String? email, avatarUrl`; `int classYear`; `int? balance`; `bool suspended`; `List<String> roles` |
+| `AdminStats` | `frontend/lib/models/admin_stats.dart` | `int userCount, activeListingCount, completedBookingCount, openReportCount, circulating, held, minted, burned, difference` |
+
+| Modül | Paylaşılan çağrı |
+|---|---|
+| P-05 | `fetchProfile() → Future<Profile>`; `fetchRoles() → Future<List<String>>`; `fetchUniversities() → Future<List<University>>`; `fetchDepartments(String universityId) → Future<List<Department>>`; `checkSession() → Future<void>`. Profil sorgusunda `university:universities` ve `department:departments` tekil nesnedir. |
+| P-06 | `WalletService.fetchBalance() → Future<int>`; `EconomyService.fetchSettings() → Future<Map<String, int>>`. Anahtarlar veritabanı ayar kodudur. Gerekli ayar eksikse `unexpected`. |
+| P-09 | `ListingService.fetchListing(String id) → Future<Listing?>`; `fetchCategories() → Future<List<Category>>`. İlanda `owner:profiles` tekil nesnedir. |
+| P-10 | `BookingService.fetchBooking(String id) → Future<Booking?>`; `fetchOngoing() → Future<List<Booking>>`; `fetchPast(int offset) → Future<List<Booking>>`. Taraf ilişkileri `applicant`, `buyer`, `seller` tekil nesneleridir. `escrow` ve `my_review` nesne veya null. Fiyat ve kesinti anahtarları `price_snapshot` ve `fee_percent_snapshot`. |
+| P-11 | `fetchConversations(DateTime? before, String? beforeId) → Future<List<ConversationSummary>>`; `fetchMessages(String conversationId, DateTime? before, String? beforeId) → Future<List<Message>>`; `findConversation(String userId) → Future<String?>`; `fetchUnreadCount() → Future<int>`. Sunucudan gelen mesaj istemcide `sent` durumundadır. |
+| P-13 | `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead() → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`. |
+| P-15 | `searchUsers(String query, String filter, int page) → Future<List<ManagedUser>>`. SQL sonuç anahtarları `id, full_name, department_name, class_year, university_name, avatar_url, suspended, roles, email, balance`. Son ikisi moderatör için null, `roles` metin dizisidir. |
+| P-17 | `AdminService.fetchStats() → Future<AdminStats>`. Sekiz RPC anahtarı tam sayıdır. `difference` istemcide hesaplanır. |
+
+**Ortak widget çıktıları.** `frontend/lib/widgets/` dosya adları: `paper_background.dart`, `page_scaffold.dart`, `margin_row.dart`, `list_item.dart`, `credit_circle.dart`, `primary_button.dart`, `secondary_button.dart`, `app_bottom_nav.dart`, `count_badge.dart`, `top_bar.dart`, `app_input.dart`, `app_select.dart`, `app_segment.dart`, `option_list.dart`, `app_avatar.dart`, `app_sheet.dart`, `app_message.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart`, `paged_list.dart`, `reload_on_return.dart`, `format.dart`, `text_validation.dart`.
+
+**Ekran test çıktıları.**
+
+- P-05 `frontend/test/screens/auth/login_screen_test.dart`, `frontend/test/screens/auth/register_screen_test.dart`, `frontend/test/screens/auth/verify_email_screen_test.dart`, `frontend/test/screens/auth/forgot_password_screen_test.dart`, `frontend/test/screens/auth/new_password_screen_test.dart`.
+- P-06 `frontend/test/screens/economy/ledger_screen_test.dart`, `frontend/test/screens/economy/economy_settings_screen_test.dart`.
+- P-07 `frontend/test/screens/profile/profile_screen_test.dart`, `frontend/test/screens/profile/user_profile_screen_test.dart`, `frontend/test/screens/profile/edit_profile_screen_test.dart`.
+- P-09 `frontend/test/screens/listings/listings_screen_test.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`, `frontend/test/screens/listings/listing_form_screen_test.dart`, `frontend/test/screens/listings/my_listings_screen_test.dart`.
+- P-10 `frontend/test/screens/bookings/bookings_screen_test.dart`, `frontend/test/screens/bookings/booking_detail_screen_test.dart`.
+- P-11 `frontend/test/screens/chat/conversations_screen_test.dart`, `frontend/test/screens/chat/chat_screen_test.dart`.
+- P-12 `frontend/test/screens/games/games_screen_test.dart`, `frontend/test/screens/games/sudoku_screen_test.dart`.
+- P-13 `frontend/test/screens/home/home_screen_test.dart`, `frontend/test/screens/notifications/notifications_screen_test.dart`.
+- P-14 `frontend/test/screens/moderation/moderation_screen_test.dart`, `frontend/test/screens/moderation/report_review_screen_test.dart`, `frontend/test/screens/moderation/dispute_review_screen_test.dart`, `frontend/test/screens/chat/dispute_chat_screen_test.dart`.
+- P-15 `frontend/test/screens/admin/users_screen_test.dart`, `frontend/test/screens/admin/adjust_balance_sheet_test.dart`.
+
 ## 5. İşlevsel olmayan gereksinimler
 
 ### NFR-001 — Dil, yön ve sürüm
@@ -152,6 +229,10 @@ Log yalnız geliştirme sürümünde yazılır. Şifre, doğrulama kodu, e-posta
 Uygulama yalnız Türkçe ve yalnız dikey çalışır. En düşük sürüm Android 7.0'dır (API 24).
 
 ### NFR-002 — Erişilebilirlik
+
+**Ortak kabul saati ve test verisi.** Sabit Flutter doğrulama anı `2026-12-20T11:30:00Z` (Türkiye’de 14.30), 360 × 800 mantıksal birim, DPR 1, `tr_TR`, açık tema. Sistem çubukları hariç görünümü kıyasla. %100 ölçek ekranda metin, öğe sırası, konum, ölçü ve renkler aynı olmalıdır. %130 ölçekte metinler kırpılmaz ve kaydırma ile düğmeler erişilebilir. Saat, ağ, Auth ve Storage yanıtları widget testinde sahte servis ve `DateTime Function() now` ile sağlanır. Gerçekte `DateTime.now` kullanılır. Tarih biçimleyicileri testlerde aynı saati alır.
+
+PgTAP’ta saat kullanan gün ve teslim kuralları `private.clock_now() RETURNS timestamptz` üzerinden ortak bir saat alır. Uygulama, bu fonksiyonu yerel veritabanının `transaction_timestamp()` sonucuyla uygular. Test migration içindeki fonksiyonun gövdesi, yalnız pgTAP testinin başlattığı ve geri aldığı yerel transaction içinde veritabanı sahibi tarafından sabit UTC değerle değiştirilir. Test verileri bu anlara göre yazılır ve istemci rollerine saat belirleme yetkisi verilmez. Oyun gece yarısı `2026-12-20T20:59:59Z` ve `2026-12-20T21:00:00Z` ile sınanır. Rezervasyon teslimi `2026-12-20T11:30:00Z`, 47 saat sonrası `2026-12-22T10:30:00Z`, 49 saat sonrası `2026-12-22T12:30:00Z`. Dış servisler test sırasında çağrılmaz.
 
 - Yalnız simgeden oluşan her düğmenin ekran okuyucu için, yaptığı işi söyleyen bir adı vardır (ör. "Bildirimler").
 - Telefonun yazı boyutu %130 yapıldığında metinler kesilmez ve düzen taşmaz.
@@ -170,7 +251,7 @@ Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30
 | Çalıştır | `flutter run` |
 | Statik analiz | `flutter analyze` |
 | Test | `flutter test` |
-| Veritabanı testi | `npx supabase test db` |
+| Veritabanı testi | `npx --yes supabase@2.122.1 test db` |
 | Kurulum dosyası (APK) | `flutter build apk --release` |
 | Test hesaplarını ekleme | `dart tool/create_accounts.dart` |
 

@@ -2,14 +2,14 @@
 id: P-16
 baslik: Engelleme
 durum: taslak
-rev: 3
+rev: 4
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]
 onkosul: [P-11]
@@ -51,6 +51,8 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 ### Engellenenler (SCR-021)
 
+- **Ölçü ve hizalama:** Kenar notu solda, kişi ve bölüm içerik sütununda, Kaldır sağda. Uzun ad alt satıra geçebilir. Eylem ve kişi alanı arasında 8 dp bulunur.
+
 - **Yerleşim:** Üst çubuk "Engellenenler" · satırlar: ad, altında bölüm, sağda ikincil [Kaldır]. Kenar notu engellediğin tarihtir; en son engellenen üstte, 20'şer.
 - **Davranış:** [Kaldır] onay sormaz. Mesaj: "Engel kaldırıldı."
 - **Boş:** "Engellediğin kimse yok."
@@ -73,6 +75,12 @@ Kullanıcı başka bir kullanıcıyı engeller.
 |---|---|---|
 | [Engelle] | `blocks` ekleme; `alreadyExists` başarı sayılır | UX-007 |
 | Engeli kaldır, [Kaldır] | kendi `blocks` satırını silme; 0 satır da başarıdır | UX-007 |
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-021 | Engellenenler | MOD-MODERATION | oturum açmış herkes | FR-072 |
 
 ## 6. Yetkilendirme
 
@@ -124,6 +132,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-22 | D-011 | Yinelenen engellemede `alreadyExists` |
 | 3 | 2026-12-25 | — | Modül kimliği |
+| 4 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

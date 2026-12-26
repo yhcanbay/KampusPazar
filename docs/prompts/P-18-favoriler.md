@@ -2,15 +2,15 @@
 id: P-18
 baslik: Favoriler
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
-  - docs/modules/listings.md@3
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
+  - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]
 onkosul: [P-09]
 cikti_dosyalari: []
@@ -48,6 +48,8 @@ Tablo P-03'tedir: `favorites` (`user_id`, `listing_id`, `created_at`).
 
 ### Favoriler (SCR-010)
 
+- **Ölçü ve hizalama:** Dolu listede SCR-006 satır geometrisi kullanılır. Boş görünümde simge, ortalı metin ve İlanlara göz at dikey bir grup oluşturur, öğeler arasında 12 dp bulunur.
+
 - **Yerleşim:** Üst çubuk "Favoriler" · satırlar SCR-006 ile aynıdır; en yeni ilan üstte, 20'şer.
 - **Davranış:** Satır SCR-007'yi açar. İlan favoriden yalnız orada çıkarılır; listede çıkarma düğmesi yoktur.
 - **Boş:** kalp simgesi, "Henüz favori ilanın yok. Beğendiğin ilanda kalbe dokun, burada görünsün." ve [İlanlara göz at].
@@ -63,6 +65,12 @@ Tablo P-03'tedir: `favorites` (`user_id`, `listing_id`, `created_at`).
 | dolu kalp | kendi satırını silme | simge boşalır | aynı |
 
 Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. Mesaj gösterilmez.
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-010 | Favoriler | MOD-LISTINGS | oturum açmış herkes | FR-071 |
 
 ## 6. Yetkilendirme
 
@@ -118,6 +126,7 @@ Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. 
 | 3 | 2026-12-20 | D-010 | Favoriden çıkarma yalnız ilan detayında; kural ekran tanımında |
 | 4 | 2026-12-22 | D-011 | Yinelenen favoride `alreadyExists` |
 | 5 | 2026-12-25 | — | Modül kimliği |
+| 6 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

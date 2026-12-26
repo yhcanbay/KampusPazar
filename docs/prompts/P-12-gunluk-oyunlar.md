@@ -2,15 +2,15 @@
 id: P-12
 baslik: Günlük oyunlar ve Sudoku
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003]
 onkosul: [P-06]
@@ -115,7 +115,7 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 **`public.submit_game(p_puzzle_id uuid, p_solution jsonb)` → jsonb**
 
-1. Bulmaca yoksa `forbidden`, `puzzle_date` Türkiye gününden farklıysa `puzzle_expired`. Beklenen çözüm biçimi her satır için tam sayı dizisidir.
+1. Bulmaca yoksa `forbidden`, `puzzle_date` değeri `(private.clock_now() AT TIME ZONE 'Europe/Istanbul')::date` ile aynı değilse `puzzle_expired`. Beklenen çözüm biçimi her satır için tam sayı dizisidir.
 2. Çağıranın `profiles` satırı kilitlenir. Bulmaca bugün kazanılmışsa saklanan `result_snapshot` aynen döner. Yeni çözümde oyun pasifse `forbidden`; gönderilen dizi doğru uzunlukta ve tam sayı değilse `invalid_input`.
 3. Çözüm denetlenir. Sudoku'lar: dizi `solution` ile aynı ve bütün `givens` korunmuş. Queensguard: gönderilen dizi satır başına taç sütunudur; her satır, sütun ve bölgede tam bir taç, çapraz dahil komşu taç yok. Yanlışsa `{"correct": false}` döner ve kayıt oluşmaz.
 4. Doğruysa yeni `game_plays.id` üret. Günlük ödüllü satır sayısı sınırdan az ve `game_reward` 0'dan büyükse ödülü bu kimlikle ilişkilendir ve dönen `ledger_id` değerini al. `rewarded` ancak günlük ödül defter satırı oluştuysa doğrudur, aksi halde `ledger_id` boştur. `limit_reached`, bu işlemden önceki ödüllü kayıt sayısı sınır kadar veya daha fazlaysa doğrudur.
@@ -134,6 +134,8 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 ### Oyunlar (SCR-015)
 
+- **Ölçü ve hizalama:** Seri başlığı, açıklaması ve kareler blok halinde. Kareler eşit genişlikli ve 4 dp aralıklı. Oyun satırları tam içerik genişliğinde. Oyun adı üstte, durum 2 dp altında, kredi sağda. Gün yenilenme metni liste bitiminin 16 dp altında ortalıdır.
+
 - **Yerleşim:** Üst çubuk "Günün bulmacaları" · "Serin 5 gün" (`text.title`) ve "2 gün daha oyna, 50 kredi kazan." · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
 - **Seri kareleri:** `streak_days` kadar 40 × 40 bitişik kare; geçen günler `color.primary` zemin ve onay simgesi, kalanlar gün sayısı. Sığmayan kareler alt satıra geçer. Seri yoksa "Serin yok" ve "7 gün üst üste oyna, 50 kredi kazan."
 - **Oyun satırı:** simge, ad, "Orta · 2 kredi" ya da "Orta · Yarım kaldı" ya da "Orta · Çözüldü". Zorluk adları: "Kolay" (`easy`), "Orta" (`medium`), "Zor" (`hard`), "Uzman" (`expert`).
@@ -144,6 +146,10 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 - Seri kareleri 1'den başlar; "geçen günler" serideki gün sayısı kadar ilk karedir.
 
 ### Sudoku ve Mini Sudoku (SCR-016)
+
+**Sabit Sudoku girdileri.** Diziler satır sırasıyla, 0 boş. Sol üstten itibaren ilk boş seçili. 9 × 9 başlangıç `530070000 / 600195000 / 098000060 / 800060003 / 400803001 / 700020006 / 060000280 / 000419005 / 000080079`; çözüm `534678912 / 672195348 / 198342567 / 859761423 / 426853791 / 713924856 / 961537284 / 287419635 / 345286179`. 6 × 6 başlangıç `100406 / 050120 / 204060 / 060200 / 305010 / 012045`; çözüm `123456 / 456123 / 234561 / 561234 / 345612 / 612345`. Çözümler yalnız yerel veritabanı testi ve sahte servis girdisindedir.
+
+- **Ölçü ve hizalama:** Tahta ortalı ve kare. 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp. Rakam ortalı 20 dp. Notlar hücrede artan sıra ile eşit sütunlara yerleşir, en çok 10 dp. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada. Kazanma penceresi CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
 - **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
@@ -167,6 +173,13 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 - `puzzle_expired` gelirse ya da oyun açıkken gün değişip gönderim reddedilirse aynı pencerede gece yarısı metni ve [Yeni bulmacalar] görünür; düğme SCR-015'i yeniden yükler, eski tahta silinir.
 - Kazanınca `AppState` bakiyeyi ve profili yeniler.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-015 | Oyunlar ve seri | MOD-GAMES | oturum açmış herkes | FR-060, FR-063, FR-064 |
+| SCR-016 | Sudoku (9×9 ve 6×6) | MOD-GAMES | oturum açmış herkes | FR-062, FR-063 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -179,6 +192,10 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 ## 7. Backend iletişimi
 
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
+
+Dosya doğrulaması `expert` zorluğuna yalnız Queensguard’da izin verir. `daily_puzzles` tablosunda türler arası kısıt, yalnız o satırdaki verileri okuyan `CHECK` ile sınırlıdır.
+
 `GameService` (`lib/services/game_service.dart`):
 
 | İşlem | Çağrı / sorgu |
@@ -189,6 +206,8 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 `PuzzleStore` (`lib/services/puzzle_store.dart`): `load`, `save`, `remove`, `removeOthers(todayIds)`; `shared_preferences` kullanır.
 
 ## 8. Kısıtlar
+
+Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgTAP sabit saatleri ve yerel transaction kuralı P-00’daki ortak kabul saatine uyar.
 
 - **Kullanılacak paketler:** `supabase_flutter`; `shared_preferences` (yarım tahta).
 - Migration dosyası: `20261230000200_games.sql`. Postgres eklentileri: `pg_cron`, `pg_net`.
@@ -201,6 +220,8 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 - Queensguard ekranı ve tacı (P-19), Defter'deki bulmaca satırı (P-13).
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `frontend/test/screens/games/sudoku_screen_test.dart`.
 
 - `supabase/functions/fetch-daily-puzzles/index.ts`, `supabase/migrations/20261230000200_games.sql`, `supabase/tests/090_games.sql`, güncellenmiş `supabase/config.toml`
 - `lib/models/daily_puzzle.dart`, `game_result.dart`, `sudoku_board.dart`; `lib/services/game_service.dart`, `puzzle_store.dart`; `lib/screens/games/` (`games_screen.dart`, `sudoku_screen.dart`, `sudoku_board_view.dart`, `win_sheet.dart`); güncellenmiş `app_services.dart`
@@ -254,6 +275,7 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 | 4 | 2026-12-22 | D-020 | Serinin tamamlandığı gün ödül sınırı metni seriden söz etmez |
 | 5 | 2026-12-25 | — | Modül kimliği, onaylı zorluk sınırı ve ödül değişikliğinin kabul testi |
 | 6 | 2026-12-25 | D-29 | Etkin oyun sözleşmesi ve değişmez ilk kazanma yanıtı |
+| 7 | 2026-12-26 | D-033, D-035, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

@@ -150,7 +150,7 @@ onkosul: [P-00]
 - **Teknoloji yığını:** Flutter / Dart istemci, Android'e özel kod Java; Supabase (Postgres, Auth, Realtime, Storage, Edge Functions). Durum yönetimi `setState` ve `ChangeNotifier` ile, paketsizdir. Paketler: `supabase_flutter`, `shared_preferences`.
 - **Hedef platformlar:** yalnız Android
 - **Kod klasörleri:** `frontend/` (Flutter), `supabase/` (migration, Edge Function, veritabanı testleri), `tool/` (kurulum betiği). İç düzen `03` → 2'dedir. `pdd-run` bu klasörlere ve iki açık kök çıktıya yazar: P-01 için `.gitignore`, P-20 için `README.md`.
-- **Test / analiz komutları:** `flutter analyze`, `flutter test`; veritabanı için `npx supabase test db` (pgTAP, yerel Supabase; Docker açık olmalı).
+- **Test / analiz komutları:** `flutter analyze`, `flutter test`; veritabanı için `npx --yes supabase@2.122.1 test db` (pgTAP, yerel Supabase; Docker açık olmalı).
 - **Wiki:** yok
 - **Ek kurallar:**
   - Taslak dokümanların sonunda **Açık sorular** bölümü bulunur. Bir soru yanıtlanınca ilgili bölüme işlenir ve listeden çıkarılır. Listesi boşalmayan doküman onaylanmaz.

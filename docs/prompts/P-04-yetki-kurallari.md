@@ -2,13 +2,13 @@
 id: P-04
 baslik: Yetki kuralları ve askı kontrolü
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/06-authentication-authorization.md@5
 kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101]
 onkosul: [P-03]
 cikti_dosyalari: []
@@ -46,6 +46,8 @@ Tablolar P-03'tekilerdir; yeni tablo yok.
 | `private.tr_lower(p_text text)` | Türkçe küçük harf: önce `İ`→`i`, `I`→`ı`, sonra `lower()`; `immutable` |
 
 ## 4. İş kuralları
+
+`reviews` ekleme politikası, çağıranın tarafı olduğu rezervasyonun `completed` olduğunu denetler. Durum için başka tablo okuyan `CHECK` yazılmaz.
 
 ### [FR-021] Değişmez defter
 
@@ -242,6 +244,7 @@ Her test dosyası `begin; … rollback;` içinde çalışır ve yardımcıları 
 | 2 | 2026-12-20 | D-009 | Engelleme varken başvurunun reddi (FR-033) |
 | 3 | 2026-12-25 | — | FR-021 ve FR-022 sunucu rolü izinlerinde ve kabul testlerinde açıkça zorlanır |
 | 4 | 2026-12-25 | D-26, D-27 | Uygulama bağlantı rolleri ve oturum denetimi |
+| 5 | 2026-12-26 | D-035, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

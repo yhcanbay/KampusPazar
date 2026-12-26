@@ -2,14 +2,14 @@
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/06-authentication-authorization.md@5
   - docs/modules/bookings.md@3
 kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002]
 onkosul: [P-06]
@@ -48,7 +48,7 @@ requested ──ilan sahibi kabul──► accepted ──satıcı tamamlandı�
    └─başvuran vazgeçti─► cancelled ◄─satıcı iptal (accepted)          disputed ──moderatör──► completed | refunded
 ```
 
-Her geçiş `status_changed_at` değerini `now()` yapar; ayrıca `accepted_at`, `delivered_at`, `completed_at`, `cancelled_at` ve `cancelled_by` kendi geçişlerinde yazılır.
+Her geçiş `status_changed_at` değerini `private.clock_now()` yapar; ayrıca `accepted_at`, `delivered_at`, `completed_at`, `cancelled_at` ve `cancelled_by` kendi geçişlerinde yazılır.
 
 ## 4. İş kuralları
 
@@ -172,7 +172,7 @@ Rezervasyon olayları sohbete sistem mesajı olarak düşer ve ilgili rezervasyo
 |---|---|
 | `hold_escrow(booking)` | `escrow_hold` hareketiyle alıcıdan `price_snapshot` düşer, `held` emanet satırı ekler |
 | `refund_escrow(booking)` → bool | `held` emanet varsa tamamını `escrow_refund` ile alıcıya döner, emaneti `refunded` yapar ve `true` döner; emanet yoksa `false` |
-| `release_escrow(booking)` → int | kesinti = `floor(price_snapshot * fee_percent_snapshot / 100)`; satıcıya `price_snapshot − kesinti` kadar `escrow_release` yazar; emaneti `released`, `fee_amount` = kesinti yapar; satıcıya geçen tutarı döner |
+| `release_escrow(booking)` → int | kesinti = `(price_snapshot::bigint * fee_percent_snapshot::bigint) / 100`; satıcıya `price_snapshot − kesinti` kadar `escrow_release` yazar; emaneti `released`, `fee_amount` = kesinti yapar; satıcıya geçen tutarı döner |
 | `post_booking_message(booking, text)` | iki taraf arasındaki sohbeti bulur, yoksa açar (küçük kimlik `user_a_id`); `system` mesajı ekler |
 | `notify(user, type, payload)` | `notifications` satırı ekler |
 | `reject_pending(listing, except)` | ilanın `requested` rezervasyonlarını `rejected` yapar; emaneti iade eder, sistem mesajı ve `booking_rejected` bildirimi yazar |
@@ -201,7 +201,7 @@ Rezervasyon olayları sohbete sistem mesajı olarak düşer ve ilgili rezervasyo
 
 **`set_listing_status`:** `p_status` yalnız `active`, `paused`, `closed`; değilse `invalid_input`. İzinsiz geçiş ve aynı duruma geçiş `state_changed`. Talep ilanı `accepted` ya da `delivered` rezervasyonu varken `active` yapılamaz (`state_changed`).
 
-**[FR-043] Otomatik tamamlama:** `private.auto_complete_bookings()`. `delivered` olup `delivered_at + auto_complete_hours` saati geçmiş rezervasyonları teker teker kilitleyerek `completed` yapar ve `confirm_received` ile aynı aktarımı uygular. Sistem mesajı: "48 saat yanıt gelmedi, iş kendiliğinden tamamlandı. Kredi aktarıldı." (sayı o anki ayardır). Bildirim: alıcıya `booking_auto_completed`, satıcıya `booking_completed`. `pg_cron` ile saat başı çalışır: `0 * * * *`.
+**[FR-043] Otomatik tamamlama:** `private.auto_complete_bookings()`. `delivered` olup `delivered_at + auto_complete_hours` zamanı `private.clock_now()` değerini aşmayan rezervasyonları teker teker kilitleyerek `completed` yapar ve `confirm_received` ile aynı aktarımı uygular. Sistem mesajı: "48 saat yanıt gelmedi, iş kendiliğinden tamamlandı. Kredi aktarıldı." (sayı o anki ayardır). Bildirim: alıcıya `booking_auto_completed`, satıcıya `booking_completed`. `pg_cron` ile saat başı çalışır: `0 * * * *`.
 
 **[FR-070] Bildirim içerikleri:** rezervasyon bildirimlerinin `payload`'ı `{"booking_id": …}`; `booking_completed`'da ayrıca satıcıya geçen tutar `"amount"`.
 
@@ -225,9 +225,17 @@ Bu promptta ekran yok.
 
 ## 7. Backend iletişimi
 
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
+
+Emanet oluşturan fonksiyon `escrows.amount` değerini kilitli rezervasyonun `price_snapshot` değerinden alır. Bu iki tablonun karşılaştırması `CHECK` koşulu olarak yazılmaz.
+
 Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-10 ve P-14'tedir.
 
 ## 8. Kısıtlar
+
+Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgTAP sabit saatleri ve yerel transaction kuralı P-00’daki ortak kabul saatine uyar.
+
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
 
 - **Kullanılacak paketler:** yok. Postgres eklentisi: `pg_cron` (otomatik tamamlama).
 - Migration dosyası: `20261229000100_bookings.sql`.
@@ -252,6 +260,8 @@ Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-
 - Bitince: test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
+
+2.147.483.647 kredilik fiyatın %10 kesintisi `214748364`, neti `1932735283`. Satıcı bakiyesi 2.147.483.647 iken bir kredi net aktarımı `credit_limit_exceeded` verir; rezervasyon `delivered`, emanet `held`, defter satır sayısı aynı kalır.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -321,6 +331,7 @@ Bu promptta istemci çağrısı yok. Fonksiyonları çağıran ekranlar P-09, P-
 | 4 | 2026-12-23 | D-023 | Süren işi olan talep ilanının yeniden açılamaması için kabul maddesi |
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-25 | D-26 | Kapasite değişikliği ve kabul aynı ilan kilidinde |
+| 7 | 2026-12-26 | D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

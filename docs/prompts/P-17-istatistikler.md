@@ -2,14 +2,14 @@
 id: P-17
 baslik: İstatistikler
 durum: taslak
-rev: 2
+rev: 3
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026]
 onkosul: [P-15]
@@ -33,6 +33,12 @@ Adminin sistemin genel durumunu gördüğü İstatistikler ekranını ve verisin
 Tablolar P-03'tedir; yalnız okunur: `profiles`, `listings`, `bookings`, `reports`, `wallets`, `escrows`, `point_ledger`.
 
 **Dart sınıfı:** `AdminStats(userCount, activeListingCount, completedBookingCount, openReportCount, circulating, held, minted, burned)`; `difference = (circulating + held) − (minted − burned)`.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `AdminStats` | `frontend/lib/models/admin_stats.dart` | `int userCount, activeListingCount, completedBookingCount, openReportCount, circulating, held, minted, burned, difference` |
 
 ## 4. İş kuralları
 
@@ -59,6 +65,8 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 
 ### İstatistikler (SCR-026)
 
+- **Ölçü ve hizalama:** Dört kutu iki eşit sütun, araları yatay ve dikey 10 dp. Kutu iç boşluğu yatay 12, dikey 10 dp. Bölüm satırları tam genişlik, etiket solda ve değer sağda, iç boşluk üst ve altta 9 dp. Denetim sonucu son satırın 12 dp altında simge ve metin olarak görünür.
+
 - **Yerleşim:** Üst çubuk "İstatistikler", sağda yenile simgesi · iki sütunda dört sayı kutusu: "kullanıcı", "yayındaki ilan", "tamamlanan iş", "açık şikâyet" · "Krediler": Dolaşan, Emanette, Yakılan · "Denetim": Üretilen − yakılan, Dolaşan + emanette · onay simgesiyle "Krediler eşit".
 - **Sayı kutusu:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`; sayı `text.title` `color.primary`, altında ad `text.secondary`.
 - **Eşitlik bozuksa:** hata simgesi ve `color.error` ile "Krediler eşit değil. Fark: 12 kredi".
@@ -67,6 +75,12 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 - **Sınıf:** `StatsScreen` · **Erişim:** yalnız ROLE-ADMIN · **Giriş noktası:** Profil menüsünde "Yönetim" başlığı altında, "Ekonomi ayarları"nın altındaki "İstatistikler" satırı; bu prompt ekler.
 - Kutuların sırası: kullanıcı ve yayındaki ilan üstte, tamamlanan iş ve açık şikâyet altta. "Krediler" ve "Denetim" `text.section` başlıklarıdır; altlarında solda ad, sağda "240 kredi" biçiminde tutar bulunan satırlar vardır.
 - Fark, işaretsiz yazılır. Yenilenirken eski sayılar kalır ve yenile simgesinin yerinde dönen gösterge bulunur. Boş durum yoktur; hata UX-001'dir.
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-026 | İstatistikler | MOD-ADMIN | ROLE-ADMIN | FR-024, FR-081 |
 
 ## 6. Yetkilendirme
 
@@ -77,6 +91,8 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 - **İstemci:** satırı yalnız admin görür. **Backend (zorunlu):** denetim fonksiyonun içindedir.
 
 ## 7. Backend iletişimi
+
+**Paylaşılan çağrılar.** `AdminService.fetchStats() → Future<AdminStats>`. Sekiz RPC anahtarı tam sayıdır. `difference` istemcide hesaplanır.
 
 `AdminService`'e `fetchStats()` eklenir; `rpc get_admin_stats` çağırır.
 
@@ -116,6 +132,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 |---|---|---|---|
 | 1 | 2026-12-20 | — | İlk derleme |
 | 2 | 2026-12-25 | — | Modül kimliği |
+| 3 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

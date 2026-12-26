@@ -2,14 +2,14 @@
 id: P-15
 baslik: Kullanıcı yönetimi
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031]
 onkosul: [P-14]
@@ -33,6 +33,12 @@ Kullanıcılar ekranını ve pencerelerini yaz: arama, moderatör rolü verme ve
 Tablolar P-03'tedir: `profiles`, `user_roles`, `roles`, `wallets`; e-posta yalnız `auth.users`'tadır.
 
 **Dart sınıfı:** `ManagedUser(id, fullName, email, departmentName, classYear, universityName, avatarUrl, suspended, roles, balance)`; `email` ve `balance` yalnız admine dolu gelir.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `ManagedUser` | `frontend/lib/models/managed_user.dart` | `String id, fullName, departmentName, universityName`; `String? email, avatarUrl`; `int classYear`; `int? balance`; `bool suspended`; `List<String> roles` |
 
 ## 4. İş kuralları
 
@@ -71,6 +77,8 @@ Doğrulanmamış hesaplar da listede görünür.
 
 ### Kullanıcılar (SCR-027)
 
+- **Ölçü ve hizalama:** Arama tam içerik genişliğinde 48 dp; seçim sırası 10 dp aşağıda. Kullanıcı satırı solda 44 dp avatar, metin 12 dp sağında, durum sağ kenarda. Dikey satır iç boşluğu 11 dp. Kullanıcı ayrıntısı ve kredi düzeltme CMP-SHEET kullanır. Düzeltmede tür düğmeleri eşit genişlikte, alt onay düğmeleri eşit genişlikte ve 12 dp aralıklıdır.
+
 - **Yerleşim:** Üst çubuk "Kullanıcılar" · arama alanı "Ad soyad ya da e-posta" · CMP-SEGMENT: Hepsi / Moderatörler / Askıdakiler · liste, ada göre sıralı, 20'şer.
 - **Satır:** CMP-AVATAR, ad, "Fizik, 2. sınıf"; sağda hesap askıdaysa "Askıda", değilse ve kullanıcı moderatör ya da adminse rolünün adı.
 - **Davranış:** Arama, klavyedeki ara tuşuna basınca ve en az 2 harfle çalışır; alan boşken basılırsa bütün liste gelir. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
@@ -100,6 +108,12 @@ Doğrulanmamış hesaplar da listede görünür.
 - Başarılı işlemden sonra kullanıcı penceresi güncel bilgiyle açık kalır, liste arkada yenilenir. Admin kendi kredisini düzelttiyse `AppState` bakiyesi de yenilenir.
 - Kredi düzeltme penceresinde alan adları "Kredi" ve "Gerekçe"dir; "Bakiyesi … krediye çıkar" satırı tutar geçerli bir sayı olunca görünür. Bekleyen kayıt varken alanlar pasiftir. Şebeke isteği sürerken [Tekrar dene] pasiftir. `state_changed` gibi kesin ret UX-007 ile gösterilir, güncel bakiye yenilenir ve yeni düzenleme için yeni anahtar kullanılır.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-027 | Kullanıcılar (rol, kredi, askı) | MOD-ADMIN | ROLE-ADMIN; ROLE-MODERATOR yalnız öğrencileri ve askı işlemini görür | FR-025, FR-074, FR-080 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -115,11 +129,17 @@ Doğrulanmamış hesaplar da listede görünür.
 
 ## 7. Backend iletişimi
 
+**Paylaşılan çağrılar.** `searchUsers(String query, String filter, int page) → Future<List<ManagedUser>>`. SQL sonuç anahtarları `id, full_name, department_name, class_year, university_name, avatar_url, suspended, roles, email, balance`. Son ikisi moderatör için null, `roles` metin dizisidir.
+
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
+
 `AdminService` (`lib/services/admin_service.dart`): `searchUsers(query, filter, page)`, `setModerator(userId, value)`, `setSuspension(userId, value)`, `adjustBalance(userId, amount, note, requestId)` ve `getAdjustmentStatus(requestId, userId)`; aynı işi yapan RPC'leri çağırır. Pencere ilk gönderimden önce isteğin değişmez kopyasını bekleyen istek deposuna ve `AppState`'e koyar. Başarı ve kesin ret kaydı siler. Bağlantı hatası kaydı tutar. Aynı hedef için pencere yeniden açılırsa önce `get_admin_adjustment_status` çağrılır. `applied: false` sonucu anahtarı çözmez ve [Tekrar dene] eski isteği aynen gönderir.
 
 **Bekleyen istek deposu.** Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz. `PendingAdjustmentStore`, `com.kampusmentor.app/pending_adjustment` MethodChannel üzerinden `load(adminId)`, `save(adminId, userId, requestId, amount, note)`, `remove(adminId, userId)` çağrılarını kullanır. Java tarafı kayıtların tamamını tek bir atomik güncellemeyle düzenler ve çağrıları sıraya alır. Admin oturumu açıldığında ilgili kayıtlar `AppState`'e alınır. Oturum kapanırken bellek temizlenir, tamamlanmamış kayıtlar cihazda kalır. Başarılı sonuç veya kesin ret işlem tamamlandıktan sonra kaydı kaldırır. Dosya silme başarısız olursa aynı anahtar korunur ve sonraki açılışta durum yeniden doğrulanır. Sayfalama 20'şer, ada göre.
 
 ## 8. Kısıtlar
+
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
 
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Migration dosyası: `20261231000200_users.sql`. E-posta, fonksiyonun dışında hiçbir yoldan istemciye verilmez.
@@ -131,6 +151,8 @@ Doğrulanmamış hesaplar da listede görünür.
 - İstatistikler (P-17).
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `frontend/test/screens/admin/adjust_balance_sheet_test.dart`.
 
 - `supabase/migrations/20261231000200_users.sql`, `supabase/tests/110_users.sql`
 - `lib/models/managed_user.dart`; `lib/services/admin_service.dart`; `lib/screens/admin/` (`users_screen.dart`, `user_sheet.dart`, `adjust_balance_sheet.dart`); güncellenmiş `app_services.dart`, `app_state.dart`, `profile_screen.dart`
@@ -156,7 +178,7 @@ Doğrulanmamış hesaplar da listede görünür.
 | 12 | [T9] ROLE-ADMIN: Gerekçe yazarak kredi düzeltir → izin verilir | pgTAP |
 | 13 | [T21] ROLE-MODERATOR: Başka bir moderatörü askıya alır → reddedilir (fonksiyon) | pgTAP |
 | 14 | [T22] ROLE-MODERATOR: Bir öğrenciyi askıdan çıkarır → izin verilir | pgTAP |
-| 15 | [T28] ROLE-ADMIN: Uygulamadan `admin` rolü verir → reddedilir (fonksiyon) | pgTAP |
+| 15 | [T28] ROLE-ADMIN: Doğrudan `admin` INSERT → 42501; rol RPC’si yalnız moderatör verir | pgTAP |
 | 16 | [T29] ROLE-MODERATOR: Kullanıcı arar → yalnız öğrenciler döner (fonksiyon) | pgTAP |
 | 17 | [T30] ROLE-STUDENT: Kullanıcı arar → reddedilir (fonksiyon) | pgTAP |
 | 18 | [T31] ROLE-MODERATOR: E-posta adresiyle kullanıcı arar → sonuç dönmez (fonksiyon) | pgTAP |
@@ -182,6 +204,7 @@ Doğrulanmamış hesaplar da listede görünür.
 | 3 | 2026-12-23 | D-022 | Kredi düzeltmenin farklı içerikle yeniden gönderilmesi |
 | 4 | 2026-12-25 | — | Modül kimliği |
 | 5 | 2026-12-25 | D-27, D-28 | Kredi düzeltmesinin pencere kapanınca doğrulanması ve askı metni |
+| 6 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

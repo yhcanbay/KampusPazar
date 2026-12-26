@@ -2,12 +2,12 @@
 id: P-02
 baslik: Tema ve ortak bileşenler
 durum: taslak
-rev: 4
+rev: 6
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/03-technical-architecture.md@8
-  - docs/05-ui-ux-guidelines.md@23
+  - docs/03-technical-architecture.md@12
+  - docs/05-ui-ux-guidelines.md@27
 kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
 cikti_dosyalari: []
@@ -19,7 +19,7 @@ cikti_dosyalari: []
 
 ## 1. Görev
 
-P-00'daki tasarım tokenlarını, yazı tipini ve bütün `CMP-` bileşenlerini kodla; P-01'deki kabuğu bu görünüşe geçir; uygulama simgesini üret. Bitince sonraki promptlar ekranları yalnız bu parçalarla kurar.
+P-00'daki tasarım tokenlarını, yazı tipini ve bütün `CMP-` bileşenlerini uygula. `HomeShell` ortak tema ve bileşenleri kullanır. Uygulama simgesini üret. Ekranlarda tanımlı ortak bileşenler kullanılır.
 
 ## 2. Bağlam
 
@@ -30,6 +30,10 @@ Görünüş bir okul defteridir: kareli kâğıt, mavi mürekkep, solda kırmız
 Bu promptta tablo yok.
 
 ## 4. İş kuralları
+
+**Renk eşlemesi.** Material 3 `ColorScheme.light`: `primary`, `secondary`, `tertiary` = `color.primary`; karşılık gelen `on*` = `color.on-primary`. Bu renklerin `*Container` ve `*Fixed` = `color.grid`; `*FixedDim` = `color.nav-border`; `on*Container` ve `on*Fixed` = `color.primary`; `on*FixedVariant` = `color.text-secondary`. `surface`, `surfaceContainer*`, `surfaceBright`, `surfaceDim` = `color.surface`; `onSurface` = `color.text`; `onSurfaceVariant` = `color.text-secondary`. `outline` = `color.divider`, `outlineVariant` = `color.nav-border`. `error` ve `onErrorContainer` = `color.error`; `onError` = `color.on-primary`; `errorContainer` = `color.surface`. `inverseSurface`, `shadow` ve `scrim` = `color.text`; `onInverseSurface` = `color.surface`; `inversePrimary` = `color.grid`. Renkleri sistem temasından veya tohumdan üretme.
+
+`turkeyNow()`, `turkeyToday()` ve göreli tarih biçimleyicileri ortak saat girdisini kullanır. Üretimde varsayılan `DateTime.now`; widget testinde verilen `DateTime Function() now` üzerinden P-00’daki an. Aynı gösterim içinde saat tek kez okunur.
 
 1. **Tokenlar:** `theme/app_colors.dart` (`AppColors.primary`…), `theme/app_text.dart` (`AppText.item`…), `theme/app_sizes.dart` (`AppSpace.lg`, `AppRadius.sm`, `AppSize.grid`…). Token adındaki nokta sınıfa, tire büyük harfe dönüşür: `color.text-secondary` → `AppColors.textSecondary`.
 2. **Tema:** `theme/app_theme.dart`, `buildTheme()`. Material 3; `ColorScheme`'in bütün renkleri tokenlardan gelir, `ColorScheme.fromSeed` kullanılmaz. Dokunma dalgası `color.grid`, imleç ve metin seçimi `color.primary` tonundadır. Bileşenlerde gölge ve yükseklik tonu (`surfaceTint`) yoktur.
@@ -50,6 +54,8 @@ Bu promptta tablo yok.
 6. **[UX-003]** Token dışında renk kullanılmaz.
 
 ## 5. Ekranlar
+
+`PageScaffold` üst barı ve sabit alt alanı güvenli alanla birlikte kurar; güvenli alanın yüksekliği çubuk ölçülerinin içine alınmaz. `AppBottomNav` 64 dp ve `TopBar` %100 ölçekte 56 dp taban ölçüsünü, `showAppSheet` pencere çizgisi, perdesi ve boşluklarını P-00’daki sayılarla uygular.
 
 Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 
@@ -90,6 +96,8 @@ Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; b
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** P-01'dekiler; yeni paket yok. Yazı tipi ve simge için paket eklenmez.
 - Bileşenler Supabase'i, servisleri ve `AppState`'i bilmez (ARCH-007); değerlerini kurucudan alır.
 - Ekrandaki sabit metinler bu promptta ve P-00'da yazanlardır.
@@ -103,9 +111,11 @@ Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; b
 
 ## 10. Çıktı
 
+Ortak dosyalar `frontend/lib/widgets/` altında`paper_background.dart`, `page_scaffold.dart`, `margin_row.dart`, `list_item.dart`, `credit_circle.dart`, `primary_button.dart`, `secondary_button.dart`, `app_bottom_nav.dart`, `count_badge.dart`, `top_bar.dart`, `app_input.dart`, `app_select.dart`, `app_segment.dart`, `option_list.dart`, `app_avatar.dart`, `app_sheet.dart`, `app_message.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart`, `paged_list.dart`, `reload_on_return.dart`, `format.dart`, `text_validation.dart`bulunur. Bileşen testleri `frontend/test/widgets/app_components_test.dart`, Unicode testleri `frontend/test/widgets/text_validation_test.dart` ve tarih testleri `frontend/test/widgets/format_test.dart`.
+
 - `lib/theme/` (4 dosya), `lib/widgets/` (bileşen başına bir dosya), `assets/fonts/`, `tool/render_launcher_icon.dart`, `android/app/src/main/res/` altında simge ve açılış renkleri
 - `lib/app.dart` ve `lib/screens/home/home_shell.dart` güncellenir
-- Testler: `test/widgets/` altında her bileşen için; `test/widgets/format_test.dart`
+
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
@@ -136,6 +146,8 @@ Bu promptta backend çağrısı yok. `AppAvatar` fotoğrafı kendisi indirmez; b
 | 2 | 2026-12-20 | D-009 | Tam sayı puanın yazımı; kısa mesajın süresi P-00'da |
 | 3 | 2026-12-22 | D-015 | Tarihi saatsiz yazan `dayText` |
 | 4 | 2026-12-25 | D-31 | Ortak sayfa ölçüleri ve görsel kabul |
+| 5 | 2026-12-25 | — | Tema ve ortak bileşenlerin kullanım sözleşmesi doğrudan yazıldı |
+| 6 | 2026-12-26 | D-033, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

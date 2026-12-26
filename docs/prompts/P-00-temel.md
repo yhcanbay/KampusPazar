@@ -2,15 +2,15 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: taslak
-rev: 5
+rev: 6
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
   - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@8
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/03-technical-architecture.md@12
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101]
 onkosul: []
 cikti_dosyalari: []
@@ -74,6 +74,10 @@ KampüsMentör, üniversite öğrencilerinin ders, ödev ve benzeri konularda bi
 | `flutter_lints` | ^6.0.0 | Kod denetimi; yalnız geliştirmede |
 
 Paket kullanılmayan işler: tarihler uygulamanın kendi fonksiyonuyla yazılır; işlem anahtarı (UUID v4) `Random.secure()` ile üretilir; profil fotoğrafı `MethodChannel` üzerinden Java koduyla açılan Android dosya seçicisinden alınır; simgeler Flutter'ın `Icons` sınıfındandır.
+
+**Ortak başlangıç.** Flutter `3.47.5` (framework revizyonu `6a19cca56475dbfba1478ee68d7bd0c2ef891da1`), Dart `3.13.4`, JetBrains Runtime JDK `25.0.3`, Gradle Wrapper `9.3.1`, Android Gradle Plugin `9.1.0`, Android compile ve target SDK `36`, Android Build Tools `36.0.0`, min SDK `24`, Node.js `24.21.0`, Supabase CLI `2.122.1`, yerel Postgres ana sürümü `17` ve Deno ana sürümü `2`. Android yerel kaynak dili Java'dır. Gradle Wrapper ve AGP Flutter komutunun sabit şablonundan gelir. Başlangıç kontrolünde `flutter doctor -v` çıktısındaki derleme JDK’sı doğrulanır. Docker çalışır durumda olmalıdır. CLI komutlarında sabit `npx --yes supabase@2.122.1` çağrılır. `supabase/config.toml`, bu CLI ile oluşturulur; `project_id = "kampusmentor"`, `[db] major_version = 17`, `[edge_runtime] deno_version = 2`. Oturum ve e-posta ayarları ilgili Auth şartnamesindeki değerlerle eklenir. Bulut projesine komut göndermeden önce proje sahibinin verdiği bağlantıda PostgreSQL ana sürümü 17 doğrulanır.
+
+**Paket kilidi.** P-01 ile birlikte verilen `P-01-pubspec.lock` girdi dosyasının SHA-256 özeti `7b66620bed915aa5434ace9f04c7aa510af747d19108c9230aca7c20643342a4`. İçerik değiştirilmeden `frontend/pubspec.lock` dosyasına kopyalanır. `flutter pub get --enforce-lockfile` başarıyla bitmeli ve kilit özeti aynı olmalıdır. Doğrudan çözüm `supabase_flutter 2.18.6`, `shared_preferences 2.5.6` ve `flutter_lints 6.0.0`. İki uygulama aynı kilidi kullanır. Ayrı çözümleme, sürüm yükseltme veya ek bağımlılık kullanılmaz.
 
 ## Klasör yapısı ve katmanlar
 
@@ -153,6 +157,13 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### [ARCH-009] Hata yönetimi
 
+**Hata dönüşüm sırası.** Her çağrıda `guard<T>` ve `onAuthError`, `onStorageAccessDenied`, `onAccountSuspended` geri çağrıları 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve `AuthRetryableFetchException` ağ koduna çevrilir. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
+
+- Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
+- Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
+- Aynı kaydın ikinci kez eklenmesi (benzersizlik hatası, `23505`) hata sınıfında `alreadyExists` kodudur. Mesaj, favori ve engelleme eklerken başarı sayılır; ilanda formdaki son içerik aynı ilana güncelleme olarak gönderilir (ARCH-010); değerlendirmede UX-007'deki değişen kayıttır; şikâyette "Bunu zaten şikâyet ettin." yazar.
+- Ham hata metni kullanıcıya gösterilmez.
+
 - Postgres fonksiyonları, beklenen her ret için aşağıdaki "Hata kodları" tablosundaki sabit kodlardan birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre görev promptunda yazan metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
 - Aynı kaydın ikinci kez eklenmesi (benzersizlik hatası, `23505`) hata sınıfında `alreadyExists` kodudur. Mesaj, favori ve engelleme eklerken başarı sayılır; ilanda formdaki son içerik aynı ilana güncelleme olarak gönderilir (ARCH-010); değerlendirmede UX-007'deki değişen kayıttır; şikâyette "Bunu zaten şikâyet ettin." yazar.
@@ -194,12 +205,38 @@ Ayrı bir performans şartı yoktur. Uzun listeler 20'şer, sohbet mesajları 30
 
 ## İstemci kalıpları
 
+**Ortak arayüz sözleşmesi.** Modüller arası sınıflar, servisler ve test çıktıları kendi promptunun tam dosya yolunda bulunur. `frontend/lib/models` model ve enum, `frontend/lib/services` servis, `frontend/lib/state` ortak durum, `frontend/lib/screens` ekran, `frontend/lib/widgets` ortak bileşen, `frontend/lib/theme` tasarım, `frontend/test` Flutter testleri, `supabase/tests` pgTAP testleri içindir. Her çağrı `Future<T>` ile döner; eşzamanlı tarih, biçimlendirme ve olay kaydını iptal eden fonksiyonlar kendi açık imzalarını kullanır.
+
+| Postgres/API | JSON | Dart |
+|---|---|---|
+| `uuid` | küçük harfli UUID string | `String` |
+| `timestamptz` | UTC’ye çevrilebilir ISO 8601 offset’li string | UTC `DateTime` |
+| `date` | ISO `YYYY-MM-DD` string | `String` |
+| `int`, `bigint` | JSON tam sayısı | `int` |
+| `numeric`, puan | JSON sayısı | `double` |
+| `bool` | JSON boolean | `bool` |
+| `text`, enum | JSON string, enum veritabanındaki adıyla | `String` veya ilgili Dart enum |
+| `jsonb` nesne ve dizi | JSON nesne veya dizi | `Map<String, Object?>` ya da ilgili tipte liste |
+
+Anahtarlar backend’de `snake_case`, Dart’ta `camelCase`. İlişki tekse açık alias ile nesne veya null, çoğulsa dizi ve kayıtsızsa boş dizi. Gerekli alan eksikse, tür uymuyorsa veya enum bilinmiyorsa servis `AppException(unexpected)` döndürür ve kısmi sonuç ekrana kabul edilmez. İsteğe bağlı alanlar nullable’dır; boş metin ve null ayrımı modül kuralına uyar. Bilinmeyen fazladan anahtarlar yok sayılır. Boş liste ile sorgu hatası birbirinden ayrıdır. Düzenlenmiş bir veri modelinde yalnız bu sözleşmeye uygun, açık tipli alanlar kullanılır. Sayfalı zamansal listelerde ana tarihin yanına benzersiz `id` aynı yönde eklenir. Birleşik anahtarlı satırda o listeye özgü kimlik `listing_id` veya `blocked_id` olur. Birleştirme kimlikle yapılır, yenileme ilk sayfayı baştan alır.
+
+**Metin ölçüsü.** Kullanıcı metninde Unicode kod noktaları sayılır. Uzunluk denetimi ve gönderimden önce yalnız baştaki ve sondaki U+0020 boşlukları silinir. Metin yeniden normalleştirilmez. Parolada boşluk silme veya normalleştirme yapılmaz. Flutter sayaç ve giriş sınırı `trimAsciiSpace(value).runes.length`, Postgres `char_length(btrim(value, ' '))` ölçüsünü kullanır. Flutter’ın grafem sayan hazır `maxLength` kısıtlaması veya UTF-16 `String.length` ile sınır koyulmaz. Düzenleme ve yapıştırmada aday değer sınırı aşıyorsa son geçerli `TextEditingValue` korunur; IME bileşimi tamamlanınca aynı kural uygulanır. Ek bağımlılık eklenmez.
+
+| Kabul girdisi | Beklenen |
+|---|---|
+| `"  İ "` | `"İ"`, 1 kod noktası |
+| `"İ"` | Aynı dizi, 2 kod noktası |
+| `"👨‍👩‍👧‍👦"` | Aynı dizi, 7 kod noktası |
+| `"   "` | Boş, 0 kod noktası |
+| 79 adet `a` üzerine `"İ"` yapıştırma, sınır 80 | Aday reddedilir, önceki 79 karakter ve seçim korunur |
+| Parola `" Abc1234 "` | Her iki boşluk korunur, 9 kod noktası |
+
 Bütün görev promptları bu kalıpları hazır kabul eder.
 
 - **`AppServices`** (`services/app_services.dart`): bütün servislerin tek örneğini taşıyan düz sınıf. `main.dart`'ta bir kez kurulur.
 - **`AppState`** (`state/app_state.dart`): uygulamadaki tek `ChangeNotifier`. Oturum durumu, oturumdaki kullanıcının profili ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları, seçili sekme buradadır.
 - Her ekran `AppServices services` ve `AppState state` değerlerini kurucudan alır; ekrana özel değerler (ör. `listingId`) de kurucudan verilir. Testte sahte servis, gerçek servisin sınıfını `implements` eder.
-- **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. 10 saniye sonunda vazgeçer ve her hatayı `AppException(code)` nesnesine çevirir. Ekranlar yalnız `AppException` yakalar.
+- **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. Çağrıyı 10 saniyeyle sınırlar ve ARCH-009 sırasıyla `AppException(code)` üretir. Ekranlar yalnız `AppException` yakalar.
 - **[SEC-101] Askı:** Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. Her PostgREST veri isteğinden önce `check_request()` çalışır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz. `guard()` bu hatada oturum kapanışını `AppState` üzerinden bir kez başlatır.
 - **Yenileme:** `ReloadOnReturn` (`widgets/reload_on_return.dart`) `State` sınıflarına eklenen bir `mixin`'dir. Ekrana başka ekrandan geri dönülünce ve ekran bir sekmeyse o sekme seçilince `reload()` çağırır (UX-008).
 - **Sayfa geçişi:** `Navigator.push(MaterialPageRoute(...))`. Adlandırılmış rota kullanılmaz. Bir işlem başka bir sekmeyi açacaksa önce `popUntil((r) => r.isFirst)`, sonra `state.selectTab(...)` çağrılır.
@@ -208,8 +245,14 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 
 ## Veritabanı kalıpları
 
+**Ortak kabul saati ve test verisi.** Sabit Flutter doğrulama anı `2026-12-20T11:30:00Z` (Türkiye’de 14.30), 360 × 800 mantıksal birim, DPR 1, `tr_TR`, açık tema. Sistem çubukları hariç görünümü kıyasla. %100 ölçek ekranda metin, öğe sırası, konum, ölçü ve renkler aynı olmalıdır. %130 ölçekte metinler kırpılmaz ve kaydırma ile düğmeler erişilebilir. Saat, ağ, Auth ve Storage yanıtları widget testinde sahte servis ve `DateTime Function() now` ile sağlanır. Gerçekte `DateTime.now` kullanılır. Tarih biçimleyicileri testlerde aynı saati alır.
+
+PgTAP’ta saat kullanan gün ve teslim kuralları `private.clock_now() RETURNS timestamptz` üzerinden ortak bir saat alır. Uygulama, bu fonksiyonu yerel veritabanının `transaction_timestamp()` sonucuyla uygular. Test migration içindeki fonksiyonun gövdesi, yalnız pgTAP testinin başlattığı ve geri aldığı yerel transaction içinde veritabanı sahibi tarafından sabit UTC değerle değiştirilir. Test verileri bu anlara göre yazılır ve istemci rollerine saat belirleme yetkisi verilmez. Oyun gece yarısı `2026-12-20T20:59:59Z` ve `2026-12-20T21:00:00Z` ile sınanır. Rezervasyon teslimi `2026-12-20T11:30:00Z`, 47 saat sonrası `2026-12-22T10:30:00Z`, 49 saat sonrası `2026-12-22T12:30:00Z`. Dış servisler test sırasında çağrılmaz.
+
+İlan fiyatı 1–2.147.483.647 kredidir. Bakiye ve saklanan işlem tutarları PostgreSQL `int`, bakiye 0–2.147.483.647 aralığındadır. Kredi farkı, toplama, çarpım ve işaret değiştirme işlemlerinde girdiler önce `bigint` olur. Düzenleme, bonus, ödül, iade ve aktarımda yeni bakiye cüzdan kilidi altında hesaplanır. Sonuç negatifse `insufficient_balance`, `int` üst sınırını aşarsa `credit_limit_exceeded` verilir. Taşma halinde bakiye, hareket, emanet, rezervasyon, bulmaca ve diğer işlem kayıtları bir bütün olarak geri alınır. `int` sınırı denetlemeden dar türe dönüşüm yapılmaz. Kullanıcı metni "Kredi tutarı desteklenen sınırı aşıyor."
+
 - **Migration dosyaları** `supabase/migrations/` altındadır; her görev promptu kendi dosyasının adını verir. Uygulanmış migration değiştirilmez; düzeltme yeni dosyayla yapılır.
-- **Yerelde deneme:** `npx supabase start`, `npx supabase db reset`, `npx supabase test db`. **Buluta gönderme:** `npx supabase db push`; yalnız kullanıcı isteyince çalıştırılır.
+- **Yerelde deneme:** `npx --yes supabase@2.122.1 start`, `npx --yes supabase@2.122.1 db reset`, `npx --yes supabase@2.122.1 test db`. **Buluta gönderme:** `npx --yes supabase@2.122.1 db push`; yalnız kullanıcı isteyince çalıştırılır.
 - **İstemcinin çağırdığı fonksiyonlar** `public`, yalnız veritabanının kullandığı yardımcılar `private` şemasındadır. `private` şeması API'ye açılmaz.
 - Veri değiştiren ve başkasının verisine bakan fonksiyonlar `security definer` ve `set search_path = ''` ile yazılır; bütün adlar şemasıyla birlikte yazılır (`public.bookings`).
 - Parametre adları `p_` ile başlar: `apply_booking(p_listing_id, p_price, p_note)`.
@@ -232,6 +275,7 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 | `account_suspended` | istek gönderen hesap askıda | `accountSuspended` → oturum kapanır |
 | `forbidden` | işlemi yapmaya yetkisi yok; RLS reddi (`42501`) de buna çevrilir | `forbidden` → UX-007, beklenmeyen hata |
 | `invalid_input` | alan kurallarına uymayan değer; kısıt ihlali (`23514`, `23502`, `22P02`) de buna çevrilir | `invalidInput` → UX-007, beklenmeyen hata |
+| `credit_limit_exceeded` | int üst sınırı aşıldı; işlem geri alındı | `creditLimitExceeded` → UX-007 |
 | yok | aynı kayıt zaten var; benzersizlik hatası (`23505`) buna çevrilir | `alreadyExists` → ARCH-009 |
 | yok | zaman aşımı, bağlantı kurulamaması | `network` → UX-007, bağlantı yok |
 | yok | diğer her şey | `unexpected` → UX-007, beklenmeyen hata |
@@ -316,7 +360,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### [CMP-CREDIT] Kredi dairesi
 
 - **Görünüm:** Çapı `size.credit`; çizgisi `color.primary`, zemini `color.surface`, sayı `text.credit` `color.primary`.
-- **Uzun sayı:** Fiyatın üst sınırı olmadığı için dört ve daha çok haneli sayıda daire yana doğru uzar; yüksekliği değişmez.
+- **Uzun sayı:** Dört ve daha çok haneli sayıda daire yana doğru uzar; yüksekliği değişmez.
 
 ### [CMP-BUTTON-PRIMARY] Birincil düğme
 
@@ -330,7 +374,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-BOTTOM-NAV] Alt menü
 
-- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür.
+- **Görünüm:** Zemin `color.surface`, üstte 1 birimlik `color.nav-border` çizgi. Her sekmede simge ve altında `text.nav` ad. Seçili sekme `color.primary`, diğerleri `color.text-secondary`. Sohbet sekmesinin simgesinde okunmamış mesajların toplamı CMP-BADGE ile görünür. Güvenli alan hariç yükseklik 64 dp. Beş hücre eşit genişlikte, içlerinde simge ve etiket 3 dp aralıkla dikey ortalı. Kutu, simge ve metin aynı yatay merkezdedir. Her hücrenin tamamı dokunma alanıdır; seçili simgenin altında ek bir gösterge yoktur. %130 ölçekte etiketler hücre içinde iki satıra sarılabilir.
 
 ### [CMP-BADGE] Sayı rozeti
 
@@ -340,7 +384,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-TOP-BAR] Üst çubuk
 
-- **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi.
+- **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi. Çubuk %100 yazı ölçeğinde güvenli alanın altında 56 dp. Üst çubuğun ilk simgesine 4 dp sol, son eylemine 8 dp sağ pay ver. Geri simgesi olmayan sekme başlığı soldan 20 dp başlar. Düğme alanı en az 48 × 48 dp, simge 24 dp. Simge ve başlık dikey ortalanır, komşu öğeler arasında 4 dp bulunur. Başlık %100 ölçekte tek satırdır ve sığmazsa üç noktayla kısalır. %130 ölçekte başlık sarılır ve gerektiğinde çubuk yüksekliği artar. Ekran okuyucu tam başlığı okur.
 
 ### [CMP-INPUT] Giriş alanı
 
@@ -370,7 +414,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 
 ### [CMP-SHEET] Alttan açılan pencere
 
-- **Görünüm:** Zemin `color.surface`, üst kenarında `color.primary` çizgi.
+- **Görünüm:** Zemin `color.surface`, üst kenarında `color.primary` çizgi. Pencere kullanılabilir genişliği doldurur ve güvenli alt alanın üstüne oturur. Üst çizgi 3 dp. Ekran perdesi %45 opaklıkta `color.text`. Pencere iç boşluğu üstte 18, yatayda ve altta 20 dp. Bölümler arası 15 dp, aynı sıradaki eşit eylemler arası 12 dp. Pencere klavyenin üstüne çıkar, içerik sığmazsa kayar.
 
 ### [CMP-MESSAGE] Kısa mesaj
 
@@ -405,6 +449,8 @@ Kenar çizgisi ve not sütunu yalnız Defter ekranında (SCR-028) ve liste ekran
 Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru, ikincil [Geri dön] ve işlemin adını taşıyan ana düğme.
 
 ### [UX-007] Her ekranda geçerli hatalar
+
+- `creditLimitExceeded`: "Kredi tutarı desteklenen sınırı aşıyor." Formdaki sınır ihlalinde ilgili alanın altında, sunucu reddinde ortak hata ile gösterilir.
 
 Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle başlatılan bir işlemde olursa CMP-MESSAGE ile gösterilir.
 
@@ -455,6 +501,8 @@ Queensguard'ın tacı hazır simge değildir; uygulamada çizilir ve oyun listes
 Ekran tanımlarında köşeli parantez içindeki ad düğmedir; orta nokta (·) öğeleri yukarıdan aşağıya ayırır. "Mesaj", CMP-MESSAGE ile ekranın altında gösterilir. Hata metinleri alanın altındadır (UX-002).
 
 ## Navigasyon ve ekranlar
+
+Her ekran 360 × 800 dp ve 14.30 kabul saatiyle aşağıdaki örnek veriyi kullanır. Sayfalarda gerçek kullanıcı verisi ve resim yoktur; avatar baş harflerle gösterilir. Adı verilmemiş alanlar, ilgili ekran promptundaki örnek ve varsayılan değeri alır. A = “Calculus 1-2 eğitimi veriyorum”, satıcı Selin Koç, Matematik 4. sınıf, 30 kredi, Yüz yüze, konum “Merkez kütüphane, 2. kat”, kategori Dersler › Matematik, 20 Aralık 12.10. B = “Java ödevinde hata ayıklama”, sahibi Elif Aydın, Bilgisayar Mühendisliği 3. sınıf, 20 kredi, Uzaktan, Dersler › Programlama, 20 Aralık 13.05. Süreç testleri için her rol ve durum kendi kopyasında açılır. Ekrana uygulanabilir ilk yükleme, bağlantı hatası, boş, başarı ve yenileme durumları kendi tanımıyla sınanır. Ortak hata senaryosunda çağrı `network` sonucuyla biter, [Tekrar dene] aynı çağrıyı başlatır. Ekranın belirttiği yerel durum ve metinler ortak bileşenin üstünde önceliklidir.
 
 Alt menüde beş sekme vardır; adlar sırasıyla: Defter (SCR-028), İlanlar (SCR-006), Rezervasyon (SCR-011), Sohbet (SCR-013), Profil (SCR-018). Giriş yapan kullanıcı Defter ekranıyla başlar.
 
@@ -555,7 +603,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 - Bu belgede ya da görev promptunda yazmayan bir özelliği ekleme; gerekli görüyorsan öner, uygulama.
 - Belirsiz bir noktada varsayım yapman gerekirse varsayımı raporunda açıkça yaz. Kullanıcıya görünen bir metin ya da kural eksikse uydurma, sor.
 - Görev promptunun "Çıktı" bölümünde sayılmayan dosyaları değiştirme; değiştirmen gerekiyorsa nedenini raporla. Yalnız `frontend/`, `supabase/` ve `tool/` altına yaz. İki kök çıktı istisnası vardır: P-01 için `.gitignore`, P-20 için teslim kurulum kılavuzu.
-- Her görevin sonunda çalıştır ve sonucunu raporla: `flutter analyze` (uyarısız), `flutter test`; veritabanı değiştiyse `npx supabase db reset` ve `npx supabase test db`.
+- Her görevin sonunda çalıştır ve sonucunu raporla: `flutter analyze` (uyarısız), `flutter test`; veritabanı değiştiyse `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db`.
 - Testler ağa bağlanmaz: ekran testleri sahte servisle, veritabanı testleri yerel Supabase'de pgTAP ile yapılır.
 - "elle" yazan kabul maddelerini çalışan uygulamada dene; deneyemediğini raporla.
 
@@ -572,6 +620,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 3 | 2026-12-22 | D-011, D-015, D-019 | `alreadyExists` hata kodu, değerlendirme tarihinin saatsiz yazılması, Defter'den istekler açılınca filtrelerin temizlenmesi |
 | 4 | 2026-12-23 | D-022 | İşlem anahtarının üretildiği an; içerik değişince ilanın güncellenmesi ve kredi düzeltmenin reddi |
 | 5 | 2026-12-25 | D-26, D-27, D-28, D-31, D-32 | Yetki, oturum, yeniden deneme, görsel kabul ve yazma kapsamı |
+| 6 | 2026-12-26 | D-033, D-034, D-036, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

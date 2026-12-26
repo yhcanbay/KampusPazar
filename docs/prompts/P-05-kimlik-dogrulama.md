@@ -2,15 +2,15 @@
 id: P-05
 baslik: Kayıt, giriş, şifre ve test hesapları
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/auth.md@2
 kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102]
 onkosul: [P-02, P-04]
@@ -47,6 +47,14 @@ Kayıt isteğinin `data` alanında gönderilen bilgiler (`auth.users.raw_user_me
 | `class_year` | tam sayı | 1–6 |
 
 **Dart sınıfları** (`lib/models/`): `University(id, name, emailDomain)`, `Department(id, name)`, `Profile(id, fullName, university, department, classYear, bio, avatarUrl, ratingAvg, ratingCount, currentStreak, lastPlayDate, signupBonusGiven)`.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `University` | `frontend/lib/models/university.dart` | `String id, name, emailDomain` |
+| `Department` | `frontend/lib/models/department.dart` | `String id, name` |
+| `Profile` | `frontend/lib/models/profile.dart` | `String id, fullName`; `University university`; `Department department`; `int classYear, ratingCount, currentStreak`; `String? bio, avatarUrl, lastPlayDate`; `double ratingAvg`; `bool signupBonusGiven` |
 
 ## 4. İş kuralları
 
@@ -139,6 +147,8 @@ Bu ekranlar oturum istemez. Hepsi `PageScaffold` ile kurulur; içerik klavye aç
 
 ### Giriş (SCR-001)
 
+- **Ölçü ve hizalama:** Üst ve alt çubuk yok. Güvenli alanın üstünden 120 dp sonra sol hizalı başlık başlar. Başlık ve altındaki açıklama arasında 6 dp, açıklama ile ilk alan arasında 34 dp bırak. Alanlar arasında 16 dp, şifrenin altında sağdaki bağlantıya 12 dp bırak. Ana düğme içerik genişliğini doldurur, kayıt bağlantılı son satır ortalanır ve düğmenin 24 dp altındadır. Klavye açılınca içerik kayar.
+
 - **Yerleşim:** "KampüsMentör" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
 - **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın."
 - **Davranış:** Doğrulanmamış hesapla girişte SCR-003 açılır. Hesap ilk kez oturum açınca Defter ekranında mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." Tutar `signup_bonus` ayarından gelir; 0 ise mesaj gösterilmez.
@@ -152,6 +162,8 @@ Bu ekranlar oturum istemez. Hepsi `PageScaffold` ile kurulur; içerik klavye aç
 Açık oturum askı yüzünden kapandıysa ekran aynı askı metniyle açılır; metin yeni giriş denemesinde kalkar.
 
 ### Kayıt (SCR-002)
+
+- **Ölçü ve hizalama:** Üst çubuğun altında form tek sütundur. Alan grupları arasında 14 dp, alan altı açıklama ile sonraki grup arasında 14 dp bulunur. Kayıt düğmesi tam içerik genişliğinde, giriş bağlantılı satır düğmenin 16 dp altında ve ortalıdır. Uzayan açıklama veya alan hatası formu aşağı doğru genişletir.
 
 - **Yerleşim:** Üst çubuk "Kayıt ol" · Ad soyad · Üniversite (seçim) · Okul e-postası · Bölüm (seçim) · Sınıf (seçim) · Şifre (göz simgesi; altında "En az 8 karakter; en az bir harf ve bir rakam.") · [Kayıt ol] · "Zaten hesabın var mı? Giriş yap".
 - **Davranış:** Üniversite seçilmeden Bölüm pasiftir. Bölümler ada göre sıralanır, "Diğer" en sondadır. Sınıf seçenekleri: "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "Yüksek lisans / diğer". Şifre bir kez yazılır.
@@ -167,6 +179,8 @@ Alan adları sırasıyla: "Ad soyad", "Üniversite", "Okul e-postası", "Bölüm
 
 ### E-postanı doğrula (SCR-003)
 
+- **Ölçü ve hizalama:** Üst çubuk altında zarf, başlık ve açıklama ortalanır. Bu grup güvenli gövdenin üstünden 110 dp sonra başlar. 14 dp dikey aralıkla devam eder. Kod alanı ve iki düğme tam içerik genişliğindedir. Yardım metni ortalıdır. İçerik klavye açıkken kayar.
+
 - **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
 - **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş."
@@ -181,6 +195,8 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 
 ### Şifremi unuttum (SCR-004)
 
+- **Ölçü ve hizalama:** Üst çubuğun altında açıklama, giriş alanı ve tam genişlikte ana düğme sol hizalı tek sütundur. Gruplar arası 16 dp bırakılır.
+
 - **Yerleşim:** Üst çubuk "Şifremi unuttum" · "Okul e-postanı yaz. Yeni şifre belirlemen için sana 6 haneli bir kod gönderelim." · Okul e-postası · [Kod gönder].
 - **Davranış:** Gönderince SCR-005 açılır. Hesabın var olup olmadığı söylenmez.
 
@@ -189,6 +205,8 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 | [Kod gönder] | alan dolu; boşsa "Bu alanı doldur." | `resetPasswordForEmail` | SCR-005, e-posta taşınır; hesap yoksa da aynıdır | yalnız UX-007 |
 
 ### Yeni şifre (SCR-005)
+
+- **Ölçü ve hizalama:** Üst çubuğun altında açıklama, kod, şifre, kural ve eylemler tek sütunda. Gruplar arasında 16 dp bulunur. Şifre kuralı alanın 4 dp altındadır. Kaydet ve Tekrar gönder içerik genişliğini doldurur.
 
 - **Yerleşim:** Üst çubuk "Yeni şifre" · "**{e-posta}** adresiyle bir hesap varsa 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · Yeni şifren (göz simgesi; altında şifre kuralı) · [Kaydet] · ikincil [Tekrar gönder] (SCR-003'teki gibi) · "Gelmediyse istenmeyen klasörüne bak."
 - **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez.
@@ -202,6 +220,16 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 - Kod kabul edilip şifre kaydedilemezse ekran bunu hatırlar: kod alanı kapanır, sonraki [Kaydet] yalnız `updateUser` çağırır.
 - Kod kabul edilince Supabase bir oturum açar; bu oturum uygulamanın kabuğunu açmaz. Şifre kaydedilmeden ekrandan çıkılırsa oturum kapatılır.
 - `verifyReset` çağrısından önce uygulama auth akışını kurtarma olarak işaretler. Kurtarma süresince Supabase oturum saklayıcısının `persistSession` yazması engellenir ve oturum yalnız bellekte kullanılır. `lib/services/auth_session_storage.dart` içinde SDK'nın `LocalStorage` arayüzünü saran bir sınıf kullan ve `Supabase.initialize` çağrısının `FlutterAuthClientOptions.localStorage` seçeneği üzerinden bağla. Olağan durumda SDK'nın `SharedPreferencesLocalStorage` uygulamasına delege et. Kurtarma işareti `verifyOTP` çağrısından önce kurulur. Geri dönüşte depolanmış kurtarma oturumu olmadığını doğrulayan birim testi yaz. Bu modda auth olayı `openSession()` veya bonus çağrısı başlatmaz. İptalde ya da başarılı kayıtta önce yerel oturum temizlenir, sonra kurtarma modu kapatılır. Normal kayıt ve giriş oturumlarının saklanması değişmez.
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-001 | Giriş | MOD-AUTH | herkes | FR-004 |
+| SCR-002 | Kayıt | MOD-AUTH | herkes | FR-001, FR-002 |
+| SCR-003 | E-postanı doğrula | MOD-AUTH | herkes | FR-003 |
+| SCR-004 | Şifremi unuttum | MOD-AUTH | herkes | FR-005 |
+| SCR-005 | Yeni şifre | MOD-AUTH | herkes | FR-005 |
 
 ## 6. Yetkilendirme
 
@@ -217,7 +245,9 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 
 ## 7. Backend iletişimi
 
-`AuthService` (`lib/services/auth_service.dart`); bütün çağrılar `guard()` ile yapılır.
+**Paylaşılan çağrılar.** `fetchProfile() → Future<Profile>`; `fetchRoles() → Future<List<String>>`; `fetchUniversities() → Future<List<University>>`; `fetchDepartments(String universityId) → Future<List<Department>>`; `checkSession() → Future<void>`. Profil sorgusunda `university:universities` ve `department:departments` tekil nesnedir.
+
+`AuthService` (`lib/services/auth_service.dart`); bütün çağrılar `guard()` ile yapılır. Aşağıdaki SDK kodlarını `onAuthError` parametresine verilen, `AuthException.code` kullanan eşleyici tanır. `identities` alanı SDK başarı sonucunda ayrıca denetlenir.
 
 | İşlem | Çağrı | Hata eşlemesi |
 |---|---|---|
@@ -238,6 +268,8 @@ Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, Strin
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** `supabase_flutter` (oturum ve sorgu). Yeni paket yok; kurulum betiği paket kullanmaz.
 - Migration dosyası: `20261228000100_auth.sql`.
 - Şifre, kod ve e-posta loglanmaz (ARCH-011).
@@ -252,6 +284,8 @@ Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, Strin
 - FR-074: İlan kaldırma, askıya alma ve askıyı kaldırma (P-14, P-15)
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/auth/login_screen_test.dart`, `frontend/test/screens/auth/register_screen_test.dart`, `frontend/test/screens/auth/verify_email_screen_test.dart`, `frontend/test/screens/auth/forgot_password_screen_test.dart`, `frontend/test/screens/auth/new_password_screen_test.dart`.
 
 - `supabase/migrations/20261228000100_auth.sql`, `supabase/templates/`, güncellenmiş `supabase/config.toml`
 - `lib/models/university.dart`, `department.dart`, `profile.dart`; `lib/services/auth_service.dart`; `lib/services/auth_session_storage.dart`; güncellenmiş `app_state.dart`, `app_exception.dart`, `app_services.dart`, `app.dart`, `main.dart`, `lib/widgets/format.dart`; `lib/screens/auth/` (5 dosya)
@@ -300,6 +334,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 2 | 2026-12-23 | — | Çıktı listesinde `format.dart`; T24 maddesinin doğrulama yöntemi |
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-27 | Kurtarma oturumu kalıcılığı ve askı yaşam döngüsü |
+| 5 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

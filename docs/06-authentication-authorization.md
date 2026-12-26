@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 4
-son_karar: D-027
-guncelleme: 2026-12-25
+rev: 5
+son_karar: D-039
+guncelleme: 2026-12-26
 ---
 
 # Kimlik Doğrulama ve Yetkilendirme
@@ -139,7 +139,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | T25 | Oturumsuz | Profil ya da ilan okur | sonuç dönmez (RLS) |
 | T26 | ROLE-STUDENT | Başkasının bildirimini ya da favorisini okur | sonuç dönmez (RLS) |
 | T27 | ROLE-MODERATOR | İstatistikleri okur | reddedilir (fonksiyon) |
-| T28 | ROLE-ADMIN | Uygulamadan `admin` rolü verir | reddedilir (fonksiyon) |
+| T28 | ROLE-ADMIN | Uygulamadan `admin` rolü verir | doğrudan yazma reddedilir; rol fonksiyonu yalnız moderatör rolünü değiştirebilir |
 | T29 | ROLE-MODERATOR | Kullanıcı arar | yalnız öğrenciler döner (fonksiyon) |
 | T30 | ROLE-STUDENT | Kullanıcı arar | reddedilir (fonksiyon) |
 | T31 | ROLE-MODERATOR | E-posta adresiyle kullanıcı arar | sonuç dönmez (fonksiyon) |
@@ -151,6 +151,52 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | T37 | ROLE-MODERATOR | Taraf olmadığı, itirazsız rezervasyonu okur | sonuç dönmez (RLS) |
 | T38 | ROLE-STUDENT | Başkasının rolünü okur | sonuç dönmez (RLS) |
 | T39 | ROLE-ADMIN | Başkasının ilanını düzenler | reddedilir (RLS) |
+
+**Test başlangıcı.** Her T senaryosu ayrı kurulum alır; kirli veri ve başka senaryonun sonuçları kullanılmaz. `tests.create_user` (standart kayıt koşulları) ile Örnek Üniversitesi’nde öğrenci E = Elif Aydın, S = Selin Koç, U = Kerem Tunç, M = Burak Şen (öğrenci + moderatör), N = Can Demir (öğrenci + moderatör), A = Ece Yıldız (öğrenci + admin), B = Derya Uçar (öğrenci + admin) oluşur. Adresler sırayla `elif.aydin`, `selin.koc`, `kerem.tunc`, `burak.sen`, `can.demir`, `ece.yildiz`, `derya.ucar` + `@ogr.ornekuni.edu.tr`. Girdi ve çağrılarda yardımcı fonksiyonların döndürdüğü kimlikleri kullan. Nominal fiyat 30, kesinti %10. Para gereken senaryoda 50 kredi başlangıç bonusu bir kez alınır. Ek fixture tarihi `2026-12-20T11:30:00Z`. Örnek ilan "Integral alıştırması", açıklama "Örnek sorular üzerinden çalışalım.", ilk ana kategori ve uzaktan teklif, kapasite 3; tabloda aksine bir değer yazmıyorsa sahibi S.
+
+`K(X,Y,durum)`, X alıcı ve Y satıcı olacak şekilde satıcının aktif teklif ilanına X’in başvurusu ile oluşturulan rezervasyondur. `accepted` için Y kabul eder. `disputed` için Y teslim eder ve X "Eksik teslim" gerekçesiyle itiraz eder. İstenen duruma kadar yalnız normal işlemler çalıştırılır. `C(X,Y)`, X ve Y arasındaki sohbet; normal `text` mesajı Y’den X’e "Örnek mesaj" veya tabloda yazan metindir. Kurulum için yetkili test rolü kullanılır, eylem tam ilgili satırda yazan çalışma rolü ve kimlikle çalışır. Salt okuma veya redden sonra etkilenen tablolardaki satır/sütunların önceki değerleri ve sayıları aynen kalır. Kontrol için test rolüne dönülür. `42501` SQL izin hatasıdır. Fonksiyon hatasında tam hata mesajı ve `P0001` SQLSTATE doğrulanır. `0 satır` boş okuma veya değiştirilmemiş satır demektir. Aşağıdaki somut çağrılar her testte kullanılır.
+
+| Test | Rol ve özel başlangıç | Çağrı | Beklenen sonuç | Korunacak |
+|---|---|---|---|---|
+| T1 | S; kendi açık ilanı L | L başlığını “Yeni çalışma” yap | 1 satır; başlık Yeni çalışma | Diğer ilanlar, fiyat, sahip |
+| T2 | E; S’nin açık ilanı L | L başlığını “Yetkisiz” yap | 0 satır | L’nin tamamı |
+| T3 | E; kendi bakiyesi 50 | `wallets.balance = 51` UPDATE E | 42501 | Cüzdan ve defter |
+| T4 | U; C(E,S) ve bir mesaj | `messages` içinde C kimliği ile SELECT | 0 satır | Sohbet ve mesaj |
+| T5 | U; K(E,S,disputed) = K | `resolve_dispute(K,'refunded','Test')` | P0001/forbidden | K, emanet ve defter |
+| T6 | M; K(E,S,disputed), C(E,S) ve “Örnek mesaj” normal mesajı | `get_dispute_messages(K,null,null)` | Mesaj listesinde bu satır ve tam gövdesi bulunur | K, mesaj ve etiketler |
+| T7 | M; K(E,S,accepted), C(E,S) ve bir mesaj | `messages` içinde C kimliği ile SELECT | 0 satır | Sohbet ve mesaj |
+| T8 | M; `game_reward=2` | `update_economy_setting('game_reward',3)` | P0001/forbidden | Ayar 2 |
+| T9 | A; E bakiyesi 50; anahtar `00000000-0000-4000-8000-000000000009` | `admin_adjust_balance(E,5,'Test düzeltmesi',anahtar)` | 55; tek +5 hareketi, aynı anahtarlı | A ve diğer cüzdanlar |
+| T10 | A; E’nin +50 bonus defter satırı H | `point_ledger` tablosundan H DELETE | 42501 | H ve bakiye 50 |
+| T11 | A; geçerli gündelik bulmaca ve özel çözümü | `private.puzzle_solutions` içinde o kimlikle SELECT | 42501 | Bulmaca ve çözüm |
+| T12 | E; S bakiyesi 50 | `wallets` içinde S için SELECT | 0 satır | S cüzdanı ve defteri |
+| T13 | M; C(E,S), S’nin “A” mesajı için E’nin açık şikâyeti R | `get_reported_message(R)` | Bir satır, gövde A ve yazar Selin Koç | R ve mesaj |
+| T14 | M; T13 ile aynı sohbet, S’nin şikâyetsiz “B” mesajı X | `messages` içinde X kimliği ile SELECT | 0 satır | X ve R |
+| T15 | M; K(M,S,disputed) = K | `resolve_dispute(K,'refunded','Test')` | P0001/forbidden | K, emanet ve defter |
+| T16 | E; K(E,S,accepted) = K | `cancel_booking(K)` | P0001/forbidden | K, emanet ve defter |
+| T17 | E; aktifken oturumu aç, M E’yi askıya alır | aynı E oturumuyla `check_request()` | P0001/account_suspended | Askı, profil ve oturumdan erişilen tablolar |
+| T18 | S; M’nin şikâyet kararıyla kaldırdığı L | `set_listing_status(L,'active')` | P0001/state_changed | L removed |
+| T19 | A; K(E,A,disputed) = K | `resolve_dispute(K,'completed','Test')` | P0001/forbidden | K, emanet ve defter |
+| T20 | M; E’nin M hakkında açık kullanıcı şikâyeti R | `resolve_report(R,'dismiss')` | P0001/forbidden | R open |
+| T21 | M; N etkin moderatör | `set_user_suspension(N,true)` | P0001/forbidden | N ve rolleri |
+| T22 | M; E askıda; E adına açık rezervasyon yok | `set_user_suspension(E,false)` | başarılı; E etkin | Cüzdan, roller ve geçmiş rezervasyonlar |
+| T23 | E; kendi profil puanı 0, sayı 0 | `profiles.rating_avg = 5` UPDATE E | 42501 | Puan ve değerlendirmeler |
+| T24 | anon; Örnek Üniversitesi ve Bilgisayar Mühendisliği kayıtlı | iki tabloyu ad ve ilişkiyle SELECT | Her ad için bir satır, üniversite bağlantısı doğru | Üniversite ve bölüm |
+| T25 | anon; S’nin profili ve açık L | `profiles` S ve `listings` L için ayrı SELECT | Her sorguda 0 satır | Profil ve ilan |
+| T26 | E; S’ye ait bildirim N1 ve favori F1 | `notifications` N1 ve `favorites` F1 için ayrı SELECT | Her sorguda 0 satır | N1 ve F1 |
+| T27 | M; geçerli özet verisi | `get_admin_stats()` | P0001/forbidden | İstatistik girdileri |
+| T28 | A; E yalnız öğrenci, `admin` rol kimliği R | E ve R ile `user_roles` INSERT; ayrı adımda `set_moderator_role(E,true)` | INSERT 42501; RPC yalnız moderatör ekler | E’ye admin rolü verilmez; diğer roller ve kullanıcılar |
+| T29 | M; yedi ortak kullanıcı | `search_users('','all',0)` | Sıra Elif Aydın, Kerem Tunç, Selin Koç; e-posta ve bakiye null | Profil ve roller |
+| T30 | E; yedi ortak kullanıcı | `search_users('','all',0)` | P0001/forbidden | Profil ve roller |
+| T31 | M; E’nin ortak e-posta adresi | `search_users('elif.aydin@ogr.ornekuni.edu.tr','all',0)` | 0 satır | Profil ve roller |
+| T32 | M; E’nin M hakkında açık şikâyeti R | `reports` içinde R SELECT | 0 satır | R open |
+| T33 | E; E’nin S hakkında açık şikâyeti R | `reports` içinde R SELECT | 0 satır | R open |
+| T34 | A; A ve B etkin admin | `set_user_suspension(A,true)` ve `set_user_suspension(B,true)` | İki çağrı da P0001/forbidden | A ve B etkin; roller ve kayıtlar |
+| T35 | U; K(E,S,accepted) ve emaneti | `bookings` içinde K, `escrows` içinde K’nin emanetini ayrı SELECT | İki sorguda 0 satır | K ve emanet |
+| T36 | M; K(E,S,disputed) | `bookings` K SELECT | 1 satır, disputed | K ve emanet |
+| T37 | M; K(E,S,accepted) | `bookings` K SELECT | 0 satır | K ve emanet |
+| T38 | E; S’nin `student` rol kaydı | `user_roles` içinde S SELECT | 0 satır | S’nin rol satırı |
+| T39 | A; S’nin açık L ilanı | L başlığını “Yetkisiz” yap | 0 satır | L’nin tamamı |
 
 ## Açık sorular
 

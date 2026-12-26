@@ -2,15 +2,15 @@
 id: P-06
 baslik: Kredi ekonomisi
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
-  - docs/modules/economy.md@3
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
+  - docs/modules/economy.md@4
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025]
 onkosul: [P-05]
 cikti_dosyalari: []
@@ -111,7 +111,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 | Fonksiyon | Davranış |
 |---|---|
 | `private.setting(p_key text)` → int | Ayarın değerini döner |
-| `private.wallet_move(p_user uuid, p_amount int, p_type public.ledger_type, p_ref_type text, p_ref_id uuid, p_note text)` → uuid | `p_amount` 0 ise hiçbir şey yazmaz ve `null` döner. Cüzdan satırını `for update` ile kilitler; sonuç eksiyse `insufficient_balance`; bakiyeyi günceller, `balance_after` ile tek defter satırı ekler ve satırın kimliğini döner. İstemciye açılmaz |
+| `private.wallet_move(p_user uuid, p_amount int, p_type public.ledger_type, p_ref_type text, p_ref_id uuid, p_note text)` → uuid | `p_amount` 0 ise hiçbir şey yazmaz ve `null` döner. Cüzdan satırını `for update` ile kilitler; kilitli bakiye ve `p_amount` değerini `bigint`e çevirerek toplar. Sonuç eksiyse `insufficient_balance`, 2.147.483.647’yi aşarsa `credit_limit_exceeded`. Aralık geçerliyse `int`e dönüştürüp bakiyeyi günceller, `balance_after` ile tek defter satırı ekler ve satırın kimliğini döner. İstemciye açılmaz |
 | `public.claim_signup_bonus()` → int | Çağıranın profilini kilitler. `signup_bonus_given` doğruysa 0 döner. Değilse işareti doğru yapar, `signup_bonus` kadar kredi yazar ve yüklenen tutarı döner (ayar 0 ise 0) |
 | `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Admin olmayan çağıranda `forbidden`. Anahtar boşsa, tutar 0 ise veya kırpılmış gerekçe 1–200 karakter dışında ise `invalid_input`. Hedef cüzdanı kilitlemeden önce işlem anahtarı için `pg_advisory_xact_lock(hashtextextended(p_request_id::text, 0))` çağır. Defterde bu anahtarla düzeltme varsa kullanıcı, tutar ve kırpılmış gerekçeyi karşılaştır. Aynı ise güncel bakiyeyi döner. Farklı ise `state_changed` döner ve yazmaz. Kayıt yoksa hedef cüzdanı kilitle, `private.wallet_move` ile yaz ve güncel bakiyeyi döner. |
 | `public.get_admin_adjustment_status(p_request_id uuid, p_user_id uuid)` → jsonb | Admin olmayan çağıranda `forbidden`. Parametreler boşsa `invalid_input`. Defterdeki işlem anahtarı hedefe aitse `{"applied":true,"balance":110}` döner (sayı güncel bakiyedir). Kayıt yoksa `{"applied":false,"balance":null}` döner. Başka hedefe aitse `state_changed` döner. Salt okunurdur. |
@@ -126,6 +126,8 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 ## 5. Ekranlar
 
 ### Kredi hareketleri (SCR-020)
+
+- **Ölçü ve hizalama:** Bakiye satırı ve emanet açıklaması üstte. Defter satırında kenar notu solda, hareket ve açıklama içerik sütununda, imzalı tutar ve hareket sonrası bakiye sağda aynı sağ eksende. Açıklama 2 dp satır aralığıyla koyulur. Satırlar 1 dp ayırıcıyla ayrılır.
 
 - **Yerleşim:** Üst çubuk "Kredi hareketleri" · bakiye (`text.display`) ve "kredi" · "45 kredi emanette bekliyor" (alıcı olduğu `held` emanetlerin toplamı; 0 ise görünmez) · hareketler, en yeni üstte, 20'şer. Kenar notu hareketin tarihidir.
 - **Satır:** ad (`text.item`) ve altında ikincil satır; sağda tutar ("+2" `color.primary`, "−30" `color.text`) ve altında o hareketten sonraki bakiye (`balance_after`).
@@ -148,6 +150,8 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 - Bu ekranda eksi işareti "−" (U+2212), artı işareti "+" ile yazılır. Rezervasyonla ilgili satırın dokunuşunu P-10 bağlar; o zamana kadar satıra dokunulmaz.
 
 ### Ekonomi ayarları (SCR-025)
+
+- **Ölçü ve hizalama:** Açıklama ile ilk satır arasında 12 dp. Satır iki sütundadır; sol tarafta başlık, 2 dp altında açıklama, sağda değer. Arada 12 dp, üst ayırıcı 1 dp, dikey satır iç boşluğu 11 dp. Ayarı düzenleme CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Ekonomi ayarları" · "Değişiklik sonraki işlemlerde geçerli olur. Geçmiş işlemler değişmez." · yedi ayar satırı: ad (`text.item`), altında açıklama, sağda değer (700). Satır, ayar penceresini açar.
 
@@ -172,6 +176,13 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 | [Kaydet] | değer sınır içinde bir tam sayı | `update_economy_setting` | pencere kapanır, satır yenilenir, mesaj "Ayar güncellendi." | alan hatası ya da UX-007; pencere açık kalır |
 | [Geri dön] | — | — | pencere kapanır | — |
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-020 | Kredi hareketleri | MOD-ECONOMY | oturum açmış herkes | FR-021, FR-025 |
+| SCR-025 | Ekonomi ayarları | MOD-ECONOMY | ROLE-ADMIN | FR-023 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -186,6 +197,10 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 - **Backend (zorunlu):** okuma P-04'teki politikalarla; yazma yalnız yukarıdaki fonksiyonlarla. Admin denetimi fonksiyonun ilk satırındadır.
 
 ## 7. Backend iletişimi
+
+**Paylaşılan çağrılar.** `WalletService.fetchBalance() → Future<int>`; `EconomyService.fetchSettings() → Future<Map<String, int>>`. Anahtarlar veritabanı ayar kodudur. Gerekli ayar eksikse `unexpected`.
+
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
 
 `WalletService` (`lib/services/wallet_service.dart`):
 
@@ -204,6 +219,8 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Migration dosyası: `20261228000200_economy.sql`.
 - Bakiye, defter ve emanet tablolarına `private.wallet_move` ve P-08'deki emanet fonksiyonları dışında hiçbir kod yazmaz. Kayıt trigger'ı cüzdanı bakiyesi 0 olarak oluşturur. Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
@@ -221,12 +238,16 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 
 ## 10. Çıktı
 
+Ekran test dosyaları `frontend/test/screens/economy/ledger_screen_test.dart`, `frontend/test/screens/economy/economy_settings_screen_test.dart`.
+
 - `supabase/migrations/20261228000200_economy.sql`, `supabase/tests/040_economy.sql`
 - `lib/models/ledger_entry.dart`, `economy_setting.dart`; `lib/services/wallet_service.dart`, `economy_service.dart`; `lib/screens/economy/` (2 dosya); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`
 - Testler: `test/screens/economy/`, `test/state/app_state_test.dart`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
+
+Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_exceeded` ile reddedilir; bakiye ve defter değişmez. Sıfır bakiye ve −1 işlemi `insufficient_balance` verir.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -268,6 +289,7 @@ Admin kendi ekranında da yalnız kendi hareketlerini görsün diye `user_id` s�
 | 2 | 2026-12-23 | D-022 | Aynı işlem anahtarı farklı içerikle gelince kredi düzeltmenin reddi |
 | 3 | 2026-12-25 | — | Modül kimliği, ayar testi kapsamı |
 | 4 | 2026-12-25 | D-26, D-28 | Kredi tabloları izinleri ve eşzamanlı düzeltme doğrulaması |
+| 5 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

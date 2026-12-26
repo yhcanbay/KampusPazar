@@ -2,15 +2,15 @@
 id: P-11
 baslik: Sohbet
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/chat.md@4
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015]
 onkosul: [P-10]
@@ -34,6 +34,13 @@ Rezervasyonu olan iki öğrencinin canlı sohbetini yaz: mesaj trigger'ı, canl�
 Tablolar P-03'tedir: `conversations`, `messages`, `private.removed_message_texts`, `notifications`.
 
 **Dart sınıfları:** `ConversationSummary(id, otherUserId, otherName, lastMessageAt, lastMessageKind, lastMessageBody, lastMessageMine, lastMessageState, unreadCount)`, `Message(id, conversationId, senderId, kind, body, bookingId, listingTitle, createdAt, deletedAt, removedAt, sendState)`. `sendState` yalnız istemcidedir: `sending`, `sent`, `failed`.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `ConversationSummary` | `frontend/lib/models/conversation_summary.dart` | `String id, otherUserId, otherName`; `DateTime? lastMessageAt`; `MessageKind? lastMessageKind`; `String? lastMessageBody, lastMessageState`; `bool lastMessageMine`; `int unreadCount` |
+| `Message` | `frontend/lib/models/message.dart` | `String id, conversationId`; `String? senderId, body, bookingId, listingTitle`; `MessageKind kind`; `DateTime createdAt`; `DateTime? deletedAt, removedAt`; `MessageSendState sendState` |
 
 ## 4. İş kuralları
 
@@ -100,6 +107,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 ### Sohbetler (SCR-013)
 
+- **Ölçü ve hizalama:** Kenar notlu konuşma satırında karşı taraf ve son mesaj sol hizalı. Son mesaj tek satıra sığmazsa üç noktayla kısalır. Rozet sağda dikey ortalıdır. Satırlar arasında 1 dp ayırıcı vardır.
+
 - **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste, en yeni üstte, 20'şer; kenar notu son mesajın tarihidir.
 - **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400.
 - **Boş:** "Henüz sohbetin yok. İlk başvuruyla birlikte sohbet açılır." ve [İlanlara göz at].
@@ -109,6 +118,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - [İlanlara göz at] İlanlar sekmesini açar. Satır SCR-014'ü açar.
 
 ### Sohbet (SCR-014)
+
+- **Ölçü ve hizalama:** Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
 
 - **Yerleşim:** Üst çubukta karşı tarafın adı (SCR-018'i açar) ve üç nokta · gün ayırıcılarıyla mesajlar · altta "Mesaj yaz" alanı ve gönder simgesi.
 - **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Saat, mesajın altında `text.nav` boyutundadır.
@@ -136,6 +147,13 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 **Sohbet sekmesi:** `AppState.unreadMessages`, `get_unread_message_count()` ile oturum açılınca, uygulama öne gelince, sekme değişince ve sohbetten çıkınca yenilenir; CMP-BOTTOM-NAV'daki Sohbet simgesinde CMP-BADGE ile görünür.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-013 | Sohbetler | MOD-CHAT | oturum açmış herkes | FR-050, FR-054 |
+| SCR-014 | Sohbet | MOD-CHAT | sohbetin katılımcıları; itirazda ROLE-MODERATOR ve ROLE-ADMIN, salt okunur | FR-051, FR-052, FR-053, FR-055, FR-073 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -147,6 +165,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - Moderatör ve adminin itirazlı sohbeti ve şikâyet edilen mesajı okuması P-14'tedir; bu ekran onlara yalnız katılımcısı oldukları sohbeti gösterir.
 
 ## 7. Backend iletişimi
+
+**Paylaşılan çağrılar.** `fetchConversations(DateTime? before, String? beforeId) → Future<List<ConversationSummary>>`; `fetchMessages(String conversationId, DateTime? before, String? beforeId) → Future<List<Message>>`; `findConversation(String userId) → Future<String?>`; `fetchUnreadCount() → Future<int>`. Sunucudan gelen mesaj istemcide `sent` durumundadır.
 
 `ChatService` (`lib/services/chat_service.dart`):
 
@@ -164,6 +184,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** `supabase_flutter` (Realtime dahil). Sohbet arayüzü paketi eklenmez.
 - Migration dosyası: `20261230000100_chat.sql`.
 - Mesaj metni loglanmaz (ARCH-011).
@@ -174,6 +196,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - İtiraz incelemesi ve şikâyet (P-14), engelleme (P-16), bildirim ekranı (P-13).
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart`, `frontend/test/screens/chat/chat_screen_test.dart`.
 
 - `supabase/migrations/20261230000100_chat.sql`, `supabase/tests/080_chat.sql`
 - `lib/models/conversation_summary.dart`, `message.dart`; `lib/services/chat_service.dart`; `lib/screens/chat/` (2 ekran, `message_bubble.dart`, `system_message_card.dart`); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`, `booking_detail_screen.dart`
@@ -218,6 +242,7 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 | 3 | 2026-12-22 | D-011 | Yeniden gönderilen mesajda `alreadyExists` |
 | 4 | 2026-12-25 | — | Modül kimliği |
 | 5 | 2026-12-25 | D-27, D-30 | Askı denetimi, yeniden bağlanma ve iki alanlı okuma sınırı |
+| 6 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

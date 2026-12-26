@@ -2,14 +2,14 @@
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029]
 onkosul: [P-11]
@@ -125,6 +125,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 ### Şikâyetler ve itirazlar (SCR-023)
 
+- **Ölçü ve hizalama:** Üst çubuğun altında iki eşit sekme. Liste kenar notlu; başlık, neden ve varsa şikâyet sayısı solda. Şikâyette ok, itirazda kredi sağda ve dikey ortalanır.
+
 - **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
 - **Şikâyet satırı:** "İlan: {başlık}", "Mesaj: {yazanın adı}", "Değerlendirme: {yazanın adı}" ya da "Kullanıcı: {ad}"; ikincil satırda neden; birden çok şikâyet varsa altında "2 şikâyet"; sağda sağ ok. Kenar notu ilk şikâyetin tarihidir. Satır SCR-024'ü açar.
 - **İtiraz satırı:** ilanın başlığı; ikincil satırlarda "Yardım alan: Elif Aydın" ve altında "Yardım eden: Selin Koç"; sağda emanetteki kredi (CMP-CREDIT). Kenar notu itirazın açıldığı tarihtir (`status_changed_at`). Satır SCR-024'ü açar.
@@ -135,6 +137,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - Nedenler ekrandaki adlarıyla, birden çoksa virgülle yazılır. Boş durum simgesi `flag_outlined`.
 
 ### İnceleme: şikâyet (SCR-024)
+
+- **Ölçü ve hizalama:** Üst çubuk altında başlık, içerik kartı veya olay bilgileri, karar ve gerekçe tek sütunda 16 dp aralıklı. İçerik kartı yatay 12 ve dikey 10 dp iç boşluklu. Bilgi satırında etiket solda, sağdaki değer satıra bölünebilir. Kaydet tam içerik genişliğinde sabit alt alandadır. Askı ve karar onayları CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden (ad ve tarih, her biri ayrı satırda), Ayrıntı ("Can: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
 - **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesaj ve değerlendirmede yalnız o metin ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
@@ -164,6 +168,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 ### İnceleme: itiraz (SCR-024)
 
+- **Ölçü ve hizalama:** SCR-024 ortak ölçüleri ve bu görünümün aşağıdaki öğe dizilişi uygulanır.
+
 - **Yerleşim:** Üst çubuk "İnceleme" · "İtiraz" (`text.title`) · ilanın başlığı ve CMP-CREDIT · Yardım alan, Yardım eden, Kabul, Tamamlandı (teslim edildiyse), İtiraz nedeni satırları · ikincil [Sohbetin tamamını oku] (SCR-014, salt okunur) · CMP-OPTION-LIST, başlığı "Karar" · Gerekçe, 0/500, altında "İki taraf da görür." · altta sabit [Kararı kaydet].
 - **Kararlar:** "Krediyi yardım alana iade et", altında "30 kredi" (`refunded`) · "Krediyi yardım edene aktar", altında "27 kredi, %10 kesinti" (`completed`).
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Hata: "Gerekçe yaz."
@@ -180,6 +186,13 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - **Mesaj:** yardım alanın mesajları solda (karşı tarafın mesajı görünümünde), yardım edeninkiler sağda (kendi mesajın görünümünde). Her mesajın üstünde yazanın adı bulunur. Taraflar, incelenen rezervasyona göre belirlenir.
 - **Silinen ve kaldırılan mesaj:** metin görünür; başında gönderenin sildiğinde "Silindi:", moderatörün kaldırdığında "Kaldırıldı:" yazar. İkisi birden olduysa "Kaldırıldı:" yazar.
 - **Davranış:** sistem mesajı kartlarına dokunulmaz; uzun basma menüsü yoktur. Yukarı kaydırınca önceki 30 mesaj yüklenir.
+
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-023 | Şikâyetler ve itirazlar | MOD-MODERATION | ROLE-MODERATOR, ROLE-ADMIN | FR-044, FR-073 |
+| SCR-024 | İnceleme | MOD-MODERATION | ROLE-MODERATOR, ROLE-ADMIN | FR-044, FR-073, FR-074 |
 
 ## 6. Yetkilendirme
 
@@ -199,6 +212,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 ## 7. Backend iletişimi
 
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
+
 `ModerationService` (`lib/services/moderation_service.dart`):
 
 | İşlem | Çağrı / sorgu | Sıralama |
@@ -212,6 +227,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Migration dosyası: `20261231000100_moderation.sql`. `reject_pending`, `refund_escrow`, `post_booking_message` ve `notify` yardımcıları P-08'den kullanılır, yeniden yazılmaz.
 
@@ -221,6 +238,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - Şikâyet edene sonuç bildirme, şikâyet kararına not yazma, kapanmış şikâyetlerin listesi, kaldırılan içeriği geri getirme.
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/moderation/moderation_screen_test.dart`, `frontend/test/screens/moderation/report_review_screen_test.dart`, `frontend/test/screens/moderation/dispute_review_screen_test.dart`, `frontend/test/screens/chat/dispute_chat_screen_test.dart`.
 
 - `supabase/migrations/20261231000100_moderation.sql`, `supabase/tests/100_moderation.sql`, `supabase/tests/101_suspension.sql`
 - `lib/models/report_group.dart`; `lib/services/moderation_service.dart`; `lib/screens/moderation/` (`moderation_screen.dart`, `report_review_screen.dart`, `dispute_review_screen.dart`, `report_sheet.dart`), `lib/screens/chat/dispute_chat_screen.dart`; güncellenmiş `app_services.dart`, `format.dart`, `profile_screen.dart`, `user_profile_screen.dart`, `listing_detail_screen.dart`, `chat_screen.dart`
@@ -288,6 +307,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 4 | 2026-12-22 | D-011 | Yinelenen şikâyette `alreadyExists` |
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-25 | D-27, D-30, D-31 | Askı bildirimi, itiraz sohbeti imleci ve karar onayı |
+| 7 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

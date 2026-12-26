@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-ECONOMY
 durum: onayli
-rev: 3
-son_karar: D-028
-guncelleme: 2026-12-25
+rev: 4
+son_karar: D-036
+guncelleme: 2026-12-26
 ---
 
 # MOD-ECONOMY — Kredi ekonomisi
@@ -39,6 +39,8 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 **Ekranlar:** SCR-020 Kredi hareketleri · SCR-025 Ekonomi ayarları
 
 ## 5. İş kuralları
+
+İlan fiyatı 1–2.147.483.647 kredidir. Bakiye ve saklanan işlem tutarları PostgreSQL `int`, bakiye 0–2.147.483.647 aralığındadır. Kredi farkı, toplama, çarpım ve işaret değiştirme işlemlerinde girdiler önce `bigint` olur. Düzenleme, bonus, ödül, iade ve aktarımda yeni bakiye cüzdan kilidi altında hesaplanır. Sonuç negatifse `insufficient_balance`, `int` üst sınırını aşarsa `credit_limit_exceeded` verilir. Taşma halinde bakiye, hareket, emanet, rezervasyon, bulmaca ve diğer işlem kayıtları bir bütün olarak geri alınır. `int` sınırı denetlemeden dar türe dönüşüm yapılmaz. Kullanıcı metni "Kredi tutarı desteklenen sınırı aşıyor."
 
 - Kredi yalnız bonus, oyun, seri ve artı yönlü admin düzeltmesiyle üretilir; yalnız kesinti ve eksi yönlü admin düzeltmesiyle yakılır.
 - Her bakiye değişikliği tam bir defter satırı oluşturur.

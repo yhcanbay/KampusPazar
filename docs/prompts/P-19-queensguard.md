@@ -2,13 +2,13 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/04-database-design.md@13
-  - docs/02-functional-requirements.md@17
-  - docs/05-ui-ux-guidelines.md@23
+  - docs/04-database-design.md@16
+  - docs/02-functional-requirements.md@18
+  - docs/05-ui-ux-guidelines.md@27
   - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017]
 onkosul: [P-12]
@@ -46,7 +46,11 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 
 ## 5. Ekranlar
 
+**Sabit Queensguard girdisi.** Görsel 8 × 8’de satır ve sütun sıfır indeksli. Bölge satırları `00000011 / 00000111 / 00022211 / 00222333 / 44422333 / 44455566 / 44556666 / 77556666`; `(0,0)` çarpı, `(1,2)` taç. 10 × 10 çözüm testinde 100 hücreyi `region(row,column)=row` ile üret. Taç sütunları sıfır indeksli `[3,0,6,4,7,5,2,8,1,9]`. 5 ve 12 boyutları da satır bölgeli boş tahta ile sınanır.
+
 ### Queensguard (SCR-017)
+
+- **Ölçü ve hizalama:** Tahta kare ve ortalıdır. 360 dp’de 8 × 8 örneğinde hücre 39 dp. Diğer boyutlar 316 dp dış çerçeveye eşit hücrelerle sığar; kullanılabilir alan darsa tahta küçülür. Her bölge ve tahta çizgisi aşağıdaki kendi 2 dp kuralına uyar. Tahta, açıklama, dokunma yönergesi ve temizleme düğmesi arasında 16 dp aralık bulunur. Kazanma penceresi CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
@@ -61,15 +65,25 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 
 **Oyunlar ekranı (SCR-015):** üçüncü satır olarak Queensguard eklenir; simgesi `CrownIcon`'dur, metni ve durumları öteki satırlarla aynıdır.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-017 | Queensguard | MOD-GAMES | oturum açmış herkes | FR-062, FR-063 |
+
 ## 6. Yetkilendirme
 
 Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 
 ## 7. Backend iletişimi
 
+Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `credit_limit_exceeded` sonucunda transaction’ın bütün değişiklikleri geri alınır ve istemci ortak kredi sınırı metnini gösterir.
+
 `GameService.submit(puzzleId, solution)`. Yeni istemci sorgusu yok. `20261231000400_enable_queensguard.sql` migration dosyası `games.code = 'queensguard'` satırında `is_active = true` yapar. Oyun, sunucuda etkinleştirildikten ve günün dosyası geldikten sonra oynanır.
 
 ## 8. Kısıtlar
+
+Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgTAP sabit saatleri ve yerel transaction kuralı P-00’daki ortak kabul saatine uyar.
 
 - **Kullanılacak paketler:** yeni paket yok. Taç için simge paketi ya da resim dosyası eklenmez.
 - Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır. Etkinleştirme migration dosyası, tamamlanmış Queensguard ekranıyla birlikte uygulanır.
@@ -110,6 +124,7 @@ Yeni yetki kuralı yok; `submit_game` denetimleri P-12'dedir.
 | 2 | 2026-12-20 | D-010 | Temizleme onayının düğmesi ve boş tahta; kural ekran tanımında |
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-29, D-31 | Etkinleştirme ve ölçülü tahta çizimi |
+| 5 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

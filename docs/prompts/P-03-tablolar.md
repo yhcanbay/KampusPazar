@@ -2,14 +2,14 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006]
 onkosul: [P-01]
 cikti_dosyalari: []
@@ -115,7 +115,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `category_id` | uuid | ✓ | → DM-CATEGORIES | |
 | `title` | text | ✓ | 5–80 karakter | |
 | `description` | text | ✓ | 20–2000 karakter | |
-| `price` | int | ✓ | ≥ 1; üst sınır yok | |
+| `price` | int | ✓ | 1–2.147.483.647 | |
 | `capacity` | int | ✓ | `offer`: ≥ 1 · `request`: 1 | |
 | `delivery_mode` | enum | ✓ | `online` \| `in_person` \| `both` | |
 | `location_text` | text | koşullu | `in_person` ve `both` ise zorunlu; en çok 100 karakter | |
@@ -399,7 +399,13 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid primary key default gen_random_uuid()` bulunur.
 - Her tabloda `created_at timestamptz not null default now()` bulunur.
-- Kural sütunundaki bütün uzunluk, aralık ve koşullar tablo kısıtıdır (`check`). Metin uzunluğu `char_length` ile ve baştaki, sondaki boşluklar sayılmadan (`btrim`) ölçülür.
+- Kural sütunundaki satır içi uzunluk, aralık ve bağıntılar tablo `CHECK` kısıtıdır.
+- `CHECK` koşulu yalnız kendi satırındaki değerlere bakar. `escrows.amount = bookings.price_snapshot` koşulunu emanet oluşturan rezervasyon fonksiyonu, `reviews` eklemesinde rezervasyonun `completed` olmasını RLS politikası, `daily_puzzles.difficulty = 'expert'` için Queensguard şartını Edge Function dosya doğrulaması zorlar. Başka tablo okuyan `CHECK` veya tablo okumasını sarmalayan `CHECK` fonksiyonu yazılmaz.
+- Kredi hesaplarında işleme girmeden önce `bigint` kullanılır. `int` aralığı doğrulanıp yazılır. Bakiye 0–2.147.483.647, fiyat ve fiyat anlık değeri 1–2.147.483.647. Depolanan diğer kredi alanları kendi işaret ve değer kurallarıyla birlikte `int` aralığına uyar. Beklenen taşma `credit_limit_exceeded` ve tek transaction geri alımıdır.
+- Metin uzunluğu UTF-8 Postgres değerinde `char_length(btrim(deger, ' '))` ile ölçülür; U+0020 dışındaki karakterler korunur. Parolada `btrim` uygulanmaz.
+- Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
+- Uygulama bağlantı rolleri (`anon`, `authenticated`, `service_role`) bakiye, defter ve emanet tablolarına doğrudan ekleme, güncelleme, silme veya tabloyu boşaltma yapamaz. Yazmayı yalnız yetkili `SECURITY DEFINER` fonksiyonları yapar. Defter satırına güncelleme veya silme yapan uygulama fonksiyonu yoktur.
+- `universities`, `departments`, `categories`, `games` ve `roles` satırları Supabase panelinden yönetilir; istemci yalnız okur (SEC-017).
 - Tür sütununda "enum" yazan alanlar Postgres enum türüdür: `account_status`, `listing_type`, `delivery_mode`, `listing_status`, `booking_status`, `escrow_status`, `ledger_type`, `message_kind`, `report_target`, `report_reason`, `report_status`. Değerlerin sırası tablodaki sıradır.
 - Yabancı anahtarlarda silme kuralı yazılmaz (varsayılan: bağlı satır varken silinemez); yalnız `profiles.id` → `auth.users(id)` `on delete cascade`'dir.
 - Yabancı anahtar ve kısıt adları Postgres'in varsayılan adlarıdır (ör. `listings_owner_id_fkey`); istemci sorguları bu adları kullanır.
@@ -421,7 +427,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 ## 4. İş kuralları
 
 1. **[FR-020]** `wallets.balance >= 0` bir veritabanı kısıtıdır; hiçbir kullanıcının bakiyesi sıfırın altına düşmez.
-2. **[FR-032]** İlan fiyatı 1 ya da daha büyük bir tam sayıdır; üst sınırı yoktur.
+2. **[FR-032]** İlan fiyatı 1–2.147.483.647 arasında bir tam sayıdır.
 3. **[FR-023]** Ekonomi ayarları yedi sabit anahtardır; sınırları tablo kısıtıdır.
 4. **[ARCH-006]** Tablolar yalnız migration dosyalarıyla oluşur; Supabase panelinden elle değiştirilmez.
 
@@ -508,6 +514,8 @@ Bu promptta ekran yok.
 
 ## 7. Backend iletişimi
 
+İlk tablo migration’ında testlerde sabitlenebilen `private.clock_now() RETURNS timestamptz` tanımlanır. Üretimde yalnız `transaction_timestamp()` döner, `public` ve istemci rolleri için yürütme izni verilmez. Domain fonksiyonları aynı şema nitelemesini kullanır.
+
 Bu promptta istemci çağrısı yok.
 
 ## 8. Kısıtlar
@@ -520,7 +528,7 @@ Bu promptta istemci çağrısı yok.
 
 - RLS politikaları ve sütun izinleri (P-04); fonksiyonlar, trigger'lar ve zamanlanmış görevler (P-05 ve sonrası).
 - Test hesapları (P-05) ve örnek ilanlar: ilk veriler arasında kullanıcı ya da ilan yoktur.
-- Buluta gönderme: yalnız kullanıcı isteyince `npx supabase db push`.
+- Buluta gönderme: yalnız kullanıcı isteyince `npx --yes supabase@2.122.1 db push`.
 
 **Adı geçen ama burada ya da önkoşullarda açıklanmayan kimlikler:**
 
@@ -543,13 +551,13 @@ Bu promptta istemci çağrısı yok.
 
 - `supabase/migrations/20261227000100_tables.sql`, `supabase/migrations/20261227000200_seed.sql`
 - `supabase/tests/010_tables.sql`
-- Bitince: `npx supabase db reset` ve `npx supabase test db` sonuçlarını ve varsayımları raporla.
+- Bitince: `npx --yes supabase@2.122.1 db reset` ve `npx --yes supabase@2.122.1 test db` sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
-| 1 | `npx supabase db reset` iki migration'ı hatasız uygular; `public` şemasında 22, `private` şemasında 2 tablo vardır ve hepsinde RLS açıktır | pgTAP |
+| 1 | `npx --yes supabase@2.122.1 db reset` iki migration'ı hatasız uygular; `public` şemasında 22, `private` şemasında 2 tablo vardır ve hepsinde RLS açıktır | pgTAP |
 | 2 | [FR-020] Bakiyeyi −1 yapan güncelleme kısıt hatası verir | pgTAP |
 | 3 | [FR-032 AC1] 0, negatif ya da ondalıklı fiyatla ilan kaydedilemez. | pgTAP |
 | 4 | [FR-023 AC2] Kesinti oranı 51 ya da −1 olarak kaydedilemez; sekizinci bir anahtar eklenemez | pgTAP |
@@ -573,6 +581,7 @@ Bu promptta istemci çağrısı yok.
 | 3 | 2026-12-23 | D-024, D-025 | `games.is_active` ve `escrows.resolved_by` alanlarının açıklaması |
 | 4 | 2026-12-25 | — | Bildirim türleri ve payload alanları |
 | 5 | 2026-12-25 | D-26, D-29, D-30 | İlan bütünlüğü, oyun sonuç alanı ve mesaj okuma sınırı |
+| 6 | 2026-12-26 | D-034, D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

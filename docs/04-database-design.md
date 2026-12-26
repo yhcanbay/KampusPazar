@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 13
-son_karar: D-030
-guncelleme: 2026-12-25
+rev: 16
+son_karar: D-037
+guncelleme: 2026-12-26
 ---
 
 # Veri Modeli
@@ -138,7 +138,7 @@ erDiagram
 | `category_id` | uuid | ✓ | → DM-CATEGORIES | |
 | `title` | text | ✓ | 5–80 karakter | |
 | `description` | text | ✓ | 20–2000 karakter | |
-| `price` | int | ✓ | ≥ 1; üst sınır yok | |
+| `price` | int | ✓ | 1–2.147.483.647 | |
 | `capacity` | int | ✓ | `offer`: ≥ 1 · `request`: 1 | |
 | `delivery_mode` | enum | ✓ | `online` \| `in_person` \| `both` | |
 | `location_text` | text | koşullu | `in_person` ve `both` ise zorunlu; en çok 100 karakter | |
@@ -224,7 +224,7 @@ erDiagram
 | Alan | Tür | Zorunlu | Kural | Varsayılan |
 |---|---|---|---|---|
 | `user_id` | uuid | ✓ | → DM-PROFILES | |
-| `balance` | int | ✓ | ≥ 0 | 0 |
+| `balance` | int | ✓ | 0–2.147.483.647 | 0 |
 
 ### DM-POINT-LEDGER — Kredi defteri
 
@@ -410,6 +410,10 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 
 ## 3. Ortak kurallar
 
+- `CHECK` koşulu yalnız kendi satırındaki değerlere bakar. `escrows.amount = bookings.price_snapshot` koşulunu emanet oluşturan rezervasyon fonksiyonu, `reviews` eklemesinde rezervasyonun `completed` olmasını RLS politikası, `daily_puzzles.difficulty = 'expert'` için Queensguard şartını Edge Function dosya doğrulaması zorlar. Başka tablo okuyan `CHECK` veya tablo okumasını sarmalayan `CHECK` fonksiyonu yazılmaz.
+- Kredi hesaplarında işleme girmeden önce `bigint` kullanılır. `int` aralığı doğrulanıp yazılır. Bakiye 0–2.147.483.647, fiyat ve fiyat anlık değeri 1–2.147.483.647. Depolanan diğer kredi alanları kendi işaret ve değer kurallarıyla birlikte `int` aralığına uyar. Beklenen taşma `credit_limit_exceeded` ve tek transaction geri alımıdır.
+- Metin uzunluğu UTF-8 Postgres değerinde `char_length(btrim(deger, ' '))` ile ölçülür; U+0020 dışındaki karakterler korunur. Parolada `btrim` uygulanmaz.
+
 - Birleşik anahtarı olan `user_roles`, `blocks`, `favorites`, anahtarı `key` olan `economy_settings` ve anahtarı kullanıcı kimliği olan `profiles` ve `wallets` dışında her tabloda `id uuid` birincil anahtardır.
 - Her tabloda `created_at timestamptz default now()` bulunur.
 - Bakiye, defter ve emanet yalnız fonksiyonlarla yazılır (FR-022).
@@ -485,6 +489,7 @@ Fonksiyonların döndüğü hata kodları:
 
 | Kod | Ne zaman | Ekranda |
 |---|---|---|
+| `credit_limit_exceeded` | yeni bakiye ya da kredi tutarı int üst sınırını aşar; işlem geri alınır | "Kredi tutarı desteklenen sınırı aşıyor." |
 | `insufficient_balance` | bakiye yetmiyor | başvuru, kabul ve kredi düzeltmenin kendi metni |
 | `price_changed` | ilanın fiyatı, başvuranın gördüğünden farklı | SCR-007 |
 | `capacity_full` | teklif ilanının kontenjanı dolu | SCR-012 |

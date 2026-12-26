@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-LISTINGS
 durum: onayli
-rev: 3
-son_karar: D-026
-guncelleme: 2026-12-25
+rev: 4
+son_karar: D-036
+guncelleme: 2026-12-26
 ---
 
 # MOD-LISTINGS — İlanlar
@@ -14,7 +14,7 @@ guncelleme: 2026-12-25
 ## 1. Amaç ve kapsam
 
 - **Kapsam içi:** teklif ve talep ilanları, kapasite, ilan durumları, arama ve filtre, favoriler, Defter ekranı (ana ekran)
-- **Kapsam dışı:** fiyat için üst sınır
+- **Fiyat aralığı:** 1–2.147.483.647 kredi (FR-032).
 
 ## 2. Gereksinimler
 

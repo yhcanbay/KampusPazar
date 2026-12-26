@@ -2,14 +2,14 @@
 id: P-10
 baslik: Rezervasyon ekranları
 durum: taslak
-rev: 6
+rev: 8
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
+  - docs/02-functional-requirements.md@18
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
   - docs/modules/bookings.md@3
 kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]
 onkosul: [P-09]
@@ -26,13 +26,20 @@ Rezervasyonlarım ve Rezervasyon detayı ekranlarını, itiraz açma ve değerle
 
 ## 2. Bağlam
 
-**[MOD-BOOKINGS]** Rezervasyonlarım üçüncü sekmedir. Kullanıcı neyi yapması gerektiğini "Sıra sende" bölümünden görür; detayda kabul eder, teslim eder, onaylar, itiraz eder ya da değerlendirir. Detaya ilan detayından, kredi hareketlerinden ve sonraki promptlarda sohbetten ve bildirimden de gelinir.
+**[MOD-BOOKINGS]** Rezervasyonlarım üçüncü sekmedir. Kullanıcı neyi yapması gerektiğini "Sıra sende" bölümünden görür; detayda kabul eder, teslim eder, onaylar, itiraz eder ya da değerlendirir. Detayın giriş noktaları İlan detayı, Kredi hareketleri, Sohbet ve Bildirimlerdir. İlan detayı ile Kredi hareketleri bağlantılarını bu prompt, Sohbet bağlantısını P-11, Bildirimler bağlantısını P-13 ekler.
 
 ## 3. Veri modeli
 
 Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `reviews`.
 
 **Dart sınıfları:** `Booking(id, listingId, listingTitle, listingType, listingOwnerId, applicant, buyer, seller, price, feePercent, status, note, createdAt, statusChangedAt, acceptedAt, deliveredAt, completedAt, cancelledAt, disputeReason, escrow, myReview)`, `Escrow(amount, feeAmount, status, resolutionNote)`.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `Booking` | `frontend/lib/models/booking.dart` | `String id, listingId, listingTitle, listingOwnerId`; `ListingType listingType`; `ListingOwner applicant, buyer, seller`; `int price, feePercent`; `BookingStatus status`; `String? note, disputeReason`; `DateTime createdAt, statusChangedAt`; `DateTime? acceptedAt, deliveredAt, completedAt, cancelledAt`; `Escrow? escrow`; `Review? myReview` |
+| `Escrow` | `frontend/lib/models/booking.dart` | `int amount`; `int? feeAmount`; `EscrowStatus status`; `String? resolutionNote` |
 
 ## 4. İş kuralları
 
@@ -49,6 +56,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 ## 5. Ekranlar
 
 ### Rezervasyonlarım (SCR-011)
+
+- **Ölçü ve hizalama:** Üst çubuk altında tam genişlikte iki eşit sekme bulunur. Grup başlıkları içerik sütunuyla sol hizalanır. Satırlarda kenar notu solda, başlık ve kişi/durum metinleri ortadaki içerikte, kredi sağda. Bölümler arasında 16 dp boşluk bulunur.
 
 - **Yerleşim:** Üst çubuk "Rezervasyonlarım" ve zil · CMP-SEGMENT: Süren / Geçmiş · CMP-LIST-ITEM listesi. Kenar notu, durumun son değiştiği tarihtir (`status_changed_at`); en yeni üstte.
 - **Satır:** ilanın başlığı; ikincil "Selin Koç · Yardım alıyorsun" ya da "Yardım ediyorsun"; altında durum adı.
@@ -75,6 +84,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 - [İlanlara göz at] İlanlar sekmesini açar.
 
 ### Rezervasyon detayı (SCR-012)
+
+- **Ölçü ve hizalama:** Durum başlığı ve açıklama 8 dp aralıkla. İlan ve kişi sıraları bölüm olarak ayrılır, ikonlar ve kredi öğeleri dikey ortalanır. Başvuru notu varsa kendi başlığının altında, Adımlar dikey zaman çizelgesidir. İki alt eylem aynı sırada eşit genişliğe sahiptir. %130 ölçekte sığmazsa sıraları korunarak alt alta geçer. Değerlendirme ve itiraz CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-018'i açar) · Başvuru notu (varsa) · Adımlar · altta sabit düğmeler.
 - **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
@@ -121,6 +132,13 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 - Her başarılı işlemden sonra ekran yenilenir. Bir işlem sürerken öteki düğmeler pasiftir. [Yardımı aldım] onayında `{kesinti}`, dondurulmuş fiyata kesinti oranı uygulanıp aşağı yuvarlanarak; `{net}` ise fiyattan bu kesinti çıkarılarak bulunur. Örnek 30 kredi ve %10 için "Yardım edene 27 kredi geçer, 3 kredi kesilir." yazılır. Kesinti yoksa `0` yazılır.
 - [Kabul et]'in pasif nedeni düğmenin üstünde yazar: teklif ilanında `get_listing_active_count` kapasiteye ulaştıysa kontenjan metni, talep ilanında bakiye fiyattan azsa bakiye metni.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-011 | Rezervasyonlarım | MOD-BOOKINGS | oturum açmış herkes | FR-040 |
+| SCR-012 | Rezervasyon detayı | MOD-BOOKINGS | rezervasyonun tarafları | FR-040, FR-041, FR-042, FR-044, FR-046 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -134,6 +152,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 ## 7. Backend iletişimi
 
+**Paylaşılan çağrılar.** `BookingService.fetchBooking(String id) → Future<Booking?>`; `fetchOngoing() → Future<List<Booking>>`; `fetchPast(int offset) → Future<List<Booking>>`. Taraf ilişkileri `applicant`, `buyer`, `seller` tekil nesneleridir. `escrow` ve `my_review` nesne veya null. Fiyat ve kesinti anahtarları `price_snapshot` ve `fee_percent_snapshot`.
+
 `BookingService`'e eklenenler:
 
 | İşlem | Çağrı / sorgu | Sıralama · sayfalama |
@@ -146,13 +166,15 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 `auto_complete_hours` değeri `EconomyService.fetchSettings()`'ten gelir.
 
-**Önceki ekranlara eklenen bağlantılar:** İlan detayında açık rezervasyonu olan başvurana [Başvurunu gör] (SCR-012); Kredi hareketlerinde `booking` satırına dokununca SCR-012.
+**Rezervasyon detayı bağlantıları:** İlan detayında açık rezervasyonu olan başvurana [Başvurunu gör] (SCR-012); Kredi hareketlerinde `booking` satırına dokununca SCR-012.
 
 ## 8. Kısıtlar
 
+Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kullanır. İstemcide `String.length` veya Flutter’ın grafem sayan hazır üst sınırı kullanılmaz.
+
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Düğmeleri ve metinleri durum ile role göre belirleyen mantık ekrandan ayrı, test edilebilir bir dosyadadır: `lib/models/booking_view.dart`.
-- Migration yazılmaz. P-08'deki fonksiyonlarda hata bulunursa düzeltme yeni bir migration dosyasıyla yapılır ve raporlanır.
+- Bu promptun çalıştırmasında migration yazılmaz. Rezervasyon fonksiyonu hatasını başarısız kabul maddesiyle P-08'e bildir. Migration gerektiren düzeltmeyi P-08 için ayrı çalıştırmada yeni dosyayla yap ve P-08 günlüğüne kaydet.
 
 ## 9. Kapsam dışı
 
@@ -160,6 +182,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 - Yardımın kendisi: uygulama dışında yapılır. Takvim ve saat seçme yoktur.
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/bookings/bookings_screen_test.dart`, `frontend/test/screens/bookings/booking_detail_screen_test.dart`.
 
 - `lib/models/booking.dart`, `booking_view.dart`; güncellenmiş `booking_service.dart`, `home_shell.dart`, `listing_detail_screen.dart`, `ledger_screen.dart`
 - `lib/screens/bookings/`: 2 ekran, `dispute_sheet.dart`, `review_sheet.dart`
@@ -199,6 +223,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 | 4 | 2026-12-22 | D-011, D-012 | [Kabul et] ve [Tamamlandı] onayları; ikinci değerlendirmede `alreadyExists` |
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-25 | D-31 | Net ödeme ve kesintinin onayı |
+| 7 | 2026-12-25 | — | Rezervasyon bağlantılarının ve migration düzeltmesinin sahipliği açık yazıldı |
+| 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 

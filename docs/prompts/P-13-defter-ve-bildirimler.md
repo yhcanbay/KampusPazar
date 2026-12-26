@@ -2,16 +2,16 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-032
+son_karar: D-039
 kaynaklar:
-  - docs/02-functional-requirements.md@17
-  - docs/03-technical-architecture.md@8
-  - docs/04-database-design.md@13
-  - docs/05-ui-ux-guidelines.md@23
-  - docs/06-authentication-authorization.md@4
-  - docs/modules/listings.md@3
+  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@12
+  - docs/04-database-design.md@16
+  - docs/05-ui-ux-guidelines.md@27
+  - docs/06-authentication-authorization.md@5
+  - docs/modules/listings.md@4
   - docs/modules/notifications.md@2
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
 onkosul: [P-11, P-12]
@@ -35,6 +35,12 @@ Uygulamanın ana ekranı Defter'i, Bildirimler ekranını ve bildirim zilini yaz
 Tablolar P-03'tedir: `notifications`, `wallets`, `bookings`, `listings`, `profiles`, `daily_puzzles`, `game_plays`.
 
 **Dart sınıfı:** `AppNotification(id, type, payload, readAt, createdAt, subtitle)`.
+
+**Ortak model alanları.**
+
+| Model | Tam yol | Türler |
+|---|---|---|
+| `AppNotification` | `frontend/lib/models/app_notification.dart` | `String id, type`; `Map<String, Object?> payload`; `DateTime? readAt`; `DateTime createdAt`; `String? subtitle` |
 
 ## 4. İş kuralları
 
@@ -84,6 +90,8 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 ### Defter (SCR-028)
 
+- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
+
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
 - **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." Günün bütün bulmacaları çözüldüyse "Bugünkü bulmacaları bitirdin."
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
@@ -106,6 +114,8 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 ### Bildirimler (SCR-022)
 
+- **Ölçü ve hizalama:** Kenar notu solda, başlık ve varsa alt satır içerik sütununda. Başlık ile alt satır arası 2 dp, satır çerçevesi 1 dp ayırıcı. Okundu ve okunmadı aynı satır ölçülerini kullanır.
+
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
 - **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
 - **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
@@ -118,6 +128,13 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 **Bildirim zili:** `NotificationBell` bileşeni (`notifications_outlined`, ekran okuyucu adı "Bildirimler"), üzerinde CMP-BADGE ile `AppState.unreadNotifications`. Defter'de bakiye satırının sağında; İlanlar, Rezervasyonlarım, Sohbetler ve Profil'in (kendi) üst çubuğunun sağında durur.
 
+**Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
+
+| Ekran | Ortak örnek veri ve görünümler |
+|---|---|
+| SCR-022 | Bildirimler | MOD-NOTIFICATIONS | oturum açmış herkes | FR-070 |
+| SCR-028 | Defter (ana ekran) | MOD-LISTINGS | oturum açmış herkes | FR-006, FR-035 |
+
 ## 6. Yetkilendirme
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT |
@@ -129,6 +146,8 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **Backend (zorunlu):** P-04'teki politikalar. Bildirimde istemci yalnız `read_at` yazabilir; bildirim ekleyemez ve silemez.
 
 ## 7. Backend iletişimi
+
+**Paylaşılan çağrılar.** `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead() → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`.
 
 `NotificationService` (`lib/services/notification_service.dart`):
 
@@ -158,6 +177,8 @@ Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id`
 - Bildirimlerin canlı gelmesi: sayı yalnız P-00'daki yenileme anlarında değişir.
 
 ## 10. Çıktı
+
+Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `frontend/test/screens/notifications/notifications_screen_test.dart`.
 
 - `lib/models/app_notification.dart`; `lib/services/notification_service.dart`, `home_service.dart`; `lib/screens/home/home_screen.dart`, `lib/screens/notifications/notifications_screen.dart`, `lib/widgets/notification_bell.dart`; güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart` ve zil eklenen dört sekme ekranı
 - Testler: `test/screens/home/`, `test/screens/notifications/`
@@ -193,6 +214,7 @@ Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id`
 | 2 | 2026-12-22 | D-014, D-019 | Değerlendirme bildiriminin açtığı görünüm, istekler açılınca filtrelerin temizlenmesi |
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-29, D-30 | Defter etkin oyun kümesi ve mesaj bildirim sınırı |
+| 5 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 
 ## Çalıştırma günlüğü
 
