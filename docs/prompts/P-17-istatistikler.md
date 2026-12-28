@@ -2,15 +2,15 @@
 id: P-17
 baslik: İstatistikler
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026, ARCH-013]
 onkosul: [P-15]
@@ -81,7 +81,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-026 | İstatistikler | MOD-ADMIN | ROLE-ADMIN | FR-024, FR-081 |
+| SCR-026 | 128 kullanıcı, 46 yayındaki ilan, 73 tamamlanan iş, 3 açık şikâyet; dolaşan 9412, emanette 615, üretilen 10258 ve yakılan 231; ikinci görüntüde dolaşan 9424, fark 12 |
 
 ## 6. Yetkilendirme
 
@@ -141,6 +141,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 | 2 | 2026-12-25 | — | Modül kimliği |
 | 3 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 4 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 5 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

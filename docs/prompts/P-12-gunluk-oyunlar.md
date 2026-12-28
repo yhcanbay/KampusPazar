@@ -2,15 +2,15 @@
 id: P-12
 baslik: Günlük oyunlar ve Sudoku
 durum: taslak
-rev: 8
+rev: 9
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003, ARCH-013]
 onkosul: [P-06]
@@ -177,8 +177,8 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-015 | Oyunlar ve seri | MOD-GAMES | oturum açmış herkes | FR-060, FR-063, FR-064 |
-| SCR-016 | Sudoku (9×9 ve 6×6) | MOD-GAMES | oturum açmış herkes | FR-062, FR-063 |
+| SCR-015 | Seri 5 gün ve üç etkin oyun; Sudoku yarım, Mini Sudoku tamam, Queensguard açık; ayrı eksik dosya ve boş etkin oyun kümesi |
+| SCR-016 | Sabit 9 × 9 ve 6 × 6 tahta, sol üst ilk boş hücre seçili; not, doğrulama hatası ve kazanma penceresi |
 
 ## 6. Yetkilendirme
 
@@ -288,6 +288,7 @@ Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `fro
 | 6 | 2026-12-25 | D-29 | Etkin oyun sözleşmesi ve değişmez ilk kazanma yanıtı |
 | 7 | 2026-12-26 | D-033, D-035, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

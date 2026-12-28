@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kampusmentor/app.dart';
-import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
+
+import '../../support/fake_auth_service.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   late AppState state;
 
-  Future<void> pumpApp(WidgetTester tester) async {
-    state = AppState();
-    addTearDown(state.dispose);
-    await tester.pumpWidget(
-      KampusMentorApp(services: const AppServices(), state: state),
-    );
+  Future<void> pumpShell(WidgetTester tester) async {
+    state = await pumpApp(tester, FakeAuthService(hasSession: true));
   }
 
   Finder inBar(String text) => find.descendant(
@@ -25,7 +22,7 @@ void main() {
       find.descendant(of: find.byType(IndexedStack), matching: find.text(text));
 
   testWidgets('beş sekme sırayla görünür ve Defter seçilidir', (tester) async {
-    await pumpApp(tester);
+    await pumpShell(tester);
 
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(bar.selectedIndex, 0);
@@ -41,7 +38,7 @@ void main() {
   });
 
   testWidgets('sekmeye dokununca içerik değişir', (tester) async {
-    await pumpApp(tester);
+    await pumpShell(tester);
 
     await tester.tap(inBar('Sohbet'));
     await tester.pumpAndSettle();
@@ -52,7 +49,7 @@ void main() {
   });
 
   testWidgets('sekme ilk seçilişinde kurulur ve sonra kalır', (tester) async {
-    await pumpApp(tester);
+    await pumpShell(tester);
     Finder built(String text) => find.descendant(
       of: find.byType(IndexedStack),
       matching: find.text(text, skipOffstage: false),
@@ -80,7 +77,7 @@ void main() {
         return null;
       },
     );
-    await pumpApp(tester);
+    await pumpShell(tester);
     await tester.tap(inBar('Rezervasyon'));
     await tester.pumpAndSettle();
 
@@ -97,7 +94,7 @@ void main() {
 
   testWidgets('ekran okuyucu sekmenin sırasını Türkçe söyler', (tester) async {
     final semantics = tester.ensureSemantics();
-    await pumpApp(tester);
+    await pumpShell(tester);
 
     expect(find.bySemanticsLabel(RegExp('Sekme 1 / 5')), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Tab ')), findsNothing);

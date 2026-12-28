@@ -9,17 +9,17 @@
 | 3. Kodlama | 8–12 | 27–31 Aralık | Bütün promptlar çalıştırıldı, testler geçiyor |
 | 4. Test ve teslim | 13–14 | 1–2 Ocak 2027 | Proje hocaya teslim edildi |
 
-**Teslim tarihi: 2 Ocak 2027** (karar 1.1). 13. gün resmî tatildir (1 Ocak).
+**Teslim tarihi: 4 Ocak 2027** (karar 1.1). Aşağıdaki plan iki gün önce, 2 Ocak'ta biter. 13. gün resmî tatildir (1 Ocak).
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 60 karar kaydı var (D-001…D-060). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-04 `aktif`, P-01…P-04 kodlandı ve kabul edildi, P-05…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 66 karar kaydı var (D-001…D-066). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-05 `aktif`, P-01…P-05 kodlandı ve kabul edildi, P-06…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-05'in okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-05` ile yazılır; uygulama şifresi alınmış Gmail hesabı hazır, yerel veritabanı için Docker çalışır olmalıdır.
-
-**27 Aralık'a kadar hazır olması gerekenler:** uygulama şifresi alınmış Gmail hesabı, çalışan Docker.
+1. **P-05'in "Bitince" adımları (geliştirici):** migration'ın buluta gönderilmesi, Supabase panelindeki SMTP ve e-posta ayarları, `tool/.env` ve dört test hesabı. Adımlar P-05 → 10'dadır.
+2. **Gerçek e-postayla deneme:** Bulut hazır olunca telefondan kayıt ve şifre yenileme gerçek okul e-postasıyla denenir. Migration buluta gönderilmeden kayıt olunmaz; açılan hesap profilsiz kalır.
+3. **P-06'nın okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-06` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -264,7 +264,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 **Gün 9 · 28 Aralık Pazartesi · Hesap ve kredi**
 
-- [ ] P-05 Kimlik doğrulama
+- [x] P-05 Kimlik doğrulama
 - [ ] P-06 Kredi ekonomisi
 - [ ] P-07 Profil
 

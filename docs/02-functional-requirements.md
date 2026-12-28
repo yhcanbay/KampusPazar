@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 18
-son_karar: D-036
-guncelleme: 2026-12-26
+rev: 22
+son_karar: D-065
+guncelleme: 2026-12-28
 ---
 
 # İşlevsel Gereksinimler
@@ -26,6 +26,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - Bölüm, seçilen üniversitenin bölümlerinden biridir.
   - Kayıtta `student` rolü otomatik atanır ve bakiyesi 0 olan bir cüzdan oluşturulur.
   - Doğrulanmış hesabı olan bir e-postayla yeniden kayıt olunamaz; kullanıcıya bu söylenir ve e-posta gönderilmez.
+  - Doğrulanmamış bir e-postayla yeniden kayıt olunabilir. Kod kabul edilince hesabın şifresi, ad soyadı, bölümü ve sınıfı, kodun yazıldığı telefonda son gönderilen kayıt formundaki gibi olur; önceki formun şifresiyle giriş yapılamaz.
 - **Veri:** DM-PROFILES, DM-UNIVERSITIES, DM-DEPARTMENTS, DM-USER-ROLES, DM-WALLETS
 - **Yetki:** SEC-101
 - **Ekran:** SCR-002
@@ -35,6 +36,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - [ ] AC3: Pasif üniversiteyle kayıt oluşmaz.
   - [ ] AC4: `abc12345` şifresiyle kayıt oluşur; `abc1234`, `abcdefgh` ve `12345678` ile oluşmaz.
   - [ ] AC5: Doğrulanmış bir e-postayla yeniden kayıt denemesi yeni hesap oluşturmaz ve "Bu e-postayla bir hesap var. Giriş yap." gösterilir.
+  - [ ] AC6: Doğrulanmamış bir e-postayla başka şifre ve bilgilerle yeniden kayıt olunup kod girilince ikinci formdaki şifreyle giriş yapılır, ilk formdakiyle yapılamaz; ad soyad, bölüm ve sınıf ikinci formdaki gibidir.
 
 ### FR-002 — E-posta uzantısı backend'de de kontrol edilir
 
@@ -56,6 +58,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - Kod 1 saat geçerlidir. Doğru kod girilince hesap doğrulanır ve oturum açılır; ayrıca giriş yapılmaz.
   - Doğrulanmamış hesapla giriş denendiğinde "E-postanı doğrula" ekranı açılır; ekranda "Tekrar gönder" seçeneği vardır.
   - "Tekrar gönder" yeni bir kod gönderir ve her kullanımdan sonra 60 saniye pasif kalır.
+  - Son koddan sonra 60 saniye geçmeden yeniden kayıt olunur ya da kod istenirse e-posta gönderilmez; kullanıcıya biraz beklemesi söylenir.
   - E-postanın konusu: "KampüsMentör doğrulama kodun". Metni: "KampüsMentör hesabını doğrulamak için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 - **Veri:** DM-PROFILES
 - **Yetki:** SEC-101
@@ -65,18 +68,21 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - [ ] AC2: "Tekrar gönder" yeni bir doğrulama e-postası gönderir.
   - [ ] AC3: Doğru kod girilince oturum açılır ve Defter ekranı görünür.
   - [ ] AC4: Yanlış ya da süresi dolmuş kodla hesap doğrulanmaz ve oturum açılmaz.
+  - [ ] AC5: Son koddan sonra 60 saniye geçmeden yeniden kayıt olununca ya da kod istenince "Çok sık denedin. Biraz bekleyip tekrar dene." gösterilir; form korunur.
 
 ### FR-004 — Giriş, çıkış ve oturum
 
 - **Açıklama:** Kullanıcı e-posta ve şifreyle giriş yapar; oturumu cihazda korunur; çıkış yapabilir.
 - **İş kuralları:**
-  - Oturumun süre sınırı yoktur; kullanıcı çıkış yapana ya da askıya alınana kadar (FR-074) açık kalır.
+  - Oturumun süre sınırı yoktur; kullanıcı çıkış yapana, askıya alınana (FR-074) ya da oturum sunucuda geçersiz olana kadar açık kalır.
+  - Oturum sunucuda geçersiz olursa (ör. şifre başka bir telefonda değiştirilince) giriş ekranı açılır ve nedeni yazar. Bağlantı hatası oturumu kapatmaz.
 - **Veri:** DM-PROFILES
 - **Yetki:** SEC-101
 - **Ekran:** SCR-001, SCR-018
 - **Kabul kriterleri:**
   - [ ] AC1: Giriş yapan kullanıcı uygulamayı kapatıp açtığında oturumu açık kalır.
   - [ ] AC2: Çıkış yapan kullanıcı uygulamayı yeniden açtığında oturumu kapalıdır.
+  - [ ] AC3: Oturumu sunucuda geçersiz olan kullanıcıya giriş ekranı ve "Oturumun kapandı. Yeniden giriş yap." gösterilir.
 
 ### FR-005 — Şifremi unuttum
 
@@ -85,7 +91,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - Kod 1 saat geçerlidir. Kullanıcı kodu ve yeni şifresini aynı ekranda yazar.
   - Yeni şifre FR-001'deki şifre kuralına uyar ve eskisinden farklıdır.
   - Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
-  - E-postanın hesabı olup olmadığı kullanıcıya söylenmez.
+  - E-postanın hesabı olup olmadığı kullanıcıya söylenmez. Kod sık istendiği için gönderilemezse de ekran, kod gönderilmiş gibi davranır.
   - E-postanın konusu: "KampüsMentör şifre kodun". Metni: "Yeni şifre belirlemek için kodun: 123456. Kod 1 saat geçerlidir. Bu isteği sen yapmadıysan bu e-postayı dikkate alma."
 - **Yetki:** SEC-101
 - **Ekran:** SCR-004, SCR-005
@@ -93,6 +99,7 @@ Kimin neyi yapabildiği `06`'daki yetki matrisinde tanımlıdır; burada yalnız
   - [ ] AC1: Doğru kod ve kurala uyan yeni şifreyle kaydedince şifre değişir; yanlış ya da süresi dolmuş kodla değişmez.
   - [ ] AC2: Yeni şifre kaydedildikten sonra eski şifreyle giriş yapılamaz.
   - [ ] AC3: Kod doğrulandıktan sonra yeni şifre kaydedilmeden uygulama kapatılıp açılırsa giriş ekranı açılır, korumalı ekran görünmez.
+  - [ ] AC4: Şifre kodu 60 saniye geçmeden yeniden istendiğinde ekran, hesabı olan ve olmayan e-postada aynı davranır; hata görünmez.
 
 ### FR-006 — Başlangıç bonusu
 

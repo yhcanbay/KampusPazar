@@ -2,14 +2,14 @@
 id: P-16
 baslik: Engelleme
 durum: taslak
-rev: 4
+rev: 5
 kod_rev: 0
-son_karar: D-059
+son_karar: D-065
 kaynaklar:
-  - docs/02-functional-requirements.md@18
+  - docs/02-functional-requirements.md@22
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]
 onkosul: [P-11]
@@ -80,7 +80,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-021 | Engellenenler | MOD-MODERATION | oturum açmış herkes | FR-072 |
+| SCR-021 | Onur Tekin ve Derya Uçar; en yeni engel Onur, ayrı boş liste ve tek satır kaldırma beklerken |
 
 ## 6. Yetkilendirme
 
@@ -133,6 +133,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | 2 | 2026-12-22 | D-011 | Yinelenen engellemede `alreadyExists` |
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 5 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

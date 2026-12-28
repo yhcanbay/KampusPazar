@@ -5,6 +5,7 @@ import '../theme/app_sizes.dart';
 import '../theme/app_text.dart';
 import 'app_input.dart';
 import 'app_sheet.dart';
+import 'format.dart';
 
 /// Seçim alanının bir seçeneği. [indent], alt kategoriyi içeriden başlatır.
 class SelectOption<T> {
@@ -154,16 +155,12 @@ class _SelectSheetState<T> extends State<_SelectSheet<T>> {
     super.dispose();
   }
 
-  /// Türkçede "I" harfinin küçüğü "ı", "İ" harfininki "i"dir.
-  static String _lower(String value) =>
-      value.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
-
   @override
   Widget build(BuildContext context) {
-    final query = _lower(_search.text.trim());
+    final query = lowerTurkish(_search.text.trim());
     final options = [
       for (final option in widget.options)
-        if (_lower(option.label).contains(query)) option,
+        if (lowerTurkish(option.label).contains(query)) option,
     ];
 
     return Column(

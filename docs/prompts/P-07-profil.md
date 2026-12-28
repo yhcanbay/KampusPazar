@@ -2,16 +2,16 @@
 id: P-07
 baslik: Profil
 durum: taslak
-rev: 8
+rev: 9
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
-  - docs/modules/auth.md@2
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
+  - docs/modules/auth.md@6
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019, ARCH-013]
 onkosul: [P-06]
 cikti_dosyalari: []
@@ -134,8 +134,8 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-018 | Profil (kendi ve başkasının) | MOD-AUTH | oturum açmış herkes | FR-004, FR-007, FR-046, FR-072, FR-073 |
-| SCR-019 | Profili düzenle | MOD-AUTH | oturum açmış herkes | FR-007 |
+| SCR-018 | Elif 240 kredi, öğrenci görünümü; ayrı aynı profil moderatör ve admin. Selin profili 4,8 ve 12 değerlendirme; ilk yorum “İntegrali açık anlattı.” |
+| SCR-019 | Elif, avatar baş harfleri, “Java ve veri yapılarında yardımcı olabilirim.”; ayrı yanlış fotoğraf türü hatası |
 
 ## 6. Yetkilendirme
 
@@ -222,6 +222,7 @@ Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, 
 | 6 | 2026-12-25 | — | Profil giriş noktaları geçerli ekran sözleşmesiyle tanımlandı |
 | 7 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

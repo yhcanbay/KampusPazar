@@ -2,14 +2,14 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/03-technical-architecture.md@17
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/02-functional-requirements.md@18
-  - docs/05-ui-ux-guidelines.md@33
+  - docs/02-functional-requirements.md@22
+  - docs/05-ui-ux-guidelines.md@37
   - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017, ARCH-013]
 onkosul: [P-12]
@@ -70,7 +70,7 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-017 | Queensguard | MOD-GAMES | oturum açmış herkes | FR-062, FR-063 |
+| SCR-017 | 8 × 8 tahta, (0,0) çarpı, (1,2) taç; 10 × 10 doğrulama örneği; ayrı temizleme ve kazanma pencereleri |
 
 ## 6. Yetkilendirme
 
@@ -137,6 +137,7 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 5 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 7 | 2026-12-26 | D-041 | Etkinleştirilen günün bulmacasını isteme adımı |
+| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

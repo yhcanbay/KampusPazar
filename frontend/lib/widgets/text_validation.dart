@@ -20,6 +20,16 @@ String trimAsciiSpace(String value) {
 int codePointLength(String value, {bool trim = true}) =>
     (trim ? trimAsciiSpace(value) : value).runes.length;
 
+/// E-postanın sunucuya giden biçimi: kırpılmış ve küçük harfli.
+String normalizeEmail(String value) => trimAsciiSpace(value).toLowerCase();
+
+/// FR-001'in şifre kuralı. Harf ve rakam, Supabase Auth'taki gibi yalnız a–z,
+/// A–Z ve 0–9'dur.
+bool isValidPassword(String value) =>
+    codePointLength(value, trim: false) >= 8 &&
+    value.contains(RegExp('[a-zA-Z]')) &&
+    value.contains(RegExp('[0-9]'));
+
 /// Sınırı aşan değişikliği reddeder ve son geçerli değeri korur.
 ///
 /// Klavye bir sözcüğü birleştirirken (IME) araya girmez; birleştirme bitince

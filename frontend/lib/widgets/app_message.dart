@@ -5,18 +5,20 @@ import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text.dart';
 
-/// UX-007: her ekranda geçerli hata metinleri.
+/// UX-007: her ekranda geçerli hata metinleri ve sık istek uyarısı.
 String errorMessage(AppException error) => switch (error.code) {
   AppErrorCode.network => 'İnternet bağlantını kontrol edip tekrar dene.',
   AppErrorCode.stateChanged => 'Bu arada durum değişti. Ekran yenilendi.',
   AppErrorCode.creditLimitExceeded => 'Kredi tutarı desteklenen sınırı aşıyor.',
+  AppErrorCode.tooManyRequests =>
+    'Çok sık denedin. Biraz bekleyip tekrar dene.',
   _ => 'Bir şeyler ters gitti. Tekrar dene.',
 };
 
 /// CMP-MESSAGE: ekranın altında 4 saniye görünen kısa mesaj.
 void showMessage(BuildContext context, String text) => _show(context, text);
 
-/// Hata simgeli kısa mesaj; metni UX-007'dendir.
+/// Hata simgeli kısa mesaj; metni [errorMessage] verir.
 void showError(BuildContext context, AppException error) =>
     _show(context, errorMessage(error), isError: true);
 

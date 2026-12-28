@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 33
-son_karar: D-050
-guncelleme: 2026-12-26
+rev: 37
+son_karar: D-065
+guncelleme: 2026-12-28
 ---
 
 # Arayüz ve Kullanıcı Deneyimi
@@ -345,7 +345,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Üst ve alt çubuk yok. Güvenli alanın üstünden 120 dp sonra sol hizalı başlık başlar. Başlık ve altındaki açıklama arasında 6 dp, açıklama ile ilk alan arasında 34 dp bırak. Alanlar arasında 16 dp, şifrenin altında sağdaki bağlantıya 12 dp bırak. Ana düğme içerik genişliğini doldurur, kayıt bağlantılı son satır ortalanır ve düğmenin 24 dp altındadır. Klavye açılınca içerik kayar.
 
 - **Yerleşim:** "KampüsMentör" yazısı (`text.display`) · "Yardım et, kredi kazan. Kredinle yardım al." · Okul e-postası · Şifre (göz simgesiyle gösterilir) · sağda "Şifremi unuttum" bağlantısı · [Giriş yap] · "Hesabın yok mu? Kayıt ol". Üst çubuk yoktur.
-- **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın."
+- **Hatalar:** "E-posta ya da şifre yanlış." · "Hesabın askıya alındı. Giriş yapamazsın." · "Oturumun kapandı. Yeniden giriş yap." Son ikisi düğmenin üstünde, hata simgesiyledir ve yeni giriş denemesinde kalkar.
 - **Davranış:** Doğrulanmamış hesapla girişte SCR-003 açılır. Hesap ilk kez oturum açınca Defter ekranında mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." Tutar `signup_bonus` ayarından gelir; 0 ise mesaj gösterilmez.
 
 ### Kayıt (SCR-002)
@@ -354,15 +354,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "Kayıt ol" · Ad soyad · Üniversite (seçim) · Okul e-postası · Bölüm (seçim) · Sınıf (seçim) · Şifre (göz simgesi; altında "En az 8 karakter; en az bir harf ve bir rakam.") · [Kayıt ol] · "Zaten hesabın var mı? Giriş yap".
 - **Davranış:** Üniversite seçilmeden Bölüm pasiftir. Bölümler ada göre sıralanır, "Diğer" en sondadır. Sınıf seçenekleri: "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "5. sınıf", "Yüksek lisans / diğer". Şifre bir kez yazılır.
-- **Hatalar:** "Bu alanı doldur." · "Ad soyad 2–60 karakter olmalı." · "E-postan @ogr.ornekuni.edu.tr ile bitmeli." (seçilen üniversitenin alan adıyla) · "Bu e-postayla bir hesap var. Giriş yap." ("Giriş yap" SCR-001'i açar) · "Şifren en az 8 karakter olmalı; en az bir harf ve bir rakam içermeli."
+- **Hatalar:** "Bu alanı doldur." · "Ad soyad 2–60 karakter olmalı." · "E-postan @ogr.ornekuni.edu.tr ile bitmeli." (seçilen üniversitenin alan adıyla) · "Bu e-postayla bir hesap var. Giriş yap." ("Giriş yap" SCR-001'i açar) · "Şifren en az 8 karakter olmalı; en az bir harf ve bir rakam içermeli." · mesaj: "Çok sık denedin. Biraz bekleyip tekrar dene."
 
 ### E-postanı doğrula (SCR-003)
 
 - **Ölçü ve hizalama:** Üst çubuk altında zarf, başlık ve açıklama ortalanır. Bu grup güvenli gövdenin üstünden 110 dp sonra başlar. 14 dp dikey aralıkla devam eder. Kod alanı ve iki düğme tam içerik genişliğindedir. Yardım metni ortalıdır. İçerik klavye açıkken kayar.
 
 - **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
-- **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir.
-- **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş."
+- **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir. Kayıttan gelindiyse Defter'den önce son formdaki bilgiler hesaba yazılır. Bilgiler yazılamazsa kod yeniden istenmez; [Doğrula] yalnız yazmayı yineler. Yazma bitmeden ekrandan çıkılır ya da uygulama kapanırsa giriş ekranı açılır.
+- **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · mesaj: "Çok sık denedin. Biraz bekleyip tekrar dene."
 - **Yeniden gönderme:** [Tekrar gönder] sonrası mesaj: "Yeni kod gönderildi." Düğme 60 saniye pasif kalır ve geri sayar: "Tekrar gönder (45)". Kayıttan gelindiyse geri sayım ekran açılınca başlar; girişten gelindiyse düğme hemen kullanılabilir.
 
 ### Şifremi unuttum (SCR-004)
@@ -370,14 +370,14 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Üst çubuğun altında açıklama, giriş alanı ve tam genişlikte ana düğme sol hizalı tek sütundur. Gruplar arası 16 dp bırakılır.
 
 - **Yerleşim:** Üst çubuk "Şifremi unuttum" · "Okul e-postanı yaz. Yeni şifre belirlemen için sana 6 haneli bir kod gönderelim." · Okul e-postası · [Kod gönder].
-- **Davranış:** Gönderince SCR-005 açılır. Hesabın var olup olmadığı söylenmez.
+- **Davranış:** Gönderince SCR-005 açılır. Hesabın var olup olmadığı söylenmez; kod sık istendiği için gönderilemezse de SCR-005 açılır.
 
 ### Yeni şifre (SCR-005)
 
 - **Ölçü ve hizalama:** Üst çubuğun altında açıklama, kod, şifre, kural ve eylemler tek sütunda. Gruplar arasında 16 dp bulunur. Şifre kuralı alanın 4 dp altındadır. Kaydet ve Tekrar gönder içerik genişliğini doldurur.
 
 - **Yerleşim:** Üst çubuk "Yeni şifre" · "**{e-posta}** adresiyle bir hesap varsa 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · Yeni şifren (göz simgesi; altında şifre kuralı) · [Kaydet] · ikincil [Tekrar gönder] (SCR-003'teki gibi) · "Gelmediyse istenmeyen klasörüne bak."
-- **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez.
+- **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez. [Tekrar gönder], kod sık istendiği için gönderilemezse de gönderilmiş gibi davranır.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · SCR-002'deki şifre hatası · "Yeni şifren eskisinden farklı olmalı."
 
 ### Defter (SCR-028)

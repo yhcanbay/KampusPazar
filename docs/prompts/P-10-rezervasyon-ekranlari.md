@@ -2,14 +2,14 @@
 id: P-10
 baslik: Rezervasyon ekranları
 durum: taslak
-rev: 8
+rev: 9
 kod_rev: 0
-son_karar: D-059
+son_karar: D-065
 kaynaklar:
-  - docs/02-functional-requirements.md@18
+  - docs/02-functional-requirements.md@22
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/bookings.md@3
 kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]
 onkosul: [P-09]
@@ -136,8 +136,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-011 | Rezervasyonlarım | MOD-BOOKINGS | oturum açmış herkes | FR-040 |
-| SCR-012 | Rezervasyon detayı | MOD-BOOKINGS | rezervasyonun tarafları | FR-040, FR-041, FR-042, FR-044, FR-046 |
+| SCR-011 | A rezervasyonu delivered ve B rezervasyonu requested; geçmiş görüntüde A completed. Her rol için kendi satırındaki Başvuru/Durum metni |
+| SCR-012 | A delivered Elif, B requested Elif; A için değerlendirme ve itiraz pencereleri. Gerekçe “Eksik teslim”, puan 5. Durum ve rol tablosundaki her eylem ayrı görüntü |
 
 ## 6. Yetkilendirme
 
@@ -225,6 +225,7 @@ Ekran test dosyaları `frontend/test/screens/bookings/bookings_screen_test.dart`
 | 6 | 2026-12-25 | D-31 | Net ödeme ve kesintinin onayı |
 | 7 | 2026-12-25 | — | Rezervasyon bağlantılarının ve migration düzeltmesinin sahipliği açık yazıldı |
 | 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

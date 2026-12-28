@@ -27,6 +27,7 @@ class FieldFrame extends StatelessWidget {
     this.label,
     this.helper,
     this.error,
+    this.errorLink,
     this.counter,
   });
 
@@ -34,11 +35,14 @@ class FieldFrame extends StatelessWidget {
   final String? label;
   final String? helper;
   final String? error;
+  final TextLinkSpan? errorLink;
   final Widget? counter;
 
   @override
   Widget build(BuildContext context) {
-    final message = error == null ? _helperText() : _errorText(error!);
+    final message = error == null
+        ? _helperText()
+        : ErrorText(error!, link: errorLink);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -72,24 +76,64 @@ class FieldFrame extends StatelessWidget {
           helper!,
           style: AppText.note.copyWith(color: AppColors.textSecondary),
         );
+}
 
-  static Widget _errorText(String error) => Semantics(
-    container: true,
-    liveRegion: true,
-    child: Row(
+/// Metnin içindeki bağlantı: altı çizilecek sözcükler ve yaptığı iş.
+typedef TextLinkSpan = ({String text, VoidCallback onTap});
+
+/// Hata simgesi ve metni. [link] verilirse satıra dokununca o çalışır.
+class ErrorText extends StatelessWidget {
+  const ErrorText(this.text, {super.key, this.link});
+
+  final String text;
+  final TextLinkSpan? link;
+
+  @override
+  Widget build(BuildContext context) {
+    final link = this.link;
+    final linkStart = link == null ? -1 : text.indexOf(link.text);
+    final row = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: AppSpace.xs,
       children: [
         const Icon(Icons.error_outline, size: 18, color: AppColors.error),
         Expanded(
-          child: Text(
-            error,
+          child: Text.rich(
+            linkStart < 0
+                ? TextSpan(text: text)
+                : TextSpan(
+                    children: [
+                      TextSpan(text: text.substring(0, linkStart)),
+                      TextSpan(
+                        text: link!.text,
+                        style: const TextStyle(
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.error,
+                        ),
+                      ),
+                      TextSpan(
+                        text: text.substring(linkStart + link.text.length),
+                      ),
+                    ],
+                  ),
             style: AppText.note.copyWith(color: AppColors.error),
           ),
         ),
       ],
-    ),
-  );
+    );
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      link: link != null,
+      child: link == null
+          ? row
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: link.onTap,
+              child: row,
+            ),
+    );
+  }
 }
 
 /// CMP-INPUT: giriş alanı.
@@ -102,6 +146,7 @@ class AppInput extends StatefulWidget {
     this.helper,
     this.maxLength,
     this.error,
+    this.errorLink,
     this.obscure = false,
     this.enabled = true,
     this.keyboardType,
@@ -121,6 +166,7 @@ class AppInput extends StatefulWidget {
   /// Kod noktası sınırı. Verilince sayaç görünür ve fazlası yazılamaz.
   final int? maxLength;
   final String? error;
+  final TextLinkSpan? errorLink;
 
   /// Şifre alanı: metin gizlenir, göz simgesi çıkar, boşluklar korunur.
   final bool obscure;
@@ -175,6 +221,7 @@ class _AppInputState extends State<AppInput> {
       label: widget.label,
       helper: widget.helper,
       error: widget.error,
+      errorLink: widget.errorLink,
       counter: widget.maxLength == null ? null : _counter(widget.maxLength!),
       child: Semantics(
         label: widget.label,

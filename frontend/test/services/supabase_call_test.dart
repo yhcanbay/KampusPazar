@@ -140,6 +140,11 @@ void main() {
       expect(guardError(error), throwsCode(AppErrorCode.unexpected));
     });
 
+    test('sunucunun yanıtladığı hata bağlantı hatası sayılmaz', () {
+      final answered = AuthRetryableFetchException(statusCode: '500');
+      expect(guardError(answered), throwsCode(AppErrorCode.unexpected));
+    });
+
     test('bağlantı hatası eşleyiciye sorulmaz', () async {
       var asked = false;
       await expectLater(

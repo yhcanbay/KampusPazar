@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-AUTH
 durum: onayli
-rev: 2
-son_karar: D-027
-guncelleme: 2026-12-25
+rev: 6
+son_karar: D-065
+guncelleme: 2026-12-28
 ---
 
 # MOD-AUTH — Kimlik doğrulama
@@ -38,7 +38,7 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 2. İstemci e-posta uzantısını kontrol eder, ardından kayıt isteğini gönderir.
 3. Backend uzantıyı, üniversiteyi ve bölümü yeniden kontrol eder; profili ve cüzdanı oluşturur, `student` rolünü atar ve 6 haneli kodu e-postayla gönderir.
 4. "E-postanı doğrula" ekranı açılır; "Tekrar gönder" seçeneği vardır.
-5. Kullanıcı kodu yazar; hesap doğrulanır ve oturum açılır. Ardından `claim_signup_bonus()` çağrılır.
+5. Kullanıcı kodu yazar; hesap doğrulanır, son kayıt formundaki şifre, ad soyad, bölüm ve sınıf hesaba yazılır ve oturum açılır. Ardından `claim_signup_bonus()` çağrılır.
 
 **Şifre sıfırlama**
 
@@ -53,7 +53,8 @@ FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007
 - Doğrulanmamış ve askıdaki hesap giriş yapamaz. Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir.
 - Şifre en az 8 karakterdir; en az bir harf ve bir rakam içerir.
 - Doğrulama ve şifre kodları 6 hanelidir ve 1 saat geçerlidir. Yeni kod en erken 60 saniye sonra istenir.
-- Oturumun süre sınırı yoktur.
+- Oturumun süre sınırı yoktur. Oturum sunucuda geçersiz olursa giriş ekranı açılır ve "Oturumun kapandı. Yeniden giriş yap." yazar.
+- Doğrulanmamış e-postayla yeniden kayıtta son form geçerlidir.
 - Kodun doğrulanmasıyla açılan şifre sıfırlama oturumu Yeni şifre ekranına özeldir. Bu oturum cihazda kalıcı saklanmaz. Şifre kaydedilmeden uygulama yeniden açılırsa giriş ekranı açılır. Uygulamanın normal giriş oturumu korunur.
 - Kullanıcı ad soyad, bölüm, sınıf, hakkında yazısı ve fotoğrafını değiştirebilir. Fotoğraf JPG ya da PNG, en çok 2 MB'tır.
 - Başlangıç bonusu hesap başına bir kez verilir.
@@ -81,6 +82,9 @@ Kayıt, giriş, doğrulama ve şifre sıfırlama oturum istemez; diğer ekranlar
 | E-posta doğrulanmamış | Oturum açılmaz; "E-postanı doğrula" ekranı açılır |
 | Hesap askıda | Oturum açılmaz |
 | Kod yanlış ya da süresi dolmuş | Hesap doğrulanmaz, şifre değişmez |
+| Kayıt ya da doğrulama kodu 60 saniye geçmeden yeniden istendi | E-posta gönderilmez; kullanıcıya biraz beklemesi söylenir |
+| Şifre kodu 60 saniye geçmeden yeniden istendi | E-posta gönderilmez; ekran gönderilmiş gibi davranır |
+| Oturum sunucuda geçersiz | Yerel oturum kapanır; giriş ekranı açılır |
 
 Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 
@@ -96,5 +100,6 @@ Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarınd
 - [ ] Şifre koduyla yeni şifre belirlenir; eski şifreyle giriş yapılamaz
 - [ ] Uzantısı uymayan kayıt isteği, istemci atlansa da backend tarafından reddedilir
 - [ ] Doğrulanmamış hesap giriş yapamaz
+- [ ] Doğrulanmadan iki kez kayıt olununca yalnız ikinci formun şifresi çalışır
 - [ ] Bonus ikinci kez yüklenmez
 - [ ] Kullanıcı bölümünü değiştirebilir; üniversitesini değiştiremez, backend reddeder

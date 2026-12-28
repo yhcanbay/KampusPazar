@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 17
-son_karar: D-060
-guncelleme: 2026-12-26
+rev: 18
+son_karar: D-066
+guncelleme: 2026-12-28
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -136,7 +136,7 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### ARCH-009 — Hata yönetimi
 
-**Hata dönüşüm sırası.** Her çağrıda `guard<T>(call, onAuthError: ..., onStorageAccessDenied: ..., onAccountSuspended: ...)` 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve `AuthRetryableFetchException` ağ koduna çevrilir. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
+**Hata dönüşüm sırası.** Her çağrıda `guard<T>(call, onAuthError: ..., onStorageAccessDenied: ..., onAccountSuspended: ...)` 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve durum kodu taşımayan `AuthRetryableFetchException` ağ koduna çevrilir. Durum kodu varsa sunucuya ulaşılmıştır; bu hata öteki Auth hataları gibi ele alınır. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
 
 - Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.

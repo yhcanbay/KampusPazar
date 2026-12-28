@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 5
-son_karar: D-039
-guncelleme: 2026-12-26
+rev: 7
+son_karar: D-065
+guncelleme: 2026-12-28
 ---
 
 # Kimlik Doğrulama ve Yetkilendirme
@@ -13,8 +13,8 @@ guncelleme: 2026-12-26
 ## 1. Kimlik doğrulama
 
 - **Yöntem:** Supabase Auth ile okul e-postası ve şifre. Google ya da başka bir sağlayıcı yoktur.
-- **Kayıt akışı:** Ad soyad, e-posta, şifre, üniversite, bölüm ve sınıf girilir → e-posta uzantısı istemcide ve backend'de kontrol edilir → e-postayla 6 haneli kod gönderilir → kullanıcı kodu uygulamaya yazar, oturum açılır → başlangıç bonusu yüklenir (FR-001, FR-002, FR-003, FR-006).
-- **Oturum:** Cihazda korunur; kullanıcı çıkış yapabilir (FR-004). Süre sınırı yoktur; kullanıcı çıkış yapana ya da askıya alınana kadar açık kalır.
+- **Kayıt akışı:** Ad soyad, e-posta, şifre, üniversite, bölüm ve sınıf girilir → e-posta uzantısı istemcide ve backend'de kontrol edilir → e-postayla 6 haneli kod gönderilir → kullanıcı kodu uygulamaya yazar, oturum açılır → başlangıç bonusu yüklenir (FR-001, FR-002, FR-003, FR-006). Aynı e-postayla doğrulanmadan birden çok kez kayıt olunduysa kod kabul edilince son formun şifresi ve bilgileri geçerli olur; önceki formun şifresi hesabı açmaz.
+- **Oturum:** Cihazda korunur; kullanıcı çıkış yapabilir (FR-004). Süre sınırı yoktur; kullanıcı çıkış yapana, askıya alınana ya da oturum sunucuda geçersiz olana kadar açık kalır.
 - **Şifre kuralı:** En az 8 karakter, en az bir harf ve bir rakam. İstemcide ve Supabase Auth ayarlarında zorlanır (FR-001).
 - **Şifre sıfırlama:** Kullanıcı, e-postayla gelen 6 haneli kodu ve yeni şifresini uygulamaya yazar (FR-005).
 

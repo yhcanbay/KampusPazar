@@ -4,14 +4,14 @@ baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
 rev: 7
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/03-technical-architecture.md@17
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/01-project-overview.md@3
-  - docs/02-functional-requirements.md@18
+  - docs/03-technical-architecture.md@18
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/01-project-overview.md@4
+  - docs/02-functional-requirements.md@22
   - docs/04-database-design.md@24
-  - docs/06-authentication-authorization.md@5
+  - docs/06-authentication-authorization.md@7
 kapsar: [FR-024, SEC-100, SEC-101, SEC-026, SEC-102, NFR-002, ARCH-013]
 onkosul: [P-13, P-16, P-17, P-18, P-19]
 cikti_dosyalari: []

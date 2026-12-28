@@ -73,4 +73,21 @@ void main() {
     final time = turkeyNow(now: () => DateTime.parse('2026-12-20T11:30:00Z'));
     expect((time.day, time.hour, time.minute), (20, 14, 30));
   });
+
+  test('Türkçe sıralama harfleri alfabedeki yerine koyar', () {
+    final names = ['Zemin', 'Şiir', 'Örnek', 'İşletme', 'Iğdır', 'Çevre'];
+    names.addAll(['Cebir', 'Gıda', 'Ğ', 'Hukuk', 'Orman', 'Üretim', 'Uzay']);
+    names.addAll(['Sanat', 'Tarih']);
+    names.sort(compareTurkish);
+    expect(names, [
+      'Cebir', 'Çevre', 'Gıda', 'Ğ', 'Hukuk', 'Iğdır', 'İşletme', 'Orman', //
+      'Örnek', 'Sanat', 'Şiir', 'Tarih', 'Uzay', 'Üretim', 'Zemin',
+    ]);
+  });
+
+  test('Türkçe sıralama büyük harfe bakmaz; kısa metin öndedir', () {
+    expect(compareTurkish('IŞIK', 'ışık'), 0);
+    expect(compareTurkish('Fizik', 'Fizik Mühendisliği'), isNegative);
+    expect(compareTurkish('Fizik Müh.', 'Fizikçi'), isNegative);
+  });
 }

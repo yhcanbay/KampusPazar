@@ -2,15 +2,15 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: taslak
-rev: 5
+rev: 6
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/listings.md@4
   - docs/modules/notifications.md@2
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
@@ -132,8 +132,8 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-022 | Bildirimler | MOD-NOTIFICATIONS | oturum açmış herkes | FR-070 |
-| SCR-028 | Defter (ana ekran) | MOD-LISTINGS | oturum açmış herkes | FR-006, FR-035 |
+| SCR-022 | Selin yeni mesajı 14.30 okunmamış; A başvuru kabulü 12.10 okunmuş, ayrı boş liste |
+| SCR-028 | Elif, 240 kredi, 2 okunmamış bildirim, 2 tamamlanan iş. Bölüm isteği B ve oyun bonusu 2, seri 4. Ayrı boş bölüm, bütün bulmacalar çözülmüş ve bağlantı hatası |
 
 ## 6. Yetkilendirme
 
@@ -215,6 +215,7 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-25 | D-29, D-30 | Defter etkin oyun kümesi ve mesaj bildirim sınırı |
 | 5 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 6 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

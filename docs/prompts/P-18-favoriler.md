@@ -2,14 +2,14 @@
 id: P-18
 baslik: Favoriler
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-059
+son_karar: D-065
 kaynaklar:
-  - docs/02-functional-requirements.md@18
+  - docs/02-functional-requirements.md@22
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]
 onkosul: [P-09]
@@ -70,7 +70,7 @@ Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. 
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-010 | Favoriler | MOD-LISTINGS | oturum açmış herkes | FR-071 |
+| SCR-010 | Elif için önce boş favori listesi; ayrı A ilanını içeren dolu liste |
 
 ## 6. Yetkilendirme
 
@@ -127,6 +127,7 @@ Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır. 
 | 4 | 2026-12-22 | D-011 | Yinelenen favoride `alreadyExists` |
 | 5 | 2026-12-25 | — | Modül kimliği |
 | 6 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
+| 7 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

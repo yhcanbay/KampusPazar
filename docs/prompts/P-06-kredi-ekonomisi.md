@@ -2,15 +2,15 @@
 id: P-06
 baslik: Kredi ekonomisi
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/economy.md@4
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025, ARCH-013]
 onkosul: [P-05]
@@ -181,8 +181,8 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-020 | Kredi hareketleri | MOD-ECONOMY | oturum açmış herkes | FR-021, FR-025 |
-| SCR-025 | Ekonomi ayarları | MOD-ECONOMY | ROLE-ADMIN | FR-023 |
+| SCR-020 | Elif 240 kredi, emanette 30; hareketler 14.30 +2 oyun, 12.10 −30 emanet; ayrı boş defter |
+| SCR-025 | Doğrulanmış varsayılan yedi ekonomi ayarı; Bulmaca ödülü düzenleme penceresi, değer 2; hata ve kayıt görünümü ayrı |
 
 ## 6. Yetkilendirme
 
@@ -298,6 +298,7 @@ Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_ex
 | 4 | 2026-12-25 | D-26, D-28 | Kredi tabloları izinleri ve eşzamanlı düzeltme doğrulaması |
 | 5 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 7 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

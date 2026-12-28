@@ -13,14 +13,14 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:DOKUMANLAR:BASLANGIC -->
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
-| [01-project-overview.md](01-project-overview.md) | onayli | 3 | D-032 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 18 | D-036 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 17 | D-060 |
+| [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 22 | D-065 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 18 | D-066 |
 | [04-database-design.md](04-database-design.md) | onayli | 24 | D-059 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 33 | D-050 |
-| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 5 | D-039 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 37 | D-065 |
+| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 7 | D-065 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
-| [modules/auth.md](modules/auth.md) | onayli | 2 | D-027 |
+| [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
 | [modules/bookings.md](modules/bookings.md) | onayli | 3 | D-026 |
 | [modules/chat.md](modules/chat.md) | onayli | 4 | D-030 |
 | [modules/economy.md](modules/economy.md) | onayli | 4 | D-036 |
@@ -37,26 +37,26 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 11 | — | — |  |
-| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 9 | 9 | P-00 |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 12 | — | — |  |
+| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 10 | 10 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 9 | 9 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | aktif | 7 | 7 | P-03 |  |
-| [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | taslak | 6 | 0 | P-02, P-04 |  |
-| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 6 | 0 | P-05 |  |
-| [P-07](prompts/P-07-profil.md) | Profil | taslak | 8 | 0 | P-06 |  |
+| [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 7 | 7 | P-02, P-04 |  |
+| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 7 | 0 | P-05 |  |
+| [P-07](prompts/P-07-profil.md) | Profil | taslak | 9 | 0 | P-06 |  |
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | taslak | 8 | 0 | P-06 |  |
-| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 9 | 0 | P-07, P-08 |  |
-| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 8 | 0 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 7 | 0 | P-10 |  |
-| [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 8 | 0 | P-06 |  |
-| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 5 | 0 | P-11, P-12 |  |
-| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 8 | 0 | P-11 |  |
-| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 7 | 0 | P-14 |  |
-| [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 4 | 0 | P-11 |  |
-| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 4 | 0 | P-15 |  |
-| [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 6 | 0 | P-09 |  |
-| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 7 | 0 | P-12 |  |
+| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 10 | 0 | P-07, P-08 |  |
+| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 9 | 0 | P-09 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
+| [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 9 | 0 | P-06 |  |
+| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 6 | 0 | P-11, P-12 |  |
+| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 9 | 0 | P-11 |  |
+| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 8 | 0 | P-14 |  |
+| [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
+| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
+| [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 7 | 0 | P-09 |  |
+| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 8 | 0 | P-12 |  |
 | [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 7 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
@@ -125,6 +125,12 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-058](decisions/D-058-emanet-gorunurlugunun-yardimcisi.md) | Emanetin görünürlüğü rezervasyon kuralına bakan yardımcıyla denetlenir | 2026-12-26 | kabul | DM-ESCROWS, SEC-030 |
 | [D-059](decisions/D-059-sunucu-rolunun-tablo-izinleri.md) | Sunucu rolünün tablo izinleri açıkça verilir | 2026-12-26 | kabul | FR-022, SEC-100 |
 | [D-060](decisions/D-060-kalici-test-yardimcilari.md) | Test yardımcıları yerel veritabanında kalıcı durur | 2026-12-26 | kabul | ARCH-006 |
+| [D-061](decisions/D-061-son-teslim-tarihi.md) | Son teslim tarihi 4 Ocak 2027'dir | 2026-12-26 | kabul |  |
+| [D-062](decisions/D-062-son-kayit-formu-gecerli.md) | Doğrulanan hesapta son kayıt formu geçerlidir | 2026-12-28 | kabul | FR-001, SCR-003 |
+| [D-063](decisions/D-063-sifre-kodu-siniri-gizlenir.md) | Şifre kodu sınırı hesabın varlığını belli etmez | 2026-12-28 | kabul | FR-005, SCR-004, SCR-005 |
+| [D-064](decisions/D-064-sik-istekte-bekleme-metni.md) | Kayıt ve doğrulama kodu sık istenince bekleme metni gösterilir | 2026-12-28 | kabul | FR-003, SCR-002, SCR-003 |
+| [D-065](decisions/D-065-gecersiz-oturum-giris-ekrani.md) | Sunucuda geçersiz olan oturum giriş ekranına döner | 2026-12-28 | kabul | FR-004, SCR-001 |
+| [D-066](decisions/D-066-sunucu-hatasi-baglanti-hatasi-degildir.md) | Sunucunun yanıtladığı Auth hatası bağlantı hatası sayılmaz | 2026-12-28 | kabul | ARCH-009 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -135,11 +141,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 7 | FR-001, FR-002, FR-003, FR-004, FR-005, FR-006, FR-007, FR-024 … |
-| MOD | 9 | 0 | MOD-ADMIN, MOD-AUTH, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION … |
+| FR | 45 | 12 | FR-006, FR-007, FR-024, FR-025, FR-030, FR-031, FR-034, FR-035 … |
+| MOD | 9 | 1 | MOD-ADMIN, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 0 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-007, SCR-008 … |
+| SCR | 28 | 5 | SCR-006, SCR-007, SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013 … |
 | SEC | 34 | 23 | SEC-002, SEC-003, SEC-004, SEC-008, SEC-009, SEC-010, SEC-012, SEC-014 … |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

@@ -4,12 +4,12 @@ baslik: Yetki kuralları ve askı kontrolü
 durum: aktif
 rev: 7
 kod_rev: 7
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/06-authentication-authorization.md@5
+  - docs/06-authentication-authorization.md@7
 kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101, ARCH-013]
 onkosul: [P-03]
 cikti_dosyalari:

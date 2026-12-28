@@ -2,14 +2,14 @@
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-060
+rev: 10
+kod_rev: 10
+son_karar: D-066
 kaynaklar:
-  - docs/01-project-overview.md@3
-  - docs/03-technical-architecture.md@17
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/01-project-overview.md@4
+  - docs/03-technical-architecture.md@18
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
 onkosul: [P-00]
 cikti_dosyalari:
@@ -136,8 +136,8 @@ class AppException implements Exception {
 
 | Gelen hata | `AppErrorCode` |
 |---|---|
-| `TimeoutException`, `SocketException`, `AuthRetryableFetchException` | `network` |
-| `AuthException` | `onAuthError` çağır; null sonuçta `unexpected` |
+| `TimeoutException`, `SocketException`, `statusCode` değeri boş olan `AuthRetryableFetchException` | `network` |
+| `AuthException`; `statusCode` değeri dolu olan `AuthRetryableFetchException` da buradadır | `onAuthError` çağır; null sonuçta `unexpected` |
 | `StorageException.statusCode` `401` / `403` | Varsa `onStorageAccessDenied` bir kez beklenir. Askı `AppException(accountSuspended)` aynen yayılır; aksi halde `unexpected` |
 | `StorageException.statusCode` `413` / `415` | `invalidInput` |
 | Diğer `StorageException` | `unexpected` |
@@ -205,6 +205,7 @@ class AppException implements Exception {
 | 11 | `23505` kodlu `PostgrestException` `alreadyExists` koduna çevrilir | birim testi |
 | 12 | Sabit araç zinciri ve `flutter pub get --enforce-lockfile` doğrulanır. Ortak `pubspec.lock` özeti P-00 ile, doğrudan sürümler kilitle aynıdır. | komut çıktısı |
 | 13 | Uygulama `tr_TR` diliyle yerelleştirme hatası vermeden açılır; alttan açılan pencerenin ekran okuyucu metinleri "Pencere", "Arka plan" ve "Pencereyi kapat"tır | widget testi |
+| 14 | Durum kodu 500 olan `AuthRetryableFetchException` `unexpected` koduna, durum kodu olmayan `network` koduna çevrilir | birim testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -223,6 +224,7 @@ class AppException implements Exception {
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-26 | D-044, D-045 | Deponun klasör yolu; Flutter'ın kendi metinlerinin tam listesi ve Cupertino yerelleştirmesi |
 | 9 | 2026-12-26 | D-046 | Metin menüsünde sığmayanları açan düğmenin adı |
+| 10 | 2026-12-28 | D-066 | Durum kodu taşıyan Auth hatası bağlantı hatası sayılmaz |
 
 ## Çalıştırma günlüğü
 
@@ -245,3 +247,12 @@ class AppException implements Exception {
 - **Kabul kontrolü:** 1, 2, 4 ve 5. maddeler Android 13 telefonda (Redmi, 360 birim genişlik) release sürümüyle denendi ve karşılandı.
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** 360 birim genişlikte alt menüdeki "Rezervasyon" adı, Flutter'ın varsayılan yazı biçimiyle iki satıra bölünüyor. Alt menünün yazısı P-02'nin işidir; P-02 çalıştırılırken telefonda denetlenir.
+
+### 2026-12-28 — rev 10 — elle değişiklik
+
+- **Mod:** elle (günlük): P-05 çalıştırılırken yapılan düzeltme
+- **Değişen dosyalar:** `frontend/lib/services/supabase_call.dart`, `frontend/test/services/supabase_call_test.dart`
+- **Doğrulama:** `flutter analyze` temiz; `flutter test` 196/196 geçti. Kod, D-066 ile kaydedilen değişikliği içeriyor.
+- **Kabul kontrolü:** 14. madde birim testiyle karşılandı; ötekiler etkilenmedi.
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Supabase Auth'un `500` yanıtı bağlantı hatası olarak gösteriliyordu (ne) → D-066.

@@ -64,7 +64,8 @@ AppErrorCode _codeOf(
   return switch (error) {
     TimeoutException() ||
     SocketException() ||
-    AuthRetryableFetchException() => AppErrorCode.network,
+    // Durum kodu varsa sunucuya ulaşılmıştır; hata sunucudadır.
+    AuthRetryableFetchException(statusCode: null) => AppErrorCode.network,
     AuthException() => onAuthError?.call(error) ?? AppErrorCode.unexpected,
     StorageException(statusCode: '413' || '415') => AppErrorCode.invalidInput,
     PostgrestException(:final message, :final code) =>

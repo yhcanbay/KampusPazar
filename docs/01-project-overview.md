@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 3
-son_karar: D-032
-guncelleme: 2026-12-25
+rev: 4
+son_karar: D-061
+guncelleme: 2026-12-26
 ---
 
 # Proje Genel Bakış
@@ -88,7 +88,7 @@ E-postasını doğrulamamış kullanıcı ayrı bir rol değildir; giriş yapama
 - Kısıt: Okul projesidir. En az 15 tablo ve en az 15 ekran gerekir.
 - Kısıt: Bulmaca kaynağı (Coronet) yalnız ticari olmayan kullanım için ücretsizdir. Proje ticarileşirse Coronet ile iletişime geçilir.
 - Kabul edilen risk: Coronet dosyaları herkese açıktır; isteyen kullanıcı çözümü uygulama dışından görebilir. Oyun kazancı başlangıç ayarlarıyla haftada en çok 92 kredidir (günde 3 bulmaca × 2 kredi ve 7 günde bir 50 kredi seri bonusu), bu yüzden etkisi sınırlıdır.
-- Teslim tarihi: 2 Ocak 2027.
+- Teslim tarihi: 4 Ocak 2027.
 - Hocaya teslim edilecekler: `docs/` klasörü, GitHub'daki kaynak kod ve çalışan bir APK.
 - Kısıt: Supabase'in hazır e-posta servisi yalnız önceden tanımlı adreslere, saatte en çok 2 mesaj gönderir. Bu yüzden doğrulama ve şifre kodları, proje için açılan Gmail hesabından gönderilir.
 

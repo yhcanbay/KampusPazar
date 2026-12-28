@@ -2,15 +2,15 @@
 id: P-15
 baslik: Kullanıcı yönetimi
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031, ARCH-013]
 onkosul: [P-14]
@@ -113,7 +113,7 @@ Doğrulanmamış hesaplar da listede görünür.
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-027 | Kullanıcılar (rol, kredi, askı) | MOD-ADMIN | ROLE-ADMIN; ROLE-MODERATOR yalnız öğrencileri ve askı işlemini görür | FR-025, FR-074, FR-080 |
+| SCR-027 | Elif, Selin, Can, Onur; Can öğrenci ve 85 kredi, Onur askıda. Admin ve moderatör görünümü; Can’a +20 ve “Test düzeltmesi” önizlemesi; ayrı belirsiz sonuç |
 
 ## 6. Yetkilendirme
 
@@ -213,6 +213,7 @@ Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `fro
 | 5 | 2026-12-25 | D-27, D-28 | Kredi düzeltmesinin pencere kapanınca doğrulanması ve askı metni |
 | 6 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

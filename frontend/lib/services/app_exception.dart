@@ -12,6 +12,12 @@ enum AppErrorCode {
   puzzleExpired,
   alreadyExists,
   creditLimitExceeded,
+  emailTaken,
+  invalidCredentials,
+  emailNotConfirmed,
+  invalidCode,
+  samePassword,
+  tooManyRequests,
 }
 
 /// Servislerin ekranlara ilettiği tek hata türü.

@@ -81,3 +81,31 @@ String turkeyToday({Clock now = DateTime.now}) {
   final today = turkeyNow(now: now);
   return '${today.year}-${_two(today.month)}-${_two(today.day)}';
 }
+
+/// Türkçede "I" harfinin küçüğü "ı", "İ" harfininki "i"dir.
+String lowerTurkish(String value) =>
+    value.replaceAll('İ', 'i').replaceAll('I', 'ı').toLowerCase();
+
+const _alphabet = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
+
+/// Harfin Türk alfabesindeki yeri. Harf olmayan karakterler harflerden önce,
+/// başka alfabelerin harfleri sonra gelir.
+int _letterOrder(int rune) {
+  final index = _alphabet.indexOf(String.fromCharCode(rune));
+  return index < 0 ? rune : 0x80 + index;
+}
+
+/// İki metni Türk alfabesine göre, büyük ve küçük harf ayırmadan karşılaştırır.
+int compareTurkish(String a, String b) {
+  final first = lowerTurkish(a).runes.map(_letterOrder).iterator;
+  final second = lowerTurkish(b).runes.map(_letterOrder).iterator;
+  while (true) {
+    final firstHasNext = first.moveNext();
+    final secondHasNext = second.moveNext();
+    if (!firstHasNext || !secondHasNext) {
+      return (firstHasNext ? 1 : 0) - (secondHasNext ? 1 : 0);
+    }
+    final order = first.current.compareTo(second.current);
+    if (order != 0) return order;
+  }
+}

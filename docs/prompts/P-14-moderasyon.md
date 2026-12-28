@@ -2,15 +2,15 @@
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
 durum: taslak
-rev: 8
+rev: 9
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]
 onkosul: [P-11]
@@ -192,8 +192,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-023 | Şikâyetler ve itirazlar | MOD-MODERATION | ROLE-MODERATOR, ROLE-ADMIN | FR-044, FR-073 |
-| SCR-024 | İnceleme | MOD-MODERATION | ROLE-MODERATOR, ROLE-ADMIN | FR-044, FR-073, FR-074 |
+| SCR-023 | Bir açık ilan şikâyeti ve bir itiraz; iki sekme ve ayrı boş liste |
+| SCR-024 | İlan şikâyeti, neden Akademik dürüstlüğe aykırı; A itirazı, emanet 30, yardım alan Elif ve eden Selin. Onay, içerik yok ve askı durumları ayrı |
 
 ## 6. Yetkilendirme
 
@@ -316,6 +316,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 6 | 2026-12-25 | D-27, D-30, D-31 | Askı bildirimi, itiraz sohbeti imleci ve karar onayı |
 | 7 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

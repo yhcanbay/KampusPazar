@@ -60,4 +60,17 @@ void main() {
       expect(formatter.formatEditUpdate(at('abc'), at('abc ')), at('abc'));
     });
   });
+
+  test('e-posta kırpılır ve küçük harfe çevrilir', () {
+    expect(normalizeEmail('  Elif@OGR.edu.tr '), 'elif@ogr.edu.tr');
+  });
+
+  test('şifre kuralı 8 kod noktası, bir harf ve bir rakam ister', () {
+    for (final valid in ['abc12345', ' Abc1234 ', 'A1😀😀😀😀😀😀']) {
+      expect(isValidPassword(valid), isTrue, reason: valid);
+    }
+    for (final invalid in ['', 'abc1234', 'abcdefgh', '12345678', 'şşşş1234']) {
+      expect(isValidPassword(invalid), isFalse, reason: invalid);
+    }
+  });
 }

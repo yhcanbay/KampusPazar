@@ -2,15 +2,15 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: taslak
-rev: 9
+rev: 10
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
 onkosul: [P-07, P-08]
@@ -181,10 +181,10 @@ Kredi alanı pozitif tam sayı ve en çok 2.147.483.647. Üst sınır ihlalinde 
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-006 | İlanlar (arama ve filtre) | MOD-LISTINGS | oturum açmış herkes | FR-033, FR-075 |
-| SCR-007 | İlan detayı | MOD-LISTINGS | oturum açmış herkes | FR-031, FR-033, FR-034, FR-040, FR-045, FR-071, FR-073 |
-| SCR-008 | İlan oluştur / düzenle | MOD-LISTINGS | oturum açmış herkes | FR-030, FR-031, FR-032 |
-| SCR-009 | İlanlarım | MOD-LISTINGS | oturum açmış herkes | FR-034 |
+| SCR-006 | A ve B ilanları; filtrede Dersler, Yüz yüze, alt sınır 10 ve üst 40; ayrı boş sonuç ve ilk hata |
+| SCR-007 | A ilanı, Selin sahibi; Elif başvuran görünümü. Başvuru penceresinde not “İntegral çalışmak istiyorum.”; ayrı ilan sahibi ve bulunamadı |
+| SCR-008 | İstek formu “Java ödevinde hata ayıklama”, açıklama “Döngüyü birlikte inceleyelim.”, fiyat 20, Uzaktan; teklif ve düzenleme varyantı |
+| SCR-009 | Elif’in B ilanı ve bir bekleyen başvuru; ayrı boş liste |
 
 ## 6. Yetkilendirme
 
@@ -298,6 +298,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 7 | 2026-12-25 | D-26 | Kontenjan düzenlemesi ve hata metni |
 | 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 9 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 10 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 

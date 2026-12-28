@@ -2,15 +2,15 @@
 id: P-11
 baslik: Sohbet
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-060
+son_karar: D-066
 kaynaklar:
-  - docs/02-functional-requirements.md@18
-  - docs/03-technical-architecture.md@17
+  - docs/02-functional-requirements.md@22
+  - docs/03-technical-architecture.md@18
   - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@33
-  - docs/06-authentication-authorization.md@5
+  - docs/05-ui-ux-guidelines.md@37
+  - docs/06-authentication-authorization.md@7
   - docs/modules/chat.md@4
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
 onkosul: [P-10]
@@ -151,8 +151,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 | Ekran | Ortak örnek veri ve görünümler |
 |---|---|
-| SCR-013 | Sohbetler | MOD-CHAT | oturum açmış herkes | FR-050, FR-054 |
-| SCR-014 | Sohbet | MOD-CHAT | sohbetin katılımcıları; itirazda ROLE-MODERATOR ve ROLE-ADMIN, salt okunur | FR-051, FR-052, FR-053, FR-055, FR-073 |
+| SCR-013 | Selin sohbeti, son mesaj “Birlikte bakalım.”, okunmamış 1; Kerem sohbeti, son mesaj “Kerem Tunç başvurdu.”, okunmamış 0 |
+| SCR-014 | Selin ve Elif; sistem mesajı A başlığı, ardından Selin “Birlikte bakalım.”, Elif “Olur.”, bir silinmiş ve bir moderasyonla kaldırılmış mesaj; ayrı salt okunur görünüm |
 
 ## 6. Yetkilendirme
 
@@ -250,6 +250,7 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 5 | 2026-12-25 | D-27, D-30 | Askı denetimi, yeniden bağlanma ve iki alanlı okuma sınırı |
 | 6 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 
 ## Çalıştırma günlüğü
 
