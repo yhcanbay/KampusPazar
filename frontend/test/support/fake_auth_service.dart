@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:kampusmentor/models/department.dart';
 import 'package:kampusmentor/models/profile.dart';
 import 'package:kampusmentor/models/university.dart';
-import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/services/auth_service.dart';
+
+import 'fake_calls.dart';
 
 const university = University(
   id: 'u1',
@@ -34,17 +35,25 @@ const elif = Profile(
   signupBonusGiven: true,
 );
 
-/// Ağa bağlanmayan [AuthService]. Çağrıları [calls]'a yazar.
-class FakeAuthService implements AuthService {
+/// Başlangıç bonusu verilmemiş kullanıcı.
+const newcomer = Profile(
+  id: 'elif',
+  fullName: 'Elif Aydın',
+  university: university,
+  department: Department(id: 'd1', name: 'Bilgisayar Mühendisliği'),
+  classYear: 3,
+  bio: null,
+  avatarUrl: null,
+  ratingAvg: 0,
+  ratingCount: 0,
+  currentStreak: 0,
+  lastPlayDate: null,
+  signupBonusGiven: false,
+);
+
+/// Ağa bağlanmayan [AuthService].
+class FakeAuthService with FakeCalls implements AuthService {
   FakeAuthService({this.hasSession = false});
-
-  final calls = <String>[];
-
-  /// Adı verilen çağrının bir sonraki çalışmasında vereceği hata.
-  final failures = <String, AppErrorCode>{};
-
-  /// Adı verilen çağrı, buradaki işlem bitene kadar bekler.
-  final pending = <String, Completer<void>>{};
 
   Profile profile = elif;
   List<String> roles = ['student'];
@@ -64,6 +73,9 @@ class FakeAuthService implements AuthService {
   bool hasSession;
 
   @override
+  String get email => elifEmail;
+
+  @override
   void Function()? onAccountSuspended;
 
   @override
@@ -75,15 +87,6 @@ class FakeAuthService implements AuthService {
     _sessionLost.add(null);
   }
 
-  Future<void> _call(String name, [String arguments = '']) async {
-    calls.add(arguments.isEmpty ? name : '$name $arguments');
-    await pending[name]?.future;
-    final failure = failures.remove(name);
-    if (failure == null) return;
-    if (failure == AppErrorCode.accountSuspended) onAccountSuspended?.call();
-    throw AppException(failure);
-  }
-
   @override
   Future<void> signUp({
     required String email,
@@ -92,7 +95,7 @@ class FakeAuthService implements AuthService {
     required String universityId,
     required String departmentId,
     required int classYear,
-  }) => _call(
+  }) => record(
     'signUp',
     [
       email,
@@ -106,7 +109,7 @@ class FakeAuthService implements AuthService {
 
   @override
   Future<void> signIn(String email, String password) async {
-    await _call('signIn', '$email|$password');
+    await record('signIn', '$email|$password');
     hasSession = true;
   }
 
@@ -116,12 +119,12 @@ class FakeAuthService implements AuthService {
     String code, {
     required bool temporary,
   }) async {
-    await _call('verifySignup', '$email|$code|${temporary ? 'geçici' : ''}');
+    await record('verifySignup', '$email|$code|${temporary ? 'geçici' : ''}');
     hasSession = true;
   }
 
   @override
-  Future<void> resendSignup(String email) => _call('resendSignup', email);
+  Future<void> resendSignup(String email) => record('resendSignup', email);
 
   @override
   Future<void> applySignupForm({
@@ -129,54 +132,54 @@ class FakeAuthService implements AuthService {
     required String fullName,
     required String departmentId,
     required int classYear,
-  }) => _call(
+  }) => record(
     'applySignupForm',
     [password, fullName, departmentId, classYear].join('|'),
   );
 
   @override
-  Future<void> requestReset(String email) => _call('requestReset', email);
+  Future<void> requestReset(String email) => record('requestReset', email);
 
   @override
   Future<void> verifyReset(String email, String code) async {
-    await _call('verifyReset', '$email|$code');
+    await record('verifyReset', '$email|$code');
     hasSession = true;
   }
 
   @override
   Future<void> saveNewPassword(String password) =>
-      _call('saveNewPassword', password);
+      record('saveNewPassword', password);
 
   @override
   Future<void> signOut() {
     hasSession = false;
-    return _call('signOut');
+    return record('signOut');
   }
 
   @override
   Future<List<University>> fetchUniversities() async {
-    await _call('fetchUniversities');
+    await record('fetchUniversities');
     return universities;
   }
 
   @override
   Future<List<Department>> fetchDepartments(String universityId) async {
-    await _call('fetchDepartments', universityId);
+    await record('fetchDepartments', universityId);
     return departments[universityId]!;
   }
 
   @override
   Future<Profile> fetchProfile() async {
-    await _call('fetchProfile');
+    await record('fetchProfile');
     return profile;
   }
 
   @override
   Future<List<String>> fetchRoles() async {
-    await _call('fetchRoles');
+    await record('fetchRoles');
     return roles;
   }
 
   @override
-  Future<void> checkSession() => _call('checkSession');
+  Future<void> checkSession() => record('checkSession');
 }

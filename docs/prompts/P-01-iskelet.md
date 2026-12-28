@@ -2,13 +2,13 @@
 id: P-01
 baslik: Proje iskeleti ve Supabase bağlantısı
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-066
+rev: 11
+kod_rev: 11
+son_karar: D-075
 kaynaklar:
   - docs/01-project-overview.md@4
-  - docs/03-technical-architecture.md@18
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/05-ui-ux-guidelines.md@41
   - docs/06-authentication-authorization.md@7
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
 onkosul: [P-00]
@@ -59,7 +59,7 @@ Bu promptta tablo yok. Yalnız `npx --yes supabase@2.122.1 init` ile `supabase/c
 1. **[ARCH-012]** Android uygulama kimliği `com.kampusmentor.app`, telefonda görünen ad "KampüsMentör", sürüm `1.0.0+1`.
 2. **[NFR-001]** Uygulama yalnız Türkçe ve yalnız dikey çalışır; en düşük sürüm Android 7.0'dır (API 24).
 3. **[ARCH-012]** Supabase adresi ve herkese açık anahtar `lib/config.dart` içinde iki sabittir. Değerleri çalıştırmadan önce kullanıcıdan al; uydurma. **[SEC-102]** Gizli anahtar bu dosyaya ve depoya girmez.
-4. **[ARCH-010]** Her istek 10 saniyede sonuçlanmazsa bağlantı hatasıdır. Uygulama kendiliğinden yeniden denemez; `supabase_flutter`'ın varsayılan yeniden denemesi kapatılır.
+4. **[ARCH-010]** Her istek 10 saniyede sonuçlanmazsa bağlantı hatasıdır; daha uzun sürebilen çağrı kendi sınırını verir. Uygulama kendiliğinden yeniden denemez; `supabase_flutter`'ın varsayılan yeniden denemesi kapatılır.
 5. **[ARCH-011]** Log yalnız geliştirme sürümünde (`kDebugMode`) yazılır. Şifre, doğrulama kodu, e-posta ve mesaj metni loglanmaz.
 
 **Proje kurulumu**
@@ -132,13 +132,14 @@ class AppException implements Exception {
 }
 ```
 
-`lib/services/supabase_call.dart`: `Future<T> guard<T>(Future<T> Function() call, {AppErrorCode? Function(AuthException)? onAuthError, Future<void> Function()? onStorageAccessDenied, void Function()? onAccountSuspended})`. 10 saniyelik `timeout` uygular. Bilinen `AppException` korunur. Ardından:
+`lib/services/supabase_call.dart`: `Future<T> guard<T>(Future<T> Function() call, {AppErrorCode? Function(AuthException)? onAuthError, Future<void> Function()? onStorageAccessDenied, void Function()? onAccountSuspended, Duration timeout = const Duration(seconds: 10)})`. Çağrıyı `timeout` ile sınırlar. Bilinen `AppException` korunur. Ardından:
 
 | Gelen hata | `AppErrorCode` |
 |---|---|
 | `TimeoutException`, `SocketException`, `statusCode` değeri boş olan `AuthRetryableFetchException` | `network` |
 | `AuthException`; `statusCode` değeri dolu olan `AuthRetryableFetchException` da buradadır | `onAuthError` çağır; null sonuçta `unexpected` |
-| `StorageException.statusCode` `401` / `403` | Varsa `onStorageAccessDenied` bir kez beklenir. Askı `AppException(accountSuspended)` aynen yayılır; aksi halde `unexpected` |
+| `StorageException.statusCode` `401` / `403` / `404` | Varsa `onStorageAccessDenied` bir kez beklenir. Askı `AppException(accountSuspended)` aynen yayılır; aksi halde `unexpected` |
+| `StorageException.statusCode` `409` | `alreadyExists` |
 | `StorageException.statusCode` `413` / `415` | `invalidInput` |
 | Diğer `StorageException` | `unexpected` |
 | `PostgrestException`, `message` P-00'daki sabit kodlardan biri | o kodun karşılığı |
@@ -197,7 +198,7 @@ class AppException implements Exception {
 | 3 | Geri düğmesinin ekran okuyucu adı "Geri"dir; metin menüsünde yalnız "Kes", "Kopyala", "Paylaş", "Yapıştır" ve "Tümünü seç" bulunabilir, sığmayanları açan düğmenin ekran okuyucu adı "Diğer"dir | widget testi |
 | 4 | Telefon yan çevrilince ekran dönmez | elle |
 | 5 | Kurulu uygulamanın adı "KampüsMentör", kimliği `com.kampusmentor.app`'tir | elle |
-| 6 | 10 saniyeden uzun süren çağrı `network` koduyla biter ve ikinci kez gönderilmez | birim testi |
+| 6 | 10 saniyeden, sınırı verilen çağrıda o süreden uzun süren çağrı `network` koduyla biter ve ikinci kez gönderilmez | birim testi |
 | 7 | `state_changed` mesajlı `PostgrestException` `stateChanged` koduna, bilinmeyen mesajlı olan `unexpected` koduna çevrilir | birim testi |
 | 8 | `account_suspended` hatasında `onAccountSuspended` bir kez çağrılır | birim testi |
 | 9 | `flutter build apk --release` hatasız biter ve kurulan sürüm internete bağlanır | elle |
@@ -206,6 +207,7 @@ class AppException implements Exception {
 | 12 | Sabit araç zinciri ve `flutter pub get --enforce-lockfile` doğrulanır. Ortak `pubspec.lock` özeti P-00 ile, doğrudan sürümler kilitle aynıdır. | komut çıktısı |
 | 13 | Uygulama `tr_TR` diliyle yerelleştirme hatası vermeden açılır; alttan açılan pencerenin ekran okuyucu metinleri "Pencere", "Arka plan" ve "Pencereyi kapat"tır | widget testi |
 | 14 | Durum kodu 500 olan `AuthRetryableFetchException` `unexpected` koduna, durum kodu olmayan `network` koduna çevrilir | birim testi |
+| 15 | Storage’ın `401`, `403` ve `404` yanıtları oturum denetimini bir kez başlatır; `409` `alreadyExists`, `413` ve `415` `invalidInput` koduna çevrilir | birim testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -225,6 +227,7 @@ class AppException implements Exception {
 | 8 | 2026-12-26 | D-044, D-045 | Deponun klasör yolu; Flutter'ın kendi metinlerinin tam listesi ve Cupertino yerelleştirmesi |
 | 9 | 2026-12-26 | D-046 | Metin menüsünde sığmayanları açan düğmenin adı |
 | 10 | 2026-12-28 | D-066 | Durum kodu taşıyan Auth hatası bağlantı hatası sayılmaz |
+| 11 | 2026-12-28 | D-070, D-072 | Çağrıya özel süre sınırı; Storage’ın `404` ve `409` yanıtları |
 
 ## Çalıştırma günlüğü
 
@@ -256,3 +259,12 @@ class AppException implements Exception {
 - **Kabul kontrolü:** 14. madde birim testiyle karşılandı; ötekiler etkilenmedi.
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Supabase Auth'un `500` yanıtı bağlantı hatası olarak gösteriliyordu (ne) → D-066.
+
+### 2026-12-28 — rev 11 — elle değişiklik
+
+- **Mod:** elle (günlük): P-07 çalıştırılırken yapılan değişiklik
+- **Değişen dosyalar:** `frontend/lib/services/supabase_call.dart`, `frontend/test/services/supabase_call_test.dart`
+- **Doğrulama:** `flutter analyze` temiz; `flutter test` 313/313 geçti. `guard()` süre sınırını parametre olarak alır, Storage'ın `404` yanıtında da oturumu denetler ve `409` yanıtını `alreadyExists` koduna çevirir (D-070, D-072).
+- **Kabul kontrolü:** 6 ve 15. maddeler birim testiyle karşılandı; ötekiler etkilenmedi.
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

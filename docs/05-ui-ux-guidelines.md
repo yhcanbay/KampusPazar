@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 37
-son_karar: D-065
+rev: 41
+son_karar: D-075
 guncelleme: 2026-12-28
 ---
 
@@ -188,8 +188,11 @@ Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru (`text.ite
 ### UX-007 — Her ekranda geçerli hatalar
 
 - `creditLimitExceeded`: "Kredi tutarı desteklenen sınırı aşıyor." Formdaki sınır ihlalinde ilgili alanın altında, sunucu reddinde ortak hata ile gösterilir.
+- `accountSuspended`: Hata ayrıca gösterilmez. Oturum kapanır ve yalnız giriş ekranındaki askı metni görünür (SEC-101).
 
 Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle başlatılan bir işlemde olursa CMP-MESSAGE ile gösterilir.
+
+İşlem açık bir CMP-SHEET içinden başlatıldıysa ve pencere hatadan sonra açık kalıyorsa hata, CMP-MESSAGE yerine pencerenin içinde, düğmelerin hemen üstünde gösterilir: solda 18 birimlik `color.error` hata simgesi, `space.xs` boşlukla sağında `text.note` `color.error` hata metni. Hata yeni denemede kalkar. Pencere kapanıyorsa CMP-MESSAGE kullanılır.
 
 | Durum | Metin | Sonuç |
 |---|---|---|
@@ -587,16 +590,17 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 ### Profil, kendi (SCR-018)
 
 - **Ölçü ve hizalama:** Kimlik sırası: 72 dp avatar solda, kimlik bloğu 12 dp sağında ve üstten hizalı. Hakkında yazısı kimlik alanının 16 dp altında. Kendi profilinde menü satırında sol simge ve etiket, varsa değer sağda; bölümler arası 16 dp ve satır ayırıcısı 1 dp. Başkasının profilinde değerlendirme satırında yıldız, yorum ve imza solda, varsa menü sağ üstte.
+- **Yazı biçimleri:** Ad `text.title` `color.primary`. Bölüm ve sınıf ile üniversite, ayrı satırlarda `text.secondary` `color.text-secondary`. Puan satırı `text.secondary` `color.text`; hiç değerlendirme yoksa metni `color.text-secondary`. Hakkında yazısı ve menü satırının adı `text.body` `color.text`. Bölüm başlıkları ("Moderasyon", "Yönetim", "Değerlendirmeler") `text.section` `color.text`, altında 6 dp boşluk. Puan ve değerlendirme yıldızları 16 birimdir; ekran okuyucu değerlendirmenin yıldızlarını "5 üzerinden 4 yıldız" diye okur.
 
 - **Yerleşim:** Üst çubuk "Profil" ve zil · CMP-AVATAR (72 × 72), yanında ad (`text.title`), "Bilgisayar Mühendisliği, 3. sınıf", üniversite ve "★ 4,7 (9)" · hakkında yazısı (varsa) · ikincil [Profili düzenle] (SCR-019) · menü satırları · alt menü.
-- **Menü satırı:** en az 50 birim yükseklik, üstte `color.divider` çizgi; solda `color.primary` simge, ad, sağda `color.text-secondary` bilgi ve sağ ok.
+- **Menü satırı:** en az 50 birim yükseklik, üstte `color.divider` çizgi; solda `color.primary` simge, 12 dp sağında ad, sağda `text.secondary` `color.text-secondary` bilgi ve `color.text-secondary` sağ ok.
 
 | Bölüm | Satır | Sağdaki bilgi | Açtığı ekran | Kim görür |
 |---|---|---|---|---|
 | başlıksız | Kredi hareketleri | "240 kredi" | SCR-020 | herkes |
 | | İlanlarım | yok | SCR-009 | herkes |
 | | Favoriler | yok | SCR-010 | herkes |
-| | Değerlendirmelerim | değerlendirme sayısı | kendi profilinin başkalarına görünen hâli | herkes |
+| | Değerlendirmelerim | değerlendirme sayısı; 0 ise yazılmaz | kendi profilinin başkalarına görünen hâli | herkes |
 | | Engellenenler | yok | SCR-021 | herkes |
 | Moderasyon | Şikâyetler ve itirazlar | "4 açık" (SCR-023'teki iki sekmenin toplamı; 0 ise yazılmaz) | SCR-023 | ROLE-MODERATOR, ROLE-ADMIN |
 | | Kullanıcılar | yok | SCR-027 | ROLE-MODERATOR, ROLE-ADMIN |
@@ -609,18 +613,20 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 ### Profil, başkasının (SCR-018)
 
 - **Yerleşim:** Üst çubuk "Profil", sağda üç nokta · kimlik bölümü ve hakkında yazısı, kendi profildeki gibi · "Değerlendirmeler (12)" başlığı ve liste. E-posta ve bakiye görünmez.
-- **Değerlendirme:** beş yıldız (dolular `color.primary`), yorum (varsa), "Elif Aydın · Bugün" (tarihte saat yazmaz); sağda üç nokta: Şikâyet et (kullanıcının kendi yazdığı değerlendirmede görünmez). En yeni üstte, 20'şer yüklenir.
+- **Değerlendirme:** üstte `color.divider` çizgi, dikey iç boşluk 10 dp; beş yıldız (dolular `color.primary`, boşlar `color.text-secondary`), yorum (varsa; `text.body` `color.text`), "Elif Aydın · Bugün" (tarihte saat yazmaz; `text.secondary` `color.text-secondary`), araları 2 dp; sağda üç nokta: Şikâyet et (kullanıcının kendi yazdığı değerlendirmede görünmez). En yeni üstte, 20'şer yüklenir.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır. Kullanıcı kendi profilini "Değerlendirmelerim"den ya da değerlendirme bildiriminden açtıysa bu menü görünmez; değerlendirmelerdeki Şikâyet et kalır.
 - **Engelleme onayı:** "Bu kişi engellensin mi? Birbirinizin ilanlarını göremez ve mesajlaşamazsınız. Süren işleriniz devam eder." · [Engelle]. Engeli kaldırmak onay sormaz.
-- **Boş:** "Henüz değerlendirme yok."
+- **Boş:** "Henüz değerlendirme yok." Hiç değerlendirme yoksa "Değerlendirmeler" başlığı görünmez.
 - **Mesajlar:** "Kişi engellendi." · "Engel kaldırıldı."
 
 ### Profili düzenle (SCR-019)
 
 - **Ölçü ve hizalama:** Fotoğraf kutusu 72 dp ve işlem bağlantıları 12 dp sağında. Ardından 14 dp aralıklı bir sütunda düzenlenebilir alanlar, salt okunur hesap bilgileri ve geniş Kaydet düğmesi. Hakkında kutusu en az 96 dp ve sayaç sağ altındadır.
+- **Yazı biçimleri:** Bağlantılar `text.body` `color.primary` ve altı çizili, dokunma alanı en az 48 dp; altlarındaki not `text.note` `color.text-secondary`. Hesap bilgileri `text.secondary` `color.text-secondary`, her biri ayrı satırda; üstlerinde 1 dp `color.divider` çizgi ve 12 dp boşluk.
 
 - **Yerleşim:** Üst çubuk "Profili düzenle" · CMP-AVATAR (72 × 72), yanında kamera simgeli "Fotoğraf seç" bağlantısı, altında "JPG ya da PNG, en çok 2 MB" · Ad soyad · Bölüm (seçim) · Sınıf (seçim) · Hakkında, 0/300 · ikincil metinle e-posta, üniversite ve "E-posta ve üniversite değiştirilemez." · [Kaydet].
-- **Davranış:** Fotoğraf varsa ayrıca "Fotoğrafı kaldır" bağlantısı görünür. Bölümler SCR-002'deki gibi sıralanır.
+- **Davranış:** Fotoğraf varsa "Fotoğraf seç" bağlantısının altında "Fotoğrafı kaldır" bağlantısı da görünür. Bölümler SCR-002'deki gibi sıralanır.
+- **Durumlar:** Bölümler okunurken form yerine yükleniyor görünümü, okunamazsa UX-001'deki hata ve "Tekrar dene" görünür.
 - **Hatalar:** "Ad soyad 2–60 karakter olmalı." · "Fotoğraf JPG ya da PNG olmalı ve 2 MB'ı geçmemeli."
 - **Mesaj:** "Profilin güncellendi."
 
@@ -643,6 +649,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | `admin_adjust` | Yönetici düzeltmesi | adminin yazdığı gerekçe |
 
 - **Boş:** "Henüz kredi hareketin yok."
+- **Hata:** Bakiye hiç okunamadıysa ekranda yalnız UX-001'deki hata ve "Tekrar dene" görünür; düğme bakiyeyi de yeniden okur.
 
 ### Şikâyet penceresi (SCR-007, SCR-014 ve SCR-018)
 

@@ -2,14 +2,14 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: taslak
-rev: 10
+rev: 11
 kod_rev: 0
-son_karar: D-066
+son_karar: D-075
 kaynaklar:
   - docs/02-functional-requirements.md@22
-  - docs/03-technical-architecture.md@18
-  - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/04-database-design.md@26
+  - docs/05-ui-ux-guidelines.md@41
   - docs/06-authentication-authorization.md@7
   - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
@@ -87,7 +87,7 @@ Kategoriler uygulama açıkken bir kez okunur ve bellekte tutulur. Alt kategori 
 
 **`public.get_listed_listings(p_search text default null)`** → `setof public.listings`; `stable`, `security definer`. Döndürdüğü ilanlar: `active`, sahibi `active` ve çağıranla sahibi arasında engelleme olmayanlar. Çağıranın kendi ilanları da gelir. `p_search` kırpılınca boş değilse yalnız `private.tr_lower(title)` ya da `private.tr_lower(description)` içinde `private.tr_lower(p_search)` geçenler; arama harfi harfinedir (`%` ve `_` özel anlam taşımaz). Diğer süzgeçler ve sıralama istemcinin sorgusuna eklenir.
 
-**İşlem anahtarı:** `lib/services/uuid.dart`, `newUuid()`; `Random.secure()` ile UUID v4. Anahtar, yeni ilan formu açılınca bir kez üretilir ve ilanın `id`'si olarak gönderilir; içerik değişse de yeniden denemede aynı kalır. `alreadyExists` hatası "ilan önceki denemede kaydedildi" demektir: formdaki son içerik aynı `id` ile `update` çağrısıyla gönderilir, o da başarılıysa ilan yayınlanmış sayılır. `update` başarısız olursa form korunur ve hata UX-007'ye göre gösterilir.
+**İşlem anahtarı:** P-07’deki `newUuid()` (`lib/services/uuid.dart`) ile üretilir. Anahtar, yeni ilan formu açılınca bir kez üretilir ve ilanın `id`'si olarak gönderilir; içerik değişse de yeniden denemede aynı kalır. `alreadyExists` hatası "ilan önceki denemede kaydedildi" demektir: formdaki son içerik aynı `id` ile `update` çağrısıyla gönderilir, o da başarılıysa ilan yayınlanmış sayılır. `update` başarısız olursa form korunur ve hata UX-007'ye göre gösterilir.
 
 ## 5. Ekranlar
 
@@ -235,7 +235,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 Ekran test dosyaları `frontend/test/screens/listings/listings_screen_test.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`, `frontend/test/screens/listings/listing_form_screen_test.dart`, `frontend/test/screens/listings/my_listings_screen_test.dart`.
 
 - `supabase/migrations/20261229000200_listings.sql`, `supabase/tests/070_listings.sql`
-- `lib/models/listing.dart`, `category.dart`; `lib/services/listing_service.dart`, `booking_service.dart`, `uuid.dart`; `lib/screens/listings/` (4 ekran, `listing_list_item.dart`, `apply_sheet.dart`, `filter_sheet.dart`); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`, `profile_screen.dart`
+- `lib/models/listing.dart`, `category.dart`; `lib/services/listing_service.dart`, `booking_service.dart`; `lib/screens/listings/` (4 ekran, `listing_list_item.dart`, `apply_sheet.dart`, `filter_sheet.dart`); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`, `profile_screen.dart`
 - Testler: `test/screens/listings/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
@@ -299,6 +299,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 9 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 10 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 11 | 2026-12-28 | — | `newUuid()` P-07’de yazılır |
 
 ## Çalıştırma günlüğü
 

@@ -43,6 +43,26 @@ void main() {
       await tester.pump(const Duration(minutes: 1));
       expect(calls, 1);
     });
+
+    testWidgets('sınırı verilen çağrı o süre dolunca biter', (tester) async {
+      Object? error;
+      unawaited(
+        guard<void>(
+          () => Completer<void>().future,
+          timeout: const Duration(seconds: 30),
+        ).catchError((Object e) {
+          error = e;
+        }),
+      );
+
+      await tester.pump(const Duration(milliseconds: 29999));
+      expect(error, isNull);
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(
+        error,
+        isA<AppException>().having((e) => e.code, 'code', AppErrorCode.network),
+      );
+    });
   });
 
   group('bağlantı hatası', () {
@@ -162,7 +182,7 @@ void main() {
   });
 
   group('Storage hatası', () {
-    for (final status in ['401', '403']) {
+    for (final status in ['401', '403', '404']) {
       test('$status oturum denetimini bir kez bekler', () async {
         var checks = 0;
         await expectLater(
@@ -208,7 +228,7 @@ void main() {
       }
     });
 
-    test('413 ve 415 invalidInput, diğerleri unexpected olur', () async {
+    test('409, 413, 415 ve diğerleri denetim başlatmaz', () async {
       Future<void> check(String? status, AppErrorCode code) async {
         var checks = 0;
         await expectLater(
@@ -221,6 +241,7 @@ void main() {
         expect(checks, 0);
       }
 
+      await check('409', AppErrorCode.alreadyExists);
       await check('413', AppErrorCode.invalidInput);
       await check('415', AppErrorCode.invalidInput);
       await check('500', AppErrorCode.unexpected);

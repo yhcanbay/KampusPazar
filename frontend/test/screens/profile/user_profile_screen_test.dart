@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kampusmentor/models/department.dart';
+import 'package:kampusmentor/models/profile.dart';
+import 'package:kampusmentor/models/review.dart';
+import 'package:kampusmentor/screens/profile/user_profile_screen.dart';
+import 'package:kampusmentor/services/app_exception.dart';
+import 'package:kampusmentor/theme/app_colors.dart';
+
+import '../../support/fake_auth_service.dart';
+import '../../support/fake_profile_service.dart';
+import '../../support/pump_app.dart';
+
+const network = 'İnternet bağlantını kontrol edip tekrar dene.';
+
+void main() {
+  late FakeProfileService profiles;
+
+  setUp(() => profiles = FakeProfileService());
+
+  Review review(
+    String id,
+    int rating, {
+    String? comment = 'İntegrali açık anlattı.',
+    String reviewer = 'Elif Aydın',
+    DateTime? createdAt,
+  }) => Review(
+    id: id,
+    rating: rating,
+    comment: comment,
+    reviewerName: reviewer,
+    createdAt: createdAt ?? DateTime(2026, 12, 20, 9),
+  );
+
+  Future<void> open(WidgetTester tester, {double scale = 1}) async {
+    await pumpApp(
+      tester,
+      FakeAuthService(hasSession: true),
+      profiles: profiles,
+      scale: scale,
+    );
+    await openScreen(
+      tester,
+      (services, _) => UserProfileScreen(
+        services: services,
+        userId: 'selin',
+        now: () => DateTime(2026, 12, 20, 14, 30),
+      ),
+    );
+  }
+
+  List<String> texts(WidgetTester tester) => [
+    for (final text in tester.widgetList<Text>(
+      find.descendant(
+        of: find.byType(UserProfileScreen),
+        matching: find.byType(Text),
+      ),
+    ))
+      ?text.data,
+  ];
+
+  const identity = [
+    'Profil',
+    'SK',
+    'Selin Koç',
+    'Matematik, 4. sınıf',
+    'Örnek Üniversitesi',
+  ];
+
+  testWidgets('kimlik ve değerlendirmeler görünür; e-posta ve bakiye '
+      'görünmez', (tester) async {
+    profiles.reviews = [
+      review('r1', 5),
+      review(
+        'r2',
+        4,
+        comment: null,
+        reviewer: 'Can Demir',
+        createdAt: DateTime(2026, 12, 9, 22, 15),
+      ),
+    ];
+    await open(tester);
+
+    expect(texts(tester), [
+      ...identity,
+      '4,8 (12)',
+      'Analiz ve lineer cebir anlatmayı seviyorum.',
+      'Değerlendirmeler (12)',
+      ...['İntegrali açık anlattı.', 'Elif Aydın · Bugün'],
+      'Can Demir · 9 Ara',
+    ]);
+    expect(find.textContaining('@'), findsNothing);
+    expect(find.textContaining('kredi'), findsNothing);
+    // Menüleri P-14 ve P-16 ekler.
+    expect(find.byIcon(Icons.more_vert), findsNothing);
+  });
+
+  testWidgets('yıldızlar: dolular mavi, boşlar gri; ekran okuyucu sayıyı '
+      'söyler', (tester) async {
+    final semantics = tester.ensureSemantics();
+    profiles.reviews = [review('r1', 4)];
+    await open(tester);
+
+    Iterable<Icon> icons(IconData icon) =>
+        tester.widgetList<Icon>(find.byIcon(icon));
+    // İlk dolu yıldız puan satırındadır.
+    expect(icons(Icons.star).skip(1).map((star) => (star.size, star.color)), [
+      for (var i = 0; i < 4; i++) (16.0, AppColors.primary),
+    ]);
+    expect(icons(Icons.star_border).map((star) => (star.size, star.color)), [
+      (16.0, AppColors.textSecondary),
+    ]);
+    // Satır ekran okuyucuya tek parça okunur.
+    expect(
+      find.bySemanticsLabel(RegExp('^5 üzerinden 4 yıldız\n')),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('değerlendirme yoksa başlık yerine boş durum görünür', (
+    tester,
+  ) async {
+    profiles.profiles['selin'] = const Profile(
+      id: 'selin',
+      fullName: 'Selin Koç',
+      university: university,
+      department: Department(id: 'd2', name: 'Matematik'),
+      classYear: 4,
+      bio: null,
+      avatarUrl: null,
+      ratingAvg: 0,
+      ratingCount: 0,
+      currentStreak: 0,
+      lastPlayDate: null,
+      signupBonusGiven: true,
+    );
+    await open(tester);
+
+    expect(texts(tester), [
+      ...identity,
+      'Henüz değerlendirme yok',
+      'Henüz değerlendirme yok.',
+    ]);
+    final icon = tester.widget<Icon>(find.byIcon(Icons.star_border));
+    expect((icon.size, icon.color), (48, AppColors.textSecondary));
+  });
+
+  testWidgets('kimlik okunamazsa yalnız hata görünür; yeniden denenir', (
+    tester,
+  ) async {
+    profiles
+      ..reviews = [review('r1', 5)]
+      ..failures['fetchProfile'] = AppErrorCode.network;
+    await open(tester);
+    expect(texts(tester), ['Profil', network, 'Tekrar dene']);
+
+    await tester.tap(find.text('Tekrar dene'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selin Koç'), findsOneWidget);
+    expect(find.text('Elif Aydın · Bugün'), findsOneWidget);
+  });
+
+  testWidgets('değerlendirmeler okunamazsa kimliğin altında hata görünür', (
+    tester,
+  ) async {
+    profiles.failures['fetchReviews'] = AppErrorCode.unexpected;
+    await open(tester);
+    expect(find.text('Selin Koç'), findsOneWidget);
+    expect(find.text('Bir şeyler ters gitti. Tekrar dene.'), findsOneWidget);
+  });
+
+  testWidgets('[FR-046] 45 değerlendirme 20, 20 ve 5 satır olarak yüklenir', (
+    tester,
+  ) async {
+    profiles.reviews = [
+      for (var i = 0; i < 45; i++) review('$i', 5, comment: 'Yorum $i'),
+    ];
+    await open(tester);
+
+    List<String> pages() => [
+      for (final call in profiles.calls)
+        if (call.startsWith('fetchReviews')) call,
+    ];
+    expect(pages(), ['fetchReviews selin|0']);
+    for (var i = 0; i < 4; i++) {
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -3000),
+        8000,
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(pages(), [
+      for (final offset in [0, 20, 40]) 'fetchReviews selin|$offset',
+    ]);
+    expect(find.text('Yorum 44'), findsOneWidget);
+    expect(
+      profiles.calls.where((call) => call == 'fetchProfile selin').length,
+      1,
+    );
+  });
+
+  testWidgets('aşağı çekince profil ve değerlendirmeler yenilenir', (
+    tester,
+  ) async {
+    await open(tester);
+    profiles.reviews = [review('r1', 5)];
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Elif Aydın · Bugün'), findsOneWidget);
+    expect(
+      profiles.calls.where((call) => call == 'fetchProfile selin').length,
+      2,
+    );
+  });
+
+  testWidgets('ölçüler', (tester) async {
+    profiles.reviews = [review('r1', 5), review('r2', 5, reviewer: 'Can')];
+    await open(tester);
+
+    final title = tester.getRect(find.text('Değerlendirmeler (12)'));
+    expect(title.left, 16);
+    // İlk yıldız puan satırındadır.
+    final stars = tester.getRect(find.byIcon(Icons.star).at(1));
+    // Başlığın altında 6, çizginin altında 10 birim boşluk vardır.
+    expect(stars.top, closeTo(title.bottom + 6 + 10, 0.01));
+    final comment = tester.getRect(find.text('İntegrali açık anlattı.').first);
+    expect(comment.top, stars.bottom + 2);
+    final signature = tester.getRect(find.text('Elif Aydın · Bugün'));
+    expect(signature.top, comment.bottom + 2);
+  });
+
+  testWidgets('%130 yazı boyutunda ve uzun yorumda metin kesilmez', (
+    tester,
+  ) async {
+    profiles.reviews = [
+      review('r1', 1, comment: 'Uzun yorum ' * 45, reviewer: 'Ad Soyad ' * 6),
+    ];
+    await open(tester, scale: 1.3);
+    expectNoClippedText(tester);
+  });
+}

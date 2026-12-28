@@ -30,6 +30,8 @@ import 'package:kampusmentor/widgets/reload_on_return.dart';
 import 'package:kampusmentor/widgets/secondary_button.dart';
 import 'package:kampusmentor/widgets/top_bar.dart';
 
+import '../support/fake_photo_service.dart';
+
 DateTime now() => DateTime(2026, 12, 20, 14, 30);
 
 /// [home] ekranını 360 × 800 birimde, uygulamanın temasıyla açar.
@@ -724,9 +726,40 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('SK'), findsOneWidget);
     });
+
+    testWidgets('fotoğraf kalkınca ya da değişince öncekisi görünmez', (
+      tester,
+    ) async {
+      Future<void> pump(Future<Uint8List?>? photo) async {
+        await pumpPage(
+          tester,
+          centered(AppAvatar(name: 'Selin Koç', photo: photo)),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      for (final next in [null, Completer<Uint8List?>().future]) {
+        await pump(Future.value(pngBytes));
+        expect(find.byType(Image), findsOneWidget);
+        await pump(next);
+        expect(find.byType(Image), findsNothing);
+        expect(find.text('SK'), findsOneWidget);
+      }
+    });
   });
 
   group('pencere ve mesaj', () {
+    testWidgets('[SEC-101] askı hatası ayrıca mesaj göstermez', (tester) async {
+      await pumpPage(tester, const Scaffold(body: SizedBox()));
+      final context = tester.element(find.byType(SizedBox).last);
+      showError(context, const AppException(AppErrorCode.accountSuspended));
+      await tester.pump();
+      expect(find.byType(SnackBar), findsNothing);
+      showError(context, const AppException(AppErrorCode.unexpected));
+      await tester.pump();
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
     Future<List<Object?>> openFrom(
       WidgetTester tester,
       Future<Object?> Function(BuildContext context) action,

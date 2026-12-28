@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-ECONOMY
 durum: onayli
-rev: 4
-son_karar: D-036
-guncelleme: 2026-12-26
+rev: 6
+son_karar: D-068
+guncelleme: 2026-12-28
 ---
 
 # MOD-ECONOMY — Kredi ekonomisi
@@ -72,7 +72,9 @@ FR-020, FR-021, FR-022, FR-023, FR-024, FR-025
 |---|---|
 | Bakiye yetersiz | İşlem bütünüyle geri alınır |
 | Gerekçesiz admin düzeltmesi | Reddedilir |
+| Admin düzeltmesinde hedef kullanıcı boş ya da yok | Reddedilir |
 | Yetkisiz yazma denemesi | Reddedilir |
+| Bakiye hiç okunamadı | Kredi hareketleri ekranında hata ve "Tekrar dene" görünür; bakiyeyi gösteren öteki yerlerde kredi bilgisi yazılmaz |
 
 Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarındadır.
 

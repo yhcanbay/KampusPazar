@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 18
-son_karar: D-066
+rev: 21
+son_karar: D-074
 guncelleme: 2026-12-28
 ---
 
@@ -136,7 +136,7 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### ARCH-009 — Hata yönetimi
 
-**Hata dönüşüm sırası.** Her çağrıda `guard<T>(call, onAuthError: ..., onStorageAccessDenied: ..., onAccountSuspended: ...)` 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve durum kodu taşımayan `AuthRetryableFetchException` ağ koduna çevrilir. Durum kodu varsa sunucuya ulaşılmıştır; bu hata öteki Auth hataları gibi ele alınır. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
+**Hata dönüşüm sırası.** Her çağrıda `guard<T>(call, onAuthError: ..., onStorageAccessDenied: ..., onAccountSuspended: ...)` süre sınırını uygular: 10 saniye, profil fotoğrafının yüklenmesinde 30 saniye. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve durum kodu taşımayan `AuthRetryableFetchException` ağ koduna çevrilir. Durum kodu varsa sunucuya ulaşılmıştır; bu hata öteki Auth hataları gibi ele alınır. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage `401`, `403` ve `404` yanıtlarında verilen oturum denetimi bir kez beklenir; Storage, okuma izni olmayan dosyaya `404` döner. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. Storage `409` yanıtı `alreadyExists`, `413` ve `415` yanıtları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
 
 - Postgres fonksiyonları, beklenen her ret için `04` → 4. bölümdeki sabit hata kodlarından birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre `05`'teki metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
@@ -145,11 +145,12 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### ARCH-010 — Zaman aşımı ve yeniden deneme
 
-- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
+- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Profil fotoğrafının yüklenmesinde sınır 30 saniyedir. Uygulama kendiliğinden yeniden denemez.
 - Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme benzersiz bir işlem anahtarıyla (UUID) gönderilir; aynı anahtarla ikinci kayıt oluşmaz.
 - İlan formunda ve bekleyen kaydı olmayan kredi düzeltme penceresinde anahtar açılışta üretilir. Mesaj anahtarı göndermede üretilir. Yeniden denemede ilk işlem anahtarı korunur.
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
 - **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
+- **Profil fotoğrafı:** Dosyanın adı, fotoğraf seçilince bir kez üretilir. Aynı ad yeniden yüklenince Storage `409` döner; yükleme tamamlanmış sayılır. Profil güncellemesi bağlantı hatasıyla ya da beklenmeyen hatayla biterse kayıt sunucuda yapılmış olabilir: yüklenen dosya silinmez, yeniden [Kaydet] aynı dosyayı gönderir. Kesin rette dosya silinir.
 - **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
 - Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür. Durum sorgusu salt okunurdur ve defterde kaydı varsa hedefin güncel bakiyesini döner. Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz.
 

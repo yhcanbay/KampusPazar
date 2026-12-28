@@ -2,14 +2,14 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-066
+rev: 10
+kod_rev: 10
+son_karar: D-075
 kaynaklar:
   - docs/02-functional-requirements.md@22
-  - docs/03-technical-architecture.md@18
-  - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/04-database-design.md@26
+  - docs/05-ui-ux-guidelines.md@41
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
 onkosul: [P-01]
 cikti_dosyalari:
@@ -68,7 +68,7 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `full_name` | text | ✓ | 2–60 karakter | |
 | `class_year` | int | ✓ | 1–6; 6 = yüksek lisans / diğer | |
 | `bio` | text | — | en çok 300 karakter | |
-| `avatar_url` | text | — | Supabase Storage dosya yolu; dosya JPG ya da PNG, en çok 2 MB | |
+| `avatar_url` | text | — | Supabase Storage dosya yolu: `{id}/{uuid}.jpg` ya da `.png`; başka değeri reddeden kısıtı P-07 ekler. Dosya en çok 2 MB | |
 | `signup_bonus_given` | bool | ✓ | yalnız fonksiyonlar yazar | `false` |
 | `rating_avg` | numeric | — | DM-REVIEWS'tan trigger ile hesaplanır | |
 | `rating_count` | int | ✓ | DM-REVIEWS'tan trigger ile hesaplanır | 0 |
@@ -599,6 +599,7 @@ Bu promptta istemci çağrısı yok.
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-26 | D-051, D-052, D-053 | Defter satırının saati; kategori benzersizliği; zorunlu metin ve emanet kısıtları |
 | 9 | 2026-12-26 | D-054, D-055 | Kredi tablolarının yazma izni; bildirim içeriğinin denetimi |
+| 10 | 2026-12-28 | D-071 | Fotoğraf yolunun biçimi |
 
 ## Çalıştırma günlüğü
 
@@ -619,5 +620,14 @@ Bu promptta istemci çağrısı yok.
 - **Değişen dosyalar:** yok
 - **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; iki migration bulut projesine (Postgres 17.12) hatasız uygulandı. Buluttaki sütunlar, kısıtlar, indeksler ve ilk veriler yereldekiyle aynı. Kredi tablolarında bağlantı rollerinin yazma izni yok; herkese açık anahtarla hiçbir satır okunamıyor.
 - **Kabul kontrolü:** 13/13
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2026-12-28 — rev 10 — elle değişiklik
+
+- **Mod:** elle (günlük): P-07 çalıştırılırken yapılan değişiklik
+- **Değişen dosyalar:** yok; `avatar_url` kısıtı P-07'nin `20261228000300_profiles.sql` dosyasındadır.
+- **Doğrulama:** pgTAP 564/564 geçti; kısıt `050_profiles.sql` ile denetlenir (D-071).
+- **Kabul kontrolü:** etkilenmedi
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** yok

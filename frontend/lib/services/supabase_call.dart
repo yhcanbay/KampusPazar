@@ -6,7 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_exception.dart';
 
-const _requestTimeout = Duration(seconds: 10);
+/// Kendi sınırı olmayan isteklerin en uzun süresi.
+const requestTimeout = Duration(seconds: 10);
 
 /// Postgres fonksiyonlarının döndürdüğü sabit kodlar.
 const _databaseCodes = {
@@ -31,7 +32,7 @@ const _sqlStates = {
   '22003': AppErrorCode.creditLimitExceeded,
 };
 
-/// Bir Supabase çağrısını 10 saniyeyle sınırlar ve hatasını [AppException]'a
+/// Bir Supabase çağrısını [timeout] ile sınırlar ve hatasını [AppException]'a
 /// çevirir. Çağrı yeniden denenmez.
 ///
 /// [onAccountSuspended], askı hatası bu çağrıda ortaya çıktıysa çalışır. Hazır
@@ -41,9 +42,10 @@ Future<T> guard<T>(
   AppErrorCode? Function(AuthException)? onAuthError,
   Future<void> Function()? onStorageAccessDenied,
   void Function()? onAccountSuspended,
+  Duration timeout = requestTimeout,
 }) async {
   try {
-    return await call().timeout(_requestTimeout);
+    return await call().timeout(timeout);
   } on AppException {
     rethrow;
   } catch (error) {
@@ -67,6 +69,7 @@ AppErrorCode _codeOf(
     // Durum kodu varsa sunucuya ulaşılmıştır; hata sunucudadır.
     AuthRetryableFetchException(statusCode: null) => AppErrorCode.network,
     AuthException() => onAuthError?.call(error) ?? AppErrorCode.unexpected,
+    StorageException(statusCode: '409') => AppErrorCode.alreadyExists,
     StorageException(statusCode: '413' || '415') => AppErrorCode.invalidInput,
     PostgrestException(:final message, :final code) =>
       _databaseCodes[message] ?? _sqlStates[code] ?? AppErrorCode.unexpected,
@@ -74,15 +77,17 @@ AppErrorCode _codeOf(
   };
 }
 
-bool _isStorageAccessDenied(Object error) =>
-    error is StorageException &&
-    (error.statusCode == '401' || error.statusCode == '403');
+/// Storage, okuma izni olmayan dosyanın varlığını gizler ve `404` döner.
+bool _isStorageAccessDenied(Object error) => switch (error) {
+  StorageException(statusCode: '401' || '403' || '404') => true,
+  _ => false,
+};
 
 /// Dosya reddinin askıdan kaynaklanıp kaynaklanmadığını sorar. Yalnız askı
 /// hatası yayılır; denetimin başka bir hatası ilk reddin sonucunu değiştirmez.
 Future<void> _checkSession(Future<void> Function() check) async {
   try {
-    await check().timeout(_requestTimeout);
+    await check().timeout(requestTimeout);
   } on AppException catch (error) {
     if (error.code == AppErrorCode.accountSuspended) rethrow;
   } catch (error) {

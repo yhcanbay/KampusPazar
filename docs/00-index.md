@@ -15,15 +15,15 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 22 | D-065 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 18 | D-066 |
-| [04-database-design.md](04-database-design.md) | onayli | 24 | D-059 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 37 | D-065 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 21 | D-074 |
+| [04-database-design.md](04-database-design.md) | onayli | 26 | D-071 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 41 | D-075 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 7 | D-065 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
 | [modules/bookings.md](modules/bookings.md) | onayli | 3 | D-026 |
 | [modules/chat.md](modules/chat.md) | onayli | 4 | D-030 |
-| [modules/economy.md](modules/economy.md) | onayli | 4 | D-036 |
+| [modules/economy.md](modules/economy.md) | onayli | 6 | D-068 |
 | [modules/games.md](modules/games.md) | onayli | 2 | D-029 |
 | [modules/listings.md](modules/listings.md) | onayli | 4 | D-036 |
 | [modules/moderation.md](modules/moderation.md) | onayli | 2 | D-027 |
@@ -37,16 +37,16 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 12 | — | — |  |
-| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 10 | 10 | P-00 |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 15 | — | — |  |
+| [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 11 | 11 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
-| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 9 | 9 | P-01 |  |
+| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 10 | 10 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | aktif | 7 | 7 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 7 | 7 | P-02, P-04 |  |
-| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | taslak | 7 | 0 | P-05 |  |
-| [P-07](prompts/P-07-profil.md) | Profil | taslak | 9 | 0 | P-06 |  |
+| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 8 | 8 | P-05 |  |
+| [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | taslak | 8 | 0 | P-06 |  |
-| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 10 | 0 | P-07, P-08 |  |
+| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 11 | 0 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 9 | 0 | P-09 |  |
 | [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 9 | 0 | P-06 |  |
@@ -131,6 +131,15 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-064](decisions/D-064-sik-istekte-bekleme-metni.md) | Kayıt ve doğrulama kodu sık istenince bekleme metni gösterilir | 2026-12-28 | kabul | FR-003, SCR-002, SCR-003 |
 | [D-065](decisions/D-065-gecersiz-oturum-giris-ekrani.md) | Sunucuda geçersiz olan oturum giriş ekranına döner | 2026-12-28 | kabul | FR-004, SCR-001 |
 | [D-066](decisions/D-066-sunucu-hatasi-baglanti-hatasi-degildir.md) | Sunucunun yanıtladığı Auth hatası bağlantı hatası sayılmaz | 2026-12-28 | kabul | ARCH-009 |
+| [D-067](decisions/D-067-bakiye-hic-okunamazsa.md) | Hiç okunamayan bakiye yazılmaz | 2026-12-28 | kabul | MOD-ECONOMY, SCR-020 |
+| [D-068](decisions/D-068-kredi-duzeltmede-olmayan-hedef.md) | Kredi düzeltme olmayan kullanıcıyı invalid_input ile reddeder | 2026-12-28 | kabul | MOD-ECONOMY, FR-025 |
+| [D-069](decisions/D-069-acik-pencerede-islem-hatasi.md) | Açık pencerede işlem hatası pencerenin içinde gösterilir | 2026-12-28 | kabul | UX-007, CMP-SHEET, CMP-MESSAGE |
+| [D-070](decisions/D-070-fotograf-yuklemenin-sinirlari.md) | Fotoğraf yükleme 30 saniye sürebilir, sonucu belirsiz kayıtta dosya silinmez | 2026-12-28 | kabul | ARCH-010, FR-007 |
+| [D-071](decisions/D-071-fotograf-yolu-kisiti.md) | Profil yalnız kullanıcının kendi klasöründeki fotoğrafı gösterebilir | 2026-12-28 | kabul | DM-PROFILES, FR-007, SEC-016 |
+| [D-072](decisions/D-072-okunamayan-dosya-aski-denetimi.md) | Okunamayan dosya da askı denetimini başlatır | 2026-12-28 | kabul | ARCH-009, SEC-101 |
+| [D-073](decisions/D-073-profil-ekranlarinin-gorunumu.md) | Profil ekranlarının eksik görünüm ve durumları tanımlandı | 2026-12-28 | kabul | SCR-018, SCR-019 |
+| [D-074](decisions/D-074-beklenmeyen-hatada-fotograf-silinmez.md) | Profil güncellemesi beklenmeyen hatayla biterse yeni fotoğraf silinmez | 2026-12-28 | kabul | ARCH-010, FR-007 |
+| [D-075](decisions/D-075-askida-ayrica-hata-gosterilmez.md) | Askıda yalnız giriş ekranındaki askı metni görünür | 2026-12-28 | kabul | UX-007, CMP-MESSAGE, SEC-101 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -141,11 +150,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 12 | FR-006, FR-007, FR-024, FR-025, FR-030, FR-031, FR-034, FR-035 … |
-| MOD | 9 | 1 | MOD-ADMIN, MOD-BOOKINGS, MOD-CHAT, MOD-ECONOMY, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
+| FR | 45 | 17 | FR-030, FR-031, FR-034, FR-035, FR-071, FR-075, FR-040, FR-041 … |
+| MOD | 9 | 2 | MOD-ADMIN, MOD-BOOKINGS, MOD-CHAT, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 5 | SCR-006, SCR-007, SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013 … |
-| SEC | 34 | 23 | SEC-002, SEC-003, SEC-004, SEC-008, SEC-009, SEC-010, SEC-012, SEC-014 … |
+| SCR | 28 | 9 | SCR-006, SCR-007, SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013 … |
+| SEC | 34 | 25 | SEC-002, SEC-003, SEC-004, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026 … |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

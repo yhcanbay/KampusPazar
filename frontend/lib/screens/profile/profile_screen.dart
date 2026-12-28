@@ -1,0 +1,195 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../services/app_exception.dart';
+import '../../services/app_services.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
+import '../../theme/app_text.dart';
+import '../../widgets/app_message.dart';
+import '../../widgets/format.dart';
+import '../../widgets/page_scaffold.dart';
+import '../../widgets/reload_on_return.dart';
+import '../../widgets/secondary_button.dart';
+import '../economy/economy_settings_screen.dart';
+import '../economy/ledger_screen.dart';
+import 'edit_profile_screen.dart';
+import 'profile_header.dart';
+import 'user_profile_screen.dart';
+
+/// SCR-018: kullanıcının kendi profili; Profil sekmesidir.
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key, required this.services, required this.state});
+
+  final AppServices services;
+  final AppState state;
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(reload());
+  }
+
+  /// Profili ve bakiyeyi yeniden okur. Okunamazsa eski bilgiler kalır.
+  @override
+  Future<void> reload() async {
+    final errors = await Future.wait([
+      _refreshProfile(),
+      widget.state.refreshBalance(),
+    ]);
+    final error = errors.nonNulls.firstOrNull;
+    if (error != null && mounted) showError(context, error);
+  }
+
+  Future<AppException?> _refreshProfile() async {
+    try {
+      await widget.state.refreshProfile();
+      return null;
+    } on AppException catch (error) {
+      return error;
+    }
+  }
+
+  void _open(Widget screen) => unawaited(
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final services = widget.services;
+    final state = widget.state;
+    return PageScaffold(
+      title: 'Profil',
+      onRefresh: reload,
+      body: ListenableBuilder(
+        listenable: state,
+        builder: (context, _) {
+          final profile = state.profile;
+          // Oturum kapanırken ekran bir kare daha çizilebilir.
+          if (profile == null) return const SizedBox.shrink();
+          final balance = state.balance;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ProfileHeader(profile: profile, photos: services.photos),
+              const SizedBox(height: AppSpace.lg),
+              SecondaryButton(
+                label: 'Profili düzenle',
+                onPressed: () =>
+                    _open(EditProfileScreen(services: services, state: state)),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              _MenuRow(
+                icon: Icons.receipt_long_outlined,
+                label: 'Kredi hareketleri',
+                value: balance == null ? null : creditText(balance),
+                onTap: () =>
+                    _open(LedgerScreen(services: services, state: state)),
+              ),
+              _MenuRow(
+                icon: Icons.star_border,
+                label: 'Değerlendirmelerim',
+                value: profile.ratingCount == 0
+                    ? null
+                    : '${profile.ratingCount}',
+                onTap: () => _open(
+                  UserProfileScreen(services: services, userId: profile.id),
+                ),
+              ),
+              if (state.isAdmin) ...[
+                const ProfileSectionTitle('Yönetim'),
+                _MenuRow(
+                  icon: Icons.tune,
+                  label: 'Ekonomi ayarları',
+                  onTap: () => _open(
+                    EconomySettingsScreen(services: services, state: state),
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpace.lg),
+              _MenuRow(
+                icon: Icons.logout,
+                label: 'Çıkış yap',
+                opensScreen: false,
+                onTap: () => unawaited(state.signOut()),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Profil menüsünün bir satırı.
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({
+    required this.icon,
+    required this.label,
+    this.value,
+    this.opensScreen = true,
+    required this.onTap,
+  });
+
+  static const double _minHeight = 50;
+
+  final IconData icon;
+  final String label;
+
+  /// Sağdaki kısa bilgi.
+  final String? value;
+
+  /// Satır bir ekran açıyorsa sağında ok bulunur.
+  final bool opensScreen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const Border(
+          top: BorderSide(color: AppColors.divider, width: AppSize.line),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _minHeight),
+            child: Row(
+              spacing: AppSpace.md,
+              children: [
+                Icon(icon, color: AppColors.primary),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: AppText.body.copyWith(color: AppColors.text),
+                  ),
+                ),
+                if (value != null)
+                  Text(
+                    value!,
+                    style: AppText.secondary.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                if (opensScreen)
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.textSecondary,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

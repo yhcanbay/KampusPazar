@@ -26,6 +26,9 @@ class AuthService {
 
   bool get hasSession => _auth.currentSession != null;
 
+  /// Oturumdaki kullanıcının e-postası.
+  String get email => _auth.currentUser?.email ?? '';
+
   /// Oturum, uygulama kapatmadan kaybolunca olay verir; ör. şifre başka bir
   /// telefonda değişince. Geçici oturumun kaybı bildirilmez.
   Stream<void> get sessionLost => _auth.onAuthStateChange
@@ -163,12 +166,7 @@ class AuthService {
   Future<Profile> fetchProfile() => guard(() async {
     final row = await _client
         .from('profiles')
-        .select(
-          'id, full_name, class_year, bio, avatar_url, rating_avg, '
-          'rating_count, current_streak, last_play_date, signup_bonus_given, '
-          'university:universities(id, name, email_domain), '
-          'department:departments(id, name)',
-        )
+        .select(Profile.columns)
         .eq('id', _userId)
         .single();
     return Profile.fromJson(row);

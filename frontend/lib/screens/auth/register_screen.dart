@@ -11,6 +11,7 @@ import '../../theme/app_sizes.dart';
 import '../../widgets/app_input.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_select.dart';
+import '../../widgets/class_year.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/page_scaffold.dart';
@@ -47,15 +48,6 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   static const double _gap = 14;
-
-  static const _classYears = [
-    SelectOption(value: 1, label: '1. sınıf'),
-    SelectOption(value: 2, label: '2. sınıf'),
-    SelectOption(value: 3, label: '3. sınıf'),
-    SelectOption(value: 4, label: '4. sınıf'),
-    SelectOption(value: 5, label: '5. sınıf'),
-    SelectOption(value: 6, label: 'Yüksek lisans / diğer'),
-  ];
 
   final _fullName = TextEditingController();
   final _email = TextEditingController();
@@ -282,7 +274,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               AppSelect<int>(
                 label: 'Sınıf',
-                options: _classYears,
+                options: classYearOptions,
                 value: _classYear,
                 onChanged: (year) => setState(() => _classYear = year),
                 error: _classYearError,

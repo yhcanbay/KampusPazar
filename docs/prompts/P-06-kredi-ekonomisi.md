@@ -1,20 +1,41 @@
 ---
 id: P-06
 baslik: Kredi ekonomisi
-durum: taslak
-rev: 7
-kod_rev: 0
-son_karar: D-066
+durum: aktif
+rev: 8
+kod_rev: 8
+son_karar: D-075
 kaynaklar:
   - docs/02-functional-requirements.md@22
-  - docs/03-technical-architecture.md@18
-  - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/04-database-design.md@26
+  - docs/05-ui-ux-guidelines.md@41
   - docs/06-authentication-authorization.md@7
-  - docs/modules/economy.md@4
+  - docs/modules/economy.md@6
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025, ARCH-013]
 onkosul: [P-05]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/main.dart
+  - frontend/lib/models/economy_setting.dart
+  - frontend/lib/models/ledger_entry.dart
+  - frontend/lib/screens/economy/economy_settings_screen.dart
+  - frontend/lib/screens/economy/ledger_screen.dart
+  - frontend/lib/screens/home/home_shell.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/services/economy_service.dart
+  - frontend/lib/services/wallet_service.dart
+  - frontend/lib/state/app_state.dart
+  - frontend/test/screens/economy/economy_settings_screen_test.dart
+  - frontend/test/screens/economy/ledger_screen_test.dart
+  - frontend/test/screens/home/home_shell_test.dart
+  - frontend/test/state/app_state_test.dart
+  - frontend/test/support/fake_auth_service.dart
+  - frontend/test/support/fake_calls.dart
+  - frontend/test/support/fake_economy_service.dart
+  - frontend/test/support/fake_wallet_service.dart
+  - frontend/test/support/pump_app.dart
+  - supabase/migrations/20261228000200_economy.sql
+  - supabase/tests/040_economy.sql
 ---
 
 # P-06 — Kredi ekonomisi
@@ -114,14 +135,14 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 | `private.setting(p_key text)` → int | Ayarın değerini döner |
 | `private.wallet_move(p_user uuid, p_amount int, p_type public.ledger_type, p_ref_type text, p_ref_id uuid, p_note text)` → uuid | `p_amount` 0 ise hiçbir şey yazmaz ve `null` döner. Cüzdan satırını `for update` ile kilitler; kilitli bakiye ve `p_amount` değerini `bigint`e çevirerek toplar. Sonuç eksiyse `insufficient_balance`, 2.147.483.647’yi aşarsa `credit_limit_exceeded`. Aralık geçerliyse `int`e dönüştürüp bakiyeyi günceller, `balance_after` ile tek defter satırı ekler ve satırın kimliğini döner. İstemciye açılmaz |
 | `public.claim_signup_bonus()` → int | Çağıranın profilini kilitler. `signup_bonus_given` doğruysa 0 döner. Değilse işareti doğru yapar, `signup_bonus` kadar kredi yazar ve yüklenen tutarı döner (ayar 0 ise 0) |
-| `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Admin olmayan çağıranda `forbidden`. Anahtar boşsa, tutar 0 ise veya kırpılmış gerekçe 1–200 karakter dışında ise `invalid_input`. Hedef cüzdanı kilitlemeden önce işlem anahtarı için `pg_advisory_xact_lock(hashtextextended(p_request_id::text, 0))` çağır. Defterde bu anahtarla düzeltme varsa kullanıcı, tutar ve kırpılmış gerekçeyi karşılaştır. Aynı ise güncel bakiyeyi döner. Farklı ise `state_changed` döner ve yazmaz. Kayıt yoksa hedef cüzdanı kilitle, `private.wallet_move` ile yaz ve güncel bakiyeyi döner. |
+| `public.admin_adjust_balance(p_user_id uuid, p_amount int, p_note text, p_request_id uuid)` → int | Admin olmayan çağıranda `forbidden`. Anahtar ya da hedef boşsa, tutar 0 ise veya kırpılmış gerekçe 1–200 karakter dışında ise `invalid_input`. Hedef cüzdanı kilitlemeden önce işlem anahtarı için `pg_advisory_xact_lock(hashtextextended(p_request_id::text, 0))` çağır. Defterde bu anahtarla düzeltme varsa kullanıcı, tutar ve kırpılmış gerekçeyi karşılaştır. Aynı ise güncel bakiyeyi döner. Farklı ise `state_changed` döner ve yazmaz. Kayıt yoksa hedef cüzdanı kilitle; hedef kullanıcı yoksa `invalid_input`. Ardından `private.wallet_move` ile yaz ve güncel bakiyeyi döner. |
 | `public.get_admin_adjustment_status(p_request_id uuid, p_user_id uuid)` → jsonb | Admin olmayan çağıranda `forbidden`. Parametreler boşsa `invalid_input`. Defterdeki işlem anahtarı hedefe aitse `{"applied":true,"balance":110}` döner (sayı güncel bakiyedir). Kayıt yoksa `{"applied":false,"balance":null}` döner. Başka hedefe aitse `state_changed` döner. Salt okunurdur. |
 | `public.update_economy_setting(p_key text, p_value int)` | `admin` değilse `forbidden`. Anahtar yoksa ya da değer sınır dışındaysa `invalid_input`. `value`, `updated_by`, `updated_at` yazar |
 | `private.credit_totals()` → tek satır | `circulating` (Σ bakiyeler), `held` (Σ `held` emanetler), `minted` (Σ `signup_bonus` + `game_reward` + `streak_bonus` + artı `admin_adjust`), `burned` (Σ `escrows.fee_amount` + eksi `admin_adjust`'ların mutlak toplamı). Denetim: `circulating + held = minted - burned` |
 
 **İstemci**
 
-1. `AppState.balance`: oturum açılınca, uygulama öne gelince, sekme değişince ve bakiyeyi değiştiren her işlemden sonra `refreshBalance()` ile yenilenir. Yenileme başarısız olursa eski değer kalır, hata gösterilmez.
+1. `AppState.balance` (`int?`): oturum açılınca, uygulama öne gelince, sekme değişince ve bakiyeyi değiştiren her işlemden sonra `refreshBalance()` ile yenilenir. Yenileme başarısız olursa eski değer kalır, hata gösterilmez. Bakiye hiç okunamadıysa değer `null`'dır: Kredi hareketleri ekranı hata gösterir, bakiyeyi gösteren öteki yerlerde kredi bilgisi yazılmaz.
 2. **[FR-006]** `openSession()` sonunda `profile.signupBonusGiven` yanlışsa `claim_signup_bonus()` çağrılır. Dönen tutar 0'dan büyükse kabuk açılınca mesaj: "Hoş geldin! 50 kredi hesabına yüklendi." (tutar dönen değerdir). Çağrı başarısız olursa oturum yine açılır; sonraki açılışta yeniden denenir.
 
 ## 5. Ekranlar
@@ -145,6 +166,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 | `admin_adjust` | Yönetici düzeltmesi | adminin yazdığı gerekçe |
 
 - **Boş:** "Henüz kredi hareketin yok."
+- **Hata:** Bakiye hiç okunamadıysa ekranda yalnız UX-001'deki hata ve "Tekrar dene" görünür; düğme bakiyeyi de yeniden okur.
 
 - **Sınıf:** `LedgerScreen` · **Erişim:** oturum açmış herkes, yalnız kendi hareketleri · **Giriş noktası:** Profil (P-07).
 - **Durumlar:** yükleniyor ve hata UX-001; boş durumda simge `receipt_long_outlined`, düğme yoktur. Bakiye ve emanet satırı boş durumda da görünür.
@@ -283,6 +305,11 @@ Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_ex
 | 23 | [FR-025 AC5] 25 kredilik düzeltmenin işlem anahtarı başka bir tutar, gerekçe ya da kullanıcıyla yeniden gönderilince düzeltme reddedilir; bakiye ve defter değişmez. | pgTAP (üç durum ayrı ayrı) |
 | 24 | [FR-025 AC7] Aynı anahtarlı iki eşzamanlı çağrı en çok bir defter satırı yazar. Farklı hedef, tutar veya gerekçe taşıyan ikinci çağrı `state_changed` alır. | iki veritabanı oturumuyla eşzamanlı deneme |
 | 25 | Durum sorgusu mevcut hedef için güncel bakiyeyi verir, bulunmayan anahtar için `applied: false` döner ve başka hedefin anahtarında `state_changed` verir. Admin olmayan rol çağırınca reddedilir. | pgTAP |
+| 26 | Hedefi boş ya da var olmayan bir kullanıcı olan düzeltme `invalid_input` ile reddedilir; bakiyeler ve defter değişmez. | pgTAP (iki durum ayrı ayrı) |
+| 27 | Bakiye hiç okunamadıysa Kredi hareketleri ekranında yalnız hata ve "Tekrar dene" görünür; düğmeye basılınca bakiye ve hareketler gelir | widget testi |
+| 28 | [FR-006] Bonus çağrısı 50 dönerse kabuk açılınca "Hoş geldin! 50 kredi hesabına yüklendi." görünür; 0 dönerse mesaj görünmez | widget testi |
+| 29 | [FR-006] Bonus çağrısı başarısız olursa oturum yine açılır ve mesaj görünmez; sonraki `openSession()` çağrıyı yeniden yapar | birim testi (`app_state_test.dart`) |
+| 30 | [FR-023] Bulmaca ödülü 3 olarak kaydedilince pencere kapanır, satırda "3 kredi" yazar ve "Ayar güncellendi." görünür | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -299,7 +326,26 @@ Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_ex
 | 5 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 7 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 8 | 2026-12-28 | D-067, D-068 | Bakiye hiç okunamayınca görünüm, kredi düzeltmede olmayan hedef; bonus mesajı, bonus hatası ve ayar kaydı için kabul maddeleri |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-28 — rev 8 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261228000200_economy.sql`, `supabase/tests/040_economy.sql`, `frontend/lib/` (`models/`, `screens/economy/`, `screens/home/home_shell.dart`, `services/`, `state/app_state.dart`, `main.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** `db reset` beş migration'ı hatasız uyguladı · pgTAP: 522/522 geçti (P-06 84) · `flutter analyze` temiz, `flutter test` 245/245. Kod 58 ayrı yerde geçici olarak bozuldu (30 SQL, 28 Dart). Biri dışında hepsi yakalandı; kaçan yer için teste denetim eklendi ve o da yakalandı. Eşzamanlılık iki veritabanı oturumuyla denendi: aynı istek, farklı tutar, farklı gerekçe, farklı hedef, aynı cüzdandan iki harcama, iki bonus çağrısı. Servislerin gerçek sorguları geçici bir yerel PostgREST (v16.6) ile uçtan uca denendi; deneme verisi silindi. Ekranlar 360 × 800'de onaylı çizimle karşılaştırıldı. Telefonda ve bulut projesinde denenmedi.
+- **Kabul kontrolü:** 30/30 (20. madde kod incelemesi ve eşzamanlı deneme, 24. madde eşzamanlı deneme, diğerleri otomatik test).
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** UX-007, düğmeyle başlatılan işlemin hatasını kısa mesajla gösterir; açık pencerede kısa mesaj pencerenin arkasında kalıp görünmüyor. Ayar penceresi bu hatayı kendi içinde, düğmelerin üstünde gösterir (ne) → D-069. `refreshBalance()` hatayı döndürür, böylece Kredi hareketleri nedenini gösterebilir; yüklenen bonusun tutarı `AppState.signupBonus`'tadır ve bonus, kabuk açılmadan önce istenir (nasıl). Ayarlar ekranının yan boşluğu çizimde 20, ortak sayfa iskeletinde 16 birimdir; iskelet uygulandı (nasıl). Sahte servislerin ortak bölümü `test/support/fake_calls.dart`'a alındı (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-28 — rev 8 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): "Bitince" adımı, bulut ve telefon denemesi
+- **Değişen dosyalar:** `frontend/test/screens/economy/economy_settings_screen_test.dart` (pencere hatasının yeri ve yeni denemede kalkması)
+- **Doğrulama:** Proje sahibi `db push` çalıştırdı; beş migration da bulutta, yedi fonksiyonun tanımı ve izinleri yereldekiyle aynı. Bulutta (Postgres 17.12) bonus, düzeltme, ayar, yetki ve doğrudan yazma 28 adımda denendi; hepsi beklenen sonucu verdi. Deneme sonunda geri alındı, bulutta iz kalmadı. Android 13 telefonda (Redmi, 360 birim genişlik) öğrenci hesabıyla: ilk açılışta "Hoş geldin! 50 kredi hesabına yüklendi." göründü, bulutta tek `signup_bonus` satırı oluştu, bakiye 50 oldu; ikinci açılışta bonus yinelenmedi. Kredi hareketleri ve Ekonomi ayarları geçici bir giriş noktasıyla açıldı; bakiye, hareket, yerel saat ve yedi ayar doğru. Pencere klavyenin üstüne çıkıyor, sınır dışı değer alanın altında, sunucunun reddi düğmelerin üstünde gösteriliyor. Sonra asıl sürüm geri kuruldu; bulutta hiçbir ayar değişmedi. `flutter analyze` temiz, `flutter test` 245/245.
+- **Kabul kontrolü:** 30/30
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Admin'in ayar kaydetmesi ve kredi düzeltmesi bulutta veritabanından denendi; uygulamadan admin hesabıyla denenmedi. Bağlantısız durum yalnız otomatik testle doğrulandı.

@@ -4,12 +4,12 @@ baslik: Sohbet
 durum: taslak
 rev: 8
 kod_rev: 0
-son_karar: D-066
+son_karar: D-075
 kaynaklar:
   - docs/02-functional-requirements.md@22
-  - docs/03-technical-architecture.md@18
-  - docs/04-database-design.md@24
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/04-database-design.md@26
+  - docs/05-ui-ux-guidelines.md@41
   - docs/06-authentication-authorization.md@7
   - docs/modules/chat.md@4
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]

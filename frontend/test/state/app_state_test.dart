@@ -7,17 +7,33 @@ import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
 import '../support/fake_auth_service.dart';
+import '../support/fake_economy_service.dart';
+import '../support/fake_photo_service.dart';
+import '../support/fake_profile_service.dart';
+import '../support/fake_wallet_service.dart';
 
 const suspended = 'Hesabın askıya alındı. Giriş yapamazsın.';
 const lost = 'Oturumun kapandı. Yeniden giriş yap.';
 
 void main() {
   late FakeAuthService auth;
+  late FakeWalletService wallet;
+  late FakePhotoService photos;
   late AppState state;
 
   void create({bool hasSession = true}) {
     auth = FakeAuthService(hasSession: hasSession);
-    state = AppState(AppServices(auth: auth));
+    wallet = FakeWalletService();
+    photos = FakePhotoService();
+    state = AppState(
+      AppServices(
+        auth: auth,
+        wallet: wallet,
+        economy: FakeEconomyService(),
+        profiles: FakeProfileService(),
+        photos: photos,
+      ),
+    );
     addTearDown(state.dispose);
   }
 
@@ -25,9 +41,12 @@ void main() {
     expect(state.status, SessionStatus.signedOut);
     expect(state.profile, isNull);
     expect(state.roles, isEmpty);
+    expect(state.balance, isNull);
+    expect(state.signupBonus, 0);
     expect(state.selectedTab, 0);
     expect(state.loginNotice, notice);
     expect(auth.hasSession, isFalse);
+    expect(photos.calls.last, 'clear');
   }
 
   Future<void> resume() async {
@@ -101,7 +120,12 @@ void main() {
       final seen = <SessionStatus>[];
       state.addListener(() => seen.add(state.status));
       await state.openSession();
-      expect(seen, [SessionStatus.loading, SessionStatus.signedIn]);
+      // Sonuncusu, okunan bakiyenin bildirimidir.
+      expect(seen, [
+        SessionStatus.loading,
+        SessionStatus.signedIn,
+        SessionStatus.signedIn,
+      ]);
     });
 
     test(
@@ -127,6 +151,8 @@ void main() {
       create();
       await state.openSession();
       state.selectTab(3);
+      // Sekme değişiminin başlattığı bakiye isteği bitsin.
+      await pumpEventQueue();
       auth.calls.clear();
     });
 
@@ -189,6 +215,15 @@ void main() {
       expect(state.profile, elif);
       expect(state.status, SessionStatus.signedIn);
     });
+
+    test('çıkıştan sonra gelen profil yazılmaz', () async {
+      final reading = auth.pending['fetchProfile'] = Completer<void>();
+      final refreshing = state.refreshProfile();
+      await state.signOut();
+      reading.complete();
+      await refreshing;
+      expect(state.profile, isNull);
+    });
   });
 
   test('oturum kapalıyken öne gelince denetim yapılmaz', () async {
@@ -198,6 +233,145 @@ void main() {
     await resume();
 
     expect(auth.calls, isEmpty);
+    expect(wallet.calls, isEmpty);
+  });
+
+  group('başlangıç bonusu', () {
+    setUp(() {
+      create();
+      auth.profile = newcomer;
+    });
+
+    test('verilmemişse yüklenir ve bakiye ondan sonra okunur', () async {
+      await state.openSession();
+
+      expect(state.signupBonus, 50);
+      expect(wallet.calls, ['claimSignupBonus', 'fetchBalance']);
+
+      await state.signOut();
+      expectSignedOut(notice: null);
+    });
+
+    test('verilmişse istenmez', () async {
+      auth.profile = elif;
+
+      await state.openSession();
+
+      expect(state.signupBonus, 0);
+      expect(wallet.calls, ['fetchBalance']);
+    });
+
+    test('[FR-006] yüklenemezse oturum açılır, sonraki açılışta yeniden '
+        'denenir', () async {
+      wallet.failures['claimSignupBonus'] = AppErrorCode.network;
+
+      await state.openSession();
+      expect(state.status, SessionStatus.signedIn);
+      expect(state.signupBonus, 0);
+
+      wallet.calls.clear();
+      await state.openSession();
+      expect(state.signupBonus, 50);
+      expect(wallet.calls, contains('claimSignupBonus'));
+    });
+
+    test('yüklenirken kapanan oturum yeniden açılmaz', () async {
+      final claiming = wallet.pending['claimSignupBonus'] = Completer();
+
+      final opening = state.openSession();
+      await pumpEventQueue();
+      await state.signOut();
+      claiming.complete();
+      await opening;
+
+      expectSignedOut(notice: null);
+    });
+  });
+
+  group('bakiye', () {
+    setUp(() => create());
+
+    test('oturum açılınca okunur', () async {
+      expect(state.balance, isNull);
+      await state.openSession();
+      expect(state.balance, 240);
+    });
+
+    test('sekme değişince ve uygulama öne gelince yenilenir', () async {
+      await state.openSession();
+
+      wallet.balance = 238;
+      state.selectTab(1);
+      await pumpEventQueue();
+      expect(state.balance, 238);
+
+      wallet.balance = 188;
+      await resume();
+      expect(state.balance, 188);
+
+      wallet.calls.clear();
+      state.selectTab(1);
+      await pumpEventQueue();
+      expect(wallet.calls, isEmpty);
+    });
+
+    test('yenilenemezse eski değer kalır ve oturum açık kalır', () async {
+      await state.openSession();
+      wallet
+        ..balance = 1
+        ..failures['fetchBalance'] = AppErrorCode.network;
+
+      final error = await state.refreshBalance();
+
+      expect(error?.code, AppErrorCode.network);
+      expect(state.balance, 240);
+      expect(state.status, SessionStatus.signedIn);
+    });
+
+    test('hiç okunamadıysa null kalır; kabuk yine açılır', () async {
+      wallet.failures['fetchBalance'] = AppErrorCode.network;
+
+      await state.openSession();
+      expect(state.balance, isNull);
+      expect(state.status, SessionStatus.signedIn);
+
+      expect(await state.refreshBalance(), isNull);
+      expect(state.balance, 240);
+    });
+
+    test('geç gelen eski yanıt yeni bakiyenin yerine geçmez', () async {
+      await state.openSession();
+      final slow = wallet.pending['fetchBalance'] = Completer();
+      wallet.balance = 100;
+      final old = state.refreshBalance();
+      wallet.pending.clear();
+      wallet.balance = 200;
+      await state.refreshBalance();
+
+      slow.complete();
+      await old;
+
+      expect(state.balance, 200);
+    });
+
+    test('kapanan oturumun yanıtı sonraki oturuma yazılmaz', () async {
+      await state.openSession();
+      final slow = wallet.pending['fetchBalance'] = Completer();
+      final old = state.refreshBalance();
+      await state.signOut();
+      expect(state.balance, isNull);
+
+      auth.hasSession = true;
+      wallet
+        ..pending.clear()
+        ..failures['fetchBalance'] = AppErrorCode.network;
+      await state.openSession();
+      wallet.failures.clear();
+      slow.complete();
+      await old;
+
+      expect(state.balance, isNull);
+    });
   });
 
   test('clearLoginNotice nedeni siler', () async {

@@ -33,6 +33,13 @@ class Profile {
     signupBonusGiven: json['signup_bonus_given'] as bool,
   );
 
+  /// [Profile.fromJson]'ın beklediği sütunlar.
+  static const columns =
+      'id, full_name, class_year, bio, avatar_url, rating_avg, rating_count, '
+      'current_streak, last_play_date, signup_bonus_given, '
+      'university:universities(id, name, email_domain), '
+      'department:departments(id, name)';
+
   final String id;
   final String fullName;
   final University university;

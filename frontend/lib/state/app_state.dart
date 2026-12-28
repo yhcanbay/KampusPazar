@@ -6,6 +6,8 @@ import '../models/profile.dart';
 import '../services/app_exception.dart';
 import '../services/app_services.dart';
 import '../services/auth_service.dart';
+import '../services/photo_service.dart';
+import '../services/wallet_service.dart';
 
 /// Uygulamanın oturum durumu.
 enum SessionStatus {
@@ -20,16 +22,21 @@ enum SessionStatus {
 
 /// Ekranların paylaştığı durum. Uygulamadaki tek [ChangeNotifier]'dır.
 class AppState extends ChangeNotifier {
-  AppState(AppServices services) : _auth = services.auth {
+  AppState(AppServices services)
+    : _auth = services.auth,
+      _wallet = services.wallet,
+      _photos = services.photos {
     _auth.onAccountSuspended = _closeSuspended;
     _sessionLost = _auth.sessionLost.listen((_) => _reset(_lostNotice));
-    _lifecycle = AppLifecycleListener(onResume: _checkSession);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
   }
 
   static const _suspendedNotice = 'Hesabın askıya alındı. Giriş yapamazsın.';
   static const _lostNotice = 'Oturumun kapandı. Yeniden giriş yap.';
 
   final AuthService _auth;
+  final WalletService _wallet;
+  final PhotoService _photos;
   late final StreamSubscription<void> _sessionLost;
   late final AppLifecycleListener _lifecycle;
 
@@ -39,6 +46,12 @@ class AppState extends ChangeNotifier {
   Set<String> _roles = const {};
   String? _loginNotice;
   int _selectedTab = 0;
+  int _signupBonus = 0;
+  int? _balance;
+
+  /// Gönderilen bakiye isteklerinin sayısı ve [balance]'ı veren isteğin sırası.
+  int _balanceRequests = 0;
+  int _balanceRequest = 0;
 
   SessionStatus get status => _status;
 
@@ -62,10 +75,17 @@ class AppState extends ChangeNotifier {
   /// Alt menüde seçili sekmenin sırası; 0, Defter'dir.
   int get selectedTab => _selectedTab;
 
+  /// Oturum açılırken yüklenen başlangıç bonusu; yüklenmediyse 0.
+  int get signupBonus => _signupBonus;
+
+  /// Oturumdaki kullanıcının kredisi. Hiç okunamadıysa `null`'dır.
+  int? get balance => _balance;
+
   void selectTab(int index) {
     if (index == _selectedTab) return;
     _selectedTab = index;
     notifyListeners();
+    unawaited(refreshBalance());
   }
 
   void clearLoginNotice() {
@@ -85,9 +105,11 @@ class AppState extends ChangeNotifier {
     try {
       final profile = await _auth.fetchProfile();
       final roles = await _auth.fetchRoles();
+      final signupBonus = await _claimSignupBonus(profile);
       if (!_auth.hasSession) return;
       _profile = profile;
       _roles = roles.toSet();
+      _signupBonus = signupBonus;
       _loginNotice = null;
       _selectedTab = 0;
       _status = SessionStatus.signedIn;
@@ -98,6 +120,18 @@ class AppState extends ChangeNotifier {
       _status = SessionStatus.failed;
     }
     notifyListeners();
+    await refreshBalance();
+  }
+
+  /// Verilmemiş başlangıç bonusunu yükler. Yüklenemezse oturum yine açılır;
+  /// sonraki açılışta yeniden denenir.
+  Future<int> _claimSignupBonus(Profile profile) async {
+    if (profile.signupBonusGiven) return 0;
+    try {
+      return await _wallet.claimSignupBonus();
+    } on AppException {
+      return 0;
+    }
   }
 
   Future<void> signOut() async {
@@ -108,11 +142,36 @@ class AppState extends ChangeNotifier {
   }
 
   /// Profili yeniden okur. Okunamazsa eski bilgiler kalır.
-  Future<void> refreshProfile() async {
-    final profile = await _auth.fetchProfile();
+  Future<void> refreshProfile() async => setProfile(await _auth.fetchProfile());
+
+  /// Kullanıcının düzenlediği profili ekranlara yayar.
+  void setProfile(Profile profile) {
     if (_status != SessionStatus.signedIn) return;
     _profile = profile;
     notifyListeners();
+  }
+
+  /// Bakiyeyi yeniden okur; bakiyeyi değiştiren her işlemden sonra çağrılır.
+  /// Okunamazsa eski değer kalır ve hata döner; çoğu yerde gösterilmez.
+  Future<AppException?> refreshBalance() async {
+    if (_status != SessionStatus.signedIn) return null;
+    final request = ++_balanceRequests;
+    try {
+      final balance = await _wallet.fetchBalance();
+      // Geç gelen eski yanıt, yeni bakiyenin yerine geçmez.
+      if (request < _balanceRequest) return null;
+      _balanceRequest = request;
+      _balance = balance;
+      notifyListeners();
+      return null;
+    } on AppException catch (error) {
+      return error;
+    }
+  }
+
+  Future<void> _onResume() async {
+    await _checkSession();
+    await refreshBalance();
   }
 
   /// Uygulama öne gelince askıyı denetler.
@@ -138,6 +197,11 @@ class AppState extends ChangeNotifier {
     _profile = null;
     _roles = const {};
     _selectedTab = 0;
+    _signupBonus = 0;
+    _balance = null;
+    // Kapanan oturumun yoldaki yanıtları atılır.
+    _balanceRequest = ++_balanceRequests;
+    _photos.clear();
     _loginNotice = notice;
     notifyListeners();
   }

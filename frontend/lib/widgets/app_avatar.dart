@@ -36,12 +36,18 @@ class AppAvatar extends StatelessWidget {
         child: SizedBox.square(
           dimension: size,
           child: FutureBuilder<Uint8List?>(
+            // Fotoğraf değişince ya da kalkınca öncekinin görüntüsü kalmaz.
+            key: ObjectKey(photo),
             future: photo,
             builder: (context, snapshot) {
               final bytes = snapshot.data;
               if (bytes == null) return _initials();
               return Image.memory(
                 bytes,
+                // Büyük fotoğraf bellekte ekrandaki boyuna yakın tutulur; iki
+                // katı, yatay fotoğrafın kırpılınca bulanıklaşmasını önler.
+                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context) * 2)
+                    .round(),
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 errorBuilder: (_, _, _) => _initials(),

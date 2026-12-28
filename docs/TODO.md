@@ -13,11 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 66 karar kaydı var (D-001…D-066). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-05 `aktif`, P-01…P-05 kodlandı ve kabul edildi, P-06…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 75 karar kaydı var (D-001…D-075). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-07 `aktif`, P-01…P-07 kodlandı ve kabul edildi, P-08…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-06'nın okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-06` ile yazılır.
+1. **P-07'nin buluta gönderilmesi:** Geliştirici `npx --yes supabase@2.122.1 db push` ile migration'ı buluta gönderir ve profili telefonda dener.
+2. **P-08'in okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-08` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -263,7 +264,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 **Gün 9 · 28 Aralık Pazartesi · Hesap ve kredi**
 
 - [x] P-05 Kimlik doğrulama
-- [ ] P-06 Kredi ekonomisi
+- [x] P-06 Kredi ekonomisi
 - [ ] P-07 Profil
 
 **Gün 10 · 29 Aralık Salı · İlan ve rezervasyon**

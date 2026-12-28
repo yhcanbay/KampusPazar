@@ -2,14 +2,14 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 12
+rev: 15
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-066
+son_karar: D-075
 kaynaklar:
   - docs/01-project-overview.md@4
-  - docs/03-technical-architecture.md@18
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/03-technical-architecture.md@21
+  - docs/05-ui-ux-guidelines.md@41
   - docs/06-authentication-authorization.md@7
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
@@ -157,7 +157,7 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### [ARCH-009] Hata yönetimi
 
-**Hata dönüşüm sırası.** Her çağrıda `guard<T>` ve `onAuthError`, `onStorageAccessDenied`, `onAccountSuspended` geri çağrıları 10 saniyelik sınırı uygular. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve durum kodu taşımayan `AuthRetryableFetchException` ağ koduna çevrilir. Durum kodu varsa sunucuya ulaşılmıştır; bu hata öteki Auth hataları gibi ele alınır. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage HTTP `401` veya `403` için verilen oturum denetimi bir kez beklenir. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. `413` ve `415` Storage hataları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
+**Hata dönüşüm sırası.** Her çağrıda `guard<T>` ve `onAuthError`, `onStorageAccessDenied`, `onAccountSuspended` geri çağrıları süre sınırını uygular: 10 saniye, profil fotoğrafının yüklenmesinde 30 saniye. Hazır `AppException` korunur. Taşıma hatası olarak yalnız `TimeoutException`, `SocketException` ve durum kodu taşımayan `AuthRetryableFetchException` ağ koduna çevrilir. Durum kodu varsa sunucuya ulaşılmıştır; bu hata öteki Auth hataları gibi ele alınır. Ardından sıra `AuthException.code`, `StorageException.statusCode` ve `PostgrestException.message/code` şeklindedir. Auth eşleyicisi çağrıya özgü ve eşzamanlıdır. Storage `401`, `403` ve `404` yanıtlarında verilen oturum denetimi bir kez beklenir; Storage, okuma izni olmayan dosyaya `404` döner. Askı hatası aynı `AppException` ile yayılır; etkin veya belirsiz oturum durumunda ilk Storage reddi `unexpected` olur. Storage `409` yanıtı `alreadyExists`, `413` ve `415` yanıtları `invalidInput` verir. PostgREST’te bilinen sabit mesaj önce, SQLSTATE eşlemesi sonra uygulanır. `22003` → `creditLimitExceeded`. Sonuç bilinmiyorsa `unexpected`. Uygulama hata kodu ekrana döner, ham SDK metni döndürülmez.
 
 - Postgres fonksiyonları, beklenen her ret için aşağıdaki "Hata kodları" tablosundaki sabit kodlardan birini döner.
 - Servis, Supabase'den gelen hatayı uygulamanın kendi hata sınıfına çevirir. Ekran bu sınıftaki koda göre görev promptunda yazan metni gösterir; karşılığı olmayan hata UX-007'deki beklenmeyen hatadır.
@@ -166,11 +166,12 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 
 ### [ARCH-010] Zaman aşımı ve yeniden deneme
 
-- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Uygulama kendiliğinden yeniden denemez.
+- Her istek 10 saniye içinde yanıt almazsa bağlantı hatası sayılır (UX-007). Profil fotoğrafının yüklenmesinde sınır 30 saniyedir. Uygulama kendiliğinden yeniden denemez.
 - Zaman aşımına uğrayan işlem sunucuda yapılmış olabilir. Bu yüzden ilan, mesaj ve kredi düzeltme benzersiz bir işlem anahtarıyla (UUID) gönderilir; aynı anahtarla ikinci kayıt oluşmaz.
 - İlan formunda ve bekleyen kaydı olmayan kredi düzeltme penceresinde anahtar açılışta üretilir. Mesaj anahtarı göndermede üretilir. Yeniden denemede ilk işlem anahtarı korunur.
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
 - **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
+- **Profil fotoğrafı:** Dosyanın adı, fotoğraf seçilince bir kez üretilir. Aynı ad yeniden yüklenince Storage `409` döner; yükleme tamamlanmış sayılır. Profil güncellemesi bağlantı hatasıyla ya da beklenmeyen hatayla biterse kayıt sunucuda yapılmış olabilir: yüklenen dosya silinmez, yeniden [Kaydet] aynı dosyayı gönderir. Kesin rette dosya silinir.
 - **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
 - Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür.
 
@@ -238,7 +239,7 @@ Bütün görev promptları bu kalıpları hazır kabul eder.
 - **`AppServices`** (`services/app_services.dart`): bütün servislerin tek örneğini taşıyan düz sınıf. `main.dart`'ta bir kez kurulur.
 - **`AppState`** (`state/app_state.dart`): uygulamadaki tek `ChangeNotifier`. Oturum durumu, oturumdaki kullanıcının profili ve rolleri, bakiye, okunmamış bildirim ve mesaj sayıları, seçili sekme buradadır.
 - Her ekran `AppServices services` ve `AppState state` değerlerini kurucudan alır; ekrana özel değerler (ör. `listingId`) de kurucudan verilir. Testte sahte servis, gerçek servisin sınıfını `implements` eder.
-- **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. Çağrıyı 10 saniyeyle sınırlar ve ARCH-009 sırasıyla `AppException(code)` üretir. Ekranlar yalnız `AppException` yakalar.
+- **`guard()`** (`services/supabase_call.dart`): servislerdeki her Supabase çağrısı bundan geçer. Çağrının süresini ARCH-010’a göre sınırlar ve ARCH-009 sırasıyla `AppException(code)` üretir. Ekranlar yalnız `AppException` yakalar.
 - **[SEC-101] Askı:** Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk denetimde yerel oturumu kapatır ve giriş ekranında "Hesabın askıya alındı. Giriş yapamazsın." gösterir. Her PostgREST veri isteğinden önce `check_request()` çalışır. Denetim oturum açarken, uygulama öne gelince, sohbet kanalı yeniden bağlanırken ve Storage yetki hatasından sonra yapılır. İstemci bunun için oturumlu `public.check_session()` çağırır. Backend askıdaki hesabı `account_suspended` ile reddeder. Canlı mesaj ve dosya politikaları askıdaki hesaba erişim vermeyi de derhal durdurur. Yalnız bağlantı hatası oturumu kapatmaz. `guard()` bu hatada oturum kapanışını `AppState` üzerinden bir kez başlatır.
 - **Yenileme:** `ReloadOnReturn` (`widgets/reload_on_return.dart`) `State` sınıflarına eklenen bir `mixin`'dir. Ekrana başka ekrandan geri dönülünce ve ekran bir sekmeyse o sekme seçilince `reload()` çağırır (UX-008).
 - **Sayfa geçişi:** `Navigator.push(MaterialPageRoute(...))`. Adlandırılmış rota kullanılmaz. Bir işlem başka bir sekmeyi açacaksa önce `popUntil((r) => r.isFirst)`, sonra `state.selectTab(...)` çağrılır.
@@ -454,8 +455,11 @@ Geri alınamayan işlemden önce CMP-SHEET içinde onay sorulur: soru (`text.ite
 ### [UX-007] Her ekranda geçerli hatalar
 
 - `creditLimitExceeded`: "Kredi tutarı desteklenen sınırı aşıyor." Formdaki sınır ihlalinde ilgili alanın altında, sunucu reddinde ortak hata ile gösterilir.
+- `accountSuspended`: Hata ayrıca gösterilmez. Oturum kapanır ve yalnız giriş ekranındaki askı metni görünür (SEC-101).
 
 Hata ekran yüklenirken olursa UX-001'deki gibi ekranın ortasında, düğmeyle başlatılan bir işlemde olursa CMP-MESSAGE ile gösterilir.
+
+İşlem açık bir CMP-SHEET içinden başlatıldıysa ve pencere hatadan sonra açık kalıyorsa hata, CMP-MESSAGE yerine pencerenin içinde, düğmelerin hemen üstünde gösterilir: solda 18 birimlik `color.error` hata simgesi, `space.xs` boşlukla sağında `text.note` `color.error` hata metni. Hata yeni denemede kalkar. Pencere kapanıyorsa CMP-MESSAGE kullanılır.
 
 | Durum | Metin | Sonuç |
 |---|---|---|
@@ -630,6 +634,9 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 10 | 2026-12-26 | D-049, D-050 | Listede yenileme hatası; kenar notu, kredi, avatar ve yükleme hatasının görünümü |
 | 11 | 2026-12-26 | D-056 | Yerel Supabase'i başlatma komutu |
 | 12 | 2026-12-28 | D-066 | Durum kodu taşıyan Auth hatası bağlantı hatası sayılmaz |
+| 13 | 2026-12-28 | D-069 | Açık pencerede işlem hatasının yeri |
+| 14 | 2026-12-28 | D-070, D-072 | Fotoğraf yüklemenin süresi ve belirsiz sonucu; okunamayan dosyada askı denetimi |
+| 15 | 2026-12-28 | D-074, D-075 | Profil güncellemesinin beklenmeyen hatasında fotoğraf; askıda ayrıca hata gösterilmemesi |
 
 ## Çalıştırma günlüğü
 

@@ -8,12 +8,20 @@ import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
 import 'fake_auth_service.dart';
+import 'fake_economy_service.dart';
+import 'fake_photo_service.dart';
+import 'fake_profile_service.dart';
+import 'fake_wallet_service.dart';
 
-/// Uygulamayı 360 × 800 birimde, [auth] sahtesiyle açar. [settle] `false` ise
+/// Uygulamayı 360 × 800 birimde, sahte servislerle açar. [settle] `false` ise
 /// açılışta süren istek beklenmez.
 Future<AppState> pumpApp(
   WidgetTester tester,
   FakeAuthService auth, {
+  FakeWalletService? wallet,
+  FakeEconomyService? economy,
+  FakeProfileService? profiles,
+  FakePhotoService? photos,
   double scale = 1,
   bool settle = true,
 }) async {
@@ -23,7 +31,13 @@ Future<AppState> pumpApp(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  final services = AppServices(auth: auth);
+  final services = AppServices(
+    auth: auth,
+    wallet: wallet ?? FakeWalletService(),
+    economy: economy ?? FakeEconomyService(),
+    profiles: profiles ?? FakeProfileService(),
+    photos: photos ?? FakePhotoService(),
+  );
   final state = AppState(services);
   addTearDown(state.dispose);
   await tester.pumpWidget(KampusMentorApp(services: services, state: state));
@@ -31,6 +45,21 @@ Future<AppState> pumpApp(
   await tester.pump();
   if (settle) await tester.pumpAndSettle();
   return state;
+}
+
+/// Açık uygulamada, kabuğun üstüne [build]'in verdiği ekranı açar.
+Future<void> openScreen(
+  WidgetTester tester,
+  Widget Function(AppServices services, AppState state) build,
+) async {
+  final app = tester.widget<KampusMentorApp>(find.byType(KampusMentorApp));
+  final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+  unawaited(
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => build(app.services, app.state)),
+    ),
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Adı [label] olan giriş alanı.

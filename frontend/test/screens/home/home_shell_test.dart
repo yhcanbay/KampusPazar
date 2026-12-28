@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_wallet_service.dart';
 import '../../support/pump_app.dart';
 
 void main() {
@@ -12,6 +13,34 @@ void main() {
   Future<void> pumpShell(WidgetTester tester) async {
     state = await pumpApp(tester, FakeAuthService(hasSession: true));
   }
+
+  group('[FR-006] başlangıç bonusu', () {
+    Future<void> pumpNewcomer(WidgetTester tester, {required int bonus}) =>
+        pumpApp(
+          tester,
+          FakeAuthService(hasSession: true)..profile = newcomer,
+          wallet: FakeWalletService()..signupBonus = bonus,
+        );
+
+    testWidgets('yüklenen tutar kabuk açılınca yazar', (tester) async {
+      await pumpNewcomer(tester, bonus: 50);
+      expect(
+        find.text('Hoş geldin! 50 kredi hesabına yüklendi.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('tutar 0 ise mesaj görünmez', (tester) async {
+      await pumpNewcomer(tester, bonus: 0);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.textContaining('Hoş geldin!'), findsNothing);
+    });
+
+    testWidgets('daha önce verildiyse mesaj görünmez', (tester) async {
+      await pumpShell(tester);
+      expect(find.textContaining('Hoş geldin!'), findsNothing);
+    });
+  });
 
   Finder inBar(String text) => find.descendant(
     of: find.byType(NavigationBar),

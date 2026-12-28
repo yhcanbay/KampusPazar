@@ -18,9 +18,12 @@ String errorMessage(AppException error) => switch (error.code) {
 /// CMP-MESSAGE: ekranın altında 4 saniye görünen kısa mesaj.
 void showMessage(BuildContext context, String text) => _show(context, text);
 
-/// Hata simgeli kısa mesaj; metni [errorMessage] verir.
-void showError(BuildContext context, AppException error) =>
-    _show(context, errorMessage(error), isError: true);
+/// Hata simgeli kısa mesaj; metni [errorMessage] verir. Askıda oturum kapanır
+/// ve nedenini giriş ekranı yazar; ayrıca mesaj gösterilmez.
+void showError(BuildContext context, AppException error) {
+  if (error.code == AppErrorCode.accountSuspended) return;
+  _show(context, errorMessage(error), isError: true);
+}
 
 void _show(BuildContext context, String text, {bool isError = false}) {
   ScaffoldMessenger.of(context)

@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import '../../services/app_services.dart';
 import '../../state/app_state.dart';
 import '../../widgets/app_bottom_nav.dart';
+import '../../widgets/app_message.dart';
+import '../../widgets/format.dart';
 import '../../widgets/paper_background.dart';
+import '../profile/profile_screen.dart';
 
 /// Beş sekmeli ana kabuk.
 class HomeShell extends StatefulWidget {
@@ -22,6 +25,25 @@ class _HomeShellState extends State<HomeShell> {
   final _openedTabs = <int>{};
 
   @override
+  void initState() {
+    super.initState();
+    final bonus = widget.state.signupBonus;
+    if (bonus == 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showMessage(
+        context,
+        'Hoş geldin! ${creditText(bonus)} hesabına yüklendi.',
+      );
+    });
+  }
+
+  Widget _page(int index) => switch (index) {
+    4 => ProfileScreen(services: widget.services, state: widget.state),
+    _ => Center(child: Text(AppBottomNav.tabs[index].label)),
+  };
+
+  @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.state,
@@ -38,9 +60,9 @@ class _HomeShellState extends State<HomeShell> {
               child: IndexedStack(
                 index: selected,
                 children: [
-                  for (final (index, tab) in AppBottomNav.tabs.indexed)
+                  for (var index = 0; index < AppBottomNav.tabs.length; index++)
                     _openedTabs.contains(index)
-                        ? Center(child: Text(tab.label))
+                        ? _page(index)
                         : const SizedBox.shrink(),
                 ],
               ),

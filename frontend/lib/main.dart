@@ -8,6 +8,10 @@ import 'config.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/auth_session_storage.dart';
+import 'services/economy_service.dart';
+import 'services/photo_service.dart';
+import 'services/profile_service.dart';
+import 'services/wallet_service.dart';
 import 'state/app_state.dart';
 
 Future<void> main() async {
@@ -28,8 +32,13 @@ Future<void> main() async {
       requestTimeout: Duration(seconds: 10),
     ),
   );
+  final auth = AuthService(supabase.client, sessionStorage);
   final services = AppServices(
-    auth: AuthService(supabase.client, sessionStorage),
+    auth: auth,
+    wallet: WalletService(supabase.client, auth),
+    economy: EconomyService(supabase.client, auth),
+    profiles: ProfileService(supabase.client, auth),
+    photos: PhotoService(supabase.client, auth),
   );
   final state = AppState(services);
   unawaited(state.openSession());

@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 24
-son_karar: D-059
-guncelleme: 2026-12-26
+rev: 26
+son_karar: D-071
+guncelleme: 2026-12-28
 ---
 
 # Veri Modeli
@@ -85,7 +85,7 @@ erDiagram
 | `full_name` | text | ✓ | 2–60 karakter | |
 | `class_year` | int | ✓ | 1–6; 6 = yüksek lisans / diğer | |
 | `bio` | text | — | en çok 300 karakter | |
-| `avatar_url` | text | — | Supabase Storage dosya yolu; dosya JPG ya da PNG, en çok 2 MB | |
+| `avatar_url` | text | — | Supabase Storage dosya yolu: `{id}/{uuid}.jpg` ya da `.png`; başka değer reddedilir. Dosya en çok 2 MB | |
 | `signup_bonus_given` | bool | ✓ | yalnız fonksiyonlar yazar | `false` |
 | `rating_avg` | numeric | — | DM-REVIEWS'tan trigger ile hesaplanır | |
 | `rating_count` | int | ✓ | DM-REVIEWS'tan trigger ile hesaplanır | 0 |
@@ -440,7 +440,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `open_dispute(id, reason)` | alıcı | Nedeniyle birlikte itiraz açar (FR-044) |
 | `resolve_dispute(id, outcome, note)` | taraf olmayan moderatör ya da admin | `completed` ya da `refunded` kararı verir |
 | `submit_game(puzzle_id, solution)` | öğrenci | Çözümü doğrular; doğruysa kazanmayı, ödülü, seriyi ve sonuç nesnesini aynı işlemde yazar. Aynı gün kazanılmışsa ilk sonucu aynen döner. Önceki gün `puzzle_expired` döner. Pasif oyunda yeni kazanma yazılmaz (FR-060, FR-062) |
-| `admin_adjust_balance(user_id, amount, note, request_id)` | admin | Gerekçeli kredi düzeltmesi. Aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse yeni hareket yazmadan güncel bakiyeyi döner; biri farklıysa `state_changed` ile reddeder (FR-025) |
+| `admin_adjust_balance(user_id, amount, note, request_id)` | admin | Gerekçeli kredi düzeltmesi. Aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse yeni hareket yazmadan güncel bakiyeyi döner; biri farklıysa `state_changed`, hedef kullanıcı boşsa ya da yoksa `invalid_input` ile reddeder (FR-025) |
 | `get_admin_adjustment_status(request_id, user_id)` | admin | Salt okunur. İşlem anahtarının defter kaydı hedefe aitse `applied: true` ve hedefin güncel `balance` değeri döner. Kayıt yoksa `applied: false` ve `balance: null`; başka hedefe aitse `state_changed` döner (FR-025) |
 | `update_economy_setting(key, value)` | admin | Ekonomi ayarını değiştirir (FR-023) |
 | `set_listing_status(listing_id, status)` | ilan sahibi | İlanı `active`, `paused` ya da `closed` yapar; kapatınca bekleyen başvuruları reddeder ve iade eder (FR-034) |

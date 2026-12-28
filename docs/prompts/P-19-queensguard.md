@@ -4,12 +4,12 @@ baslik: Queensguard ekranı
 durum: taslak
 rev: 8
 kod_rev: 0
-son_karar: D-066
+son_karar: D-075
 kaynaklar:
-  - docs/03-technical-architecture.md@18
-  - docs/04-database-design.md@24
+  - docs/03-technical-architecture.md@21
+  - docs/04-database-design.md@26
   - docs/02-functional-requirements.md@22
-  - docs/05-ui-ux-guidelines.md@37
+  - docs/05-ui-ux-guidelines.md@41
   - docs/modules/games.md@2
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017, ARCH-013]
 onkosul: [P-12]
