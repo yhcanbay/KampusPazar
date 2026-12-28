@@ -17,9 +17,7 @@
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-05'in "Bitince" adımları (geliştirici):** migration'ın buluta gönderilmesi, Supabase panelindeki SMTP ve e-posta ayarları, `tool/.env` ve dört test hesabı. Adımlar P-05 → 10'dadır.
-2. **Gerçek e-postayla deneme:** Bulut hazır olunca telefondan kayıt ve şifre yenileme gerçek okul e-postasıyla denenir. Migration buluta gönderilmeden kayıt olunmaz; açılan hesap profilsiz kalır.
-3. **P-06'nın okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-06` ile yazılır.
+1. **P-06'nın okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-06` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -256,7 +254,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 **Gün 8 · 27 Aralık Pazar · Temel**
 
-- [ ] Supabase projesi, uygulama şifresi alınmış Gmail hesabı, Docker ve test telefonu hazır
+- [x] Supabase projesi, uygulama şifresi alınmış Gmail hesabı, Docker ve test telefonu hazır
 - [x] P-01 Proje iskeleti ve Supabase bağlantısı
 - [x] P-02 Tema ve ortak bileşenler
 - [x] P-03 Tablolar ve ilk veriler

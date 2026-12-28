@@ -422,3 +422,12 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 - **Kabul kontrolü:** 27/27. 13. maddenin elle denemesi P-07'dedir; 25 ve 27. maddeler yalnız otomatik testle doğrulandı. Süresi dolmuş kod (10 ve 14. maddeler) telefonda değil, yerel sunucuya doğrudan istekle denendi.
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Supabase Auth'un `500` yanıtı bağlantı hatası olarak gösteriliyordu (ne) → D-066. Adres başına istek sınırında (`over_request_rate_limit`) genel hata metni, zarf simgesinde 24 birim proje sahibinin kararıyla korundu. `verifySignup` ayrıca `temporary` alır; `AppState`'te `sessionError` ve `clearLoginNotice()` da vardır; bağlantılı metin ve geri sayan düğme `text_link.dart` ile `resend_button.dart` bileşenleridir (nasıl). `Profile.ratingAvg`, değerlendirme yokken 0'dır (nasıl). İşlem sürerken SCR-003 ve SCR-005'ten geri çıkılamaz; SCR-003, kayıt ekranının yerine açılır (nasıl). Supabase 72 bayttan uzun şifreyi reddeder ve genel hata metni görünür. Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımları geliştiricidedir.
+
+### 2026-12-28 — rev 7 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Dört migration da bulutta, kayıt trigger'ı etkin ve API rollerinin onu çalıştırma izni yok. Dört test hesabının bölümü, sınıfı ve rolleri tablodaki gibi. Proje sahibi telefondan gerçek okul e-postasıyla kayıt oldu; hesap kodla doğrulandı, profil, `student` rolü ve bakiyesi 0 olan cüzdan oluştu. Bulut 7 karakterli, yalnız harfli ve yalnız rakamlı şifreyi reddediyor; alan adı uymayan kayıtta kullanıcı oluşmuyor. Gmail'den gelen kodla şifre yenilemeyi proje sahibi denedi. Paneldeki kod süresi dışarıdan okunamadığı için denetlenmedi.
+- **Kabul kontrolü:** 27/27
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Panelde kod uzunluğu ile en kısa şifre uzunluğu karıştırılmış, kod 8 haneli gelmişti; kod uzunluğu 6, şifre uzunluğu 8 yapıldı.
