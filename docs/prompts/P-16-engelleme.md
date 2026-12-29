@@ -4,12 +4,12 @@ baslik: Engelleme
 durum: taslak
 rev: 5
 kod_rev: 0
-son_karar: D-075
+son_karar: D-077
 kaynaklar:
-  - docs/02-functional-requirements.md@22
-  - docs/04-database-design.md@26
+  - docs/02-functional-requirements.md@23
+  - docs/04-database-design.md@27
   - docs/05-ui-ux-guidelines.md@41
-  - docs/06-authentication-authorization.md@7
+  - docs/06-authentication-authorization.md@8
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]
 onkosul: [P-11]

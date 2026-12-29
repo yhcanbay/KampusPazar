@@ -14,14 +14,14 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 22 | D-065 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 23 | D-077 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 21 | D-074 |
-| [04-database-design.md](04-database-design.md) | onayli | 26 | D-071 |
+| [04-database-design.md](04-database-design.md) | onayli | 27 | D-076 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 41 | D-075 |
-| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 7 | D-065 |
+| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
-| [modules/bookings.md](modules/bookings.md) | onayli | 3 | D-026 |
+| [modules/bookings.md](modules/bookings.md) | onayli | 5 | D-077 |
 | [modules/chat.md](modules/chat.md) | onayli | 4 | D-030 |
 | [modules/economy.md](modules/economy.md) | onayli | 6 | D-068 |
 | [modules/games.md](modules/games.md) | onayli | 2 | D-029 |
@@ -45,7 +45,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 7 | 7 | P-02, P-04 |  |
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 8 | 8 | P-05 |  |
 | [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
-| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | taslak | 8 | 0 | P-06 |  |
+| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 9 | 9 | P-06 |  |
 | [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 11 | 0 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 9 | 0 | P-09 |  |
 | [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
@@ -57,7 +57,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 7 | 0 | P-09 |  |
 | [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 8 | 0 | P-12 |  |
-| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 7 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
+| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 8 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
 ## Kararlar
@@ -140,6 +140,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-073](decisions/D-073-profil-ekranlarinin-gorunumu.md) | Profil ekranlarının eksik görünüm ve durumları tanımlandı | 2026-12-28 | kabul | SCR-018, SCR-019 |
 | [D-074](decisions/D-074-beklenmeyen-hatada-fotograf-silinmez.md) | Profil güncellemesi beklenmeyen hatayla biterse yeni fotoğraf silinmez | 2026-12-28 | kabul | ARCH-010, FR-007 |
 | [D-075](decisions/D-075-askida-ayrica-hata-gosterilmez.md) | Askıda yalnız giriş ekranındaki askı metni görünür | 2026-12-28 | kabul | UX-007, CMP-MESSAGE, SEC-101 |
+| [D-076](decisions/D-076-iptalde-degisen-durum.md) | Kabul edilen başvurudan vazgeçme denemesi durum değişikliği sayılır | 2026-12-29 | kabul | MOD-BOOKINGS, FR-041, SEC-003 |
+| [D-077](decisions/D-077-otomatik-tamamlamada-hatali-is.md) | Otomatik tamamlamada hata alan iş ötekileri durdurmaz | 2026-12-29 | kabul | MOD-BOOKINGS, FR-043 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -150,11 +152,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 17 | FR-030, FR-031, FR-034, FR-035, FR-071, FR-075, FR-040, FR-041 … |
-| MOD | 9 | 2 | MOD-ADMIN, MOD-BOOKINGS, MOD-CHAT, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
+| FR | 45 | 28 | FR-030, FR-035, FR-071, FR-075, FR-052, FR-053, FR-054, FR-055 … |
+| MOD | 9 | 3 | MOD-ADMIN, MOD-CHAT, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
 | SCR | 28 | 9 | SCR-006, SCR-007, SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013 … |
-| SEC | 34 | 25 | SEC-002, SEC-003, SEC-004, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026 … |
+| SEC | 34 | 27 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

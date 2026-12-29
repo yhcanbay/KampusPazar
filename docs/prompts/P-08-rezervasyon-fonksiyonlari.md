@@ -1,19 +1,24 @@
 ---
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
-durum: taslak
-rev: 8
-kod_rev: 0
-son_karar: D-075
+durum: aktif
+rev: 9
+kod_rev: 9
+son_karar: D-077
 kaynaklar:
-  - docs/02-functional-requirements.md@22
+  - docs/02-functional-requirements.md@23
   - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@26
-  - docs/06-authentication-authorization.md@7
-  - docs/modules/bookings.md@3
+  - docs/04-database-design.md@27
+  - docs/06-authentication-authorization.md@8
+  - docs/modules/bookings.md@5
 kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002, ARCH-013]
 onkosul: [P-06]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - supabase/migrations/20261229000100_bookings.sql
+  - supabase/tests/060_bookings.sql
+  - supabase/tests/061_disputes.sql
+  - supabase/tests/062_listing_status.sql
+  - supabase/tests/063_reviews.sql
 ---
 
 # P-08 — Rezervasyon ve emanet fonksiyonları
@@ -80,6 +85,7 @@ Satıcı "tamamlandı" der; kredi, alıcı "yardımı aldım" diye onayladığı
 `delivered` durumunda `auto_complete_hours` (48) saat içinde alıcı onaylamaz ya da itiraz etmezse rezervasyon `completed` olur.
 
 - Zamanlanmış görev saatte bir çalışır; aktarım ve kesinti FR-042 ile aynıdır.
+- Her iş kendi başına tamamlanır. Tamamlanırken hata alan iş `delivered` kalır, kredisi emanette durur ve sonraki çalışmada yeniden denenir; öteki işler tamamlanır.
 
 ### [FR-044] İtiraz
 
@@ -197,11 +203,13 @@ Rezervasyon olayları sohbete sistem mesajı olarak düşer ve ilgili rezervasyo
 
 **`accept_booking` denetimleri:** teklif ilanında `accepted` + `delivered` sayısı kapasiteye ulaştıysa `capacity_full`; talep ilanında ilan sahibinin bakiyesi yetmiyorsa `insufficient_balance`. `paused` ilanda da kabul edilebilir.
 
+**`cancel_booking` denetimleri, bu sırayla:** kayıt yoksa ya da çağıran ne başvuran ne satıcıysa `forbidden`; talep ilanının sahibi hiçbir durumda iptal edemediği için buna girer · durum, tabloda çağıranın satırındaki değilse `state_changed`. Teklif ilanında başvuran vazgeçerken başvurusu kabul edildiyse `state_changed` alır.
+
 **Metin denetimleri:** itiraz nedeni ve karar gerekçesi kırpılınca 1–500 karakter değilse, `p_outcome` `completed` ya da `refunded` değilse `invalid_input`.
 
 **`set_listing_status`:** `p_status` yalnız `active`, `paused`, `closed`; değilse `invalid_input`. İzinsiz geçiş ve aynı duruma geçiş `state_changed`. Talep ilanı `accepted` ya da `delivered` rezervasyonu varken `active` yapılamaz (`state_changed`).
 
-**[FR-043] Otomatik tamamlama:** `private.auto_complete_bookings()`. `delivered` olup `delivered_at + auto_complete_hours` zamanı `private.clock_now()` değerini aşmayan rezervasyonları teker teker kilitleyerek `completed` yapar ve `confirm_received` ile aynı aktarımı uygular. Sistem mesajı: "48 saat yanıt gelmedi, iş kendiliğinden tamamlandı. Kredi aktarıldı." (sayı o anki ayardır). Bildirim: alıcıya `booking_auto_completed`, satıcıya `booking_completed`. `pg_cron` ile saat başı çalışır: `0 * * * *`.
+**[FR-043] Otomatik tamamlama:** `private.auto_complete_bookings()`. `delivered` olup `delivered_at + auto_complete_hours` zamanı `private.clock_now()` değerini aşmayan rezervasyonları teker teker kilitleyerek `completed` yapar ve `confirm_received` ile aynı aktarımı uygular. Her rezervasyon kendi alt işleminde tamamlanır: herhangi bir hatada (ör. `credit_limit_exceeded`) yalnız o rezervasyonun değişiklikleri geri alınır, hata veritabanı günlüğüne uyarı olarak yazılır ve görev sıradakiyle sürer. Sistem mesajı: "48 saat yanıt gelmedi, iş kendiliğinden tamamlandı. Kredi aktarıldı." (sayı o anki ayardır). Bildirim: alıcıya `booking_auto_completed`, satıcıya `booking_completed`. `pg_cron` ile saat başı çalışır: `0 * * * *`.
 
 **[FR-070] Bildirim içerikleri:** rezervasyon bildirimlerinin `payload`'ı `{"booking_id": …}`; `booking_completed`'da ayrıca satıcıya geçen tutar `"amount"`.
 
@@ -284,7 +292,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 11 | [FR-040 AC2] Bakiyesi 20 olan öğrencinin 30 kredilik teklif ilanına başvurusu reddedilir. | pgTAP |
 | 12 | [FR-040 AC3] Talep ilanına yapılan başvurular ilan sahibinin bakiyesini değiştirmez; kabul anında yalnız bir kez düşer. | pgTAP |
 | 13 | [FR-041 AC1] 30 kredilik başvuru reddedilince alıcının bakiyesi 30 artar ve defterde `escrow_refund` satırı oluşur. | pgTAP |
-| 14 | [FR-041 AC2] Alıcının `accepted` rezervasyonu iptal etme denemesi reddedilir. | pgTAP |
+| 14 | [FR-041 AC2] Alıcının `accepted` rezervasyonu iptal etme denemesi reddedilir: teklif ilanında `state_changed`, talep ilanında `forbidden`. | pgTAP |
 | 15 | [FR-041 AC3] Satıcı `accepted` rezervasyonu iptal edince emanetin tamamı alıcıya döner. | pgTAP |
 | 16 | [FR-042 AC1] Alıcı onaylayınca satıcının bakiyesi 27 artar ve defterde +27 tutarlı bir `escrow_release` satırı oluşur; emanetin `fee_amount` değeri 3 olur. | pgTAP |
 | 17 | [FR-042 AC2] Satıcının onay fonksiyonunu çağırma denemesi reddedilir. | pgTAP |
@@ -309,7 +317,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 36 | [FR-051 AC1] Her rezervasyon durumu değişikliği sohbette, o rezervasyona bağlı bir sistem mesajı oluşturur. | pgTAP |
 | 37 | [T5] ROLE-STUDENT: `resolve_dispute` çağırır → reddedilir (fonksiyon) | pgTAP |
 | 38 | [T15] ROLE-MODERATOR: Alıcısı ya da satıcısı olduğu rezervasyonun itirazını çözer → reddedilir (fonksiyon) | pgTAP |
-| 39 | [T16] ROLE-STUDENT: Alıcısı olduğu `accepted` rezervasyonu iptal eder → reddedilir (fonksiyon) | pgTAP |
+| 39 | [T16] ROLE-STUDENT: Alıcısı olduğu `accepted` rezervasyonu iptal eder → reddedilir (fonksiyon, `state_changed`) | pgTAP |
 | 40 | [T19] ROLE-ADMIN: Satıcısı olduğu rezervasyonun itirazını çözer → reddedilir (fonksiyon) | pgTAP |
 | 41 | [T35] ROLE-STUDENT: Taraf olmadığı rezervasyonu ya da emanetini okur → sonuç dönmez (RLS) | pgTAP |
 | 42 | [T36] ROLE-MODERATOR: Taraf olmadığı itirazlı rezervasyonu okur → izin verilir | pgTAP |
@@ -322,6 +330,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 49 | [FR-034 AC4] Duraklatılmış talep ilanında bekleyen başvuru kabul edilince ilan `closed` olur. | pgTAP |
 | 50 | [FR-031 AC6] `accepted` ya da `delivered` rezervasyonu olan talep ilanını yeniden açma denemesi reddedilir. | pgTAP (iki durum ayrı ayrı) |
 | 51 | [FR-031 AC7] Biri `accepted`, biri `delivered` iki süren işi olan teklif ilanında kapasite 1 olarak kaydedilemez. 2 olarak kaydedilebilir. Eşzamanlı kabul ve kapasite düzenlemesinde süren iş sayısı kaydedilen kapasiteyi aşmaz. | pgTAP ve iki oturumlu eşzamanlı deneme |
+| 52 | [FR-043 AC4] Süresi dolan iki işten birinin aktarımı hata alınca o iş `delivered`, emaneti `held` kalır; öteki iş aynı çalışmada tamamlanır. Hatanın nedeni kalkınca ilk iş sonraki çalışmada tamamlanır. | pgTAP |
 
 <!-- PROMPT:BITIS -->
 
@@ -339,7 +348,26 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 6 | 2026-12-25 | D-26 | Kapasite değişikliği ve kabul aynı ilan kilidinde |
 | 7 | 2026-12-26 | D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
+| 9 | 2026-12-29 | D-076, D-077 | İptalde dönen hata kodları, otomatik tamamlamada hata alan iş |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-29 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261229000100_bookings.sql`, `supabase/tests/060_bookings.sql`, `supabase/tests/061_disputes.sql`, `supabase/tests/062_listing_status.sql`, `supabase/tests/063_reviews.sql`
+- **Doğrulama:** `db reset` yedi migration'ı hatasız uyguladı · pgTAP: 894/894 geçti (P-08 330) · `flutter analyze` temiz, `flutter test` 313/313 (Dart kodu değişmedi). Fonksiyonlar 110 ayrı yerde geçici olarak bozuldu. İlk denemede kaçan dokuz bozmadan yedisi için teste denetim eklendi ve hepsi yakalandı; ikisi davranışı değiştirmiyor (aynı koşul ikinci bir yerde de denetleniyor). Eşzamanlılık iki veritabanı oturumuyla denendi: kabul ile kapasite düzenleme (iki sırayla), tek yere iki kabul, talepte iki kabul, çift başvuru, vazgeçme ile kabul, kapatma ile başvuru, fiyat değişikliği ile başvuru, aynı cüzdandan iki başvuru, onay ile otomatik tamamlama, ilk sohbetin iki yönden açılması, aynı kişiye iki değerlendirme ve ortak başvuranları olan iki ilanın birlikte kapatılması (12 tur). Hepsi beklenen sonucu verdi, kilitlenme olmadı. Zamanlanmış görev yerelde `pg_cron` ile kendiliğinden çalıştı ve süresi dolan işi tamamladı. Deneme verisi silindi. Bulut projesinde denenmedi.
+- **Kabul kontrolü:** 52/52 (7. maddede görünmezlik RLS ile denendi; arama fonksiyonu P-09'dadır).
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Prompttaki yardımcılara iki iç fonksiyon eklendi: dolu yer sayısı `private.active_booking_count`, tamamlama adımı `private.complete_booking` (nasıl). Ret sırası yazılmayan fonksiyonlarda önce yetki, sonra metin ve değer, en son durum denetlenir (nasıl). Cüzdanlar toplu işlemlerde kullanıcı kimliği sırasıyla kilitlenir; otomatik tamamlama, o anda başka bir işlemin elindeki rezervasyonu beklemez ve sonraki çalışmaya bırakır (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-29 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen iki migration (P-07 ve P-08) buluta uygulandı, yedi migration da bulutta. Bulutta (Postgres 17.12) fonksiyonların tanımı ve çalıştırma izinleri, politikalar, trigger'lar, fotoğraf yolu kısıtı, dosya kovası ve zamanlanmış görev salt okunur sorguyla yereldekiyle karşılaştırıldı: 87 tanımın hepsi aynı (satır sonu biçimi dışında). Mevcut beş profil ve denetim eşitliği korundu. Otomatik tamamlama görevi bulutta etkin; ilk saat başı çalışması henüz görülmedi. Fonksiyonlar bulutta çağrılarak denenmedi.
+- **Kabul kontrolü:** 52/52
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

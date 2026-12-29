@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-BOOKINGS
 durum: onayli
-rev: 3
-son_karar: D-026
-guncelleme: 2026-12-25
+rev: 5
+son_karar: D-077
+guncelleme: 2026-12-29
 ---
 
 # MOD-BOOKINGS — Rezervasyonlar
@@ -58,7 +58,7 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 - Emanet, iade ve aktarım rezervasyon açıldığındaki fiyat ve kesinti oranı üzerinden yapılır.
 - Teklif ilanında kabul ile kapasite düzenlemesi aynı ilan kilidini kullanır. `accepted` ve `delivered` sayı toplamı kapasiteyi aşamaz.
 - Başvuru, başvuranın ekranında gördüğü fiyatla gönderilir; ilanın fiyatı bu arada değiştiyse başvuru açılmaz.
-- Kabulden önce başvuran vazgeçebilir; kabulden sonra yalnız satıcı iptal edebilir.
+- Kabulden önce başvuran vazgeçebilir; kabulden sonra yalnız satıcı iptal edebilir. Başvuran vazgeçerken başvurusu kabul edildiyse durumun değiştiği söylenir ve ekran yenilenir.
 - Taraflardan biri askıya alınırsa bekleyen ve kabul edilmiş işler iade edilerek iptal olur; teslim edilmiş işler normal akışla biter.
 - İade kesintisizdir; kesinti yalnız `completed` olduğunda uygulanır ve emanet kaydında saklanır.
 - Moderatörün kaldırdığı değerlendirme gizlenir ve puan ortalamasına girmez. Gönderilen değerlendirme değiştirilemez.
@@ -68,7 +68,7 @@ FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046
 ## 6. Backend iletişimi
 
 - Fonksiyonlar: `apply_booking`, `accept_booking`, `reject_booking`, `cancel_booking`, `mark_delivered`, `confirm_received`, `open_dispute`, `resolve_dispute`.
-- Zamanlanmış görev: otomatik tamamlama, saatte bir.
+- Zamanlanmış görev: otomatik tamamlama, saatte bir. Hata alan iş ötekileri durdurmaz; sonraki çalışmada yeniden denenir.
 
 ## 7. Yetki
 

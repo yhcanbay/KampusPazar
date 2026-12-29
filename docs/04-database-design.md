@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 26
-son_karar: D-071
-guncelleme: 2026-12-28
+rev: 27
+son_karar: D-076
+guncelleme: 2026-12-29
 ---
 
 # Veri Modeli
@@ -434,7 +434,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `apply_booking(listing_id, price, note)` | başvuran | `price`, başvuranın ekranda gördüğü fiyattır; ilanın fiyatından farklıysa reddeder (FR-045). Rezervasyonu açar; teklif ilanında emanete alır (FR-040) |
 | `accept_booking(id)` | ilan sahibi | Kabul eder; talep ilanında emanete alır, ilanı kapatır ve bekleyen diğer başvuruları reddeder (FR-031) |
 | `reject_booking(id)` | ilan sahibi | Reddeder, varsa emaneti iade eder |
-| `cancel_booking(id)` | `requested` iken başvuran, `accepted` iken satıcı | İptal eder, varsa emaneti iade eder (FR-041) |
+| `cancel_booking(id)` | `requested` iken başvuran, `accepted` iken satıcı | İptal eder, varsa emaneti iade eder (FR-041). Rezervasyon başka durumdaysa başvuran ve satıcı `state_changed`, hiçbir durumda iptal edemeyen kişi (talep ilanının sahibi, taraf olmayan) `forbidden` alır |
 | `mark_delivered(id)` | satıcı | Teslim edildi olarak işaretler |
 | `confirm_received(id)` | alıcı | Onaylar, krediyi kesintiyle aktarır (FR-042) |
 | `open_dispute(id, reason)` | alıcı | Nedeniyle birlikte itiraz açar (FR-044) |

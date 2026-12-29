@@ -4,13 +4,13 @@ baslik: Profil
 durum: aktif
 rev: 11
 kod_rev: 11
-son_karar: D-075
+son_karar: D-077
 kaynaklar:
-  - docs/02-functional-requirements.md@22
+  - docs/02-functional-requirements.md@23
   - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@26
+  - docs/04-database-design.md@27
   - docs/05-ui-ux-guidelines.md@41
-  - docs/06-authentication-authorization.md@7
+  - docs/06-authentication-authorization.md@8
   - docs/modules/auth.md@6
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019, SEC-101, ARCH-009, ARCH-010, ARCH-013, DM-PROFILES]
 onkosul: [P-06]
@@ -294,3 +294,12 @@ Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, 
 - **Kabul kontrolü:** 19/19
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Profil güncellemesi beklenmeyen hatayla bittiğinde de kayıt sunucuda yapılmış olabilir; prompt yalnız bağlantı hatasını ve kesin reddi yazıyor. Kod bu durumda da yeni dosyayı silmez (ne) → D-074. Askı anlaşılınca giriş ekranındaki askı metninin yanında UX-007'nin "Bir şeyler ters gitti" mesajı da çıkıyordu; `showError` askı hatasında mesaj göstermez (ne) → D-075. `AppAvatar`, fotoğraf kalkınca eski görüntüyü tutuyordu; P-02'nin bileşeni düzeltildi ve büyük fotoğrafı bellekte küçük tutar (nasıl). Storage SDK'sı indirme hatasının asıl kodunu mesajın içinde veriyor; `PhotoService` bu kodu okur (nasıl). `TextLink` isteğe bağlı simge alır (nasıl). Yan boşluk çizimde 20, ortak sayfa iskeletinde 16 birimdir; iskelet uygulandı (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-29 — rev 11 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen iki migration (P-07 ve P-08) buluta uygulandı, yedi migration da bulutta. Bulutta (Postgres 17.12) fonksiyonların tanımı ve çalıştırma izinleri, politikalar, trigger'lar, fotoğraf yolu kısıtı, dosya kovası ve zamanlanmış görev salt okunur sorguyla yereldekiyle karşılaştırıldı: 87 tanımın hepsi aynı (satır sonu biçimi dışında). Telefonda ve bulutta fotoğraf yükleme denenmedi.
+- **Kabul kontrolü:** 19/19
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

@@ -4,13 +4,13 @@ baslik: İlanlar ve başvuru
 durum: taslak
 rev: 11
 kod_rev: 0
-son_karar: D-075
+son_karar: D-077
 kaynaklar:
-  - docs/02-functional-requirements.md@22
+  - docs/02-functional-requirements.md@23
   - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@26
+  - docs/04-database-design.md@27
   - docs/05-ui-ux-guidelines.md@41
-  - docs/06-authentication-authorization.md@7
+  - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@4
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
 onkosul: [P-07, P-08]

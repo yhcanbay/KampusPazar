@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 22
-son_karar: D-065
-guncelleme: 2026-12-28
+rev: 23
+son_karar: D-077
+guncelleme: 2026-12-29
 ---
 
 # İşlevsel Gereksinimler
@@ -454,11 +454,13 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **Açıklama:** `delivered` durumunda `auto_complete_hours` (48) saat içinde alıcı onaylamaz ya da itiraz etmezse rezervasyon `completed` olur.
 - **İş kuralları:**
   - Zamanlanmış görev saatte bir çalışır; aktarım ve kesinti FR-042 ile aynıdır.
+  - Her iş kendi başına tamamlanır. Tamamlanırken hata alan iş `delivered` kalır, kredisi emanette durur ve sonraki çalışmada yeniden denenir; öteki işler tamamlanır.
 - **Veri:** DM-BOOKINGS, DM-ESCROWS, DM-ECONOMY-SETTINGS
 - **Kabul kriterleri:**
   - [ ] AC1: Teslimden 49 saat sonra çalışan görev rezervasyonu tamamlar ve krediyi aktarır.
   - [ ] AC2: Teslimden 47 saat sonra çalışan görev rezervasyonu değiştirmez.
   - [ ] AC3: `disputed` durumundaki rezervasyon otomatik tamamlanmaz.
+  - [ ] AC4: Süresi dolan iki işten birinin aktarımı hata alınca o iş `delivered`, emaneti `held` kalır; öteki iş aynı çalışmada tamamlanır. Hatanın nedeni kalkınca ilk iş sonraki çalışmada tamamlanır.
 
 ### FR-044 — İtiraz
 

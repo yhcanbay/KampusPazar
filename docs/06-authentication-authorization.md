@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 7
-son_karar: D-065
-guncelleme: 2026-12-28
+rev: 8
+son_karar: D-076
+guncelleme: 2026-12-29
 ---
 
 # Kimlik Doğrulama ve Yetkilendirme
@@ -173,7 +173,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | T13 | M; C(E,S), S’nin “A” mesajı için E’nin açık şikâyeti R | `get_reported_message(R)` | Bir satır, gövde A ve yazar Selin Koç | R ve mesaj |
 | T14 | M; T13 ile aynı sohbet, S’nin şikâyetsiz “B” mesajı X | `messages` içinde X kimliği ile SELECT | 0 satır | X ve R |
 | T15 | M; K(M,S,disputed) = K | `resolve_dispute(K,'refunded','Test')` | P0001/forbidden | K, emanet ve defter |
-| T16 | E; K(E,S,accepted) = K | `cancel_booking(K)` | P0001/forbidden | K, emanet ve defter |
+| T16 | E; K(E,S,accepted) = K | `cancel_booking(K)` | P0001/state_changed | K, emanet ve defter |
 | T17 | E; aktifken oturumu aç, M E’yi askıya alır | aynı E oturumuyla `check_request()` | P0001/account_suspended | Askı, profil ve oturumdan erişilen tablolar |
 | T18 | S; M’nin şikâyet kararıyla kaldırdığı L | `set_listing_status(L,'active')` | P0001/state_changed | L removed |
 | T19 | A; K(E,A,disputed) = K | `resolve_dispute(K,'completed','Test')` | P0001/forbidden | K, emanet ve defter |

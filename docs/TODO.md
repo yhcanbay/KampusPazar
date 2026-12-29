@@ -13,12 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 75 karar kaydı var (D-001…D-075). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-07 `aktif`, P-01…P-07 kodlandı ve kabul edildi, P-08…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 77 karar kaydı var (D-001…D-077). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-08 `aktif`, P-01…P-08 kodlandı ve kabul edildi, P-09…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-07'nin buluta gönderilmesi:** Geliştirici `npx --yes supabase@2.122.1 db push` ile migration'ı buluta gönderir ve profili telefonda dener.
-2. **P-08'in okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-08` ile yazılır.
+1. **P-07'nin telefonda denenmesi:** Migration'lar buluttadır. Geliştirici profili ve fotoğraf yüklemeyi telefonda dener.
+2. **P-09'un okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-09` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -269,7 +269,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 **Gün 10 · 29 Aralık Salı · İlan ve rezervasyon**
 
-- [ ] P-08 Rezervasyon fonksiyonları
+- [x] P-08 Rezervasyon fonksiyonları
 - [ ] P-09 İlanlar
 - [ ] P-10 Rezervasyon ekranları
 - [ ] **Ara kontrol:** gecikme varsa 1.3 kapsamındaki daraltma proje sahibinin ayrı kararıyla uygulanır. Değerlendirme sırası Queensguard (P-19), favoriler (P-18), istatistikler (P-17), engelleme (P-16). Çıkarılan promptlar ve uygulanamayan testler karar kaydında belirtilir, P-20 yeniden derlenir.

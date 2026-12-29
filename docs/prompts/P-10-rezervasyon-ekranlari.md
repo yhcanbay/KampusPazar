@@ -4,13 +4,13 @@ baslik: Rezervasyon ekranları
 durum: taslak
 rev: 9
 kod_rev: 0
-son_karar: D-075
+son_karar: D-077
 kaynaklar:
-  - docs/02-functional-requirements.md@22
-  - docs/04-database-design.md@26
+  - docs/02-functional-requirements.md@23
+  - docs/04-database-design.md@27
   - docs/05-ui-ux-guidelines.md@41
-  - docs/06-authentication-authorization.md@7
-  - docs/modules/bookings.md@3
+  - docs/06-authentication-authorization.md@8
+  - docs/modules/bookings.md@5
 kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]
 onkosul: [P-09]
 cikti_dosyalari: []

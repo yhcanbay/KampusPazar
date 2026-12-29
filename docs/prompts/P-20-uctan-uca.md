@@ -2,16 +2,16 @@
 id: P-20
 baslik: Uçtan uca senaryolar ve yetki testleri
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-075
+son_karar: D-077
 kaynaklar:
   - docs/03-technical-architecture.md@21
   - docs/05-ui-ux-guidelines.md@41
   - docs/01-project-overview.md@4
-  - docs/02-functional-requirements.md@22
-  - docs/04-database-design.md@26
-  - docs/06-authentication-authorization.md@7
+  - docs/02-functional-requirements.md@23
+  - docs/04-database-design.md@27
+  - docs/06-authentication-authorization.md@8
 kapsar: [FR-024, SEC-100, SEC-101, SEC-026, SEC-102, NFR-002, ARCH-013]
 onkosul: [P-13, P-16, P-17, P-18, P-19]
 cikti_dosyalari: []
@@ -98,7 +98,7 @@ Yeni ekran yok. P-00'daki SCR kataloğunun 28 ekranı ve önkoşul promptlarınd
 | T13 | M; C(E,S), S’nin “A” mesajı için E’nin açık şikâyeti R | `get_reported_message(R)` | Bir satır, gövde A ve yazar Selin Koç | R ve mesaj |
 | T14 | M; T13 ile aynı sohbet, S’nin şikâyetsiz “B” mesajı X | `messages` içinde X kimliği ile SELECT | 0 satır | X ve R |
 | T15 | M; K(M,S,disputed) = K | `resolve_dispute(K,'refunded','Test')` | P0001/forbidden | K, emanet ve defter |
-| T16 | E; K(E,S,accepted) = K | `cancel_booking(K)` | P0001/forbidden | K, emanet ve defter |
+| T16 | E; K(E,S,accepted) = K | `cancel_booking(K)` | P0001/state_changed | K, emanet ve defter |
 | T17 | E; aktifken oturumu aç, M E’yi askıya alır | aynı E oturumuyla `check_request()` | P0001/account_suspended | Askı, profil ve oturumdan erişilen tablolar |
 | T18 | S; M’nin şikâyet kararıyla kaldırdığı L | `set_listing_status(L,'active')` | P0001/state_changed | L removed |
 | T19 | A; K(E,A,disputed) = K | `resolve_dispute(K,'completed','Test')` | P0001/forbidden | K, emanet ve defter |
@@ -227,6 +227,7 @@ Yeni çağrı yok.
 | 5 | 2026-12-26 | D-033, D-034, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 7 | 2026-12-26 | D-044 | Kurulum kılavuzunda klasör yolu şartı |
+| 8 | 2026-12-29 | D-076 | T16'nın beklenen hata kodu |
 
 ## Çalıştırma günlüğü
 
