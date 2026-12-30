@@ -7,6 +7,7 @@ import '../../widgets/app_message.dart';
 import '../../widgets/format.dart';
 import '../../widgets/paper_background.dart';
 import '../bookings/bookings_screen.dart';
+import '../chat/conversations_screen.dart';
 import '../listings/listings_screen.dart';
 import '../profile/profile_screen.dart';
 
@@ -49,6 +50,10 @@ class _HomeShellState extends State<HomeShell> {
       services: widget.services,
       state: widget.state,
     ),
+    AppState.chatTab => ConversationsScreen(
+      services: widget.services,
+      state: widget.state,
+    ),
     4 => ProfileScreen(services: widget.services, state: widget.state),
     _ => Center(child: Text(AppBottomNav.tabs[index].label)),
   };
@@ -80,6 +85,7 @@ class _HomeShellState extends State<HomeShell> {
             bottomNavigationBar: AppBottomNav(
               index: selected,
               onSelected: widget.state.selectTab,
+              unreadMessages: widget.state.unreadMessages,
             ),
           ),
         );

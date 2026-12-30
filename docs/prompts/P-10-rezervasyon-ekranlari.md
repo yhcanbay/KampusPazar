@@ -4,11 +4,11 @@ baslik: Rezervasyon ekranları
 durum: aktif
 rev: 11
 kod_rev: 11
-son_karar: D-090
+son_karar: D-097
 kaynaklar:
-  - docs/02-functional-requirements.md@25
-  - docs/04-database-design.md@29
-  - docs/05-ui-ux-guidelines.md@53
+  - docs/02-functional-requirements.md@27
+  - docs/04-database-design.md@30
+  - docs/05-ui-ux-guidelines.md@57
   - docs/06-authentication-authorization.md@8
   - docs/modules/bookings.md@5
 kapsar: [MOD-BOOKINGS, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, SCR-011, SCR-012, SEC-003, SEC-020]

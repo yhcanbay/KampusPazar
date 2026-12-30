@@ -7,14 +7,22 @@ import '../theme/app_text.dart';
 /// CMP-BADGE: sayı rozeti. Sayı 0 ise görünmez, 99'dan büyükse "99+" yazar.
 class CountBadge extends StatelessWidget {
   /// Tek başına duran rozet.
-  const CountBadge(this.count, {super.key}) : child = null;
+  const CountBadge(this.count, {super.key, this.label}) : child = null;
 
   /// [child] simgesinin sağ üst köşesine binen rozet.
-  const CountBadge.over(this.count, {super.key, required Widget this.child});
+  const CountBadge.over(
+    this.count, {
+    super.key,
+    this.label,
+    required Widget this.child,
+  });
 
   static const double size = 18;
 
   final int count;
+
+  /// Ekran okuyucunun sayı yerine okuduğu metin.
+  final String? label;
   final Widget? child;
 
   @override
@@ -44,6 +52,7 @@ class CountBadge extends StatelessWidget {
         heightFactor: 1,
         child: Text(
           count > 99 ? '99+' : '$count',
+          semanticsLabel: label,
           maxLines: 1,
           softWrap: false,
           style: AppText.nav.copyWith(

@@ -9,6 +9,7 @@ import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/auth_session_storage.dart';
 import 'services/booking_service.dart';
+import 'services/chat_service.dart';
 import 'services/economy_service.dart';
 import 'services/listing_service.dart';
 import 'services/photo_service.dart';
@@ -43,6 +44,7 @@ Future<void> main() async {
     photos: PhotoService(supabase.client, auth),
     listings: ListingService(supabase.client, auth),
     bookings: BookingService(supabase.client, auth),
+    chat: ChatService(supabase.client, auth),
   );
   final state = AppState(services);
   unawaited(state.openSession());

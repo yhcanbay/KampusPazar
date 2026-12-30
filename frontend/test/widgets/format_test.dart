@@ -44,6 +44,12 @@ void main() {
     }
   });
 
+  test('timeText yalnız saati, telefonun saatiyle yazar', () {
+    final local = DateTime(2026, 12, 20, 9, 5);
+    expect(timeText(local), '09.05');
+    expect(timeText(local.toUtc()), '09.05');
+  });
+
   test('dateTimeText günü, ayı ve saati yazar', () {
     expect(dateTimeText(DateTime(2026, 12, 22, 16, 20)), '22 Ara 16.20');
     expect(

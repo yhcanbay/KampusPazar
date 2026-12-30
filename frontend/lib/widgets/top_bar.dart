@@ -7,11 +7,19 @@ import '../theme/app_text.dart';
 /// CMP-TOP-BAR: başlık ve eylemler. Geri dönülecek ekran varsa geri simgesi
 /// kendiliğinden gelir.
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, required this.title, this.actions = const []});
+  const TopBar({
+    super.key,
+    required this.title,
+    this.onTitleTap,
+    this.actions = const [],
+  });
 
   static const double height = 56;
 
   final String title;
+
+  /// Verilirse başlık dokunulabilir; ör. sohbette karşı tarafın profili.
+  final VoidCallback? onTitleTap;
   final List<Widget> actions;
 
   @override
@@ -52,11 +60,26 @@ class TopBar extends StatelessWidget {
                     child: Semantics(
                       header: true,
                       namesRoute: true,
-                      child: Text(
-                        title,
-                        maxLines: enlarged ? null : 1,
-                        overflow: enlarged ? null : TextOverflow.ellipsis,
-                        style: AppText.item.copyWith(color: AppColors.primary),
+                      button: onTitleTap != null,
+                      child: InkWell(
+                        onTap: onTitleTap,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: onTitleTap == null ? 0 : height,
+                          ),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            heightFactor: 1,
+                            child: Text(
+                              title,
+                              maxLines: enlarged ? null : 1,
+                              overflow: enlarged ? null : TextOverflow.ellipsis,
+                              style: AppText.item.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -4,11 +4,11 @@ baslik: Rezervasyon ve emanet fonksiyonları
 durum: aktif
 rev: 10
 kod_rev: 10
-son_karar: D-079
+son_karar: D-097
 kaynaklar:
-  - docs/02-functional-requirements.md@25
+  - docs/02-functional-requirements.md@27
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@29
+  - docs/04-database-design.md@30
   - docs/06-authentication-authorization.md@8
   - docs/modules/bookings.md@5
 kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002, ARCH-013]

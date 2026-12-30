@@ -14,15 +14,15 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 25 | D-079 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 27 | D-095 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 22 | D-078 |
-| [04-database-design.md](04-database-design.md) | onayli | 29 | D-079 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 53 | D-090 |
+| [04-database-design.md](04-database-design.md) | onayli | 30 | D-097 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 57 | D-096 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
 | [modules/bookings.md](modules/bookings.md) | onayli | 5 | D-077 |
-| [modules/chat.md](modules/chat.md) | onayli | 4 | D-030 |
+| [modules/chat.md](modules/chat.md) | onayli | 7 | D-097 |
 | [modules/economy.md](modules/economy.md) | onayli | 6 | D-068 |
 | [modules/games.md](modules/games.md) | onayli | 2 | D-029 |
 | [modules/listings.md](modules/listings.md) | onayli | 6 | D-079 |
@@ -48,7 +48,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
 | [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 13 | 13 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 9 | 9 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 9 | 0 | P-06 |  |
 | [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 7 | 0 | P-11, P-12 |  |
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 9 | 0 | P-11 |  |
@@ -155,6 +155,13 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-088](decisions/D-088-rezervasyon-isleminde-degisen-durum.md) | Rezervasyon işleminde durum değişmişse pencere kapanır, bakiye de yenilenir | 2026-12-30 | kabul | SCR-012 |
 | [D-089](decisions/D-089-gecmisteki-degerlendir-satiri.md) | Geçmiş'te "Değerlendir" yazan satır değerlendirme penceresini açar | 2026-12-30 | kabul | SCR-011, SCR-012 |
 | [D-090](decisions/D-090-kredi-aktarildi-mesajinin-yeri.md) | Kredi aktarıldı mesajı değerlendirme penceresinin içinde yazar | 2026-12-30 | kabul | SCR-012 |
+| [D-091](decisions/D-091-sohbet-ekraninin-gorunumu.md) | Sohbet ekranının kalan görünümü çizimdeki gibidir | 2026-12-30 | kabul | SCR-013, SCR-014 |
+| [D-092](decisions/D-092-gonderilen-mesajin-durumlari.md) | Gönderilen mesajın durumu balonda yazar | 2026-12-30 | kabul | SCR-014 |
+| [D-093](decisions/D-093-acik-sohbete-donus.md) | Rezervasyon detayı açık sohbete döner | 2026-12-30 | kabul | SCR-012, SCR-014 |
+| [D-094](decisions/D-094-mesajin-okundu-sayilmasi.md) | Mesaj yalnız sohbet öndeyken okundu sayılır | 2026-12-30 | kabul | FR-054 |
+| [D-095](decisions/D-095-canli-baglanti-kurulamazsa.md) | Canlı bağlantı en çok 5 saniye beklenir | 2026-12-30 | kabul | FR-053 |
+| [D-096](decisions/D-096-mesaj-silme-onayi.md) | Mesaj silinmeden önce onay sorulur | 2026-12-30 | kabul | SCR-014 |
+| [D-097](decisions/D-097-mesajin-saati.md) | Mesajın saatini sohbeti kilitleyen trigger verir | 2026-12-30 | kabul | DM-MESSAGES, FR-053, FR-054 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -165,11 +172,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 30 | FR-035, FR-071, FR-052, FR-053, FR-054, FR-055, FR-060, FR-062 … |
-| MOD | 9 | 4 | MOD-ADMIN, MOD-CHAT, MOD-GAMES, MOD-MODERATION, MOD-NOTIFICATIONS |
+| FR | 45 | 34 | FR-035, FR-071, FR-060, FR-062, FR-063, FR-064, FR-072, FR-073 … |
+| MOD | 9 | 5 | MOD-ADMIN, MOD-GAMES, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 15 | SCR-010, SCR-013, SCR-014, SCR-015, SCR-016, SCR-017, SCR-021, SCR-022 … |
+| SCR | 28 | 17 | SCR-010, SCR-015, SCR-016, SCR-017, SCR-021, SCR-022, SCR-023, SCR-024 … |
 | SEC | 34 | 27 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

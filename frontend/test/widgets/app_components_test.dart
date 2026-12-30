@@ -352,6 +352,31 @@ void main() {
       expect(find.byType(IconButton), findsNothing);
     });
 
+    testWidgets('[P-11] dokunulan başlığın hedefi çubuk boyundadır', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      await pumpPage(
+        tester,
+        PageScaffold.list(
+          title: 'Selin Koç',
+          onTitleTap: () => taps++,
+          body: const SizedBox(),
+        ),
+      );
+      expect(tester.getSize(find.byType(TopBar)).height, 56);
+      final bar = tester.getRect(find.byType(TopBar));
+      await tester.tapAt(Offset(60, bar.top + 4));
+      await tester.tapAt(Offset(60, bar.bottom - 4));
+      expect(taps, 2);
+      expect(
+        tester.getSemantics(find.text('Selin Koç')),
+        isSemantics(label: 'Selin Koç', isButton: true, hasTapAction: true),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('%130 ölçekte başlık sarılır ve çubuk uzar', (tester) async {
       await pumpPage(
         tester,

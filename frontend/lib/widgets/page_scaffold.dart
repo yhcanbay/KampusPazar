@@ -16,12 +16,14 @@ class PageScaffold extends StatelessWidget {
     this.bottom = const [],
     this.floatingButton,
     this.onRefresh,
-  }) : _bodyScrollsItself = false;
+  }) : onTitleTap = null,
+       _bodyScrollsItself = false;
 
   /// Liste ekranları: [body] kendi kayar ve kendi boşluklarını verir.
   const PageScaffold.list({
     super.key,
     this.title,
+    this.onTitleTap,
     this.actions = const [],
     required this.body,
     this.bottom = const [],
@@ -31,6 +33,9 @@ class PageScaffold extends StatelessWidget {
 
   /// Boşsa üst çubuk çizilmez.
   final String? title;
+
+  /// Verilirse üst çubuktaki başlık dokunulabilir.
+  final VoidCallback? onTitleTap;
   final List<Widget> actions;
   final Widget body;
 
@@ -57,7 +62,11 @@ class PageScaffold extends StatelessWidget {
             ? SafeArea(bottom: false, child: content)
             : Column(
                 children: [
-                  TopBar(title: title, actions: actions),
+                  TopBar(
+                    title: title,
+                    onTitleTap: onTitleTap,
+                    actions: actions,
+                  ),
                   Expanded(
                     // Scaffold'un içeriğe verdiği değerler korunsun diye
                     // onun altındaki context kullanılır.

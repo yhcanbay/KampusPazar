@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 29
-son_karar: D-079
+rev: 30
+son_karar: D-097
 guncelleme: 2026-12-30
 ---
 
@@ -485,6 +485,7 @@ Trigger'lar:
 | Kayıt | `auth.users`'a satır eklenince | Kayıt kurallarını denetler; profili, `student` rolünü ve cüzdanı oluşturur (FR-002) |
 | Puan | `reviews`'a satır eklenince ya da `removed_at` dolunca | `rating_avg` ve `rating_count` değerlerini hesaplar (FR-046) |
 | Değerlendirme bildirimi | `reviews`'a satır eklenince | `review_received` bildirimini yazar (FR-070) |
+| Mesajın saati | `messages`'a satır eklenmeden önce | Sohbet satırını kilitler ve `created_at` değerini o anki saatten verir; değer, sohbetin son mesajından her zaman sonradır. Mesajların saat sırası kaydedilme sırasıyla aynı olur (FR-053, FR-054) |
 | Mesaj | `messages`'a satır eklenince | Sohbetin `last_message_at` değerini yazar; `text` türünde, gerekiyorsa `new_message` bildirimini de yazar (FR-070) |
 | Bölüm | `profiles`'ta `department_id` değişince | Yeni bölüm kullanıcının üniversitesinden değilse değişikliği reddeder (FR-007) |
 

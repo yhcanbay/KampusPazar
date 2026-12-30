@@ -152,6 +152,7 @@ class AppInput extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters = const [],
+    this.minLines,
     this.maxLines = 1,
     this.onChanged,
     this.onSubmitted,
@@ -174,6 +175,10 @@ class AppInput extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final List<TextInputFormatter> inputFormatters;
+
+  /// Verilirse alan bu kadar satırla başlar, metin uzadıkça [maxLines] satıra
+  /// kadar büyür.
+  final int? minLines;
   final int maxLines;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -232,6 +237,7 @@ class _AppInputState extends State<AppInput> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           inputFormatters: [...widget.inputFormatters, ?_limit],
+          minLines: widget.minLines,
           maxLines: widget.maxLines,
           onChanged: widget.onChanged,
           onSubmitted: widget.onSubmitted,

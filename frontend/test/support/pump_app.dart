@@ -9,6 +9,7 @@ import 'package:kampusmentor/state/app_state.dart';
 
 import 'fake_auth_service.dart';
 import 'fake_booking_service.dart';
+import 'fake_chat_service.dart';
 import 'fake_economy_service.dart';
 import 'fake_listing_service.dart';
 import 'fake_photo_service.dart';
@@ -26,6 +27,7 @@ Future<AppState> pumpApp(
   FakePhotoService? photos,
   FakeListingService? listings,
   FakeBookingService? bookings,
+  FakeChatService? chat,
   double scale = 1,
   bool settle = true,
 }) async {
@@ -43,6 +45,7 @@ Future<AppState> pumpApp(
     photos: photos ?? FakePhotoService(),
     listings: listings ?? FakeListingService(),
     bookings: bookings ?? FakeBookingService(),
+    chat: chat ?? FakeChatService(),
   );
   final state = AppState(services);
   addTearDown(state.dispose);

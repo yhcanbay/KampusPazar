@@ -4,12 +4,12 @@ baslik: Kredi ekonomisi
 durum: aktif
 rev: 8
 kod_rev: 8
-son_karar: D-090
+son_karar: D-097
 kaynaklar:
-  - docs/02-functional-requirements.md@25
+  - docs/02-functional-requirements.md@27
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@29
-  - docs/05-ui-ux-guidelines.md@53
+  - docs/04-database-design.md@30
+  - docs/05-ui-ux-guidelines.md@57
   - docs/06-authentication-authorization.md@8
   - docs/modules/economy.md@6
 kapsar: [MOD-ECONOMY, FR-006, FR-020, FR-021, FR-022, FR-023, FR-024, FR-025, SCR-020, SCR-025, SEC-006, SEC-007, SEC-008, SEC-014, SEC-025, ARCH-013]

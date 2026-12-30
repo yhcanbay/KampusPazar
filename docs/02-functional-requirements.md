@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 25
-son_karar: D-079
+rev: 27
+son_karar: D-095
 guncelleme: 2026-12-30
 ---
 
@@ -579,6 +579,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Sohbet açılınca en yeni 30 mesaj gelir; eski mesajlar 30'ar yüklenir.
   - Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
   - İlk yüklemede ve yeniden bağlanmada önce canlı abonelik kurulur, olaylar birleştirme için bekletilir. İlk açılışta en yeni 30 mesaj alınır. Yeniden bağlantıda son gösterilen mesajdan sonraki bütün mesajlar, 30'ar ve eskiden yeniye, arada boşluk kalmadan alınır. Sorgu ile canlı olaylar mesaj kimliğiyle birleştirilir. Senkronizasyon tamamlanmadan okuma sınırı ileri alınmaz. Yeniden bağlantı sorgusu, abonelik hazır olduğunda sunucuda bulunan en yeni mesaj ile sınırlanır. Daha sonra gelen olaylar canlı akıştan eklenir.
+  - Canlı bağlantı en çok 5 saniye beklenir. Kurulamazsa mesajlar yine gösterilir ve uyarı çıkmaz; bağlantı gelince sohbet, yeniden bağlantıdaki gibi eşitlenir.
 - **Veri:** DM-MESSAGES
 - **Yetki:** SEC-005
 - **Ekran:** SCR-014
@@ -592,6 +593,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **Açıklama:** Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 - **İş kuralları:**
   - Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. (FR-070)
+  - Mesaj, sohbet ekranı öndeyken ve uygulama açıkken okundu sayılır. Kullanıcı yukarıda eski mesajları okurken gelen mesaj da okundu sayılır.
   - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 - **Veri:** DM-CONVERSATIONS, DM-MESSAGES
 - **Ekran:** SCR-013

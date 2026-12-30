@@ -1,20 +1,50 @@
 ---
 id: P-11
 baslik: Sohbet
-durum: taslak
-rev: 8
-kod_rev: 0
-son_karar: D-090
+durum: aktif
+rev: 9
+kod_rev: 9
+son_karar: D-097
 kaynaklar:
-  - docs/02-functional-requirements.md@25
+  - docs/02-functional-requirements.md@27
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@29
-  - docs/05-ui-ux-guidelines.md@53
+  - docs/04-database-design.md@30
+  - docs/05-ui-ux-guidelines.md@57
   - docs/06-authentication-authorization.md@8
-  - docs/modules/chat.md@4
+  - docs/modules/chat.md@7
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
 onkosul: [P-10]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/main.dart
+  - frontend/lib/models/conversation_summary.dart
+  - frontend/lib/models/message.dart
+  - frontend/lib/screens/bookings/booking_detail_screen.dart
+  - frontend/lib/screens/chat/chat_messages.dart
+  - frontend/lib/screens/chat/chat_screen.dart
+  - frontend/lib/screens/chat/conversations_screen.dart
+  - frontend/lib/screens/chat/message_bubble.dart
+  - frontend/lib/screens/chat/message_list.dart
+  - frontend/lib/screens/chat/system_message_card.dart
+  - frontend/lib/screens/home/home_shell.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/services/chat_service.dart
+  - frontend/lib/state/app_state.dart
+  - frontend/lib/widgets/app_bottom_nav.dart
+  - frontend/lib/widgets/app_input.dart
+  - frontend/lib/widgets/count_badge.dart
+  - frontend/lib/widgets/format.dart
+  - frontend/lib/widgets/page_scaffold.dart
+  - frontend/lib/widgets/paged_list.dart
+  - frontend/lib/widgets/top_bar.dart
+  - frontend/test/screens/chat/chat_screen_test.dart
+  - frontend/test/screens/chat/conversations_screen_test.dart
+  - frontend/test/state/app_state_test.dart
+  - frontend/test/support/fake_chat_service.dart
+  - frontend/test/support/pump_app.dart
+  - frontend/test/widgets/app_components_test.dart
+  - frontend/test/widgets/format_test.dart
+  - supabase/migrations/20261230000100_chat.sql
+  - supabase/tests/080_chat.sql
 ---
 
 # P-11 — Sohbet
@@ -62,12 +92,14 @@ Yeni mesajlar sohbet ekranı açıkken yenileme yapmadan görünür.
 
 - Supabase Realtime (Postgres Changes) kullanılır ve RLS'ye tabidir.
 - Sohbet açılınca en yeni 30 mesaj gelir, eskiler 30'ar yüklenir. Sohbetlerde sıralama `(last_message_at, conversation_id)`, mesajlarda `(created_at, id)` ikilisiyle yapılır. Bir sayfa devam ederken ikilinin iki değeri de gönderilir. Mesajlar ekranda eski tarihten yeniye ilerler.
+- Canlı bağlantı en çok 5 saniye beklenir. Kurulamazsa mesajlar yine gösterilir ve uyarı çıkmaz; bağlantı gelince sohbet, yeniden bağlantıdaki gibi eşitlenir.
 
 ### [FR-054] Okunmamış sayısı
 
 Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 
 - Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
+- Mesaj, sohbet ekranı öndeyken ve uygulama açıkken okundu sayılır. Kullanıcı yukarıda eski mesajları okurken gelen mesaj da okundu sayılır.
 - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 
 ### [FR-055] Mesaj içeriği ve silme
@@ -87,7 +119,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 | Parça | Davranış |
 |---|---|
-| `messages` trigger'ı, `after insert` | Sohbet satırını kilitler ve `last_message_at` değerini mevcut değer ile mesajın `created_at` değerinden en büyüğü yapar. `text` mesajda, karşı tarafın bu sohbet için okunmamış `new_message` bildirimi yoksa bir tane ekler. Migration, var olan sohbetlerin `last_message_at` değerini son mesajlarından doldurur |
+| `messages` trigger'ı, `before insert` | Mesajın saati. Sohbet satırını kilitler ve `created_at` değerini `clock_timestamp()` ile o anda verir; değer, sohbetin `last_message_at` değerinden en az 1 mikrosaniye sonradır. Aynı sohbetin mesajları tek sırada kaydedilir, saat sırası kaydedilme sırasıyla aynı olur |
+| `messages` trigger'ı, `after insert` | `last_message_at` değerini mevcut değer ile mesajın `created_at` değerinden en büyüğü yapar. `text` mesajda, karşı tarafın bu sohbet için okunmamış `new_message` bildirimi yoksa bir tane ekler. Migration, var olan sohbetlerin `last_message_at` değerini son mesajlarından doldurur |
 | `public.get_conversations(p_before timestamptz default null, p_before_id uuid default null)` | Çağıranın sohbetleri. Her iki değer boşsa ilk sayfa, ikisi doluysa `(last_message_at, conversation_id) < (p_before, p_before_id)` koşulu. Parametrelerden yalnız biri doluysa `invalid_input`. İki alanda da azalan sıra, 20 satır. Sütunlar: `conversation_id`, `other_user_id`, `other_name`, `last_message_at`, `last_message_kind`, `last_message_body`, `last_message_sender_id`, `last_message_deleted`, `last_message_removed`, `unread_count` |
 | `public.get_unread_message_count()` → int | Bütün sohbetlerdeki okunmamış mesajların toplamı. Okunmamış: karşı tarafın yazdığı, `text` türünde ve çağıranın okuma ikilisinden sonraki mesaj. Sınır yoksa tüm uygun mesajlar sayılır. Silinen ve kaldırılan mesaj sayılmaz |
 | `public.mark_conversation_read(p_conversation_id, p_through_message_id)` | Katılımcı değilse `forbidden`. Mesaj yoksa veya başka sohbetteyse `invalid_input`. Sohbet satırı kilitlenir. Çağıranın okuma ikilisi ile verilen mesajın ikilisinden en büyüğü yazılır. Aynı transaction içinde bildirim, daha yeni okunmamış `text` mesajı kalmadıysa okundu yapılır. |
@@ -97,11 +130,12 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 
 **Canlı sohbetin istemcideki akışı**
 
-1. Ekran açılınca `conversation_id` süzgeciyle ekleme ve güncelleme aboneliğinin hazır olmasını bekle, olayları kuyruğa al. Sonra en yeni 30 mesajı getir. Kuyruğu satır kimliğine göre ana listeyle birleştir. Ekran kapanınca abonelik ve kuyruk temizlenir.
-2. Canlı ekleme ve güncellemeleri mesaj kimliğine göre yerinde birleştir. Sistem mesajında ilanın başlığını ek sorguyla oku. Veriler ekrana yerleştirildikten sonra en yeni güvenli mesaj kimliğiyle `mark_conversation_read` çağır. Bekleyen veya hatalı gönderimler okuma sınırına dahil olmaz. Canlı kuyrukta aynı kimliğin birden çok olayı varsa son sunucu hâli kullanılır. Senkronizasyon sırasında canlı olaylar sırada bekler.
-3. Yeniden bağlantıda P-05'teki `checkSession()` başarılı olunca, uygulama öne geldiğinde de ortak durum denetiminden sonra eşitle. Abonelik hazırken sunucudan son mesaj ikilisini al ve bu eşitlemenin üst sınırı olarak sakla. Daha önce ekrana alınan son mesaj ikilisinden sonra ve üst sınıra kadar olan sayfaları 30'ar ve eskiden yeniye getir. Üst sınırın ötesine gelen mesajlar canlı olay kuyruğundan birleşir. Ekranda zaten bulunan sunucu satırlarını kimlikleriyle de yenile, böylece kopuklukta yapılan silme ve kaldırmalar görünür. Gelen olayları kimliğe göre birleştir, sayfalama sona ermeden okuma sınırını ilerletme. Bağlantı tekrar kesilirse ekrana alınmış listeyi koru ve sonraki bağlantıda son tamamlanmış sınırdan devam et.
-4. Kullanıcı listenin sonundaysa yeni mesajla birlikte liste aşağı kayar; yukarıda eski mesajları okuyorsa yeri değişmez. Kendi gönderdiği mesajda her zaman sona gidilir.
-5. Gönderilen mesaj hemen listede görünür (`sending`); kimliği `newUuid()` ile istemcide üretilir. Gönderilemezse `failed` olur ve "Gönderilemedi. Tekrar dene" yazar; dokununca aynı kimlikle yeniden gönderilir. `alreadyExists` başarı sayılır.
+1. Ekran açılınca `conversation_id` süzgeciyle ekleme ve güncelleme aboneliği kurulur; olaylar kuyruğa alınır. Aboneliğin hazır olması en çok 5 saniye beklenir. Abonelik, sunucunun `postgres_changes` uzantısı için `ok` durumlu sistem olayı gelince hazırdır; kanala katılmış olmak yetmez. Sonra en yeni 30 mesaj getirilir ve kuyruk, satır kimliğine göre ana listeyle birleştirilir. Abonelik sonradan hazır olursa 3. adımdaki eşitleme yapılır. Ekran kapanınca abonelik ve kuyruk temizlenir.
+2. Canlı ekleme ve güncellemeler mesaj kimliğine göre yerinde birleştirilir. Canlı olayda ilanın başlığı bulunmaz; sistem mesajında başlık ek sorguyla okunur. Aynı kimliğin birden çok olayı varsa son sunucu hâli kullanılır; silinmiş ya da kaldırılmış mesaj, geç gelen eski bir hâlle geri dönmez. Eşitleme sürerken canlı olaylar sırada bekler.
+3. Abonelik her yeniden hazır olduğunda ve uygulama öne geldiğinde önce P-05'teki `checkSession()` çağrılır; başarılıysa sohbet eşitlenir. Sunucudan son mesaj ikilisi alınır ve bu eşitlemenin üst sınırı olur. Daha önce ekrana alınan son mesaj ikilisinden sonra ve üst sınıra kadar olan sayfalar 30'ar ve eskiden yeniye getirilir. Üst sınırın ötesine gelen mesajlar canlı olay kuyruğundan birleşir. Ekranda zaten bulunan sunucu satırları kimlikleriyle de yenilenir; böylece kopuklukta yapılan silme ve kaldırmalar görünür. Bağlantı tekrar kesilirse ekrana alınmış liste korunur ve sonraki eşitleme son tamamlanmış sınırdan devam eder. Yarım kalan eşitleme, sonraki canlı olayda da yeniden başlatılır.
+4. Veriler ekrana yerleştirildikten sonra, sohbet ekranı öndeyse ve uygulama açıksa, arasında boşluk kalmadığı bilinen en yeni mesajın kimliğiyle `mark_conversation_read` çağrılır. Eşitleme bitmeden okuma sınırı ilerletilmez. Bekleyen ve gönderilemeyen mesajlar okuma sınırına dahil olmaz. Arkadaki sohbet öne gelince çağrı yapılır. Okundu işaretlenince Sohbet sekmesindeki sayı yenilenir.
+5. Kullanıcı listenin sonundaysa yeni mesajla birlikte liste aşağı kayar; yukarıda eski mesajları okuyorsa yeri değişmez. Kendi gönderdiği mesajda her zaman sona gidilir. Klavye açılınca listenin sonu görünür kalır.
+6. Gönderilen mesaj hemen listede görünür (`sending`); kimliği `newUuid()` ile istemcide üretilir. Art arda gönderilen mesajlar sunucuya sırayla gider. Gönderilemezse `failed` olur; dokununca aynı kimlikle yeniden gönderilir. `alreadyExists` başarı sayılır. Sunucuya ulaşmamış mesajlar listenin sonunda durur ve yalnız ekranın belleğindedir.
 
 ## 5. Ekranlar
 
@@ -110,23 +144,27 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - **Ölçü ve hizalama:** Kenar notlu konuşma satırında karşı taraf ve son mesaj sol hizalı. Son mesaj tek satıra sığmazsa üç noktayla kısalır. Rozet sağda dikey ortalıdır. Satırlar arasında 1 dp ayırıcı vardır.
 
 - **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste, en yeni üstte, 20'şer; kenar notu son mesajın tarihidir.
-- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400.
+- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400. Ekran okuyucu rozeti "3 okunmamış mesaj" diye okur; Sohbet sekmesindeki rozet de böyle okunur.
 - **Boş:** "Henüz sohbetin yok. İlk başvuruyla birlikte sohbet açılır." ve [İlanlara göz at].
 
 - **Sınıf:** `ConversationsScreen` (4. sekme). Zil P-13'te eklenir.
-- Son mesaj sistem mesajıysa metni başında "Sen: " olmadan yazılır. Silinen son mesaj "Bu mesaj silindi", kaldırılan "Bu mesaj kaldırıldı" diye görünür.
+- Son mesaj sistem mesajıysa metni başında "Sen: " olmadan yazılır. Silinen son mesaj "Bu mesaj silindi", kaldırılan "Bu mesaj kaldırıldı" diye görünür. Metindeki satır sonları listede boşluk olur.
 - [İlanlara göz at] İlanlar sekmesini açar. Satır SCR-014'ü açar.
 
 ### Sohbet (SCR-014)
 
-- **Ölçü ve hizalama:** Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
+- **Ölçü ve hizalama:** Mesaj listesinin iç boşluğu yatay 20, dikey 14 dp. Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma çubuğunun iç boşluğu solda 20, sağda 12, üstte ve altta 10 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
 
 - **Yerleşim:** Üst çubukta karşı tarafın adı (SCR-018'i açar) ve üç nokta · gün ayırıcılarıyla mesajlar · altta "Mesaj yaz" alanı ve gönder simgesi.
-- **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Saat, mesajın altında `text.nav` boyutundadır.
-- **Sistem mesajı:** tam genişlikte kart: ilanın başlığı, olay metni (FR-051), saat. Dokununca SCR-012 açılır.
+- **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Metin `text.body`, altındaki saat `text.nav` boyutundadır. Saat kendi mesajında `color.on-primary`, ötekilerde `color.text-secondary` rengindedir.
+- **Silinen ve kaldırılan mesaj:** yazanın tarafında durur; iki tarafta da `color.surface` zemin, `color.divider` çerçeve ve `color.text-secondary` metin. Saati kalır.
+- **Sistem mesajı:** tam genişlikte kart; `color.surface` zemin, `color.divider` çerçeve, köşe `radius.sm`. Solda ilanın başlığı (`text.secondary` 700 `color.primary`) ve altında olay metni (`text.secondary` `color.text`; FR-051), sağda saat (`text.nav`) ve sağ ok; ikisi de `color.text-secondary`. Dokununca SCR-012 açılır.
+- **Yazma çubuğu:** `color.surface` zemin, üstte 1 birimlik `color.nav-border` çizgi. Alan CMP-INPUT'tur ve metin uzadıkça 5 satıra kadar büyür; karakter sayacı yoktur. Gönder simgesi `color.primary` rengindedir, pasifken %40 opaktır.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır.
-- **Uzun basınca:** kendi mesajında "Mesaj iki tarafta da silinir." ve [Sil]; karşı tarafın mesajında [Şikâyet et].
-- **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz. Gönderilemeyen mesajın altında "Gönderilemedi. Tekrar dene" yazar.
+- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında [Şikâyet et].
+- **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
+- **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
+- **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
 - **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi ayrıca [Engeli kaldır] görür.
 
 **İtiraz incelemesinde** (moderatör ve admin, salt okunur):
@@ -137,15 +175,16 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - **Davranış:** Sistem mesajı kartlarına dokunulmaz; uzun basma menüsü yoktur.
 
 - **Sınıf:** `ChatScreen(conversationId)`. Bu promptta katılımcının sohbeti yazılır; itiraz incelemesini, üst çubuktaki üç nokta menüsünü ve "Şikâyet et" seçeneklerini P-14, menüdeki "Engelle" seçeneğini ve [Engeli kaldır]'ı P-16 ekler. Karşı tarafın mesajında bu promptta uzun basma menüsü yoktur.
-- **Giriş noktaları:** SCR-013 ve Rezervasyon detayının üst çubuğundaki sohbet simgesi (`chat_bubble_outline`; bu prompt ekler).
+- **Giriş noktaları:** SCR-013 ve Rezervasyon detayının üst çubuğundaki sohbet simgesi (`chat_bubble_outline`; bu prompt ekler). Simge, rezervasyonun karşı tarafıyla olan sohbeti `findConversation` ile bulur. O sohbet altta açıksa üstündeki ekranlar kapanıp ona dönülür, ikinci bir sohbet ekranı açılmaz. Simgenin ekran okuyucu adı "Sohbet"tir.
+- Ad okunana kadar üst çubukta "Sohbet" yazar. Ada dokunulan alan üst çubuğun yüksekliğindedir ve ekran okuyucuda düğmedir.
 - Gün ayırıcısı ortada, `text.note` `color.text-secondary`: "Bugün", "Dün", "18 Ara". Saat "14.30" biçimindedir.
-- Silinen ve kaldırılan mesajın yerindeki metin `color.text-secondary` ile yazılır; saat kalır, uzun basma menüsü yoktur. Mesaj balonu en çok ekranın dörtte üçü genişliğindedir; köşesi `radius.sm`.
-- Uzun basınca açılan pencere CMP-SHEET'tir; [Sil] `delete_message` çağırır.
-- Liste başına yaklaşınca önceki 30 mesaj yüklenir. Yazma alanı en çok 5 satıra kadar büyür.
-- Engel denetimi `is_conversation_blocked` ile ekran açılınca yapılır; gönderme `forbidden` ile reddedilirse yeniden yapılır ve yazma alanı engel metnine dönüşür.
+- Silinen ve kaldırılan mesajın yerindeki metin `color.text-secondary` ile yazılır; saat kalır, uzun basma menüsü yoktur.
+- [Sil] `delete_message` çağırır ve mesajın yerinde hemen "Bu mesaj silindi" görünür. Hata CMP-MESSAGE ile gösterilir; `state_changed` gelince sohbet eşitlenir. Sunucuya ulaşmamış mesajda uzun basma menüsü yoktur.
+- Liste başına yaklaşınca önceki 30 mesaj yüklenir. Mesajlar ekranı doldurmuyorsa liste üstten başlar.
+- Engel denetimi `is_conversation_blocked` ile ekran açılınca yapılır; gönderme `forbidden` ile reddedilirse yeniden yapılır ve yazma alanı engel metnine dönüşür. Engel metni yazma çubuğunun içinde, `text.body` `color.text` ile yazar.
 - **Durumlar:** hiç mesaj olmaması mümkün değildir; ilk mesaj her zaman başvuru kartıdır.
 
-**Sohbet sekmesi:** `AppState.unreadMessages`, `get_unread_message_count()` ile oturum açılınca, uygulama öne gelince, sekme değişince ve sohbetten çıkınca yenilenir; CMP-BOTTOM-NAV'daki Sohbet simgesinde CMP-BADGE ile görünür.
+**Sohbet sekmesi:** `AppState.unreadMessages`, `get_unread_message_count()` ile oturum açılınca, uygulama öne gelince, sekme değişince, mesajlar okundu işaretlenince ve sohbetten çıkınca yenilenir; CMP-BOTTOM-NAV'daki Sohbet simgesinde CMP-BADGE ile görünür.
 
 **Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
 
@@ -176,8 +215,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 | `fetchMessages(conversationId, before, beforeId)` | `messages` + rezervasyonun ilan başlığı, iki alanla eski kayıt sınırı | `(created_at, id)` azalan, 30'ar |
 | `fetchAfter(conversationId, after, afterId, through, throughId)` | Aynı sorgu, alt sınır hariç ve üst sınır dahil. `fetchMessages` ilk satırı eşitlemenin üst sınırını verir. | `(created_at, id)` artan, son gelen ikiliyle 30'ar |
 | `refreshMessages(conversationId, ids)` | Yüklü mesajları 30 kimliklik gruplarla yeniden oku | kimliğe göre yerinde birleştirilir |
-| `send(id, conversationId, body)` | `messages` ekleme (`kind: text`) | — |
-| `watch(conversationId, onInsert, onUpdate, onReconnect)` | `onPostgresChanges`, `public.messages` | — |
+| `send(id, conversationId, body)` | `messages` ekleme (`kind: text`); kaydedilen mesajı döner. `alreadyExists` gelirse mesaj kimliğiyle okunup dönülür | — |
+| `watch(conversationId, onMessage, onReady)` | `onPostgresChanges`, `public.messages`; ekleme ve güncellemede `onMessage`, abonelik her hazır olduğunda `onReady`. Dönen fonksiyon aboneliği kapatır | — |
 | `delete(messageId)` · `markRead(conversationId, throughMessageId)` · `isBlocked(conversationId)` · `fetchUnreadCount()` | aynı adlı `rpc` | — |
 | `fetchHeader(conversationId)` | `conversations` + karşı tarafın adı | — |
 | `findConversation(userId)` | `conversations`, kendisi ve verilen kullanıcı | — |
@@ -200,8 +239,11 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart`, `frontend/test/screens/chat/chat_screen_test.dart`.
 
 - `supabase/migrations/20261230000100_chat.sql`, `supabase/tests/080_chat.sql`
-- `lib/models/conversation_summary.dart`, `message.dart`; `lib/services/chat_service.dart`; `lib/screens/chat/` (2 ekran, `message_bubble.dart`, `system_message_card.dart`); güncellenmiş `app_state.dart`, `app_services.dart`, `home_shell.dart`, `booking_detail_screen.dart`
-- Testler: `test/screens/chat/`
+- `lib/models/conversation_summary.dart`, `message.dart`; `lib/services/chat_service.dart`; `lib/screens/chat/` (2 ekran, `chat_messages.dart`, `message_list.dart`, `message_bubble.dart`, `system_message_card.dart`); güncellenmiş `main.dart`, `app_state.dart`, `app_services.dart`, `home_shell.dart`, `booking_detail_screen.dart`
+- `chat_messages.dart`: açık sohbetin mesajlarını tutan, birleştiren ve eşitleyen düz sınıf. Değişince verilen geri çağrıyı çalıştırır; `ChangeNotifier` değildir.
+- `message_list.dart`: mesajları alttan yukarı dizen, okunan yeri koruyan ve sona gelince önceki sayfayı isteyen liste.
+- Bu ekranların gerektirdiği küçük eklemeler: `app_input.dart` (büyüyen alan), `count_badge.dart` ve `app_bottom_nav.dart` (rozetin okunan adı), `top_bar.dart` ve `page_scaffold.dart` (dokunulabilen başlık), `paged_list.dart` (son satırla devam eden sayfa), `format.dart` (saat)
+- Testler: `test/screens/chat/`, `test/support/fake_chat_service.dart`; güncellenen ortak testler
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ### [ARCH-013] Geliştiricinin yapacakları
@@ -234,6 +276,13 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 18 | [FR-053 AC3] Açık sohbet bağlantı kesikken 65 yeni mesaj alırsa yeniden bağlantıda 30, 30, 5 mesaj alınır. Eşit zaman damgalarında da kayıt kaybolmaz ve yinelenmez. | widget testi |
 | 19 | [FR-054 AC4] Ekrana alınan ilk iki mesaj okunduğunda arada gelen üçüncü, henüz ekrana alınmadıysa, okunmamış kalır. Üçüncü alınınca sayı ve mesaj bildirimi güncellenir. | pgTAP, widget testi |
 | 20 | Eşit zaman damgalı 31 mesaj ve 21 sohbet, sonraki sayfalarda kimlik sırasıyla kayıpsız döner. Başka sohbete ait mesajla okundu işaretleme reddedilir. | pgTAP, widget testi |
+| 21 | Aynı işlemde yazılan iki sistem mesajının ikincisi birincisinden sonradır; istemcinin verdiği `created_at` kabul edilmez | pgTAP |
+| 22 | Canlı bağlantı 5 saniyede kurulamazsa mesajlar gösterilir ve uyarı çıkmaz; bağlantı gelince aradaki mesajlar eklenir | widget testi |
+| 23 | Sohbetin üstünde başka ekran açıkken ya da uygulama arka plandayken gelen mesaj okundu işaretlenmez; sohbet öne gelince işaretlenir | widget testi |
+| 24 | Sohbetten açılan rezervasyon detayındaki sohbet simgesi aynı sohbete döner; geri tuşu Sohbetler ekranına götürür | widget testi |
+| 25 | Uzun basınca onay sorulur; [Geri dön] mesajı silmez, [Sil] yerine "Bu mesaj silindi" yazar | widget testi |
+| 26 | Yukarıda eski mesajlar okunurken gelen mesaj listenin yerini değiştirmez; sondayken liste aşağı kayar | widget testi |
+| 27 | Ekran okuyucu mesajı yazanın adıyla okur; %130 yazı boyutunda metinler kesilmez | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -251,7 +300,26 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 6 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 9 | 2026-12-30 | D-091, D-092, D-093, D-094, D-095, D-096, D-097 | Sohbetin görünümü, gönderim durumu, okundu koşulu, 5 saniyelik bekleme, silme onayı ve mesajın saati |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-30 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261230000100_chat.sql`, `supabase/tests/080_chat.sql`, `frontend/lib/` (`models/`, `services/chat_service.dart`, `screens/chat/`, `screens/bookings/booking_detail_screen.dart`, `screens/home/home_shell.dart`, `state/app_state.dart`, `widgets/`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** `db reset` dokuz migration'ı hatasız uyguladı · pgTAP: 1038/1038 geçti (P-11 81) · `flutter analyze` temiz, `flutter test` 590/590. SQL 25, Dart kodu 24 ayrı yerde geçici olarak bozuldu; Dart'ta ilk denemede kaçan iki bozma (5 saniyelik bekleme, arka planda okunmama) için testler düzeltildi ve hepsi yakalandı. `ChatService` ve `ChatMessages` yerel Auth, Realtime ve geçici PostgREST (v16.6) ile üç hesapla uçtan uca denendi: aynı mikrosaniyeli 70 mesajın sayfaları, okuma sınırı, canlı mesaj ve silme, katılımcı olmayana olay gitmemesi, bağlantı kesikken gelen 65 mesaj, aynı kimlikle yeniden gönderme, engel. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla Elif'in hesabında denendi; Selin'in mesajları veritabanından yazıldı: rozet, canlı mesaj, bağlantı kesikken gönderme ve yeniden bağlanma, silme, arka plana geçip dönme, karttan rezervasyona ve sohbete geçiş, 70'ten uzun liste, engel, boş liste, klavye, %130 yazı ölçeği. Deneme verisi silindi. Migration buluta gönderilmedi, gerçek telefonda denenmedi.
+- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
+- **Sonuç:** kısmen
+- **Sapmalar ve düzeltmeler:** Abonelik, kütüphanenin "replication" olayıyla değil `postgres_changes` olayıyla hazır sayılır; yeni başlatılan yerel sunucuda ikisinin arasında 1,5 saniye ölçüldü (nasıl). Öykünücüde görülen iki kusur düzeltildi (nasıl): başka ekrandan dönünce klavye kendiliğinden açılıyordu; yukarıda okurken gelen ilk mesajın üstündeki aralık 10 yerine 14 birimdi. Mesaj listesi ayrı dosyaya alındı ve çıktı listesine eklendi. Promptta yazmayan teknik ayrıntılar (nasıl): gönderilen mesajlar sunucuya sırayla gider; gönderilemeyen mesajlar listenin sonunda durur; engelli sohbette kullanıcı kendi eski mesajını silebilir, çünkü silmede engel koşulu yoktur; okundu işaretlenemezse sonraki mesajda ya da ekrana dönünce yeniden denenir; mesaj saati trigger'ı sohbet satırını kilitler, aynı sohbete aynı anda yazılan iki mesaj sırayla kaydedilir.
+
+### 2026-12-30 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `migration list` çıktısında dokuz migration da hem yerelde hem bulutta görünüyor; P-11'inki dahildir. Bulut tanımları yereldekiyle ayrıca karşılaştırılmadı, telefonda denenmedi.
+- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
+- **Sonuç:** kısmen
+- **Sapmalar ve düzeltmeler:** yok

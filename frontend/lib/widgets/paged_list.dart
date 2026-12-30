@@ -14,6 +14,7 @@ class PagedList<T> extends StatefulWidget {
   const PagedList({
     super.key,
     required this.load,
+    this.loadAfter,
     required this.idOf,
     required this.itemBuilder,
     required this.empty,
@@ -24,6 +25,10 @@ class PagedList<T> extends StatefulWidget {
 
   /// [offset]. satırdan başlayan sayfayı getirir.
   final Future<List<T>> Function(int offset) load;
+
+  /// Verilirse sonraki sayfalar satır sayısıyla değil, listedeki son satırla
+  /// istenir.
+  final Future<List<T>> Function(T last)? loadAfter;
 
   /// Satırın kimliği; aynı kimlik iki kez gösterilmez.
   final Object Function(T item) idOf;
@@ -142,7 +147,10 @@ class PagedListState<T> extends State<PagedList<T>> {
       _moreFailed = false;
     });
     try {
-      final page = await widget.load(_offset);
+      final loadAfter = widget.loadAfter;
+      final page = await (loadAfter == null
+          ? widget.load(_offset)
+          : loadAfter(_items.last));
       if (!mounted || generation != _generation) return;
       setState(() {
         _loadingMore = false;

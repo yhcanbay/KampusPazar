@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 53
-son_karar: D-090
+rev: 57
+son_karar: D-096
 guncelleme: 2026-12-30
 ---
 
@@ -490,6 +490,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Durum başlığı ve açıklama 8 dp aralıkla. İlan ve kişi sıraları bölüm olarak ayrılır, ikonlar ve kredi öğeleri dikey ortalanır. Başvuru notu varsa kendi başlığının altında, Adımlar dikey zaman çizelgesidir. İki alt eylem aynı sırada eşit genişliğe sahiptir. %130 ölçekte sığmazsa sıraları korunarak alt alta geçer. Değerlendirme ve itiraz CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-007'deki ilan sahibi satırıyla aynı; SCR-018'i açar) · Başvuru notu (varsa) · İtiraz nedeni ve Moderatörün gerekçesi (varsa) · Adımlar · altta sabit düğmeler.
+- **Sohbet simgesi:** Ekran okuyucu adı "Sohbet"tir. Karşı tarafla sohbet altta açıksa ona dönülür, ikincisi açılmaz.
 - **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, ötekilerde boş daire. İş sürerken dört adımın hepsi görünür. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
 - **Açıklama metinleri** (burada metni olmayan durumda yalnız durum adı görünür):
   - Yeni başvuru, istek: "Kerem Tunç yardım etmek istiyor. Kabul edersen bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." İlan satırında "Kabulden sonra bakiyen 220 kredi"; bakiye yetmiyorsa yalnız "İstek".
@@ -523,19 +524,23 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Kenar notlu konuşma satırında karşı taraf ve son mesaj sol hizalı. Son mesaj tek satıra sığmazsa üç noktayla kısalır. Rozet sağda dikey ortalıdır. Satırlar arasında 1 dp ayırıcı vardır.
 
 - **Yerleşim:** Üst çubuk "Sohbet" ve zil · liste, en yeni üstte, 20'şer; kenar notu son mesajın tarihidir.
-- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400.
+- **Satır:** karşı tarafın adı, altında tek satıra kısaltılmış son mesaj; kendi mesajının başında "Sen: ". Okunmamış mesaj varsa ad `color.primary` 700 ve sağda sayısı (CMP-BADGE), yoksa ad `color.text` 400. Ekran okuyucu rozeti "3 okunmamış mesaj" diye okur; Sohbet sekmesindeki rozet de böyle okunur.
 - **Boş:** "Henüz sohbetin yok. İlk başvuruyla birlikte sohbet açılır." ve [İlanlara göz at].
 
 ### Sohbet (SCR-014)
 
-- **Ölçü ve hizalama:** Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
+- **Ölçü ve hizalama:** Mesaj listesinin iç boşluğu yatay 20, dikey 14 dp. Mesajlar arasında 10 dp, ortalı tarih ayırıcısında üst ve altta 2 dp ek aralık. Balonun maksimum genişliği min(264 dp, kullanılabilir içerik genişliği), iç boşluğu yatay 12, dikey 8 dp, köşesi radius.sm. Gönderen sağda, karşı taraf solda. Saat balonun içinde sağ altta. Sistem kartları tam genişlik, iç boşluğu yatay 12, dikey 9 dp, simge/metin aralığı 8 dp ve çizgisi 1 dp. Yazma çubuğunun iç boşluğu solda 20, sağda 12, üstte ve altta 10 dp. Yazma alanı ile gönder düğmesi 8 dp arayla, metin alanı kalan genişliği alır. Salt okunur görünümde yazma sırası bulunmaz.
 
 - **Yerleşim:** Üst çubukta karşı tarafın adı (SCR-018'i açar) ve üç nokta · gün ayırıcılarıyla mesajlar · altta "Mesaj yaz" alanı ve gönder simgesi.
-- **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Saat, mesajın altında `text.nav` boyutundadır.
-- **Sistem mesajı:** tam genişlikte kart: ilanın başlığı, olay metni (FR-051), saat. Dokununca SCR-012 açılır.
+- **Mesaj:** kendi mesajın sağda, `color.primary` zemin ve `color.on-primary` metin; karşı tarafınki solda, `color.surface` zemin ve `color.divider` çerçeve. Metin `text.body`, altındaki saat `text.nav` boyutundadır. Saat kendi mesajında `color.on-primary`, ötekilerde `color.text-secondary` rengindedir.
+- **Silinen ve kaldırılan mesaj:** yazanın tarafında durur; iki tarafta da `color.surface` zemin, `color.divider` çerçeve ve `color.text-secondary` metin. Saati kalır.
+- **Sistem mesajı:** tam genişlikte kart; `color.surface` zemin, `color.divider` çerçeve, köşe `radius.sm`. Solda ilanın başlığı (`text.secondary` 700 `color.primary`) ve altında olay metni (`text.secondary` `color.text`; FR-051), sağda saat (`text.nav`) ve sağ ok; ikisi de `color.text-secondary`. Dokununca SCR-012 açılır.
+- **Yazma çubuğu:** `color.surface` zemin, üstte 1 birimlik `color.nav-border` çizgi. Alan CMP-INPUT'tur ve metin uzadıkça 5 satıra kadar büyür; karakter sayacı yoktur. Gönder simgesi `color.primary` rengindedir, pasifken %40 opaktır.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır.
-- **Uzun basınca:** kendi mesajında "Mesaj iki tarafta da silinir." ve [Sil]; karşı tarafın mesajında [Şikâyet et].
-- **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz. Gönderilemeyen mesajın altında "Gönderilemedi. Tekrar dene" yazar.
+- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında [Şikâyet et].
+- **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
+- **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
+- **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
 - **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi ayrıca [Engeli kaldır] görür.
 
 **İtiraz incelemesinde** (moderatör ve admin, salt okunur):

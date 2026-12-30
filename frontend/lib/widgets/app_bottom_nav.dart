@@ -6,6 +6,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text.dart';
 import 'count_badge.dart';
+import 'format.dart';
 
 /// CMP-BOTTOM-NAV: beş sekmeli alt menü.
 class AppBottomNav extends StatelessWidget {
@@ -80,7 +81,11 @@ class AppBottomNav extends StatelessWidget {
                   NavigationDestination(
                     label: tab.label,
                     icon: tabIndex == _chatTab
-                        ? CountBadge.over(unreadMessages, child: Icon(tab.icon))
+                        ? CountBadge.over(
+                            unreadMessages,
+                            label: unreadMessagesText(unreadMessages),
+                            child: Icon(tab.icon),
+                          )
                         : Icon(tab.icon),
                   ),
               ],

@@ -4,12 +4,12 @@ baslik: Profil
 durum: aktif
 rev: 11
 kod_rev: 11
-son_karar: D-090
+son_karar: D-097
 kaynaklar:
-  - docs/02-functional-requirements.md@25
+  - docs/02-functional-requirements.md@27
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@29
-  - docs/05-ui-ux-guidelines.md@53
+  - docs/04-database-design.md@30
+  - docs/05-ui-ux-guidelines.md@57
   - docs/06-authentication-authorization.md@8
   - docs/modules/auth.md@6
 kapsar: [MOD-AUTH, FR-004, FR-007, FR-046, SCR-018, SCR-019, SEC-016, SEC-018, SEC-019, SEC-101, ARCH-009, ARCH-010, ARCH-013, DM-PROFILES]

@@ -9,6 +9,7 @@ import 'package:kampusmentor/state/app_state.dart';
 
 import '../support/fake_auth_service.dart';
 import '../support/fake_booking_service.dart';
+import '../support/fake_chat_service.dart';
 import '../support/fake_economy_service.dart';
 import '../support/fake_listing_service.dart';
 import '../support/fake_photo_service.dart';
@@ -22,12 +23,14 @@ void main() {
   late FakeAuthService auth;
   late FakeWalletService wallet;
   late FakePhotoService photos;
+  late FakeChatService chat;
   late AppState state;
 
   void create({bool hasSession = true}) {
     auth = FakeAuthService(hasSession: hasSession);
     wallet = FakeWalletService();
     photos = FakePhotoService();
+    chat = FakeChatService();
     state = AppState(
       AppServices(
         auth: auth,
@@ -37,6 +40,7 @@ void main() {
         photos: photos,
         listings: FakeListingService(),
         bookings: FakeBookingService(),
+        chat: chat,
       ),
     );
     addTearDown(state.dispose);
@@ -47,6 +51,7 @@ void main() {
     expect(state.profile, isNull);
     expect(state.roles, isEmpty);
     expect(state.balance, isNull);
+    expect(state.unreadMessages, 0);
     expect(state.signupBonus, 0);
     expect(state.selectedTab, 0);
     expect(state.loginNotice, notice);
@@ -67,6 +72,64 @@ void main() {
     }
     await pumpEventQueue();
   }
+
+  group('okunmamış mesajlar', () {
+    test('açılışta, sekme değişince ve öne gelince okunur', () async {
+      create();
+      chat.unreadCount = 3;
+      await state.openSession();
+      expect(state.unreadMessages, 3);
+
+      chat.unreadCount = 5;
+      state.selectTab(AppState.chatTab);
+      await pumpEventQueue();
+      expect(state.unreadMessages, 5);
+
+      chat.unreadCount = 0;
+      await resume();
+      expect(state.unreadMessages, 0);
+    });
+
+    test('okunamazsa eski sayı kalır', () async {
+      create();
+      chat.unreadCount = 3;
+      await state.openSession();
+      chat
+        ..unreadCount = 4
+        ..failures['fetchUnreadCount'] = AppErrorCode.network;
+      await state.refreshUnreadMessages();
+      expect(state.unreadMessages, 3);
+    });
+
+    test('geç gelen eski yanıt yeniyi ezmez', () async {
+      create();
+      await state.openSession();
+      final late = chat.pending['fetchUnreadCount'] = Completer();
+      chat.unreadCount = 7;
+      final old = state.refreshUnreadMessages();
+      chat
+        ..pending.remove('fetchUnreadCount')
+        ..unreadCount = 1;
+      await state.refreshUnreadMessages();
+      late.complete();
+      await old;
+      expect(state.unreadMessages, 1);
+    });
+
+    test('oturum kapanınca sıfırlanır, yoldaki yanıt atılır', () async {
+      create();
+      chat.unreadCount = 3;
+      await state.openSession();
+      final late = chat.pending['fetchUnreadCount'] = Completer();
+      final old = state.refreshUnreadMessages();
+      auth.failures['checkSession'] = AppErrorCode.accountSuspended;
+      await resume();
+      expect(state.unreadMessages, 0);
+      late.complete();
+      await old;
+      expect(state.unreadMessages, 0);
+    });
+  });
 
   group('openSession', () {
     test('oturum yoksa giriş ekranına geçer, istek göndermez', () async {
@@ -125,9 +188,10 @@ void main() {
       final seen = <SessionStatus>[];
       state.addListener(() => seen.add(state.status));
       await state.openSession();
-      // Sonuncusu, okunan bakiyenin bildirimidir.
+      // Son ikisi, okunan bakiyenin ve okunmamış mesaj sayısının bildirimidir.
       expect(seen, [
         SessionStatus.loading,
+        SessionStatus.signedIn,
         SessionStatus.signedIn,
         SessionStatus.signedIn,
       ]);

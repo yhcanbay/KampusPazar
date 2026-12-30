@@ -23,6 +23,7 @@ import '../../widgets/person_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/reload_on_return.dart';
 import '../../widgets/secondary_button.dart';
+import '../chat/chat_screen.dart';
 import '../listings/listing_detail_screen.dart';
 import '../profile/user_profile_screen.dart';
 import 'dispute_sheet.dart';
@@ -81,6 +82,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
 
   /// Pencere ya da onay sorusu açık mı? Hızlı ikinci dokunuş yenisini açmasın.
   bool _asking = false;
+
+  /// Sohbetin kimliği aranıyor mu?
+  bool _openingChat = false;
 
   BookingView? get _view => switch (_details) {
     final details? => BookingView(details.booking, _userId),
@@ -156,6 +160,27 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
   void _open(Widget screen) => unawaited(
     Navigator.push(context, MaterialPageRoute<void>(builder: (_) => screen)),
   );
+
+  Future<void> _openChat() async {
+    if (_openingChat) return;
+    _openingChat = true;
+    try {
+      final id = await widget.services.chat.findConversation(_view!.other.id);
+      // Sohbet ilk başvuruyla açılır; rezervasyon varken bulunmaması hatadır.
+      if (id == null) throw const AppException(AppErrorCode.unexpected);
+      if (!mounted) return;
+      openChat(
+        context,
+        services: widget.services,
+        state: widget.state,
+        conversationId: id,
+      );
+    } on AppException catch (error) {
+      if (mounted) showError(context, error);
+    } finally {
+      _openingChat = false;
+    }
+  }
 
   Future<void> _onAction(BookingAction action) async {
     if (action == BookingAction.dispute) return _openDisputeSheet();
@@ -315,6 +340,13 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
     final blocker = _acceptBlocker;
     return PageScaffold(
       title: _title,
+      actions: [
+        IconButton(
+          onPressed: _openChat,
+          tooltip: 'Sohbet',
+          icon: const Icon(Icons.chat_bubble_outline),
+        ),
+      ],
       onRefresh: reload,
       bottom: [
         if (blocker != null) ErrorText(blocker),

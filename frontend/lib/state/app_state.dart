@@ -7,6 +7,7 @@ import '../models/profile.dart';
 import '../services/app_exception.dart';
 import '../services/app_services.dart';
 import '../services/auth_service.dart';
+import '../services/chat_service.dart';
 import '../services/photo_service.dart';
 import '../services/wallet_service.dart';
 
@@ -35,6 +36,7 @@ class AppState extends ChangeNotifier {
   AppState(AppServices services)
     : _auth = services.auth,
       _wallet = services.wallet,
+      _chat = services.chat,
       _photos = services.photos {
     _auth.onAccountSuspended = _closeSuspended;
     _sessionLost = _auth.sessionLost.listen((_) => _reset(_lostNotice));
@@ -50,8 +52,12 @@ class AppState extends ChangeNotifier {
   /// Rezervasyon sekmesinin sırası.
   static const bookingsTab = 2;
 
+  /// Sohbet sekmesinin sırası.
+  static const chatTab = 3;
+
   final AuthService _auth;
   final WalletService _wallet;
+  final ChatService _chat;
   final PhotoService _photos;
   late final StreamSubscription<void> _sessionLost;
   late final AppLifecycleListener _lifecycle;
@@ -69,6 +75,12 @@ class AppState extends ChangeNotifier {
   /// Gönderilen bakiye isteklerinin sayısı ve [balance]'ı veren isteğin sırası.
   int _balanceRequests = 0;
   int _balanceRequest = 0;
+
+  int _unreadMessages = 0;
+
+  /// Bakiyedeki gibi, [unreadMessages]'ın istekleri.
+  int _unreadRequests = 0;
+  int _unreadRequest = 0;
 
   SessionStatus get status => _status;
 
@@ -101,11 +113,14 @@ class AppState extends ChangeNotifier {
   /// Oturumdaki kullanıcının kredisi. Hiç okunamadıysa `null`'dır.
   int? get balance => _balance;
 
+  /// Bütün sohbetlerdeki okunmamış mesajların sayısı.
+  int get unreadMessages => _unreadMessages;
+
   void selectTab(int index) {
     if (index == _selectedTab) return;
     _selectedTab = index;
     notifyListeners();
-    unawaited(refreshBalance());
+    unawaited(_refreshCounters());
   }
 
   /// İlanlar sekmesini açar; oradaki arama ve filtreler temizlenir, tür
@@ -151,7 +166,7 @@ class AppState extends ChangeNotifier {
       _status = SessionStatus.failed;
     }
     notifyListeners();
-    await refreshBalance();
+    await _refreshCounters();
   }
 
   /// Verilmemiş başlangıç bonusunu yükler. Yüklenemezse oturum yine açılır;
@@ -200,9 +215,27 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Okunmamış mesaj sayısını yeniden okur. Okunamazsa eski sayı kalır.
+  Future<void> refreshUnreadMessages() async {
+    if (_status != SessionStatus.signedIn) return;
+    final request = ++_unreadRequests;
+    try {
+      final count = await _chat.fetchUnreadCount();
+      if (request < _unreadRequest) return;
+      _unreadRequest = request;
+      _unreadMessages = count;
+      notifyListeners();
+    } on AppException {
+      return;
+    }
+  }
+
+  Future<void> _refreshCounters() =>
+      Future.wait([refreshBalance(), refreshUnreadMessages()]);
+
   Future<void> _onResume() async {
     await _checkSession();
-    await refreshBalance();
+    await _refreshCounters();
   }
 
   /// Uygulama öne gelince askıyı denetler.
@@ -233,6 +266,8 @@ class AppState extends ChangeNotifier {
     _balance = null;
     // Kapanan oturumun yoldaki yanıtları atılır.
     _balanceRequest = ++_balanceRequests;
+    _unreadMessages = 0;
+    _unreadRequest = ++_unreadRequests;
     _photos.clear();
     _loginNotice = notice;
     notifyListeners();

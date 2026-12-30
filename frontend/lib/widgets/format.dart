@@ -20,6 +20,9 @@ String _two(int value) => value.toString().padLeft(2, '0');
 
 String _time(DateTime local) => '${_two(local.hour)}.${_two(local.minute)}';
 
+/// "14.30"
+String timeText(DateTime date) => _time(date.toLocal());
+
 /// Tarihin telefon saatine göre kaç gün önce olduğu; bugün 0, dün 1.
 int _daysAgo(DateTime local, DateTime now) {
   // Gün farkı UTC'de alınır; yaz saati geçişinde bir gün 24 saat olmayabilir.
@@ -70,6 +73,9 @@ String ratingText(double rating) =>
 
 /// "30 kredi"; basamak ayırıcı yoktur.
 String creditText(int amount) => '$amount kredi';
+
+/// Okunmamış mesaj rozetinin ekran okuyucudaki adı.
+String unreadMessagesText(int count) => '$count okunmamış mesaj';
 
 /// Türkiye saatiyle (UTC+3) şu an. Yıl, ay, gün ve saat alanları Türkiye'ye
 /// göredir.

@@ -1,5 +1,6 @@
 import 'auth_service.dart';
 import 'booking_service.dart';
+import 'chat_service.dart';
 import 'economy_service.dart';
 import 'listing_service.dart';
 import 'photo_service.dart';
@@ -16,6 +17,7 @@ class AppServices {
     required this.photos,
     required this.listings,
     required this.bookings,
+    required this.chat,
   });
 
   final AuthService auth;
@@ -25,4 +27,5 @@ class AppServices {
   final PhotoService photos;
   final ListingService listings;
   final BookingService bookings;
+  final ChatService chat;
 }
