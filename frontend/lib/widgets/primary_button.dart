@@ -21,6 +21,19 @@ class PrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool loading;
 
+  /// Adın tek satıra sığdığı en küçük genişlik. İkincil düğmenin yazısı daha
+  /// incedir; ona da yeter.
+  static double widthOf(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: AppText.button),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width + 2 * AppButtonFrame.horizontalPadding;
+    painter.dispose();
+    return width;
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppButtonFrame(
@@ -59,6 +72,8 @@ class AppButtonFrame extends StatelessWidget {
   final Color pressed;
   final TextStyle textStyle;
 
+  static const double horizontalPadding = 14;
+
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null && !loading;
@@ -77,7 +92,7 @@ class AppButtonFrame extends StatelessWidget {
             Size(AppSize.touch, AppSize.touch),
           ),
           padding: const WidgetStatePropertyAll(
-            EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 9),
           ),
           side: const WidgetStatePropertyAll(
             BorderSide(color: AppColors.primary, width: AppSize.line),

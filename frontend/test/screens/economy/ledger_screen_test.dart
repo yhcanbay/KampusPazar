@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/models/ledger_entry.dart';
+import 'package:kampusmentor/screens/bookings/booking_detail_screen.dart';
 import 'package:kampusmentor/screens/economy/ledger_screen.dart';
 import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
@@ -8,6 +9,7 @@ import 'package:kampusmentor/theme/app_text.dart';
 import 'package:kampusmentor/widgets/list_item.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_booking_service.dart';
 import '../../support/fake_wallet_service.dart';
 import '../../support/pump_app.dart';
 
@@ -25,6 +27,7 @@ void main() {
     int balanceAfter = 240,
     DateTime? createdAt,
     String? note,
+    String? bookingId,
     String? relatedName,
     int feeAmount = 0,
   }) => LedgerEntry(
@@ -34,15 +37,21 @@ void main() {
     balanceAfter: balanceAfter,
     createdAt: createdAt ?? DateTime(2026, 12, 18, 10),
     note: note,
+    bookingId: bookingId,
     relatedName: relatedName,
     feeAmount: feeAmount,
   );
 
-  Future<void> open(WidgetTester tester, {double scale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    FakeBookingService? bookings,
+    double scale = 1,
+  }) async {
     await pumpApp(
       tester,
       FakeAuthService(hasSession: true),
       wallet: wallet,
+      bookings: bookings,
       scale: scale,
     );
     wallet.calls.clear();
@@ -165,6 +174,40 @@ void main() {
       ...['Yönetici düzeltmesi', 'Etkinlik ödülü', '+25', '240'],
       ...['Yönetici düzeltmesi', 'Hatalı yükleme', '\u221210', '215'],
     ]);
+  });
+
+  testWidgets('rezervasyona bağlı satır rezervasyonu açar, bonus açmaz; '
+      'dönünce hareketler yenilenir', (tester) async {
+    wallet.entries = [
+      entry(
+        LedgerType.escrowHold,
+        -30,
+        bookingId: 'b1',
+        relatedName: 'Calculus',
+      ),
+      entry(LedgerType.signupBonus, 50, id: 'e2'),
+    ];
+    final bookings = FakeBookingService()..bookings = [booking(id: 'b1')];
+    await open(tester, bookings: bookings);
+
+    await tester.tap(find.text('Hoş geldin bonusu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BookingDetailScreen), findsNothing);
+
+    await tester.tap(find.text('Calculus'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BookingDetailScreen>(find.byType(BookingDetailScreen))
+          .bookingId,
+      'b1',
+    );
+
+    wallet.entries = [entry(LedgerType.escrowRefund, 30, id: 'e3')];
+    await tester.tap(find.byTooltip('Geri'));
+    await tester.pumpAndSettle();
+    expect(find.text('İade'), findsOneWidget);
+    expect(find.text('Emanete alındı'), findsNothing);
   });
 
   testWidgets('45 hareket 20, 20 ve 5 satır olarak yüklenir; emanet 0 ise '

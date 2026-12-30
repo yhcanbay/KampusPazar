@@ -23,6 +23,7 @@ class LedgerEntry {
     required this.balanceAfter,
     required this.createdAt,
     this.note,
+    this.bookingId,
     this.relatedName,
     this.feeAmount = 0,
   });
@@ -39,6 +40,7 @@ class LedgerEntry {
     balanceAfter: json['balance_after'] as int,
     createdAt: DateTime.parse(json['created_at'] as String),
     note: json['note'] as String?,
+    bookingId: json['ref_type'] == 'booking' ? json['ref_id'] as String : null,
     relatedName: relatedName,
     feeAmount: feeAmount,
   );
@@ -55,6 +57,9 @@ class LedgerEntry {
 
   /// Serinin uzunluğu ya da adminin gerekçesi.
   final String? note;
+
+  /// Hareketin bağlı olduğu rezervasyonun kimliği.
+  final String? bookingId;
 
   /// Rezervasyonun ilan başlığı ya da oyunun adı; okunamadıysa boştur.
   final String? relatedName;

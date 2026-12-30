@@ -13,13 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 85 karar kaydı var (D-001…D-085). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-09 `aktif`, P-01…P-09 kodlandı ve kabul edildi, P-10…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 90 karar kaydı var (D-001…D-090). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-10 `aktif`. P-01…P-10 kodlandı ve kabul edildi. P-11…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-09'un buluta gönderilmesi:** Geliştirici `db push` ile `20261229000200_listings.sql` dosyasını gönderir.
-2. **Telefonda deneme:** Geliştirici profil ve fotoğraf yüklemeyi (P-07), migration gönderildikten sonra ilanları ve başvuruyu (P-09) telefonda dener.
-3. **P-10'un okunması:** Kullanıcı promptu okur ve uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-10` ile yazılır.
+1. **Telefonda deneme:** Sekiz migration da buluttadır. Geliştirici profil ve fotoğraf yüklemeyi (P-07), ilanları ve başvuruyu (P-09), rezervasyon ekranlarını (P-10) telefonda dener.
+2. **P-11'in okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-11` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 

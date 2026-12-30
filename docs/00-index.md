@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 25 | D-079 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 22 | D-078 |
 | [04-database-design.md](04-database-design.md) | onayli | 29 | D-079 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 48 | D-085 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 53 | D-090 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -47,7 +47,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
 | [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 13 | 13 | P-07, P-08 |  |
-| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 9 | 0 | P-09 |  |
+| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
 | [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 9 | 0 | P-06 |  |
 | [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 7 | 0 | P-11, P-12 |  |
@@ -150,6 +150,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-083](decisions/D-083-filtre-kredi-hatalari.md) | Filtrenin kredi alanları ilan formunun hatalarını kullanır | 2026-12-30 | kabul | MOD-LISTINGS, SCR-006 |
 | [D-084](decisions/D-084-ilan-detayinin-iki-metni.md) | İlan detayının başvuru başlığı ve değerlendirmesiz sahip metni | 2026-12-30 | kabul | MOD-LISTINGS, SCR-007 |
 | [D-085](decisions/D-085-pasif-secim-ve-uc-nokta-menusu.md) | Pasif seçim düğmelerinin ve üç nokta menüsünün görünümü | 2026-12-30 | kabul | CMP-SEGMENT, CMP-TOP-BAR, SCR-007, SCR-008 |
+| [D-086](decisions/D-086-rezervasyon-detayinin-kalan-gorunumu.md) | Rezervasyon detayının adımları, açıklamaları ve düğmeleri | 2026-12-30 | kabul | SCR-012 |
+| [D-087](decisions/D-087-yildizlar-ve-karsi-taraf-satiri.md) | Değerlendirme yıldızları, karşı taraf satırı ve "Sıra sende" onaylı çizimdeki gibidir | 2026-12-30 | kabul | SCR-011, SCR-012 |
+| [D-088](decisions/D-088-rezervasyon-isleminde-degisen-durum.md) | Rezervasyon işleminde durum değişmişse pencere kapanır, bakiye de yenilenir | 2026-12-30 | kabul | SCR-012 |
+| [D-089](decisions/D-089-gecmisteki-degerlendir-satiri.md) | Geçmiş'te "Değerlendir" yazan satır değerlendirme penceresini açar | 2026-12-30 | kabul | SCR-011, SCR-012 |
+| [D-090](decisions/D-090-kredi-aktarildi-mesajinin-yeri.md) | Kredi aktarıldı mesajı değerlendirme penceresinin içinde yazar | 2026-12-30 | kabul | SCR-012 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -164,7 +169,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | MOD | 9 | 4 | MOD-ADMIN, MOD-CHAT, MOD-GAMES, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 13 | SCR-010, SCR-011, SCR-012, SCR-013, SCR-014, SCR-015, SCR-016, SCR-017 … |
+| SCR | 28 | 15 | SCR-010, SCR-013, SCR-014, SCR-015, SCR-016, SCR-017, SCR-021, SCR-022 … |
 | SEC | 34 | 27 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

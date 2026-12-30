@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/models/listing.dart';
+import 'package:kampusmentor/screens/bookings/booking_detail_screen.dart';
 import 'package:kampusmentor/screens/listings/listing_detail_screen.dart';
 import 'package:kampusmentor/screens/listings/listing_form_screen.dart';
 import 'package:kampusmentor/screens/listings/listings_screen.dart';
@@ -145,8 +146,9 @@ void main() {
       );
     });
 
-    testWidgets('açık rezervasyonu olan ve yayında olmayan ilanda ana düğme '
-        'yoktur', (tester) async {
+    testWidgets('açık rezervasyonu olan başvuran rezervasyonunu açar', (
+      tester,
+    ) async {
       listings.openBookings = {'a'};
       await open(tester, 'a');
       expect(button('Başvur'), findsNothing);
@@ -158,6 +160,23 @@ void main() {
       expect(find.text('Teklif · Bugün 12.10 · Kapalı'), findsOneWidget);
       expect(button('Başvur'), findsNothing);
       expect(find.byTooltip(menu), findsNothing);
+
+      bookings.bookings = [booking(id: 'booking')];
+      await tester.tap(button('Başvurunu gör'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<BookingDetailScreen>(find.byType(BookingDetailScreen))
+            .bookingId,
+        'booking',
+      );
+      expect(button('Başvurudan vazgeç'), findsOneWidget);
+
+      // Vazgeçilen başvurudan dönünce düğme kalmaz.
+      listings.openBookings = {};
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      expect(button('Başvurunu gör'), findsNothing);
     });
 
     testWidgets('yayında olmayan ilana başvurulamaz', (tester) async {

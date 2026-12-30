@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../models/ledger_entry.dart';
@@ -13,6 +15,8 @@ import '../../widgets/list_item.dart';
 import '../../widgets/margin_row.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
+import '../../widgets/reload_on_return.dart';
+import '../bookings/booking_detail_screen.dart';
 
 /// SCR-020: kredi hareketleri.
 class LedgerScreen extends StatefulWidget {
@@ -31,7 +35,9 @@ class LedgerScreen extends StatefulWidget {
   State<LedgerScreen> createState() => _LedgerScreenState();
 }
 
-class _LedgerScreenState extends State<LedgerScreen> {
+class _LedgerScreenState extends State<LedgerScreen> with ReloadOnReturn {
+  final _list = GlobalKey<PagedListState<LedgerEntry>>();
+
   /// Emanette bekleyen kredi.
   int _held = 0;
 
@@ -58,6 +64,22 @@ class _LedgerScreenState extends State<LedgerScreen> {
   }
 
   @override
+  Future<void> reload() async => _list.currentState?.reload();
+
+  void _openBooking(String id) => unawaited(
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => BookingDetailScreen(
+          services: widget.services,
+          state: widget.state,
+          bookingId: id,
+        ),
+      ),
+    ),
+  );
+
+  @override
   Widget build(BuildContext context) {
     return PageScaffold.list(
       title: 'Kredi hareketleri',
@@ -66,6 +88,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
         builder: (context, _) {
           final balance = widget.state.balance;
           return PagedList<LedgerEntry>(
+            key: _list,
             load: _load,
             idOf: (entry) => entry.id,
             header: balance == null
@@ -87,6 +110,10 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 lines: _lines(entry),
                 trailing: _Amount(entry),
                 divider: index > 0,
+                onTap: switch (entry.bookingId) {
+                  final id? => () => _openBooking(id),
+                  null => null,
+                },
               ),
             ),
           );

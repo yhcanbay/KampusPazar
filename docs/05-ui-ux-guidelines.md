@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 48
-son_karar: D-085
+rev: 53
+son_karar: D-090
 guncelleme: 2026-12-30
 ---
 
@@ -468,7 +468,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "Rezervasyonlarım" ve zil · CMP-SEGMENT: Süren / Geçmiş · CMP-LIST-ITEM listesi. Kenar notu, durumun son değiştiği tarihtir (`status_changed_at`); en yeni üstte.
 - **Satır:** ilanın başlığı; ikincil "Selin Koç · Yardım alıyorsun" ya da "Yardım ediyorsun"; altında durum adı.
-- **Süren:** "Sıra sende" ve "Karşı taraf bekleniyor" başlıklarıyla iki bölümdür. Sıra sende bölümünde durum adı 700 kalınlıktadır. Boş bölümün başlığı gösterilmez.
+- **Süren:** "Sıra sende" ve "Karşı taraf bekleniyor" başlıklarıyla iki bölümdür. Sıra sende bölümünde durum adı `color.text` rengindedir ve 700 kalınlıktadır. Boş bölümün başlığı gösterilmez.
 
 | Durum | Kullanıcı kim | Sıra kimde | Ekrandaki ad |
 |---|---|---|---|
@@ -481,7 +481,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | `disputed` | iki taraf | karşı tarafta | İtiraz inceleniyor |
 | `completed` · `rejected` · `cancelled` · `refunded` | iki taraf | Geçmiş | Tamamlandı · Reddedildi · İptal edildi · İade edildi |
 
-- **Geçmiş:** Kullanıcının değerlendirmediği tamamlanmış işte durum adının yanında "Değerlendir" yazar.
+- **Geçmiş:** Kullanıcının değerlendirmediği tamamlanmış işte durum adının yanında "Değerlendir" yazar; bu satır SCR-012'yi değerlendirme penceresi açık olarak açar.
 - **Yükleme:** Süren işler hepsi birden, Geçmiş 20'şer yüklenir.
 - **Boş:** Süren: "Süren bir işin yok." ve [İlanlara göz at]. Geçmiş: "Henüz biten bir işin yok."
 
@@ -489,13 +489,13 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Ölçü ve hizalama:** Durum başlığı ve açıklama 8 dp aralıkla. İlan ve kişi sıraları bölüm olarak ayrılır, ikonlar ve kredi öğeleri dikey ortalanır. Başvuru notu varsa kendi başlığının altında, Adımlar dikey zaman çizelgesidir. İki alt eylem aynı sırada eşit genişliğe sahiptir. %130 ölçekte sığmazsa sıraları korunarak alt alta geçer. Değerlendirme ve itiraz CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-018'i açar) · Başvuru notu (varsa) · Adımlar · altta sabit düğmeler.
-- **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, sıradakinde boş daire. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
+- **Yerleşim:** Üst çubuk "Rezervasyon", sağda sohbet simgesi (SCR-014) · durum adı (`text.title`) ve açıklama · ilan satırı (başlık, "Teklif · 30 kredi emanette", CMP-CREDIT; SCR-007'yi açar) · karşı taraf satırı (SCR-007'deki ilan sahibi satırıyla aynı; SCR-018'i açar) · Başvuru notu (varsa) · İtiraz nedeni ve Moderatörün gerekçesi (varsa) · Adımlar · altta sabit düğmeler.
+- **Adımlar:** Başvuru, Kabul, İş tamamlandı ve sonuç; gerçekleşenlerde onay simgesi ve tarih, ötekilerde boş daire. İş sürerken dört adımın hepsi görünür. Son adımın adı iş bitene kadar "Sonuç", bitince durumun adıdır. Biten işte gerçekleşmemiş adımlar gösterilmez.
 - **Açıklama metinleri** (burada metni olmayan durumda yalnız durum adı görünür):
-  - Yeni başvuru, istek: "Kerem Tunç yardım etmek istiyor. Kabul edersen bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." İlan satırında "Kabulden sonra bakiyen 220 kredi".
+  - Yeni başvuru, istek: "Kerem Tunç yardım etmek istiyor. Kabul edersen bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." İlan satırında "Kabulden sonra bakiyen 220 kredi"; bakiye yetmiyorsa yalnız "İstek".
   - Yeni başvuru, teklif: "Elif Aydın senden yardım istiyor. 30 kredisi emanette bekliyor."
   - Onayını bekliyor: "Selin Koç işi tamamladığını bildirdi. 22 Ara 16.20 tarihine kadar yanıt vermezsen iş kendiliğinden tamamlanır." (teslim anı + `auto_complete_hours`)
-  - Yardım edene, iş bitene kadar: "Tamamlanınca 27 kredi alırsın (30 kredi, %10 kesinti)."
+  - Yardım edene Yeni başvuru, Yanıt bekleniyor, Sürüyor ve Onay bekleniyor durumlarında: "Tamamlanınca 27 kredi alırsın (30 kredi, %10 kesinti)." Durumun başka açıklaması varsa onun altında ayrı satırdadır.
   - İtirazda iki tarafa "İtiraz nedeni" başlığıyla itiraz nedeni, karardan sonra "Moderatörün gerekçesi" başlığıyla gerekçe de gösterilir (FR-044).
 
 | Durum | Kim | Düğmeler |
@@ -509,12 +509,14 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | `completed` | değerlendirmemiş taraf | [Değerlendir] |
 | diğer | | yok |
 
-- **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor."
+- **Düğmelerin görünümü:** Yan yana iki düğmeden soldaki ikincil, sağdaki birincildir. Tek başına duran [Başvurudan vazgeç] ve [İtiraz et] ikincil, [Değerlendir] birincildir.
+- **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor." Neden, düğmelerin üstünde hata simgesiyle `text.note` ve `color.error` ile yazar.
 - **Onay soruları (UX-006):** istek ilanında "Başvuru kabul edilsin mi? Bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." · teklif ilanında "Başvuru kabul edilsin mi? 30 kredi iş bitene kadar emanette kalır." · "İşi tamamladığını bildiriyor musun? Bundan sonra işi iptal edemezsin; kredi, karşı taraf onaylayınca hesabına geçer." (düğmesi [Tamamlandı]) · "Yardımı aldığını onaylıyor musun? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. İşlem geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
 - Alıcı onayında `{kesinti}`, rezervasyon fiyatı ile dondurulmuş kesinti oranından aşağı yuvarlanarak hesaplanır. `{net}`, fiyat eksi kesintidir. Örneğin 30 kredi ve %10 için 27 ve 3 yazılır, kesinti yoksa 0 yazılır.
-- **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor." · "Kredi aktarıldı."
-- **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
+- **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor."
+- **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız (38 birim, `color.primary`; ekran okuyucu adları "1 yıldız" … "5 yıldız") · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır; bu açılışta sorunun üstünde "Kredi aktarıldı." (`text.body` `color.text`) yazar, ayrıca CMP-MESSAGE gösterilmez. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
 - **İtiraz penceresi:** "İtiraz et" · "Karar verilene kadar 30 kredi emanette kalır. Kararı veren moderatör, **bu kişiyle sohbetinin tamamını okuyabilir.**" · "Ne oldu?", 0/500 · [İtirazı gönder]. Hata: "Ne olduğunu yaz." Mesaj: "İtirazın alındı."
+- **İşlem sırasında durum değiştiyse** (`state_changed`; değerlendirmede `alreadyExists`) açık pencere kapanır, "Bu arada durum değişti. Ekran yenilendi." gösterilir, ekran ve bakiye yenilenir.
 
 ### Sohbetler (SCR-013)
 

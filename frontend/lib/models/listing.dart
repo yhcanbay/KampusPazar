@@ -37,7 +37,8 @@ enum ListingStatus {
   final String label;
 }
 
-/// İlan sahibinin ilanla birlikte görünen bilgileri.
+/// İlan sahibinin ve rezervasyonun taraflarının, kayıtla birlikte görünen
+/// bilgileri.
 class ListingOwner {
   const ListingOwner({
     required this.id,
@@ -59,6 +60,11 @@ class ListingOwner {
         (json['department'] as Map<String, dynamic>)['name'] as String,
     classYear: json['class_year'] as int,
   );
+
+  /// [ListingOwner.fromJson]'ın beklediği sütunlar.
+  static const columns =
+      'id, full_name, avatar_url, rating_avg, rating_count, class_year, '
+      'department:departments(name)';
 
   final String id;
   final String fullName;
@@ -116,8 +122,7 @@ class Listing {
   static const columns =
       'id, owner_id, type, category_id, title, description, price, capacity, '
       'delivery_mode, location_text, status, created_at, '
-      'owner:profiles!owner_id(id, full_name, avatar_url, rating_avg, '
-      'rating_count, class_year, department:departments(name))';
+      'owner:profiles!owner_id(${ListingOwner.columns})';
 
   static const maxPrice = 2147483647;
   static const maxCapacity = 99;

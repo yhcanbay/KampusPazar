@@ -4,12 +4,12 @@ baslik: İlanlar ve başvuru
 durum: aktif
 rev: 13
 kod_rev: 13
-son_karar: D-085
+son_karar: D-090
 kaynaklar:
   - docs/02-functional-requirements.md@25
   - docs/03-technical-architecture.md@22
   - docs/04-database-design.md@29
-  - docs/05-ui-ux-guidelines.md@48
+  - docs/05-ui-ux-guidelines.md@53
   - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
@@ -365,3 +365,12 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 - **Kabul kontrolü:** 34/34
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Promptta yazmayan üç görünüm ayrıntısını kullanıcı onayladı (ne) → D-085: pasif CMP-SEGMENT %40 opaktır; menüdeki pasif seçeneğin metni `color.text-secondary` rengindedir; üç nokta düğmesinin ekran okuyucu adı "Diğer seçenekler"dir. Üniversite ve bölüm okuması askı hatasını bildirmiyordu; `AuthService` düzeltildi (nasıl). Çıktı listesinde olmayan dosyalar: kategori seçenekleri ile kredi ve kontenjan metninin okunması `listing_fields.dart`'ta ortaktır; yıldız boyutu profil ekranlarından `list_item.dart`'a taşındı; `app_segment.dart` ad ve pasif durum aldı (nasıl). Veritabanı yazmayı 8 saniyede keser; bu, istemcide bağlantı hatası değil "Bir şeyler ters gitti. Tekrar dene." olarak görünür ve ilan kaydedilmez (nasıl). "Bitince" adımı (`db push`) geliştiricidedir.
+
+### 2026-12-30 — rev 13 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen tek migration (P-09) buluta uygulandı, sekiz migration da bulutta. Fonksiyonların tanımı ve çalıştırma izinleri, tablo kısıtları ve politikalar salt okunur sorguyla yereldekiyle karşılaştırıldı: 213 tanımın hepsi aynı (satır sonu biçimi dışında). `get_listed_listings` bulutta giriş yapmış kullanıcı rolüyle çalıştı, girişsiz REST isteği reddedildi. Mevcut beş profil ve denetim eşitliği korundu; bulutta henüz ilan yok. P-08'in otomatik tamamlama görevi bulutta 17 kez hatasız çalışmış. Telefonda denenmedi.
+- **Kabul kontrolü:** 34/34
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

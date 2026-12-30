@@ -12,17 +12,16 @@ import '../../theme/app_sizes.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_sheet.dart';
-import '../../widgets/class_year.dart';
 import '../../widgets/credit_circle.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/format.dart';
-import '../../widgets/list_item.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/page_scaffold.dart';
+import '../../widgets/person_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/reload_on_return.dart';
-import '../../widgets/user_avatar.dart';
+import '../bookings/booking_detail_screen.dart';
 import '../profile/user_profile_screen.dart';
 import 'apply_sheet.dart';
 import 'listing_fields.dart';
@@ -38,8 +37,8 @@ typedef _Details = ({
   /// Dolu yer sayısı.
   int activeCount,
 
-  /// Kullanıcının bu ilanda açık rezervasyonu var mı?
-  bool hasOpenBooking,
+  /// Kullanıcının bu ilandaki açık rezervasyonunun kimliği.
+  String? openBookingId,
 
   /// Tamamlanan işten yapılan kesintinin yüzdesi.
   int feePercent,
@@ -112,7 +111,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
 
     late String category;
     late int activeCount;
-    late bool hasOpenBooking;
+    late String? openBookingId;
     late int feePercent;
     await Future.wait([
       listings.fetchCategories().then(
@@ -123,9 +122,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
       listings
           .fetchActiveCount(listing.id)
           .then((count) => activeCount = count),
-      listings
-          .fetchMyOpenBooking(listing.id)
-          .then((id) => hasOpenBooking = id != null),
+      listings.fetchMyOpenBooking(listing.id).then((id) => openBookingId = id),
       widget.services.economy.fetchSettings().then(
         (settings) =>
             feePercent = settings[EconomySetting.platformFeePercent.key]!,
@@ -135,7 +132,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
       listing: listing,
       category: category,
       activeCount: activeCount,
-      hasOpenBooking: hasOpenBooking,
+      openBookingId: openBookingId,
       feePercent: feePercent,
     );
   }
@@ -260,9 +257,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
             ),
           _InfoRows(details),
           _Description(listing.description),
-          _OwnerRow(
-            owner: listing.owner,
-            services: widget.services,
+          PersonRow(
+            person: listing.owner,
+            photos: widget.services.photos,
             onTap: () => _open(
               UserProfileScreen(
                 services: widget.services,
@@ -291,9 +288,19 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
               ),
             );
     }
-    if (details.hasOpenBooking || listing.status != ListingStatus.active) {
-      return null;
+    if (details.openBookingId case final bookingId?) {
+      return PrimaryButton(
+        label: 'Başvurunu gör',
+        onPressed: () => _open(
+          BookingDetailScreen(
+            services: widget.services,
+            state: widget.state,
+            bookingId: bookingId,
+          ),
+        ),
+      );
     }
+    if (listing.status != ListingStatus.active) return null;
     return PrimaryButton(
       label: switch (listing.type) {
         ListingType.offer => 'Başvur',
@@ -468,69 +475,6 @@ class _Description extends StatelessWidget {
         ),
         Text(text, style: AppText.body.copyWith(color: AppColors.text)),
       ],
-    );
-  }
-}
-
-/// İlan sahibi; dokununca profili açılır.
-class _OwnerRow extends StatelessWidget {
-  const _OwnerRow({
-    required this.owner,
-    required this.services,
-    required this.onTap,
-  });
-
-  final ListingOwner owner;
-  final AppServices services;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    const line = BorderSide(color: AppColors.divider, width: AppSize.line);
-    final rating = owner.ratingCount == 0
-        ? 'Henüz değerlendirme yok'
-        : '★ ${ratingText(owner.ratingAvg)} (${owner.ratingCount})';
-    return Semantics(
-      button: true,
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const Border(top: line, bottom: line),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
-            child: Row(
-              spacing: AppSpace.md,
-              children: [
-                UserAvatar(
-                  photos: services.photos,
-                  name: owner.fullName,
-                  path: owner.avatarUrl,
-                ),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        owner.fullName,
-                        style: AppText.item.copyWith(color: AppColors.primary),
-                      ),
-                      StarText(
-                        '$rating · ${owner.departmentName}, '
-                        '${classYearText(owner.classYear)}',
-                        style: AppText.secondary.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

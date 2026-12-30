@@ -45,6 +45,7 @@ class ListItem extends StatelessWidget {
     super.key,
     required this.title,
     this.lines = const [],
+    this.status,
     this.trailing,
     this.onTap,
     this.titleStyle,
@@ -55,6 +56,10 @@ class ListItem extends StatelessWidget {
 
   /// Başlığın altındaki ikincil satırlar; [StarText] ile yazılır.
   final List<String> lines;
+
+  /// Son ikincil satır. Biçimi verilmeyen bölümü öteki satırlar gibidir; kalın
+  /// ya da başka renkte bölümü olabilir.
+  final TextSpan? status;
   final Widget? trailing;
   final VoidCallback? onTap;
 
@@ -96,6 +101,7 @@ class ListItem extends StatelessWidget {
                           AppText.item.copyWith(color: AppColors.primary),
                     ),
                     for (final line in lines) StarText(line, style: secondary),
+                    if (status != null) Text.rich(status!, style: secondary),
                   ],
                 ),
               ),

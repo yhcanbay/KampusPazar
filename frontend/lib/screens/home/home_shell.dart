@@ -6,6 +6,7 @@ import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/format.dart';
 import '../../widgets/paper_background.dart';
+import '../bookings/bookings_screen.dart';
 import '../listings/listings_screen.dart';
 import '../profile/profile_screen.dart';
 
@@ -41,6 +42,10 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _page(int index) => switch (index) {
     AppState.listingsTab => ListingsScreen(
+      services: widget.services,
+      state: widget.state,
+    ),
+    AppState.bookingsTab => BookingsScreen(
       services: widget.services,
       state: widget.state,
     ),

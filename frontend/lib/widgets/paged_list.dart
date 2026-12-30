@@ -38,7 +38,9 @@ class PagedList<T> extends StatefulWidget {
   /// Son satırın altındaki boşluk. Listenin üstünde yüzen düğme varsa
   /// [floatingButtonSpace] verilir.
   final double endSpace;
-  final int pageSize;
+
+  /// Sayfadaki satır sayısı; boşsa [load] bütün satırları birden getirir.
+  final int? pageSize;
 
   /// Yüzen düğmenin son satırı örtmediği boşluk.
   static const double floatingButtonSpace = 80;
@@ -117,7 +119,8 @@ class PagedListState<T> extends State<PagedList<T>> {
 
   void _append(List<T> page) {
     _offset += page.length;
-    _hasMore = page.length >= widget.pageSize;
+    final pageSize = widget.pageSize;
+    _hasMore = pageSize != null && page.length >= pageSize;
     for (final item in page) {
       if (_ids.add(widget.idOf(item))) _items.add(item);
     }

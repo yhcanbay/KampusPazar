@@ -47,6 +47,9 @@ class AppState extends ChangeNotifier {
   /// İlanlar sekmesinin sırası.
   static const listingsTab = 1;
 
+  /// Rezervasyon sekmesinin sırası.
+  static const bookingsTab = 2;
+
   final AuthService _auth;
   final WalletService _wallet;
   final PhotoService _photos;
