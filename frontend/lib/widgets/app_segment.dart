@@ -10,26 +10,46 @@ import 'app_select.dart';
 class AppSegment<T> extends StatelessWidget {
   const AppSegment({
     super.key,
+    this.label,
     required this.options,
     required this.value,
     required this.onChanged,
+    this.enabled = true,
   });
 
+  /// Seçeneklerin üstündeki ad.
+  final String? label;
   final List<SelectOption<T>> options;
   final T value;
   final ValueChanged<T> onChanged;
 
+  /// `false` ise seçim görünür, ama değiştirilemez.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      shape: fieldBorder(AppColors.primary),
-      clipBehavior: Clip.antiAlias,
-      child: Row(
-        children: [
-          for (final (index, option) in options.indexed)
-            Expanded(child: _cell(option, first: index == 0)),
-        ],
+    final cells = Opacity(
+      opacity: enabled ? 1 : 0.4,
+      child: Material(
+        color: AppColors.surface,
+        shape: fieldBorder(AppColors.primary),
+        clipBehavior: Clip.antiAlias,
+        child: Row(
+          children: [
+            for (final (index, option) in options.indexed)
+              Expanded(child: _cell(option, first: index == 0)),
+          ],
+        ),
+      ),
+    );
+    if (label == null) return cells;
+    return FieldFrame(
+      label: label,
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: label,
+        child: cells,
       ),
     );
   }
@@ -39,6 +59,7 @@ class AppSegment<T> extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
+      enabled: enabled,
       inMutuallyExclusiveGroup: true,
       selected: selected,
       child: Ink(
@@ -55,7 +76,7 @@ class AppSegment<T> extends StatelessWidget {
                 ),
         ),
         child: InkWell(
-          onTap: selected ? null : () => onChanged(option.value),
+          onTap: selected || !enabled ? null : () => onChanged(option.value),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
             child: Center(

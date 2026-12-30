@@ -8,10 +8,8 @@ import '../../theme/app_text.dart';
 import '../../widgets/app_avatar.dart';
 import '../../widgets/class_year.dart';
 import '../../widgets/format.dart';
+import '../../widgets/list_item.dart' show starSize;
 import '../../widgets/user_avatar.dart';
-
-/// Değerlendirme yıldızının boyutu.
-const double starSize = 16;
 
 /// Fotoğraf, ad, bölüm, üniversite, puan ve hakkında yazısı. Kullanıcının
 /// kendi profilinde ve başkasının profilinde aynıdır.

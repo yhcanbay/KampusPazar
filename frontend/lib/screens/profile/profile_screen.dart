@@ -15,6 +15,7 @@ import '../../widgets/reload_on_return.dart';
 import '../../widgets/secondary_button.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
+import '../listings/my_listings_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_header.dart';
 import 'user_profile_screen.dart';
@@ -92,6 +93,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                 value: balance == null ? null : creditText(balance),
                 onTap: () =>
                     _open(LedgerScreen(services: services, state: state)),
+              ),
+              _MenuRow(
+                icon: Icons.list_alt,
+                label: 'İlanlarım',
+                onTap: () =>
+                    _open(MyListingsScreen(services: services, state: state)),
               ),
               _MenuRow(
                 icon: Icons.star_border,

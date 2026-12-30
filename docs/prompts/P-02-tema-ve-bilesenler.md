@@ -2,12 +2,12 @@
 id: P-02
 baslik: Tema ve ortak bileşenler
 durum: aktif
-rev: 8
-kod_rev: 8
-son_karar: D-075
+rev: 9
+kod_rev: 9
+son_karar: D-085
 kaynaklar:
-  - docs/03-technical-architecture.md@21
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/03-technical-architecture.md@22
+  - docs/05-ui-ux-guidelines.md@48
 kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
 cikti_dosyalari:
@@ -132,7 +132,7 @@ Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 | CMP-TOP-BAR | `TopBar(title, actions)`; geri simgesi kendiliğinden gelir | sekme ekranlarında geri simgesi yoktur |
 | CMP-INPUT | `AppInput(label, controller, hint, helper, maxLength, error, obscure, enabled, keyboardType, textInputAction, inputFormatters, maxLines, onChanged, onSubmitted)` | `maxLength` verilince sayaç görünür ve fazlası yazılamaz; `obscure` verilince göz simgesi |
 | CMP-SELECT | `AppSelect<T>(label, options, value, onChanged, enabled, error, sheetTitle)` | seçenek: `SelectOption(value, label, indent)`; `indent` alt kategori girintisi (`space.xl`) |
-| CMP-SEGMENT | `AppSegment<T>(options, value, onChanged)` | dar ekranda metin sığmazsa küçülür, kesilmez |
+| CMP-SEGMENT | `AppSegment<T>(options, value, onChanged, enabled)` | dar ekranda metin sığmazsa küçülür, kesilmez; pasif görünüş %40 opaklık |
 | CMP-OPTION-LIST | `OptionList<T>(title, options, value, onChanged)` | seçenek: `ListOption(value, label, description, enabled)`; pasif seçenek `color.text-secondary` |
 | CMP-AVATAR | `AppAvatar(name, photo, size)` | `photo`: `Future<Uint8List?>?`; yüklenirken ve hata olursa baş harfler. Baş harfler ad ve soyadın ilk harfleridir (en çok iki) |
 | CMP-SHEET | `showAppSheet<T>(context, builder, scrollable)`; `confirmAction(context, question, confirmLabel, detail)` → `Future<bool>` | `confirmAction` UX-006 onayıdır; klavye açılınca pencere yukarı kayar; en çok ekranın %90'ı kadar yükselir. Kendi listesini kaydıran içerik `scrollable: false` verir |
@@ -210,6 +210,7 @@ Ortak dosyalar `frontend/lib/widgets/` altında `paper_background.dart`, `page_s
 | 6 | 2026-12-26 | D-033, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 7 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; pasif düğmenin opaklığı; `PagedList` satır kimliği |
 | 8 | 2026-12-26 | D-049, D-050 | Bileşen kurucularının tam değerleri; listede yenileme hatası |
+| 9 | 2026-12-30 | D-085 | Yan yana seçim düğmelerinin pasif durumu |
 
 ## Çalıştırma günlüğü
 
@@ -223,3 +224,12 @@ Ortak dosyalar `frontend/lib/widgets/` altında `paper_background.dart`, `page_s
 - **Kabul kontrolü:** 13/13. Bileşenler, geçici bir deneme ekranıyla Android 15 öykünücüsünde 360 × 800 birimde ve %130 yazı boyutunda görüldü; deneme ekranı silindi. Uygulama Android 13 telefonda (Redmi, 360 birim genişlik) açıldı: alt menü adları %100 ve %130'da tek satır, geri tuşu ve dikey kilit doğru. Simgeyi telefonda proje sahibi onayladı.
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Promptta olmayan görünüm ayrıntıları onaylı çizimlerden alındı (ne) → D-050. Listede yenileme hatasının sonucu yazmıyordu (ne) → D-049. Giriş alanında Flutter'ın eklediği 4 birimlik gizli pay ve klavye boşluğunun içeriğe ikinci kez bildirilmesi çalıştırma sırasında düzeltildi (nasıl). Satır yüksekliği yazı tipinin doğal değeri olan 1,3'tür (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. Karanlık kipteki Android 15 öykünücüsünde sistemin gezinme düğmeleri, uygulama koyu simge istediği hâlde soluk görünüyor; neden Android tarafındadır.
+
+### 2026-12-30 — rev 9 — elle değişiklik
+
+- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
+- **Değişen dosyalar:** `frontend/lib/widgets/app_segment.dart`, `frontend/lib/theme/app_theme.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 416/416. Pasif düğmelerin opaklığı ve seçilmemesi `app_components_test.dart`, menüdeki pasif seçeneğin rengi `listing_detail_screen_test.dart` ile denetlenir (D-085).
+- **Kabul kontrolü:** etkilenmedi
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

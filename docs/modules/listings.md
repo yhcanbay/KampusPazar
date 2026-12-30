@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-LISTINGS
 durum: onayli
-rev: 4
-son_karar: D-036
-guncelleme: 2026-12-26
+rev: 6
+son_karar: D-079
+guncelleme: 2026-12-30
 ---
 
 # MOD-LISTINGS — İlanlar
@@ -45,7 +45,7 @@ FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-071, FR-075
 
 - Talep ilanında kapasite her zaman 1'dir ve bir başvuru kabul edilince ilan kapanır; bekleyen diğer başvurular otomatik reddedilir.
 - Kabul edilmiş talep rezervasyonu iptal edilirse ilan kapalı kalır; sahibi isterse yeniden açar.
-- Teklif ilanında yürüyen rezervasyon sayısı kapasiteyi aşamaz; itirazlı rezervasyon yer tutmaz.
+- Teklif ilanında kapasite 1–99 arasındadır. Yürüyen rezervasyon sayısı kapasiteyi aşamaz; itirazlı rezervasyon yer tutmaz.
 - Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
 - Yayınlanan ilanın türü değiştirilemez.
 - İlan `active` başlar. Sahibi duraklatır, kapatır ve yeniden açar; kaldırılan ilan geri açılamaz.
@@ -58,7 +58,7 @@ FR-030, FR-031, FR-032, FR-033, FR-034, FR-035, FR-071, FR-075
 ## 6. Backend iletişimi
 
 - İlan ve favori işlemleri: RLS ile korunan tablo sorguları.
-- Listeler: `get_listed_listings(search)`; görünürlük kuralları ve metin araması bu fonksiyondadır. Kategori, tür, yapılış şekli, üniversite ve fiyat aralığı sorguya süzgeç olarak eklenir; en yeni üstte, 20'şer.
+- Listeler: `get_listed_listings(search, university_id, department_id)`; görünürlük kuralları, metin araması, üniversite ve bölüm süzgeci bu fonksiyondadır. Kategori, tür, yapılış şekli ve fiyat aralığı sorguya süzgeç olarak eklenir; en yeni üstte, 20'şer.
 - Başkasının ilanındaki dolu yer sayısı: `get_listing_active_count(listing_id)`; yalnız sayı döner.
 - İlan durumu yalnız fonksiyonla değişir: `set_listing_status(listing_id, status)`. Kaldırma, şikâyet kararıyla yapılır (MOD-MODERATION).
 

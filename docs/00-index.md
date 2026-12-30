@@ -14,10 +14,10 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 23 | D-077 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 21 | D-074 |
-| [04-database-design.md](04-database-design.md) | onayli | 27 | D-076 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 41 | D-075 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 25 | D-079 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 22 | D-078 |
+| [04-database-design.md](04-database-design.md) | onayli | 29 | D-079 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 48 | D-085 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -25,7 +25,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [modules/chat.md](modules/chat.md) | onayli | 4 | D-030 |
 | [modules/economy.md](modules/economy.md) | onayli | 6 | D-068 |
 | [modules/games.md](modules/games.md) | onayli | 2 | D-029 |
-| [modules/listings.md](modules/listings.md) | onayli | 4 | D-036 |
+| [modules/listings.md](modules/listings.md) | onayli | 6 | D-079 |
 | [modules/moderation.md](modules/moderation.md) | onayli | 2 | D-027 |
 | [modules/notifications.md](modules/notifications.md) | onayli | 2 | D-030 |
 <!-- PDD:DOKUMANLAR:BITIS -->
@@ -37,20 +37,20 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 15 | — | — |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 16 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 11 | 11 | P-00 |  |
-| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 8 | 8 | P-01 |  |
-| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 10 | 10 | P-01 |  |
+| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 9 | 9 | P-01 |  |
+| [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 11 | 11 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | aktif | 7 | 7 | P-03 |  |
 | [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 7 | 7 | P-02, P-04 |  |
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 8 | 8 | P-05 |  |
 | [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
-| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 9 | 9 | P-06 |  |
-| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | taslak | 11 | 0 | P-07, P-08 |  |
+| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
+| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 13 | 13 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | taslak | 9 | 0 | P-09 |  |
 | [P-11](prompts/P-11-sohbet.md) | Sohbet | taslak | 8 | 0 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | taslak | 9 | 0 | P-06 |  |
-| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 6 | 0 | P-11, P-12 |  |
+| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 7 | 0 | P-11, P-12 |  |
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 9 | 0 | P-11 |  |
 | [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 8 | 0 | P-14 |  |
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
@@ -142,6 +142,14 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-075](decisions/D-075-askida-ayrica-hata-gosterilmez.md) | Askıda yalnız giriş ekranındaki askı metni görünür | 2026-12-28 | kabul | UX-007, CMP-MESSAGE, SEC-101 |
 | [D-076](decisions/D-076-iptalde-degisen-durum.md) | Kabul edilen başvurudan vazgeçme denemesi durum değişikliği sayılır | 2026-12-29 | kabul | MOD-BOOKINGS, FR-041, SEC-003 |
 | [D-077](decisions/D-077-otomatik-tamamlamada-hatali-is.md) | Otomatik tamamlamada hata alan iş ötekileri durdurmaz | 2026-12-29 | kabul | MOD-BOOKINGS, FR-043 |
+| [D-078](decisions/D-078-universite-ve-bolum-suzgeci.md) | Üniversite ve bölüm süzgeci liste fonksiyonunun parametresidir | 2026-12-30 | kabul | MOD-LISTINGS, FR-075, FR-035, DM-LISTINGS |
+| [D-079](decisions/D-079-kontenjan-siniri.md) | Kontenjan 1–99 arasındadır | 2026-12-30 | kabul | MOD-LISTINGS, FR-031, DM-LISTINGS, SCR-008 |
+| [D-080](decisions/D-080-kaydederken-kaldirilan-ilan.md) | Kaydederken ilan kaldırılmışsa ilan detayı açılır | 2026-12-30 | kabul | MOD-LISTINGS, SCR-008 |
+| [D-081](decisions/D-081-ilan-listelerinin-dugmeleri.md) | İlan ver düğmesi iki ilan listesinde aynıdır | 2026-12-30 | kabul | MOD-LISTINGS, SCR-006, SCR-009 |
+| [D-082](decisions/D-082-basvuruda-degisen-durum.md) | Başvuruda durum değişmişse bakiye de yenilenir | 2026-12-30 | kabul | MOD-LISTINGS, SCR-007 |
+| [D-083](decisions/D-083-filtre-kredi-hatalari.md) | Filtrenin kredi alanları ilan formunun hatalarını kullanır | 2026-12-30 | kabul | MOD-LISTINGS, SCR-006 |
+| [D-084](decisions/D-084-ilan-detayinin-iki-metni.md) | İlan detayının başvuru başlığı ve değerlendirmesiz sahip metni | 2026-12-30 | kabul | MOD-LISTINGS, SCR-007 |
+| [D-085](decisions/D-085-pasif-secim-ve-uc-nokta-menusu.md) | Pasif seçim düğmelerinin ve üç nokta menüsünün görünümü | 2026-12-30 | kabul | CMP-SEGMENT, CMP-TOP-BAR, SCR-007, SCR-008 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -152,11 +160,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 28 | FR-030, FR-035, FR-071, FR-075, FR-052, FR-053, FR-054, FR-055 … |
-| MOD | 9 | 3 | MOD-ADMIN, MOD-CHAT, MOD-GAMES, MOD-LISTINGS, MOD-MODERATION, MOD-NOTIFICATIONS |
+| FR | 45 | 30 | FR-035, FR-071, FR-052, FR-053, FR-054, FR-055, FR-060, FR-062 … |
+| MOD | 9 | 4 | MOD-ADMIN, MOD-CHAT, MOD-GAMES, MOD-MODERATION, MOD-NOTIFICATIONS |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 9 | SCR-006, SCR-007, SCR-008, SCR-009, SCR-010, SCR-011, SCR-012, SCR-013 … |
+| SCR | 28 | 13 | SCR-010, SCR-011, SCR-012, SCR-013, SCR-014, SCR-015, SCR-016, SCR-017 … |
 | SEC | 34 | 27 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-024, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

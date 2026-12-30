@@ -4,12 +4,12 @@ baslik: İstatistikler
 durum: taslak
 rev: 5
 kod_rev: 0
-son_karar: D-077
+son_karar: D-085
 kaynaklar:
-  - docs/02-functional-requirements.md@23
-  - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@27
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/02-functional-requirements.md@25
+  - docs/03-technical-architecture.md@22
+  - docs/04-database-design.md@29
+  - docs/05-ui-ux-guidelines.md@48
   - docs/06-authentication-authorization.md@8
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026, ARCH-013]

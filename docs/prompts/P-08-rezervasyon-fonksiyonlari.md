@@ -2,13 +2,13 @@
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-077
+rev: 10
+kod_rev: 10
+son_karar: D-079
 kaynaklar:
-  - docs/02-functional-requirements.md@23
-  - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@27
+  - docs/02-functional-requirements.md@25
+  - docs/03-technical-architecture.md@22
+  - docs/04-database-design.md@29
   - docs/06-authentication-authorization.md@8
   - docs/modules/bookings.md@5
 kapsar: [MOD-BOOKINGS, FR-031, FR-033, FR-034, FR-040, FR-041, FR-042, FR-043, FR-044, FR-045, FR-046, FR-050, FR-051, FR-070, SEC-003, SEC-004, SEC-020, SEC-030, ARCH-001, ARCH-002, ARCH-013]
@@ -118,6 +118,7 @@ Rezervasyon açıldığında ilan fiyatı `price_snapshot`, o andaki kesinti ora
 
 Kapasite, bir teklif ilanında aynı anda yürüyebilecek rezervasyon sayısını sınırlar.
 
+- Teklif ilanında kapasite 1–99 arasında bir tam sayıdır; bunu tablo kısıtları denetler.
 - Teklif ilanında `accepted` ve `delivered` durumundaki rezervasyonların toplamı kapasiteyi aşamaz. İtirazlı (`disputed`) rezervasyon yer tutmaz.
 - Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
 - Talep ilanında kapasite 1'dir; bir başvuru kabul edilince ilan `closed` olur ve bekleyen diğer başvurular otomatik olarak `rejected` olur.
@@ -349,6 +350,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 7 | 2026-12-26 | D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 9 | 2026-12-29 | D-076, D-077 | İptalde dönen hata kodları, otomatik tamamlamada hata alan iş |
+| 10 | 2026-12-30 | D-079 | Kapasitenin sınırları |
 
 ## Çalıştırma günlüğü
 
@@ -369,5 +371,14 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 - **Değişen dosyalar:** yok
 - **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen iki migration (P-07 ve P-08) buluta uygulandı, yedi migration da bulutta. Bulutta (Postgres 17.12) fonksiyonların tanımı ve çalıştırma izinleri, politikalar, trigger'lar, fotoğraf yolu kısıtı, dosya kovası ve zamanlanmış görev salt okunur sorguyla yereldekiyle karşılaştırıldı: 87 tanımın hepsi aynı (satır sonu biçimi dışında). Mevcut beş profil ve denetim eşitliği korundu. Otomatik tamamlama görevi bulutta etkin; ilk saat başı çalışması henüz görülmedi. Fonksiyonlar bulutta çağrılarak denenmedi.
 - **Kabul kontrolü:** 52/52
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2026-12-30 — rev 10 — elle değişiklik
+
+- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
+- **Değişen dosyalar:** yok; fonksiyonlar aynıdır, kapasitenin üst sınırı P-09'un `20261229000200_listings.sql` dosyasındadır.
+- **Doğrulama:** pgTAP 957/957 geçti; kısıt `070_listings.sql` ile denetlenir (D-079).
+- **Kabul kontrolü:** etkilenmedi
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** yok

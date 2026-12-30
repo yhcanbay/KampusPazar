@@ -18,6 +18,7 @@ class PagedList<T> extends StatefulWidget {
     required this.itemBuilder,
     required this.empty,
     this.header,
+    this.endSpace = AppSpace.lg,
     this.pageSize = 20,
   });
 
@@ -33,7 +34,14 @@ class PagedList<T> extends StatefulWidget {
 
   /// Listenin üstünde, onunla birlikte kayan bölüm. Her durumda görünür.
   final Widget? header;
+
+  /// Son satırın altındaki boşluk. Listenin üstünde yüzen düğme varsa
+  /// [floatingButtonSpace] verilir.
+  final double endSpace;
   final int pageSize;
+
+  /// Yüzen düğmenin son satırı örtmediği boşluk.
+  static const double floatingButtonSpace = 80;
 
   @override
   State<PagedList<T>> createState() => PagedListState<T>();
@@ -202,7 +210,7 @@ class PagedListState<T> extends State<PagedList<T>> {
               ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: AppSpace.lg + MediaQuery.paddingOf(context).bottom,
+                height: widget.endSpace + MediaQuery.paddingOf(context).bottom,
               ),
             ),
           ],

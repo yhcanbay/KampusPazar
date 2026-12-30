@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 27
-son_karar: D-076
-guncelleme: 2026-12-29
+rev: 29
+son_karar: D-079
+guncelleme: 2026-12-30
 ---
 
 # Veri Modeli
@@ -139,7 +139,7 @@ erDiagram
 | `title` | text | ✓ | 5–80 karakter | |
 | `description` | text | ✓ | 20–2000 karakter | |
 | `price` | int | ✓ | 1–2.147.483.647 | |
-| `capacity` | int | ✓ | `offer`: ≥ 1 · `request`: 1 | |
+| `capacity` | int | ✓ | `offer`: 1–99 · `request`: 1 | |
 | `delivery_mode` | enum | ✓ | `online` \| `in_person` \| `both` | |
 | `location_text` | text | koşullu | `in_person` ve `both` ise zorunlu; en çok 100 karakter | |
 | `status` | enum | ✓ | `active` \| `paused` \| `closed` \| `removed`; geçişler FR-034'te | `active` |
@@ -457,7 +457,7 @@ Kesinti kullanıcı defterine yazılmaz; satıcının `escrow_release` satırı 
 | `get_unread_message_count()` | giriş yapmış herkes | Çağıranın bütün sohbetlerindeki okunmamış mesajların toplamını döner (FR-054) |
 | `mark_conversation_read(conversation_id, through_message_id)` | sohbetin katılımcısı | Mesajın aynı sohbette olduğunu doğrular. Katılımcının okuma sınırını en çok o mesaja kadar ileri alır. Ardında okunmamış mesaj yoksa bildirimi de okundu yapar (FR-054, FR-070) |
 | `is_conversation_blocked(conversation_id)` | sohbetin katılımcısı | Sohbetin engelleme nedeniyle kapalı olup olmadığını döner; engeli kimin koyduğunu söylemez (FR-052) |
-| `get_listed_listings(search)` | giriş yapmış herkes | Listelerde görünebilecek ilanları döner: `active`, sahibi askıda olmayan ve çağıranla sahibi arasında engelleme bulunmayan ilanlar. `search` doluysa başlıkta ve açıklamada arar. İlanlar, Favoriler ve Defter ekranları listelerini bundan alır; diğer süzgeçler ve sıralama sorguya eklenir (FR-035, FR-071, FR-075) |
+| `get_listed_listings(search, university_id, department_id)` | giriş yapmış herkes | Listelerde görünebilecek ilanları döner: `active`, sahibi askıda olmayan ve çağıranla sahibi arasında engelleme bulunmayan ilanlar. `search` doluysa başlıkta ve açıklamada arar; `university_id` ya da `department_id` doluysa yalnız sahibi o üniversitede ya da bölümde olan ilanları döner. İlanlar, Favoriler ve Defter ekranları listelerini bundan alır; diğer süzgeçler ve sıralama sorguya eklenir (FR-035, FR-071, FR-075) |
 | `get_listing_active_count(listing_id)` | ilanı görebilen herkes | İlanın dolu yer sayısını döner; kimlerin başvurduğunu söylemez (FR-031) |
 
 `admin_adjust_balance` aynı işlem anahtarı için cüzdan kilidinden önce işlem kapsamlı bir danışma kilidi alır. Benzersizlik ve içerik karşılaştırması kilit sonrası denetlenir. Durum sorgusunda satır bulunmaması, sonucu belirsiz isteğin anahtarının değiştirilmesine izin vermez.

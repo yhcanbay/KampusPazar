@@ -4,6 +4,41 @@ import '../theme/app_colors.dart';
 import '../theme/app_sizes.dart';
 import '../theme/app_text.dart';
 
+/// Değerlendirme yıldızının boyutu.
+const double starSize = 16;
+
+/// İçindeki "★" yerine yıldız simgesi çizen metin; yazı tipinde bu karakter
+/// yoktur.
+class StarText extends StatelessWidget {
+  const StarText(this.text, {super.key, required this.style});
+
+  static const _star = '★';
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!text.contains(_star)) return Text(text, style: style);
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final (index, part) in text.split(_star).indexed) ...[
+            if (index > 0)
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: Icon(Icons.star, size: starSize, color: style.color),
+              ),
+            TextSpan(text: part),
+          ],
+        ],
+      ),
+      style: style,
+      semanticsLabel: text,
+    );
+  }
+}
+
 /// CMP-LIST-ITEM: başlık, ikincil satırlar ve sağda bir öğe.
 class ListItem extends StatelessWidget {
   const ListItem({
@@ -18,7 +53,7 @@ class ListItem extends StatelessWidget {
 
   final String title;
 
-  /// Başlığın altındaki ikincil satırlar.
+  /// Başlığın altındaki ikincil satırlar; [StarText] ile yazılır.
   final List<String> lines;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -60,7 +95,7 @@ class ListItem extends StatelessWidget {
                           titleStyle ??
                           AppText.item.copyWith(color: AppColors.primary),
                     ),
-                    for (final line in lines) Text(line, style: secondary),
+                    for (final line in lines) StarText(line, style: secondary),
                   ],
                 ),
               ),

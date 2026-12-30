@@ -4,13 +4,13 @@ baslik: Favoriler
 durum: taslak
 rev: 7
 kod_rev: 0
-son_karar: D-077
+son_karar: D-085
 kaynaklar:
-  - docs/02-functional-requirements.md@23
-  - docs/04-database-design.md@27
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/02-functional-requirements.md@25
+  - docs/04-database-design.md@29
+  - docs/05-ui-ux-guidelines.md@48
   - docs/06-authentication-authorization.md@8
-  - docs/modules/listings.md@4
+  - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]
 onkosul: [P-09]
 cikti_dosyalari: []

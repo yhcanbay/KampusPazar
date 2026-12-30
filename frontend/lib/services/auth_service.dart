@@ -151,7 +151,7 @@ class AuthService {
         .eq('is_active', true);
     return rows.map(University.fromJson).toList()
       ..sort((a, b) => compareTurkish(a.name, b.name));
-  });
+  }, onAccountSuspended: _reportSuspended);
 
   /// Üniversitenin bölümleri, ada göre; "Diğer" en sondadır.
   Future<List<Department>> fetchDepartments(String universityId) =>
@@ -161,7 +161,7 @@ class AuthService {
             .select('id, name')
             .eq('university_id', universityId);
         return sortDepartments(rows.map(Department.fromJson));
-      });
+      }, onAccountSuspended: _reportSuspended);
 
   Future<Profile> fetchProfile() => guard(() async {
     final row = await _client

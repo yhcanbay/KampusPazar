@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 21
-son_karar: D-074
-guncelleme: 2026-12-28
+rev: 22
+son_karar: D-078
+guncelleme: 2026-12-30
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -201,7 +201,7 @@ Anahtarlar backend’de `snake_case`, Dart’ta `camelCase`. İlişki tekse aç�
 |---|---|
 | P-05 | `fetchProfile() → Future<Profile>`; `fetchRoles() → Future<List<String>>`; `fetchUniversities() → Future<List<University>>`; `fetchDepartments(String universityId) → Future<List<Department>>`; `checkSession() → Future<void>`. Profil sorgusunda `university:universities` ve `department:departments` tekil nesnedir. |
 | P-06 | `WalletService.fetchBalance() → Future<int>`; `EconomyService.fetchSettings() → Future<Map<String, int>>`. Anahtarlar veritabanı ayar kodudur. Gerekli ayar eksikse `unexpected`. |
-| P-09 | `ListingService.fetchListing(String id) → Future<Listing?>`; `fetchCategories() → Future<List<Category>>`. İlanda `owner:profiles` tekil nesnedir. |
+| P-09 | `ListingService.fetchListing(String id) → Future<Listing?>`; `fetchCategories() → Future<List<Category>>`. İlanda `owner:profiles!owner_id` tekil nesnedir. |
 | P-10 | `BookingService.fetchBooking(String id) → Future<Booking?>`; `fetchOngoing() → Future<List<Booking>>`; `fetchPast(int offset) → Future<List<Booking>>`. Taraf ilişkileri `applicant`, `buyer`, `seller` tekil nesneleridir. `escrow` ve `my_review` nesne veya null. Fiyat ve kesinti anahtarları `price_snapshot` ve `fee_percent_snapshot`. |
 | P-11 | `fetchConversations(DateTime? before, String? beforeId) → Future<List<ConversationSummary>>`; `fetchMessages(String conversationId, DateTime? before, String? beforeId) → Future<List<Message>>`; `findConversation(String userId) → Future<String?>`; `fetchUnreadCount() → Future<int>`. Sunucudan gelen mesaj istemcide `sent` durumundadır. |
 | P-13 | `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead() → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`. |

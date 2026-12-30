@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kampusmentor/models/listing.dart';
 import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
 import '../support/fake_auth_service.dart';
+import '../support/fake_booking_service.dart';
 import '../support/fake_economy_service.dart';
+import '../support/fake_listing_service.dart';
 import '../support/fake_photo_service.dart';
 import '../support/fake_profile_service.dart';
 import '../support/fake_wallet_service.dart';
@@ -32,6 +35,8 @@ void main() {
         economy: FakeEconomyService(),
         profiles: FakeProfileService(),
         photos: photos,
+        listings: FakeListingService(),
+        bookings: FakeBookingService(),
       ),
     );
     addTearDown(state.dispose);
@@ -372,6 +377,31 @@ void main() {
 
       expect(state.balance, isNull);
     });
+  });
+
+  test('openListings İlanlar sekmesini istenen türle açar', () async {
+    create();
+    await state.openSession();
+    expect(state.listingsRequest, isNull);
+    var changes = 0;
+    state.addListener(() => changes++);
+
+    state.openListings(type: ListingType.request);
+    final first = state.listingsRequest;
+    expect(state.selectedTab, AppState.listingsTab);
+    expect(first!.type, ListingType.request);
+    expect(changes, 1);
+
+    // Sekme zaten açıkken de, aynı türle de yeni bir istektir.
+    state.openListings(type: ListingType.request);
+    expect(state.listingsRequest, isNot(same(first)));
+    expect(changes, 2);
+
+    state.openListings();
+    expect(state.listingsRequest!.type, isNull);
+
+    await state.signOut();
+    expect(state.listingsRequest, isNull);
   });
 
   test('clearLoginNotice nedeni siler', () async {

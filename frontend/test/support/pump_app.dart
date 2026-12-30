@@ -8,7 +8,9 @@ import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
 import 'fake_auth_service.dart';
+import 'fake_booking_service.dart';
 import 'fake_economy_service.dart';
+import 'fake_listing_service.dart';
 import 'fake_photo_service.dart';
 import 'fake_profile_service.dart';
 import 'fake_wallet_service.dart';
@@ -22,6 +24,8 @@ Future<AppState> pumpApp(
   FakeEconomyService? economy,
   FakeProfileService? profiles,
   FakePhotoService? photos,
+  FakeListingService? listings,
+  FakeBookingService? bookings,
   double scale = 1,
   bool settle = true,
 }) async {
@@ -37,6 +41,8 @@ Future<AppState> pumpApp(
     economy: economy ?? FakeEconomyService(),
     profiles: profiles ?? FakeProfileService(),
     photos: photos ?? FakePhotoService(),
+    listings: listings ?? FakeListingService(),
+    bookings: bookings ?? FakeBookingService(),
   );
   final state = AppState(services);
   addTearDown(state.dispose);
@@ -84,6 +90,8 @@ bool isEnabled(WidgetTester tester, Finder button) =>
 
 /// Öğeyi görünür yapıp dokunur ve ekranın durulmasını bekler.
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  // Metin yazılınca başlayan kaydırma, öğeyi yerinden oynatmasın.
+  await tester.pumpAndSettle();
   await tester.ensureVisible(finder);
   await tester.pump();
   await tester.tap(finder);

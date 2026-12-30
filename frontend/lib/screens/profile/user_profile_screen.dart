@@ -8,6 +8,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/format.dart';
+import '../../widgets/list_item.dart' show starSize;
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import 'profile_header.dart';

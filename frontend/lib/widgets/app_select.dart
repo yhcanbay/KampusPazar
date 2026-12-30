@@ -12,11 +12,15 @@ class SelectOption<T> {
   const SelectOption({
     required this.value,
     required this.label,
+    this.selectedLabel,
     this.indent = false,
   });
 
   final T value;
   final String label;
+
+  /// Seçilince alanda yazan ad; verilmezse [label].
+  final String? selectedLabel;
   final bool indent;
 }
 
@@ -69,7 +73,7 @@ class AppSelect<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = _selected;
-    final text = selected?.label ?? 'Seç';
+    final text = selected?.selectedLabel ?? selected?.label ?? 'Seç';
     final active = enabled && selected != null;
 
     return FieldFrame(

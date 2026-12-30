@@ -9,11 +9,15 @@ class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
     required this.label,
+    this.icon,
     required this.onPressed,
     this.loading = false,
   });
 
   final String label;
+
+  /// Adın solundaki simge.
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool loading;
 
@@ -21,6 +25,7 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppButtonFrame(
       label: label,
+      icon: icon,
       onPressed: onPressed,
       loading: loading,
       background: AppColors.primary,
@@ -36,6 +41,7 @@ class AppButtonFrame extends StatelessWidget {
   const AppButtonFrame({
     super.key,
     required this.label,
+    this.icon,
     required this.onPressed,
     required this.loading,
     required this.background,
@@ -45,6 +51,7 @@ class AppButtonFrame extends StatelessWidget {
   });
 
   final String label;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool loading;
   final Color background;
@@ -55,6 +62,7 @@ class AppButtonFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disabled = onPressed == null && !loading;
+    final text = Text(label, textAlign: TextAlign.center);
     return Opacity(
       opacity: disabled ? 0.4 : 1,
       child: TextButton(
@@ -87,7 +95,16 @@ class AppButtonFrame extends StatelessWidget {
             Opacity(
               opacity: loading ? 0 : 1,
               alwaysIncludeSemantics: true,
-              child: Text(label, textAlign: TextAlign.center),
+              child: icon == null
+                  ? text
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: AppSpace.sm,
+                      children: [
+                        Icon(icon, size: AppSize.icon, color: foreground),
+                        Flexible(child: text),
+                      ],
+                    ),
             ),
             if (loading)
               SizedBox.square(

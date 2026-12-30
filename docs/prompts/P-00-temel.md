@@ -2,14 +2,14 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 15
+rev: 16
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-077
+son_karar: D-085
 kaynaklar:
   - docs/01-project-overview.md@4
-  - docs/03-technical-architecture.md@21
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/03-technical-architecture.md@22
+  - docs/05-ui-ux-guidelines.md@48
   - docs/06-authentication-authorization.md@8
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
@@ -388,6 +388,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### [CMP-TOP-BAR] Üst çubuk
 
 - **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi. Çubuk %100 yazı ölçeğinde güvenli alanın altında 56 dp. Üst çubuğun ilk simgesine 4 dp sol, son eylemine 8 dp sağ pay ver. Geri simgesi olmayan sekme başlığı soldan 20 dp başlar. Düğme alanı en az 48 × 48 dp, simge 24 dp. Simge ve başlık dikey ortalanır, komşu öğeler arasında 4 dp bulunur. Başlık %100 ölçekte tek satırdır ve sığmazsa üç noktayla kısalır. %130 ölçekte başlık sarılır ve gerektiğinde çubuk yüksekliği artar. Ekran okuyucu tam başlığı okur.
+- **Üç nokta menüsü:** Düğmenin ekran okuyucu adı "Diğer seçenekler"dir. Menüdeki pasif seçeneğin metni `color.text-secondary` rengindedir ve seçilemez.
 
 ### [CMP-INPUT] Giriş alanı
 
@@ -404,6 +405,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### [CMP-SEGMENT] Yan yana seçim düğmeleri
 
 - **Görünüm:** Bitişik 2–3 seçenek, 1 birimlik `color.primary` çerçeve, köşe `radius.sm`, yükseklik en az 48, metin `text.secondary`. Seçili olan `color.primary` zemin ve `color.on-primary` 700 metin, diğerleri `color.surface` zemin ve `color.primary` metin.
+- **Durumlar:** normal · pasif (%40 opaklık; seçim görünür ama değiştirilemez).
 - **Davranış:** Her zaman tam bir seçenek seçilidir.
 
 ### [CMP-OPTION-LIST] Seçenek listesi
@@ -637,6 +639,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 13 | 2026-12-28 | D-069 | Açık pencerede işlem hatasının yeri |
 | 14 | 2026-12-28 | D-070, D-072 | Fotoğraf yüklemenin süresi ve belirsiz sonucu; okunamayan dosyada askı denetimi |
 | 15 | 2026-12-28 | D-074, D-075 | Profil güncellemesinin beklenmeyen hatasında fotoğraf; askıda ayrıca hata gösterilmemesi |
+| 16 | 2026-12-30 | D-085 | Yan yana seçim düğmelerinin pasif görünümü; üç nokta menüsünün adı ve pasif seçeneği |
 
 ## Çalıştırma günlüğü
 

@@ -126,7 +126,11 @@ ThemeData buildTheme() {
       shadowColor: _transparent,
       elevation: 0,
       textStyle: bodyText,
-      labelTextStyle: WidgetStatePropertyAll(bodyText),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? bodyText.copyWith(color: AppColors.textSecondary)
+            : bodyText,
+      ),
       shape: const RoundedRectangleBorder(
         side: BorderSide(color: AppColors.divider),
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.sm)),

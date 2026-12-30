@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../models/listing.dart';
 import '../models/profile.dart';
 import '../services/app_exception.dart';
 import '../services/app_services.dart';
@@ -20,6 +21,15 @@ enum SessionStatus {
   failed,
 }
 
+/// İlanlar ekranını belirli bir türle açma isteği. Aynı tür iki kez istenirse
+/// iki ayrı istektir.
+class ListingsRequest {
+  ListingsRequest(this.type);
+
+  /// Boşsa iki tür de listelenir.
+  final ListingType? type;
+}
+
 /// Ekranların paylaştığı durum. Uygulamadaki tek [ChangeNotifier]'dır.
 class AppState extends ChangeNotifier {
   AppState(AppServices services)
@@ -34,6 +44,9 @@ class AppState extends ChangeNotifier {
   static const _suspendedNotice = 'Hesabın askıya alındı. Giriş yapamazsın.';
   static const _lostNotice = 'Oturumun kapandı. Yeniden giriş yap.';
 
+  /// İlanlar sekmesinin sırası.
+  static const listingsTab = 1;
+
   final AuthService _auth;
   final WalletService _wallet;
   final PhotoService _photos;
@@ -46,6 +59,7 @@ class AppState extends ChangeNotifier {
   Set<String> _roles = const {};
   String? _loginNotice;
   int _selectedTab = 0;
+  ListingsRequest? _listingsRequest;
   int _signupBonus = 0;
   int? _balance;
 
@@ -75,6 +89,9 @@ class AppState extends ChangeNotifier {
   /// Alt menüde seçili sekmenin sırası; 0, Defter'dir.
   int get selectedTab => _selectedTab;
 
+  /// [openListings]'in son isteği; yapılmadıysa `null`.
+  ListingsRequest? get listingsRequest => _listingsRequest;
+
   /// Oturum açılırken yüklenen başlangıç bonusu; yüklenmediyse 0.
   int get signupBonus => _signupBonus;
 
@@ -86,6 +103,17 @@ class AppState extends ChangeNotifier {
     _selectedTab = index;
     notifyListeners();
     unawaited(refreshBalance());
+  }
+
+  /// İlanlar sekmesini açar; oradaki arama ve filtreler temizlenir, tür
+  /// seçimi [type] olur.
+  void openListings({ListingType? type}) {
+    _listingsRequest = ListingsRequest(type);
+    if (_selectedTab == listingsTab) {
+      notifyListeners();
+    } else {
+      selectTab(listingsTab);
+    }
   }
 
   void clearLoginNotice() {
@@ -197,6 +225,7 @@ class AppState extends ChangeNotifier {
     _profile = null;
     _roles = const {};
     _selectedTab = 0;
+    _listingsRequest = null;
     _signupBonus = 0;
     _balance = null;
     // Kapanan oturumun yoldaki yanıtları atılır.

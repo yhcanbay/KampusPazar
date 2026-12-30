@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 23
-son_karar: D-077
-guncelleme: 2026-12-29
+rev: 25
+son_karar: D-079
+guncelleme: 2026-12-30
 ---
 
 # İşlevsel Gereksinimler
@@ -268,6 +268,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
 
 - **Açıklama:** Kapasite, bir teklif ilanında aynı anda yürüyebilecek rezervasyon sayısını sınırlar.
 - **İş kuralları:**
+  - Teklif ilanında kapasite 1–99 arasında bir tam sayıdır.
   - Teklif ilanında `accepted` ve `delivered` durumundaki rezervasyonların toplamı kapasiteyi aşamaz. İtirazlı (`disputed`) rezervasyon yer tutmaz.
   - Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur.
   - Talep ilanında kapasite 1'dir; bir başvuru kabul edilince ilan `closed` olur ve bekleyen diğer başvurular otomatik olarak `rejected` olur.
@@ -283,6 +284,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - [ ] AC5: Kapasitesi 1 olan teklif ilanında tek rezervasyon `disputed` olunca yeni bir başvuru kabul edilebilir.
   - [ ] AC6: `accepted` ya da `delivered` rezervasyonu olan talep ilanını yeniden açma denemesi reddedilir.
   - [ ] AC7: Biri `accepted`, biri `delivered` iki süren işi olan teklif ilanında kapasite 1 olarak kaydedilemez. 2 olarak kaydedilebilir. Eşzamanlı kabul ve kapasite düzenlemesinde süren iş sayısı kaydedilen kapasiteyi aşmaz.
+  - [ ] AC8: Teklif ilanı 0 ya da 100 kapasiteyle kaydedilemez; 1 ve 99 kabul edilir.
 
 ### FR-032 — İlan fiyatı
 
@@ -385,6 +387,7 @@ Rezervasyonu her zaman başvuran açar; ilan sahibi kabul ya da reddeder.
   - [ ] AC3: "Uzaktan" filtresinde `online` ve `both` ilanlar gelir, `in_person` ilanlar gelmez.
   - [ ] AC4: "Dersler" filtresinde hem "Dersler" hem "Dersler › Matematik" kategorisindeki ilanlar gelir.
   - [ ] AC5: Başlığı "İngilizce konuşma pratiği" olan ilan, "ingilizce" ve "PRATİĞİ" aramalarında gelir.
+  - [ ] AC6: Üniversite seçilince yalnız sahibi o üniversitede olan ilanlar gelir.
 
 ## MOD-BOOKINGS — Rezervasyonlar
 

@@ -2,14 +2,14 @@
 id: P-03
 baslik: Tablolar ve ilk veriler
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-077
+rev: 11
+kod_rev: 11
+son_karar: D-085
 kaynaklar:
-  - docs/02-functional-requirements.md@23
-  - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@27
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/02-functional-requirements.md@25
+  - docs/03-technical-architecture.md@22
+  - docs/04-database-design.md@29
+  - docs/05-ui-ux-guidelines.md@48
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
 onkosul: [P-01]
 cikti_dosyalari:
@@ -119,13 +119,13 @@ Uygulamanın bütün verisi bu tablolardadır. `public` şemasında 22, istemciy
 | `title` | text | ✓ | 5–80 karakter | |
 | `description` | text | ✓ | 20–2000 karakter | |
 | `price` | int | ✓ | 1–2.147.483.647 | |
-| `capacity` | int | ✓ | `offer`: ≥ 1 · `request`: 1 | |
+| `capacity` | int | ✓ | `offer`: 1–99 · `request`: 1 | |
 | `delivery_mode` | enum | ✓ | `online` \| `in_person` \| `both` | |
 | `location_text` | text | koşullu | `in_person` ve `both` ise zorunlu; en çok 100 karakter | |
 | `status` | enum | ✓ | `active` \| `paused` \| `closed` \| `removed`; geçişler FR-034'te | `active` |
 
 - **Bütünlük kuralı:** `status` istemciden doğrudan yazılmaz; yalnız fonksiyonla değişir. Kapatma ve kaldırma, bekleyen başvuruların kredisini iade eder (FR-034). Kaldırılan ilan düzenlenemez.
-- Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur. Kapasite tetikleyicisi, kabul fonksiyonuyla birlikte P-08'de üretilir.
+- Teklif ilanı düzenlenirken yeni kapasite `accepted` ve `delivered` durumlarının toplamından azsa değişiklik bütünüyle `capacity_full` ile reddedilir. Kapasite güncellemesi ile başvuru kabulü aynı ilan satırının kilidi altında bu sayıyı yeniden okur. Kapasite tetikleyicisi, kabul fonksiyonuyla birlikte P-08'de üretilir. Buradaki tablo kısıtı en az 1'i ve talep ilanında 1'i denetler; 99 üst sınırının kısıtını P-09 ekler.
 
 ### DM-BOOKINGS — Rezervasyonlar
 
@@ -600,6 +600,7 @@ Bu promptta istemci çağrısı yok.
 | 8 | 2026-12-26 | D-051, D-052, D-053 | Defter satırının saati; kategori benzersizliği; zorunlu metin ve emanet kısıtları |
 | 9 | 2026-12-26 | D-054, D-055 | Kredi tablolarının yazma izni; bildirim içeriğinin denetimi |
 | 10 | 2026-12-28 | D-071 | Fotoğraf yolunun biçimi |
+| 11 | 2026-12-30 | D-079 | Kapasitenin üst sınırı |
 
 ## Çalıştırma günlüğü
 
@@ -628,6 +629,15 @@ Bu promptta istemci çağrısı yok.
 - **Mod:** elle (günlük): P-07 çalıştırılırken yapılan değişiklik
 - **Değişen dosyalar:** yok; `avatar_url` kısıtı P-07'nin `20261228000300_profiles.sql` dosyasındadır.
 - **Doğrulama:** pgTAP 564/564 geçti; kısıt `050_profiles.sql` ile denetlenir (D-071).
+- **Kabul kontrolü:** etkilenmedi
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2026-12-30 — rev 11 — elle değişiklik
+
+- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
+- **Değişen dosyalar:** yok; kapasitenin üst sınırı P-09'un `20261229000200_listings.sql` dosyasındadır.
+- **Doğrulama:** pgTAP 957/957 geçti; kısıt `070_listings.sql` ile denetlenir (D-079).
 - **Kabul kontrolü:** etkilenmedi
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** yok

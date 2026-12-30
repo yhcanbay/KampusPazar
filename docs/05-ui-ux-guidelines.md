@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 41
-son_karar: D-075
-guncelleme: 2026-12-28
+rev: 48
+son_karar: D-085
+guncelleme: 2026-12-30
 ---
 
 # Arayüz ve Kullanıcı Deneyimi
@@ -121,6 +121,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### CMP-TOP-BAR — Üst çubuk
 
 - **Görünüm:** Zemin `color.surface`, başlık `text.item` `color.primary`, altta 1 birimlik `color.nav-border` çizgi. Çubuk %100 yazı ölçeğinde güvenli alanın altında 56 dp. Üst çubuğun ilk simgesine 4 dp sol, son eylemine 8 dp sağ pay ver. Geri simgesi olmayan sekme başlığı soldan 20 dp başlar. Düğme alanı en az 48 × 48 dp, simge 24 dp. Simge ve başlık dikey ortalanır, komşu öğeler arasında 4 dp bulunur. Başlık %100 ölçekte tek satırdır ve sığmazsa üç noktayla kısalır. %130 ölçekte başlık sarılır ve gerektiğinde çubuk yüksekliği artar. Ekran okuyucu tam başlığı okur.
+- **Üç nokta menüsü:** Düğmenin ekran okuyucu adı "Diğer seçenekler"dir. Menüdeki pasif seçeneğin metni `color.text-secondary` rengindedir ve seçilemez.
 
 ### CMP-INPUT — Giriş alanı
 
@@ -137,6 +138,7 @@ Standart sayfa iskeletinin içerik başlangıcında ve sonunda `space.lg`, iki y
 ### CMP-SEGMENT — Yan yana seçim düğmeleri
 
 - **Görünüm:** Bitişik 2–3 seçenek, 1 birimlik `color.primary` çerçeve, köşe `radius.sm`, yükseklik en az 48, metin `text.secondary`. Seçili olan `color.primary` zemin ve `color.on-primary` 700 metin, diğerleri `color.surface` zemin ve `color.primary` metin.
+- **Durumlar:** normal · pasif (%40 opaklık; seçim görünür ama değiştirilemez).
 - **Davranış:** Her zaman tam bir seçenek seçilidir.
 
 ### CMP-OPTION-LIST — Seçenek listesi
@@ -395,11 +397,11 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### İlanlar (SCR-006)
 
-- **Ölçü ve hizalama:** Üst çubuğun altında arama alanı ve filtre düğmesi aynı 48 dp yüksekliğinde. Filtre eylemi sağda, arayla 8 dp. Tür seçici arama sırasının 12 dp altında tam genişliktedir. Satırlar kenar notlu. İlan ver eylemi sağ altta, alt menünün üzerinde durur. Filtre penceresindeki iki kredi alanı eşit genişlikte ve 12 dp aralıklıdır.
+- **Ölçü ve hizalama:** Üst çubuğun altında arama alanı ve filtre düğmesi aynı 48 dp yüksekliğinde. Filtre eylemi sağda, arayla 8 dp. Tür seçici arama sırasının 12 dp altında tam genişliktedir. Satırlar kenar notlu. Filtre düğmesi CMP-BUTTON-SECONDARY görünümünde 48 × 48 dp karedir; içinde yalnız simge bulunur. İlan ver düğmesi CMP-BUTTON-PRIMARY görünümündedir; adının solunda, `space.sm` boşlukla `add` simgesi bulunur. Sağ altta, alt menünün üzerinde, içeriğin üstünde yüzer; sağ ve alt kenara `space.lg` uzaktır. Listenin sonunda 80 dp boşluk kalır; düğme son satırı örtmez. Filtre penceresindeki iki kredi alanı eşit genişlikte ve 12 dp aralıklıdır.
 
 - **Yerleşim:** Üst çubuk "İlanlar" ve zil · arama alanı "İlanlarda ara", yanında filtre düğmesi (seçili filtre sayısı rozetle) · CMP-SEGMENT: Hepsi / İstekler / Teklifler · CMP-LIST-ITEM listesi · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Uzaktan", altında "Selin Koç · ★ 4,8". Puanı olmayan kullanıcıda yalnız ad.
-- **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste; başlangıçta "Bütün kategoriler") · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hata: "En az kredi, en çok krediden büyük olamaz."
+- **Filtre penceresi:** "Filtrele" · Kategori (seçim; SCR-008'deki liste; başlangıçta "Bütün kategoriler") · Yapılış şekli (Hepsi / Uzaktan / Yüz yüze) · Üniversite (seçim; başlangıçta "Bütün üniversiteler") · En az kredi, En çok kredi · ikincil [Temizle], [Uygula]. Hatalar, ilgili kredi alanının altında: "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kredi tutarı desteklenen sınırı aşıyor." · en az kredide "En az kredi, en çok krediden büyük olamaz." Hata varken filtre uygulanmaz ve pencere açık kalır.
 - **Arama:** klavyedeki ara tuşuna basınca çalışır; alan boşken basılırsa arama kalkar. Seçili filtrelerle birlikte uygulanır.
 - **Boş:** sonuç yoksa "Aramana uyan ilan yok." ve [Filtreleri temizle]; hiç ilan yoksa "Henüz ilan yok." ve [İlan ver].
 
@@ -407,7 +409,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Ölçü ve hizalama:** Tür ve zaman satırından 8 dp sonra başlık ve kredi aynı üst hizadadır, araları 12 dp. Başlık alanı genişleyip satıra bölünür. Bilgi satırları sol etiket ve sağ değer kullanır, açıklama bunların altında ayrı bölümdür. Bölümler 16 dp arayla, kişi satırında avatar ile metin 12 dp arayla yerleşir. Alt eylem tam genişliktedir. Başvuruda tutar özeti, not ve eylemler aynı CMP-SHEET akışında görünür.
 
-- **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
+- **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf", hiç değerlendirmesi yoksa "Henüz değerlendirme yok · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
 - **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
 - **Durum adı:** duraklatılmış ve kapalı ilanda ilk satırın sonuna eklenir: "Teklif · Bugün 12.10 · Kapalı".
 
@@ -424,8 +426,9 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Pasif "Yeniden aç":** `accepted` ya da `delivered` rezervasyonu olan (`get_listing_active_count` 0'dan büyük) istek ilanında bu seçenek pasiftir (FR-031).
 - **Durumlar:** kaldırılan ilanda sahibine "Bu ilan moderatör tarafından kaldırıldı."; artık görünmeyen ilanda "Bu ilan artık yayında değil." ve [İlanlara dön].
 - **Başvuru penceresi, teklif:** "Başvur: {başlık}" · "Bakiyenden **30 kredi** ayrılır ve iş bitene kadar emanette bekler. Başvurun kabul edilmezse geri döner." · "Başvurudan sonra bakiyen: 210 kredi" · Not (isteğe bağlı), 0/500 · [Başvur, 30 kredi]. Bakiye yetmiyorsa düğme pasiftir: "Bakiyen yetmiyor. 20 kredin var, 30 kredi gerekiyor."
-- **Başvuru penceresi, istek:** "Kabul edilirsen ve iş tamamlanırsa 36 kredi alırsın (40 kredi, %10 kesinti)." · Not (isteğe bağlı) · [Başvur].
+- **Başvuru penceresi, istek:** "Başvur: {başlık}" · "Kabul edilirsen ve iş tamamlanırsa 36 kredi alırsın (40 kredi, %10 kesinti)." · Not (isteğe bağlı) · [Başvur].
 - **Kredi bu arada değiştiyse** (FR-045) başvuru açılmaz; ekran yeni krediyle yenilenir ve mesaj: "İlanın kredisi değişti. Yeni tutara bakıp yeniden başvur."
+- **İlanın durumu bu arada değiştiyse** (`state_changed`) pencere kapanır, "Bu arada durum değişti. Ekran yenilendi." gösterilir, ekran ve bakiye yenilenir. Yanıtı gelmeyen bir başvuru yeniden gönderilince de böyle olur; ilk başvuru kaydedilmişse ekran onu gösterir.
 - **Mesaj:** "Başvurun gönderildi."
 
 ### İlan ver / İlanı düzenle (SCR-008)
@@ -436,14 +439,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Kredi alanının altı:** istekte "Birini kabul ettiğinde bakiyenden ayrılır."; teklifte "Her iş tamamlanınca %10 kesintiyle hesabına geçer." (oran `platform_fee_percent`).
 - **Başlangıç değerleri:** yeni ilanda "Yardım istiyorum" ve "Uzaktan" seçili, kontenjan 1'dir.
 - **Davranış:** "Uzaktan" seçilince Konum gizlenir. Düzenlerken tür değiştirilemez. Kategori listesinde ana kategori ve altında girintili alt kategorileri durur; ikisi de seçilebilir. Seçilen alt kategori "Dersler › Matematik" diye yazılır.
-- **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan, süren iş sayısından az olamaz." · "Konumu yaz." · "Bu alanı doldur."
+- **Hatalar:** "Başlık 5–80 karakter olmalı." · "Açıklama 20–2000 karakter olmalı." · "Kredi 1 ya da daha büyük bir tam sayı olmalı." · "Kontenjan 1–99 arasında bir tam sayı olmalı." · "Kontenjan, süren iş sayısından az olamaz." · "Konumu yaz." · "Bu alanı doldur."
 - **Mesajlar:** "İlanın yayında." · "İlanın güncellendi."
 - **Yayınlanınca** formun yerine yeni ilanın detayı (SCR-007) açılır.
 - **Yeniden gönderme:** Yeni ilanda ilk gönderimden sonra tür seçimi pasif olur. İlan önceki denemede kaydedildiyse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa "İlanın yayında." gösterilir (ARCH-010).
+- **Kaydederken ilan kaldırılmışsa** form kapanır, ilan detayı (SCR-007) güncel hâliyle açılır ve "Bu arada durum değişti. Ekran yenilendi." orada görünür.
 
 ### İlanlarım (SCR-009)
 
-- **Ölçü ve hizalama:** Kenar notlu satırda durum ve başvuru/kontenjan metni başlığın altına açılır. Kredi sağda ortalı durur. Liste satırları kayar. İlan ver düğmesi sağ altta ve içerikten ayrı sabit eylem alanındadır.
+- **Ölçü ve hizalama:** Kenar notlu satırda durum ve başvuru/kontenjan metni başlığın altına açılır. Kredi, satırın üstüne hizalıdır (CMP-LIST-ITEM). Liste satırları kayar. İlan ver düğmesi ve listenin sonundaki boşluk SCR-006'daki gibidir; düğme güvenli alanın üstünde durur.
 
 - **Yerleşim:** Üst çubuk "İlanlarım" · CMP-LIST-ITEM listesi, en yeni ilan üstte, 20'şer · sağ altta sabit [+ İlan ver].
 - **Satır:** başlık; ikincil "İstek · Yayında", altında varsa "2 başvuru bekliyor" ve teklifte "Kontenjan: 3 kişi, 2 yer dolu".

@@ -2,16 +2,16 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: taslak
-rev: 6
+rev: 7
 kod_rev: 0
-son_karar: D-077
+son_karar: D-085
 kaynaklar:
-  - docs/02-functional-requirements.md@23
-  - docs/03-technical-architecture.md@21
-  - docs/04-database-design.md@27
-  - docs/05-ui-ux-guidelines.md@41
+  - docs/02-functional-requirements.md@25
+  - docs/03-technical-architecture.md@22
+  - docs/04-database-design.md@29
+  - docs/05-ui-ux-guidelines.md@48
   - docs/06-authentication-authorization.md@8
-  - docs/modules/listings.md@4
+  - docs/modules/listings.md@6
   - docs/modules/notifications.md@2
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
 onkosul: [P-11, P-12]
@@ -163,7 +163,7 @@ Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id`
 
 | İşlem | Çağrı / sorgu |
 |---|---|
-| `fetchDepartmentRequests(departmentId)` | `rpc get_listed_listings`; `type = request`, `owner_id` kendisi değil, sahibinin `department_id`'si aynı; `created_at` azalan, 5 satır |
+| `fetchDepartmentRequests(departmentId)` | `rpc get_listed_listings(p_department_id)`; `type = request`, `owner_id` kendisi değil; `created_at` azalan, sonra `id` azalan; 5 satır |
 | `fetchHelpedThisWeek()` | `bookings`; `seller_id` kendisi, `completed`, `completed_at` haftanın başından beri; farklı `buyer_id` sayısı |
 
 ## 8. Kısıtlar
@@ -216,6 +216,7 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 4 | 2026-12-25 | D-29, D-30 | Defter etkin oyun kümesi ve mesaj bildirim sınırı |
 | 5 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 7 | 2026-12-30 | D-078 | `fetchDepartmentRequests` bölüm parametresini kullanır |
 
 ## Çalıştırma günlüğü
 

@@ -221,6 +221,23 @@ void main() {
       expect(calls, 1);
     });
 
+    testWidgets('simge, adın solunda ve aynı renktedir', (tester) async {
+      await pumpPage(
+        tester,
+        centered(
+          PrimaryButton(icon: Icons.add, label: 'İlan ver', onPressed: () {}),
+        ),
+      );
+      final icon = tester.getRect(find.byIcon(Icons.add));
+      expect(icon.size, const Size(24, 24));
+      expect(tester.getRect(find.text('İlan ver')).left, icon.right + 8);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.add)).color,
+        AppColors.onPrimary,
+      );
+      expect(tester.getSize(find.byType(PrimaryButton)).height, 48);
+    });
+
     testWidgets('pasif düğme %40 opaktır, yükleniyorken değildir', (
       tester,
     ) async {
@@ -671,6 +688,56 @@ void main() {
       AppColors.onPrimary,
     );
     expect(tester.getSize(find.byType(AppSegment<String>)).height, 48);
+  });
+
+  testWidgets('pasif yan yana düğmeler soluktur ve seçilmez', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final selected = <String>[];
+    await pumpPage(
+      tester,
+      centered(
+        AppSegment<String>(
+          label: 'Yapılış şekli',
+          value: 'online',
+          enabled: false,
+          options: const [
+            SelectOption(value: 'online', label: 'Uzaktan'),
+            SelectOption(value: 'in_person', label: 'Yüz yüze'),
+          ],
+          onChanged: selected.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Yüz yüze'), warnIfMissed: false);
+    await tester.pump();
+    expect(selected, isEmpty);
+    expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.4);
+    expect(
+      tester.getRect(find.text('Yapılış şekli')).bottom,
+      lessThan(tester.getRect(find.text('Uzaktan')).top),
+    );
+    expect(find.bySemanticsLabel('Yapılış şekli'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('satırdaki ★ simge olarak çizilir, ekran okuyucu metni okur', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpPage(
+      tester,
+      centered(
+        const ListItem(
+          title: 'Calculus',
+          lines: ['Teklif · Yüz yüze', 'Selin Koç · ★ 4,8'],
+        ),
+      ),
+    );
+    final star = tester.widget<Icon>(find.byIcon(Icons.star));
+    expect((star.size, star.color), (16, AppColors.textSecondary));
+    expect(find.textContaining('★', findRichText: true), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Selin Koç · ★ 4,8')), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('seçenek listesinde pasif satır seçilmez', (tester) async {

@@ -6,6 +6,7 @@ import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/format.dart';
 import '../../widgets/paper_background.dart';
+import '../listings/listings_screen.dart';
 import '../profile/profile_screen.dart';
 
 /// Beş sekmeli ana kabuk.
@@ -39,6 +40,10 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   Widget _page(int index) => switch (index) {
+    AppState.listingsTab => ListingsScreen(
+      services: widget.services,
+      state: widget.state,
+    ),
     4 => ProfileScreen(services: widget.services, state: widget.state),
     _ => Center(child: Text(AppBottomNav.tabs[index].label)),
   };
