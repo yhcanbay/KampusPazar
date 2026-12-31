@@ -14,20 +14,20 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 30 | D-104 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 22 | D-078 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 31 | D-110 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 23 | D-110 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 64 | D-106 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 69 | D-111 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
 | [modules/bookings.md](modules/bookings.md) | onayli | 5 | D-077 |
-| [modules/chat.md](modules/chat.md) | onayli | 7 | D-097 |
+| [modules/chat.md](modules/chat.md) | onayli | 8 | D-110 |
 | [modules/economy.md](modules/economy.md) | onayli | 6 | D-068 |
 | [modules/games.md](modules/games.md) | onayli | 5 | D-104 |
 | [modules/listings.md](modules/listings.md) | onayli | 6 | D-079 |
 | [modules/moderation.md](modules/moderation.md) | onayli | 2 | D-027 |
-| [modules/notifications.md](modules/notifications.md) | onayli | 2 | D-030 |
+| [modules/notifications.md](modules/notifications.md) | onayli | 3 | D-110 |
 <!-- PDD:DOKUMANLAR:BITIS -->
 
 ## Promptlar
@@ -48,9 +48,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
 | [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 13 | 13 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 9 | 9 | P-10 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 10 | 10 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 10 | 10 | P-06 |  |
-| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | taslak | 8 | 0 | P-11, P-12 |  |
+| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 9 | 9 | P-11, P-12 |  |
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 9 | 0 | P-11 |  |
 | [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 8 | 0 | P-14 |  |
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
@@ -171,6 +171,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-104](decisions/D-104-dolu-tahtaya-geri-donmek.md) | Dolu kalan tahta, neden kazanılmadığını hatırlar | 2026-12-31 | kabul | FR-062, SCR-016, MOD-GAMES |
 | [D-105](decisions/D-105-cozum-gonderilirken-geri-tusu.md) | Çözüm gönderilirken geri tuşu çalışmaz | 2026-12-31 | kabul | SCR-016 |
 | [D-106](decisions/D-106-sudoku-tahtasinin-okunmasi.md) | Sudoku tahtası ekran okuyucuyla okunur, rakamları yazı boyutuyla büyümez | 2026-12-31 | kabul | SCR-016 |
+| [D-107](decisions/D-107-defterdeki-bulmaca-satiri.md) | Defter'deki bulmaca satırı günün gerçek durumunu söyler | 2026-12-31 | kabul | SCR-028 |
+| [D-108](decisions/D-108-defter-yeni-gunde-yenilenir.md) | Defter, uygulama yeni bir günde öne gelince yenilenir | 2026-12-31 | kabul | SCR-028 |
+| [D-109](decisions/D-109-bildirime-dokununca-ekran-hemen-acilir.md) | Bildirime dokununca ekran beklemeden açılır | 2026-12-31 | kabul | SCR-022 |
+| [D-110](decisions/D-110-hepsini-okundu-isaretlemenin-kapsami.md) | Hepsini okundu işaretlemek mesaj bildirimlerini de kapsar | 2026-12-31 | kabul | FR-054, FR-070, SCR-022, MOD-NOTIFICATIONS, MOD-CHAT |
+| [D-111](decisions/D-111-okunmamis-bildirimin-okunmasi.md) | Okunmamış bildirim ekran okuyucuda da ayırt edilir | 2026-12-31 | kabul | SCR-022, SCR-028 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -181,11 +186,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 38 | FR-035, FR-071, FR-072, FR-073, FR-074, FR-080, FR-081 |
-| MOD | 9 | 6 | MOD-ADMIN, MOD-MODERATION, MOD-NOTIFICATIONS |
+| FR | 45 | 39 | FR-071, FR-072, FR-073, FR-074, FR-080, FR-081 |
+| MOD | 9 | 7 | MOD-ADMIN, MOD-MODERATION |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 19 | SCR-010, SCR-017, SCR-021, SCR-022, SCR-023, SCR-024, SCR-026, SCR-027 … |
+| SCR | 28 | 21 | SCR-010, SCR-017, SCR-021, SCR-023, SCR-024, SCR-026, SCR-027 |
 | SEC | 34 | 28 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

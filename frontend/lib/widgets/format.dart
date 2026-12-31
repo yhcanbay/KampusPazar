@@ -38,11 +38,16 @@ String _date(DateTime date, Clock now, {required String todaySuffix}) {
   final days = _daysAgo(local, current);
   if (days == 0) return 'Bugün$todaySuffix';
   if (days == 1) return 'Dün';
-  final dayAndMonth = '${local.day} ${_months[local.month - 1]}';
   return local.year == current.year
-      ? dayAndMonth
-      : '$dayAndMonth ${local.year}';
+      ? _dayAndMonth(local)
+      : '${_dayAndMonth(local)} ${local.year}';
 }
+
+String _dayAndMonth(DateTime local) =>
+    '${local.day} ${_months[local.month - 1]}';
+
+/// Bugünün tarihi: "20 Ara".
+String todayText({Clock now = DateTime.now}) => _dayAndMonth(now().toLocal());
 
 /// Tarih, telefonun saatine göre bugün mü?
 bool isToday(DateTime date, {Clock now = DateTime.now}) =>
@@ -64,7 +69,7 @@ String dayText(DateTime date, {Clock now = DateTime.now}) =>
 /// "22 Ara 16.20"
 String dateTimeText(DateTime date) {
   final local = date.toLocal();
-  return '${local.day} ${_months[local.month - 1]} ${_time(local)}';
+  return '${_dayAndMonth(local)} ${_time(local)}';
 }
 
 /// "4,8"; tam sayıda "5,0".
@@ -90,12 +95,24 @@ String unreadMessagesText(int count) => '$count okunmamış mesaj';
 /// Türkiye saatiyle (UTC+3) şu an. Yıl, ay, gün ve saat alanları Türkiye'ye
 /// göredir.
 DateTime turkeyNow({Clock now = DateTime.now}) =>
-    now().toUtc().add(const Duration(hours: 3));
+    now().toUtc().add(_turkeyOffset);
+
+const _turkeyOffset = Duration(hours: 3);
 
 /// Türkiye'de bugünün tarihi; veritabanındaki `date` gibi `YYYY-AA-GG`.
 String turkeyToday({Clock now = DateTime.now}) {
   final today = turkeyNow(now: now);
   return '${today.year}-${_two(today.month)}-${_two(today.day)}';
+}
+
+/// Türkiye'de bu haftanın başladığı an: pazartesi 00.00.
+DateTime turkeyWeekStart({Clock now = DateTime.now}) {
+  final today = turkeyNow(now: now);
+  return DateTime.utc(
+    today.year,
+    today.month,
+    today.day - (today.weekday - DateTime.monday),
+  ).subtract(_turkeyOffset);
 }
 
 /// Türkçede "I" harfinin küçüğü "ı", "İ" harfininki "i"dir.

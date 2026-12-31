@@ -10,6 +10,9 @@ mixin FakeCalls {
   /// Adı verilen çağrının bir sonraki çalışmasında vereceği hata.
   final failures = <String, AppErrorCode>{};
 
+  /// Adı verilen çağrının, silinene kadar her çalışmasında vereceği hata.
+  final outages = <String, AppErrorCode>{};
+
   /// Adı verilen çağrı, buradaki işlem bitene kadar bekler.
   final pending = <String, Completer<void>>{};
 
@@ -18,7 +21,7 @@ mixin FakeCalls {
   Future<void> record(String name, [String arguments = '']) async {
     calls.add(arguments.isEmpty ? name : '$name $arguments');
     await pending[name]?.future;
-    final failure = failures.remove(name);
+    final failure = failures.remove(name) ?? outages[name];
     if (failure == null) return;
     if (failure == AppErrorCode.accountSuspended) onAccountSuspended?.call();
     throw AppException(failure);

@@ -258,9 +258,8 @@ void main() {
     wallet
       ..held = 45
       ..entries = [entry(LedgerType.signupBonus, 50)]
-      ..failures['fetchBalance'] = AppErrorCode.network;
+      ..outages['fetchBalance'] = AppErrorCode.network;
     await pumpApp(tester, FakeAuthService(hasSession: true), wallet: wallet);
-    wallet.failures['fetchBalance'] = AppErrorCode.network;
     await openScreen(
       tester,
       (services, state) => LedgerScreen(services: services, state: state),
@@ -270,6 +269,7 @@ void main() {
     expect(find.textContaining('kredi', findRichText: true), findsNothing);
     expect(find.byType(ListItem), findsNothing);
 
+    wallet.outages.clear();
     await tester.tap(find.text('Tekrar dene'));
     await tester.pumpAndSettle();
 

@@ -80,6 +80,28 @@ void main() {
     expect((time.day, time.hour, time.minute), (20, 14, 30));
   });
 
+  test('hafta, Türkiye saatiyle pazartesi 00.00\'da başlar', () {
+    for (final (now, start) in [
+      // Pazar gecesi, pazartesi başı ve hafta ortası.
+      ('2026-12-20T20:59:59Z', '2026-12-13T21:00:00Z'),
+      ('2026-12-20T21:00:00Z', '2026-12-20T21:00:00Z'),
+      ('2026-12-23T11:30:00Z', '2026-12-20T21:00:00Z'),
+      // Hafta yılbaşını aşar.
+      ('2027-01-01T09:00:00Z', '2026-12-27T21:00:00Z'),
+    ]) {
+      expect(
+        turkeyWeekStart(now: () => DateTime.parse(now)),
+        DateTime.parse(start),
+        reason: now,
+      );
+    }
+  });
+
+  test('todayText yılı yazmaz', () {
+    expect(todayText(now: () => DateTime(2026, 12, 20, 14, 30)), '20 Ara');
+    expect(todayText(now: () => DateTime(2027, 1, 3)), '3 Oca');
+  });
+
   test('Türkçe sıralama harfleri alfabedeki yerine koyar', () {
     final names = ['Zemin', 'Şiir', 'Örnek', 'İşletme', 'Iğdır', 'Çevre'];
     names.addAll(['Cebir', 'Gıda', 'Ğ', 'Hukuk', 'Orman', 'Üretim', 'Uzay']);

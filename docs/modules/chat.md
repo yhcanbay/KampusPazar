@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-CHAT
 durum: onayli
-rev: 7
-son_karar: D-097
-guncelleme: 2026-12-30
+rev: 8
+son_karar: D-110
+guncelleme: 2026-12-31
 ---
 
 # MOD-CHAT — Sohbet
@@ -43,7 +43,7 @@ FR-050, FR-051, FR-052, FR-053, FR-054, FR-055
 - İki kişi arasında her zaman tek sohbet vardır.
 - Sistem mesajlarını yalnız backend yazar. Sistem mesajları, silinen ve kaldırılan mesajlar okunmamış sayısına girmez.
 - Okunmamış sayısı sohbet satırında, bütün sohbetlerin toplamı Sohbet sekmesinde görünür.
-- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
+- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. Kullanıcı bütün bildirimlerini birden okundu işaretlerse bu bildirim de okundu olur; okuma sınırı ve okunmamış mesaj sayısı değişmez.
 - Mesaj, sohbet ekranı öndeyken ve uygulama açıkken okundu sayılır; kullanıcı yukarıda eski mesajları okurken gelen mesaj da okundu sayılır.
 - Engelleme olunca sohbet iki taraf için de salt okunur olur; engel kalkınca yeniden açılır.
 - Gönderenin sildiği mesajın yerinde "Bu mesaj silindi", moderatörün kaldırdığının yerinde "Bu mesaj kaldırıldı" görünür. Metin taraflara gönderilmez; moderatör itirazda ve şikâyette görür.

@@ -52,9 +52,10 @@ class ListItem extends StatelessWidget {
     this.divider = true,
   });
 
+  /// Başlık ve [lines], [StarText] ile yazılır.
   final String title;
 
-  /// Başlığın altındaki ikincil satırlar; [StarText] ile yazılır.
+  /// Başlığın altındaki ikincil satırlar.
   final List<String> lines;
 
   /// Son ikincil satır. Biçimi verilmeyen bölümü öteki satırlar gibidir; kalın
@@ -94,7 +95,7 @@ class ListItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
-                    Text(
+                    StarText(
                       title,
                       style:
                           titleStyle ??

@@ -12,7 +12,9 @@ import '../support/fake_booking_service.dart';
 import '../support/fake_chat_service.dart';
 import '../support/fake_economy_service.dart';
 import '../support/fake_game_service.dart';
+import '../support/fake_home_service.dart';
 import '../support/fake_listing_service.dart';
+import '../support/fake_notification_service.dart';
 import '../support/fake_photo_service.dart';
 import '../support/fake_profile_service.dart';
 import '../support/fake_wallet_service.dart';
@@ -25,6 +27,7 @@ void main() {
   late FakeWalletService wallet;
   late FakePhotoService photos;
   late FakeChatService chat;
+  late FakeNotificationService notifications;
   late AppState state;
 
   void create({bool hasSession = true}) {
@@ -32,6 +35,7 @@ void main() {
     wallet = FakeWalletService();
     photos = FakePhotoService();
     chat = FakeChatService();
+    notifications = FakeNotificationService();
     state = AppState(
       AppServices(
         auth: auth,
@@ -43,6 +47,8 @@ void main() {
         bookings: FakeBookingService(),
         chat: chat,
         games: FakeGameService(),
+        notifications: notifications,
+        home: FakeHomeService(),
       ),
     );
     addTearDown(state.dispose);
@@ -54,6 +60,7 @@ void main() {
     expect(state.roles, isEmpty);
     expect(state.balance, isNull);
     expect(state.unreadMessages, 0);
+    expect(state.unreadNotifications, 0);
     expect(state.signupBonus, 0);
     expect(state.selectedTab, 0);
     expect(state.loginNotice, notice);
@@ -99,7 +106,7 @@ void main() {
       chat
         ..unreadCount = 4
         ..failures['fetchUnreadCount'] = AppErrorCode.network;
-      await state.refreshUnreadMessages();
+      await state.refreshCounters();
       expect(state.unreadMessages, 3);
     });
 
@@ -108,11 +115,11 @@ void main() {
       await state.openSession();
       final late = chat.pending['fetchUnreadCount'] = Completer();
       chat.unreadCount = 7;
-      final old = state.refreshUnreadMessages();
+      final old = state.refreshCounters();
       chat
         ..pending.remove('fetchUnreadCount')
         ..unreadCount = 1;
-      await state.refreshUnreadMessages();
+      await state.refreshCounters();
       late.complete();
       await old;
       expect(state.unreadMessages, 1);
@@ -123,7 +130,7 @@ void main() {
       chat.unreadCount = 3;
       await state.openSession();
       final late = chat.pending['fetchUnreadCount'] = Completer();
-      final old = state.refreshUnreadMessages();
+      final old = state.refreshCounters();
       auth.failures['checkSession'] = AppErrorCode.accountSuspended;
       await resume();
       expect(state.unreadMessages, 0);
@@ -131,6 +138,33 @@ void main() {
       await old;
       expect(state.unreadMessages, 0);
     });
+  });
+
+  test('bildirim sayısı açılışta okunur, oturum kapanınca sıfırlanır', () async {
+    create();
+    notifications.stored = [
+      messageNotification(),
+      notification('n1', 'booking_accepted'),
+      notification('n2', 'booking_rejected', read: true),
+    ];
+    await state.openSession();
+    expect(state.unreadNotifications, 2);
+
+    notifications.stored = [messageNotification()];
+    await resume();
+    expect(state.unreadNotifications, 1);
+
+    // Bir sayı okunamasa da ötekiler yenilenir; yalnız bakiyenin hatası döner.
+    wallet.balance = 70;
+    notifications.failures['fetchUnreadCount'] = AppErrorCode.network;
+    expect(await state.refreshCounters(), isNull);
+    expect(state.unreadNotifications, 1);
+    expect(state.balance, 70);
+    wallet.failures['fetchBalance'] = AppErrorCode.network;
+    expect((await state.refreshCounters())?.code, AppErrorCode.network);
+
+    await state.signOut();
+    expect(state.unreadNotifications, 0);
   });
 
   group('openSession', () {
@@ -190,9 +224,10 @@ void main() {
       final seen = <SessionStatus>[];
       state.addListener(() => seen.add(state.status));
       await state.openSession();
-      // Son ikisi, okunan bakiyenin ve okunmamış mesaj sayısının bildirimidir.
+      // Son üçü, okunan bakiyenin ve iki okunmamış sayısının bildirimidir.
       expect(seen, [
         SessionStatus.loading,
+        SessionStatus.signedIn,
         SessionStatus.signedIn,
         SessionStatus.signedIn,
         SessionStatus.signedIn,

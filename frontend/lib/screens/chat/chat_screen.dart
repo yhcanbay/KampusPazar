@@ -55,7 +55,7 @@ void openChat(
       if (_openChats[conversationId] == route) {
         _openChats.remove(conversationId);
       }
-      return state.refreshUnreadMessages();
+      unawaited(state.refreshCounters());
     }),
   );
 }
@@ -205,7 +205,7 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
     } finally {
       _marking = false;
     }
-    unawaited(widget.state.refreshUnreadMessages());
+    unawaited(widget.state.refreshCounters());
     // Bu sırada yeni mesaj gelmiş olabilir.
     unawaited(_markRead());
   }

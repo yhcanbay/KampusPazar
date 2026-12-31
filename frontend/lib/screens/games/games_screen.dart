@@ -139,20 +139,12 @@ class _GamesScreenState extends State<GamesScreen> with ReloadOnReturn {
             services: widget.services,
             state: widget.state,
             puzzle: puzzle,
-            reward: _rewardOf(data),
+            reward: data.today.nextReward(data.settings),
             streakBonus: data.settings[EconomySetting.streakBonus.key]!,
           ),
         ),
       ),
     );
-  }
-
-  /// Sıradaki bulmacadan alınacak kredi; günün ödül sınırı dolduysa 0.
-  int _rewardOf(_Data data) {
-    final limit = data.settings[EconomySetting.dailyGameRewardLimit.key]!;
-    return data.today.rewardedCount < limit
-        ? data.settings[EconomySetting.gameReward.key]!
-        : 0;
   }
 
   String _statusOf(TodayGame game, _Data data) {
@@ -161,7 +153,7 @@ class _GamesScreenState extends State<GamesScreen> with ReloadOnReturn {
     final difficulty = puzzle.difficulty.label;
     if (game.solved) return '$difficulty · Çözüldü';
     if (data.started.contains(puzzle.id)) return '$difficulty · Yarım kaldı';
-    return puzzleSubtitle(puzzle, reward: _rewardOf(data));
+    return puzzleSubtitle(puzzle, reward: data.today.nextReward(data.settings));
   }
 
   @override

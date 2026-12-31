@@ -4,12 +4,12 @@ baslik: Kullanıcı yönetimi
 durum: taslak
 rev: 8
 kod_rev: 0
-son_karar: D-106
+son_karar: D-111
 kaynaklar:
-  - docs/02-functional-requirements.md@30
-  - docs/03-technical-architecture.md@22
+  - docs/02-functional-requirements.md@31
+  - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@64
+  - docs/05-ui-ux-guidelines.md@69
   - docs/06-authentication-authorization.md@8
   - docs/modules/admin.md@2
 kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031, ARCH-013]

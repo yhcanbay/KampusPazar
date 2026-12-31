@@ -35,6 +35,22 @@ const elif = Profile(
   signupBonusGiven: true,
 );
 
+/// Elif'in serisi [streak] gün olan hâli.
+Profile withStreak(int streak, String? lastPlayDate) => Profile(
+  id: elif.id,
+  fullName: elif.fullName,
+  university: elif.university,
+  department: elif.department,
+  classYear: elif.classYear,
+  bio: elif.bio,
+  avatarUrl: elif.avatarUrl,
+  ratingAvg: elif.ratingAvg,
+  ratingCount: elif.ratingCount,
+  currentStreak: streak,
+  lastPlayDate: lastPlayDate,
+  signupBonusGiven: true,
+);
+
 /// Başlangıç bonusu verilmemiş kullanıcı.
 const newcomer = Profile(
   id: 'elif',

@@ -54,6 +54,12 @@ void main() {
   TextStyle styleOf(WidgetTester tester, String text) =>
       tester.widget<Text>(find.text(text)).style!;
 
+  /// Sohbetlerin rozetleri; zilin rozeti sayılmaz.
+  final badges = find.descendant(
+    of: find.byType(CustomScrollView),
+    matching: find.byType(CountBadge),
+  );
+
   testWidgets('satırlarda tarih, ad, son mesaj ve okunmamış sayısı var', (
     tester,
   ) async {
@@ -72,12 +78,12 @@ void main() {
     expect(styleOf(tester, 'Selin Koç').color, AppColors.primary);
     expect(styleOf(tester, 'Kerem Tunç').fontWeight, FontWeight.w400);
     expect(styleOf(tester, 'Kerem Tunç').color, AppColors.text);
-    expect(tester.widget<CountBadge>(find.byType(CountBadge)).count, 3);
+    expect(tester.widget<CountBadge>(badges).count, 3);
   });
 
   testWidgets('rozet satırın ortasında, sağdadır', (tester) async {
     await open(tester);
-    final badge = tester.getRect(find.byType(CountBadge));
+    final badge = tester.getRect(badges);
     final name = tester.getRect(find.text('Selin Koç'));
     final last = tester.getRect(find.text('Birlikte bakalım.'));
     expect(badge.right, 340);
@@ -222,7 +228,7 @@ void main() {
   ) async {
     chat.conversations = [chat.conversations.last];
     await open(tester);
-    expect(find.byType(CountBadge), findsNothing);
+    expect(badges, findsNothing);
   });
 
   testWidgets('[8] sekmede bütün sohbetlerin sayısı görünür', (tester) async {

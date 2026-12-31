@@ -1,3 +1,5 @@
+import 'economy_setting.dart';
+
 /// Uygulamada ekranı olan oyunlar, listedeki sırasıyla.
 enum Game {
   sudoku('sudoku'),
@@ -80,4 +82,11 @@ class TodayGames {
 
   /// Bugün ödül alınan bulmacaların sayısı.
   final int rewardedCount;
+
+  /// Sıradaki bulmacadan alınacak kredi; [settings], ekonomi ayarlarıdır. Günün
+  /// ödül sınırı dolduysa 0'dır.
+  int nextReward(Map<String, int> settings) =>
+      rewardedCount < settings[EconomySetting.dailyGameRewardLimit.key]!
+      ? settings[EconomySetting.gameReward.key]!
+      : 0;
 }

@@ -159,14 +159,13 @@ void main() {
   });
 
   testWidgets('bakiye hiç okunamadıysa kredi yazmaz', (tester) async {
-    wallet.failures['fetchBalance'] = AppErrorCode.network;
+    wallet.outages['fetchBalance'] = AppErrorCode.network;
     state = await pumpApp(tester, auth, wallet: wallet);
     expect(state.balance, isNull);
-    // Sekme değişince ve ekran açılınca yapılan okumalar da başarısız olur.
-    await openScreen(tester, (services, state) {
-      wallet.failures['fetchBalance'] = AppErrorCode.network;
-      return ProfileScreen(services: services, state: state);
-    });
+    await openScreen(
+      tester,
+      (services, state) => ProfileScreen(services: services, state: state),
+    );
 
     expect(find.text('Kredi hareketleri'), findsOneWidget);
     expect(find.textContaining(' kredi'), findsNothing);

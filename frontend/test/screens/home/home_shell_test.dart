@@ -62,7 +62,7 @@ void main() {
       'Sohbet',
       'Profil',
     ]);
-    expect(inPage('Defter'), findsOneWidget);
+    expect(inPage('Bölümünden istekler'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -74,7 +74,7 @@ void main() {
 
     expect(state.selectedTab, 3);
     expect(inPage('Sohbet'), findsOneWidget);
-    expect(inPage('Defter'), findsNothing);
+    expect(inPage('Bölümünden istekler'), findsNothing);
   });
 
   testWidgets('sekme ilk seçilişinde kurulur ve sonra kalır', (tester) async {
@@ -113,7 +113,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(state.selectedTab, 0);
-    expect(inPage('Defter'), findsOneWidget);
+    expect(inPage('Bölümünden istekler'), findsOneWidget);
     expect(exits, 0);
 
     await tester.binding.handlePopRoute();

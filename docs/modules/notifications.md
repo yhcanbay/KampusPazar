@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-NOTIFICATIONS
 durum: onayli
-rev: 2
-son_karar: D-030
-guncelleme: 2026-12-25
+rev: 3
+son_karar: D-110
+guncelleme: 2026-12-31
 ---
 
 # MOD-NOTIFICATIONS — Bildirimler
@@ -38,8 +38,8 @@ FR-070
 
 - Bildirim üreten olaylar: rezervasyon olayları, itiraz ve sonucu, yeni mesaj, değerlendirme, seri bonusu. Türler FR-070'tedir.
 - Bir sohbetin okunmamış mesaj bildirimi varken aynı kişiye yenisi yazılmaz.
-- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
-- Kullanıcı bütün bildirimlerini tek işlemle okundu işaretleyebilir.
+- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. Kullanıcı bütün bildirimlerini birden okundu işaretlerse bu bildirim de okundu olur; okuma sınırı ve okunmamış mesaj sayısı değişmez.
+- Kullanıcı bütün bildirimlerini tek işlemle okundu işaretleyebilir. İşlem listede görünen en yeni bildirime kadar hepsini kapsar; daha yeni gelen bildirim okunmamış kalır.
 
 ## 6. Backend iletişimi
 
@@ -68,4 +68,5 @@ Kullanıcıya gösterilecek metinler `05` → 6. bölümdeki ekran tanımlarınd
 - [ ] Başvuru kabul edilince başvurana bildirim düşer
 - [ ] Okundu işaretlenen bildirim sayıdan düşer
 - [ ] Sohbet sekmesinden okunan sohbetin bildirimi sayıdan düşer
+- [ ] Hepsini okundu işaretlemek mesaj bildirimini de kapsar, sonradan gelen bildirimi kapsamaz
 - [ ] Kullanıcı başkasının bildirimini göremez

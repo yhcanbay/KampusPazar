@@ -2,16 +2,16 @@
 id: P-11
 baslik: Sohbet
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-106
+rev: 10
+kod_rev: 10
+son_karar: D-111
 kaynaklar:
-  - docs/02-functional-requirements.md@30
-  - docs/03-technical-architecture.md@22
+  - docs/02-functional-requirements.md@31
+  - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@64
+  - docs/05-ui-ux-guidelines.md@69
   - docs/06-authentication-authorization.md@8
-  - docs/modules/chat.md@7
+  - docs/modules/chat.md@8
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
 onkosul: [P-10]
 cikti_dosyalari:
@@ -98,7 +98,7 @@ Yeni mesajlar sohbet ekranı açıkken yenileme yapmadan görünür.
 
 Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 
-- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
+- Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. Kullanıcı bütün bildirimlerini birden okundu işaretlerse bu bildirim de okundu olur; okuma sınırı ve okunmamış mesaj sayısı değişmez.
 - Mesaj, sohbet ekranı öndeyken ve uygulama açıkken okundu sayılır. Kullanıcı yukarıda eski mesajları okurken gelen mesaj da okundu sayılır.
 - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 
@@ -301,6 +301,7 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 | 9 | 2026-12-30 | D-091, D-092, D-093, D-094, D-095, D-096, D-097 | Sohbetin görünümü, gönderim durumu, okundu koşulu, 5 saniyelik bekleme, silme onayı ve mesajın saati |
+| 10 | 2026-12-31 | D-110 | Mesaj bildirimi, bütün bildirimler birden okundu işaretlenince de okundu olur |
 
 ## Çalıştırma günlüğü
 
@@ -320,6 +321,15 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 - **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
 - **Değişen dosyalar:** yok
 - **Doğrulama:** `migration list` çıktısında dokuz migration da hem yerelde hem bulutta görünüyor; P-11'inki dahildir. Bulut tanımları yereldekiyle ayrıca karşılaştırılmadı, telefonda denenmedi.
+- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
+- **Sonuç:** kısmen
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2026-12-31 — rev 10 — elle değişiklik
+
+- **Mod:** elle (günlük): karar D-110
+- **Değişen dosyalar:** yok
+- **Doğrulama:** Kod, D-110 ile yazılan kurala zaten uygundur: bildirimi okundu yapma izni P-04'te vardır, yeni mesaj bildirimi yalnız okunmamış bildirim yoksa yazılır. İşlemin kendisi P-13'tedir.
 - **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
 - **Sonuç:** kısmen
 - **Sapmalar ve düzeltmeler:** yok

@@ -487,7 +487,7 @@ void main() {
     });
 
     testWidgets('bakiye hiç okunamadıysa bakiye satırı yoktur', (tester) async {
-      wallet.failures['fetchBalance'] = AppErrorCode.network;
+      wallet.outages['fetchBalance'] = AppErrorCode.network;
       await open(tester, 'a');
       expect(state.balance, isNull);
       await openSheet(tester);

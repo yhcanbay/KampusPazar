@@ -7,7 +7,6 @@ import '../models/profile.dart';
 import '../services/app_exception.dart';
 import '../services/app_services.dart';
 import '../services/auth_service.dart';
-import '../services/chat_service.dart';
 import '../services/photo_service.dart';
 import '../services/wallet_service.dart';
 
@@ -36,8 +35,13 @@ class AppState extends ChangeNotifier {
   AppState(AppServices services)
     : _auth = services.auth,
       _wallet = services.wallet,
-      _chat = services.chat,
-      _photos = services.photos {
+      _photos = services.photos,
+      _balance = _Remote(null, services.wallet.fetchBalance),
+      _unreadMessages = _Remote(0, services.chat.fetchUnreadCount),
+      _unreadNotifications = _Remote(
+        0,
+        services.notifications.fetchUnreadCount,
+      ) {
     _auth.onAccountSuspended = _closeSuspended;
     _sessionLost = _auth.sessionLost.listen((_) => _reset(_lostNotice));
     _lifecycle = AppLifecycleListener(onResume: _onResume);
@@ -57,7 +61,6 @@ class AppState extends ChangeNotifier {
 
   final AuthService _auth;
   final WalletService _wallet;
-  final ChatService _chat;
   final PhotoService _photos;
   late final StreamSubscription<void> _sessionLost;
   late final AppLifecycleListener _lifecycle;
@@ -70,17 +73,10 @@ class AppState extends ChangeNotifier {
   int _selectedTab = 0;
   ListingsRequest? _listingsRequest;
   int _signupBonus = 0;
-  int? _balance;
 
-  /// Gönderilen bakiye isteklerinin sayısı ve [balance]'ı veren isteğin sırası.
-  int _balanceRequests = 0;
-  int _balanceRequest = 0;
-
-  int _unreadMessages = 0;
-
-  /// Bakiyedeki gibi, [unreadMessages]'ın istekleri.
-  int _unreadRequests = 0;
-  int _unreadRequest = 0;
+  final _Remote<int?> _balance;
+  final _Remote<int> _unreadMessages;
+  final _Remote<int> _unreadNotifications;
 
   SessionStatus get status => _status;
 
@@ -111,16 +107,19 @@ class AppState extends ChangeNotifier {
   int get signupBonus => _signupBonus;
 
   /// Oturumdaki kullanıcının kredisi. Hiç okunamadıysa `null`'dır.
-  int? get balance => _balance;
+  int? get balance => _balance.value;
 
   /// Bütün sohbetlerdeki okunmamış mesajların sayısı.
-  int get unreadMessages => _unreadMessages;
+  int get unreadMessages => _unreadMessages.value;
+
+  /// Okunmamış bildirimlerin sayısı.
+  int get unreadNotifications => _unreadNotifications.value;
 
   void selectTab(int index) {
     if (index == _selectedTab) return;
     _selectedTab = index;
     notifyListeners();
-    unawaited(_refreshCounters());
+    unawaited(refreshCounters());
   }
 
   /// İlanlar sekmesini açar; oradaki arama ve filtreler temizlenir, tür
@@ -166,7 +165,7 @@ class AppState extends ChangeNotifier {
       _status = SessionStatus.failed;
     }
     notifyListeners();
-    await _refreshCounters();
+    await refreshCounters();
   }
 
   /// Verilmemiş başlangıç bonusunu yükler. Yüklenemezse oturum yine açılır;
@@ -197,17 +196,25 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Bakiyeyi yeniden okur; bakiyeyi değiştiren her işlemden sonra çağrılır.
+  /// Bakiyeyi yeniden okur; yalnız bakiyeyi değiştiren işlemden sonra çağrılır.
   /// Okunamazsa eski değer kalır ve hata döner; çoğu yerde gösterilmez.
-  Future<AppException?> refreshBalance() async {
+  Future<AppException?> refreshBalance() => _refresh(_balance);
+
+  /// Bakiyeyi, okunmamış mesaj ve bildirim sayılarını birlikte yeniden okur.
+  /// Okunamayan eski değeriyle kalır; bakiyenin hatası döner.
+  Future<AppException?> refreshCounters() async {
+    final errors = await Future.wait([
+      _refresh(_balance),
+      _refresh(_unreadMessages),
+      _refresh(_unreadNotifications),
+    ]);
+    return errors.first;
+  }
+
+  Future<AppException?> _refresh(_Remote<Object?> remote) async {
     if (_status != SessionStatus.signedIn) return null;
-    final request = ++_balanceRequests;
     try {
-      final balance = await _wallet.fetchBalance();
-      // Geç gelen eski yanıt, yeni bakiyenin yerine geçmez.
-      if (request < _balanceRequest) return null;
-      _balanceRequest = request;
-      _balance = balance;
+      await remote.refresh();
       notifyListeners();
       return null;
     } on AppException catch (error) {
@@ -215,27 +222,9 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Okunmamış mesaj sayısını yeniden okur. Okunamazsa eski sayı kalır.
-  Future<void> refreshUnreadMessages() async {
-    if (_status != SessionStatus.signedIn) return;
-    final request = ++_unreadRequests;
-    try {
-      final count = await _chat.fetchUnreadCount();
-      if (request < _unreadRequest) return;
-      _unreadRequest = request;
-      _unreadMessages = count;
-      notifyListeners();
-    } on AppException {
-      return;
-    }
-  }
-
-  Future<void> _refreshCounters() =>
-      Future.wait([refreshBalance(), refreshUnreadMessages()]);
-
   Future<void> _onResume() async {
     await _checkSession();
-    await _refreshCounters();
+    await refreshCounters();
   }
 
   /// Uygulama öne gelince askıyı denetler.
@@ -263,11 +252,9 @@ class AppState extends ChangeNotifier {
     _selectedTab = 0;
     _listingsRequest = null;
     _signupBonus = 0;
-    _balance = null;
-    // Kapanan oturumun yoldaki yanıtları atılır.
-    _balanceRequest = ++_balanceRequests;
-    _unreadMessages = 0;
-    _unreadRequest = ++_unreadRequests;
+    _balance.reset();
+    _unreadMessages.reset();
+    _unreadNotifications.reset();
     _photos.clear();
     _loginNotice = notice;
     notifyListeners();
@@ -279,5 +266,34 @@ class AppState extends ChangeNotifier {
     unawaited(_sessionLost.cancel());
     _lifecycle.dispose();
     super.dispose();
+  }
+}
+
+/// Sunucudan okunan bir değer.
+class _Remote<T> {
+  _Remote(this._initial, this._fetch) : value = _initial;
+
+  final T _initial;
+  final Future<T> Function() _fetch;
+
+  T value;
+
+  /// Gönderilen isteklerin sayısı ve [value]'yu veren isteğin sırası.
+  int _requests = 0;
+  int _answered = 0;
+
+  Future<void> refresh() async {
+    final request = ++_requests;
+    final value = await _fetch();
+    // Geç gelen eski yanıt, yeni değerin yerine geçmez.
+    if (request < _answered) return;
+    _answered = request;
+    this.value = value;
+  }
+
+  /// Başlangıç değerine döner; yoldaki yanıtlar atılır.
+  void reset() {
+    value = _initial;
+    _answered = ++_requests;
   }
 }

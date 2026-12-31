@@ -15,6 +15,7 @@ import '../../widgets/empty_view.dart';
 import '../../widgets/format.dart';
 import '../../widgets/list_item.dart';
 import '../../widgets/margin_row.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/reload_on_return.dart';
@@ -102,6 +103,9 @@ class _BookingsScreenState extends State<BookingsScreen> with ReloadOnReturn {
   Widget build(BuildContext context) {
     return PageScaffold.list(
       title: 'Rezervasyonlarım',
+      actions: [
+        NotificationBell(services: widget.services, state: widget.state),
+      ],
       body: Column(
         children: [
           _segmentSection(),

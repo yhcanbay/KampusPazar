@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 30
-son_karar: D-104
+rev: 31
+son_karar: D-110
 guncelleme: 2026-12-31
 ---
 
@@ -592,7 +592,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 
 - **Açıklama:** Sohbet listesinde her sohbetin, alt menüdeki Sohbet sekmesinde bütün sohbetlerin okunmamış mesaj sayısı gösterilir.
 - **İş kuralları:**
-  - Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. (FR-070)
+  - Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. Kullanıcı bütün bildirimlerini birden okundu işaretlerse bu bildirim de okundu olur; okuma sınırı ve okunmamış mesaj sayısı değişmez. (FR-070)
   - Mesaj, sohbet ekranı öndeyken ve uygulama açıkken okundu sayılır. Kullanıcı yukarıda eski mesajları okurken gelen mesaj da okundu sayılır.
   - Yalnız karşı tarafın yazdığı mesajlar sayılır; sistem mesajları, silinen ve kaldırılan mesajlar sayılmaz.
 - **Veri:** DM-CONVERSATIONS, DM-MESSAGES
@@ -728,7 +728,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **İş kuralları:**
   - Bildirim türleri aşağıdaki tablodadır. Bildirimi yalnız backend yazar.
   - Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Kullanıcı sohbeti nereden açarsa açsın, mesajlar FR-054 sınırına kadar okundu olarak işaretlenir. Karşı tarafın daha yeni okunmamış mesajı kalmayınca bildirimi de okundu olur.
-  - Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir.
+  - Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir: işlem, kullanıcının listesinde görünen en yeni bildirime kadar hepsini kapsar, `new_message` dahil. Sohbetlerdeki okunmamış mesaj sayısı değişmez; liste yüklendikten sonra gelen bildirim okunmamış kalır.
   - Kullanıcı bildirimi okundu işaretler; okunmamış sayısı gösterilir.
   - Bildirimler yalnız uygulama içindedir; telefona anlık bildirim gönderilmez.
 
@@ -756,6 +756,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC2: Okundu işaretlenen bildirim okunmamış sayısından düşer.
   - [ ] AC3: Aynı sohbette art arda gelen üç mesaj, okunmamış bildirim varken tek bildirim oluşturur.
   - [ ] AC4: Sohbeti Sohbet sekmesinden açan kullanıcının o sohbetle ilgili bildirimi okundu olur; sohbetten çıktıktan sonra gelen mesaj yeni bir bildirim oluşturur.
+  - [ ] AC5: Kullanıcı hepsini okundu işaretleyince mesaj bildirimi de okundu olur, okunmamış mesaj sayısı değişmez. Liste yüklendikten sonra gelen bildirim okunmamış kalır.
 
 ## MOD-MODERATION — Moderasyon
 

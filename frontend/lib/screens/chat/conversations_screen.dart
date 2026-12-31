@@ -13,6 +13,7 @@ import '../../widgets/count_badge.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/format.dart';
 import '../../widgets/margin_row.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/reload_on_return.dart';
@@ -48,6 +49,9 @@ class _ConversationsScreenState extends State<ConversationsScreen>
     final chat = widget.services.chat;
     return PageScaffold.list(
       title: 'Sohbet',
+      actions: [
+        NotificationBell(services: widget.services, state: widget.state),
+      ],
       body: PagedList<ConversationSummary>(
         key: _list,
         load: (_) => chat.fetchConversations(null, null),

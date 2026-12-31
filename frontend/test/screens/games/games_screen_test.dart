@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/app.dart';
 import 'package:kampusmentor/models/daily_puzzle.dart';
-import 'package:kampusmentor/models/profile.dart';
 import 'package:kampusmentor/screens/games/games_screen.dart';
 import 'package:kampusmentor/screens/games/sudoku_screen.dart';
 import 'package:kampusmentor/services/app_exception.dart';
@@ -19,21 +18,6 @@ import '../../support/pump_app.dart';
 
 /// Türkiye'de 20 Aralık 2026, 14.30.
 final sunday = DateTime.utc(2026, 12, 20, 11, 30);
-
-Profile withStreak(int streak, String? lastPlayDate) => Profile(
-  id: elif.id,
-  fullName: elif.fullName,
-  university: elif.university,
-  department: elif.department,
-  classYear: elif.classYear,
-  bio: elif.bio,
-  avatarUrl: elif.avatarUrl,
-  ratingAvg: elif.ratingAvg,
-  ratingCount: elif.ratingCount,
-  currentStreak: streak,
-  lastPlayDate: lastPlayDate,
-  signupBonusGiven: true,
-);
 
 void main() {
   late FakeAuthService auth;
@@ -394,9 +378,9 @@ void main() {
 
   group('yükleme', () {
     testWidgets('yüklenirken gösterge, hatada Tekrar dene', (tester) async {
-      final pending = games.pending['fetchToday'] = Completer<void>();
-      games.failures['fetchToday'] = AppErrorCode.network;
       final state = await pumpApp(tester, auth, economy: economy, games: games);
+      final pending = games.pending['fetchToday'] = Completer<void>();
+      games.outages['fetchToday'] = AppErrorCode.network;
       final app = tester.widget<KampusMentorApp>(find.byType(KampusMentorApp));
       unawaited(
         tester
@@ -421,6 +405,7 @@ void main() {
         find.text('İnternet bağlantını kontrol edip tekrar dene.'),
         findsOneWidget,
       );
+      games.outages.clear();
       await tapAndSettle(tester, button('Tekrar dene'));
       expect(find.text('Serin 5 gün'), findsOneWidget);
     });

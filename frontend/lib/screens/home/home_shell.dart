@@ -10,6 +10,7 @@ import '../bookings/bookings_screen.dart';
 import '../chat/conversations_screen.dart';
 import '../listings/listings_screen.dart';
 import '../profile/profile_screen.dart';
+import 'home_screen.dart';
 
 /// Beş sekmeli ana kabuk.
 class HomeShell extends StatefulWidget {
@@ -55,7 +56,7 @@ class _HomeShellState extends State<HomeShell> {
       state: widget.state,
     ),
     4 => ProfileScreen(services: widget.services, state: widget.state),
-    _ => Center(child: Text(AppBottomNav.tabs[index].label)),
+    _ => HomeScreen(services: widget.services, state: widget.state),
   };
 
   @override

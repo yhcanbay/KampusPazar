@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 64
-son_karar: D-106
+rev: 69
+son_karar: D-111
 guncelleme: 2026-12-31
 ---
 
@@ -387,12 +387,19 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Defter (SCR-028)
 
-- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
+- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır. Bulmaca satırının üst ve alt iç boşluğu 14 dp, adı ile alt satırı arası 2 dp'dir.
 
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
-- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." `streak_bonus` 0 ise cümlelerin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir. Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." `game_reward` 0 ise satır yalnız "Günün bulmacası" olur. Bugün hiç bulmaca dosyası yoksa satır olağan metniyle kalır.
+- **Bulmaca satırı:** Ad `text.body` `color.note`, alt satır `text.secondary` `color.text-secondary`, sağda `color.note` ok. Ad "Günün bulmacası, 2 kredi"dir (tutar `game_reward`). Yeni kredi kazanılamayacaksa (`game_reward` 0, bugünün ödül sınırı dolmuş ya da günün bütün bulmacaları çözülmüş) yalnız "Günün bulmacası" yazar. Satır her durumda Oyunlar ekranını açar. Alt satırda, aşağıdakilerden uyan ilki yazar:
+  1. Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." Bugün hiç bulmaca dosyası yoksa bu durum sayılmaz.
+  2. Seri bugün tamamlandıysa "Serini tamamladın. Yarın yeni bir seriye başlayabilirsin."
+  3. Seri sürüyorsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan."
+  4. Seri yoksa "7 gün üst üste oyna, 50 kredi kazan."
+
+  `streak_bonus` 0 ise son iki cümlenin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir.
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
 - **Davranış:** Bu hafta yardım edilen kişi sayısı 0 ise satır görünmez.
+- **Gün değişimi:** Uygulama öne geldiğinde, ekran son yüklendiğinden beri Türkiye'de gün değişmişse ekran kendiliğinden yenilenir.
 - **İstekleri açma:** [İstekleri gör] ve [Bütün istekleri gör], İlanlar'ı "İstekler" seçili açar; oradaki arama ve filtreler temizlenir.
 
 ### İlanlar (SCR-006)
@@ -556,7 +563,10 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
 - **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
-- **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir. Okunmamış bildirim yokken "Hepsini okundu işaretle" pasiftir. İlgili kayıt artık okunamıyorsa (ör. kaldırılan değerlendirme) bildirimin alt satırı boş kalır.
+- **Davranış:** Dokununca ilgili ekran hemen açılır, bildirim aynı anda okundu işaretlenir; işaretlenemezse hata gösterilmez ve bildirim okunmamış kalır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
+- **Hepsini okundu işaretle:** Listede görünen en yeni bildirime kadar bütün bildirimler okundu olur, "Yeni mesaj" bildirimleri de dahildir. Sohbet sekmesindeki sayı değişmez. Okunmamış bildirim yokken simge pasiftir.
+- **Ekran okuyucu:** Zil "Bildirimler, 2 okunmamış", okunmamış bildirim yoksa "Bildirimler" diye okunur. Okunmamış satır "Okunmamış: Yeni mesaj, Selin Koç", okunmuş satır "Yeni mesaj, Selin Koç" diye okunur.
+- **Okunamayan kayıt:** İlgili kayıt artık okunamıyorsa (ör. kaldırılan değerlendirme) bildirimin alt satırı boş kalır.
 - **Boş:** "Henüz bildirimin yok."
 
 ### Oyunlar (SCR-015)

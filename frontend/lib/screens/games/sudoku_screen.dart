@@ -130,7 +130,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
         }
         return;
       }
-      unawaited(widget.state.refreshBalance());
+      unawaited(widget.state.refreshCounters());
       unawaited(_refreshProfile());
       sheet = WinSheet(result: result, streakBonus: widget.streakBonus);
     } on AppException catch (error) {

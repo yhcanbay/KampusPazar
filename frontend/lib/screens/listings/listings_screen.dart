@@ -16,6 +16,7 @@ import '../../widgets/count_badge.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/format.dart';
 import '../../widgets/margin_row.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/primary_button.dart';
@@ -136,6 +137,9 @@ class _ListingsScreenState extends State<ListingsScreen> with ReloadOnReturn {
   Widget build(BuildContext context) {
     return PageScaffold.list(
       title: 'İlanlar',
+      actions: [
+        NotificationBell(services: widget.services, state: widget.state),
+      ],
       floatingButton: PrimaryButton(
         icon: Icons.add,
         label: 'İlan ver',

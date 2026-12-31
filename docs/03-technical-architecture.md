@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 22
-son_karar: D-078
-guncelleme: 2026-12-30
+rev: 23
+son_karar: D-110
+guncelleme: 2026-12-31
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -204,7 +204,7 @@ Anahtarlar backend’de `snake_case`, Dart’ta `camelCase`. İlişki tekse aç�
 | P-09 | `ListingService.fetchListing(String id) → Future<Listing?>`; `fetchCategories() → Future<List<Category>>`. İlanda `owner:profiles!owner_id` tekil nesnedir. |
 | P-10 | `BookingService.fetchBooking(String id) → Future<Booking?>`; `fetchOngoing() → Future<List<Booking>>`; `fetchPast(int offset) → Future<List<Booking>>`. Taraf ilişkileri `applicant`, `buyer`, `seller` tekil nesneleridir. `escrow` ve `my_review` nesne veya null. Fiyat ve kesinti anahtarları `price_snapshot` ve `fee_percent_snapshot`. |
 | P-11 | `fetchConversations(DateTime? before, String? beforeId) → Future<List<ConversationSummary>>`; `fetchMessages(String conversationId, DateTime? before, String? beforeId) → Future<List<Message>>`; `findConversation(String userId) → Future<String?>`; `fetchUnreadCount() → Future<int>`. Sunucudan gelen mesaj istemcide `sent` durumundadır. |
-| P-13 | `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead() → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`. |
+| P-13 | `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead(DateTime through) → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`. |
 | P-15 | `searchUsers(String query, String filter, int page) → Future<List<ManagedUser>>`. SQL sonuç anahtarları `id, full_name, department_name, class_year, university_name, avatar_url, suspended, roles, email, balance`. Son ikisi moderatör için null, `roles` metin dizisidir. |
 | P-17 | `AdminService.fetchStats() → Future<AdminStats>`. Sekiz RPC anahtarı tam sayıdır. `difference` istemcide hesaplanır. |
 

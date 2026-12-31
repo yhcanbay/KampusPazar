@@ -102,6 +102,8 @@ void main() {
       'verifySignup $elifEmail|123456|',
       'fetchProfile',
       'fetchRoles',
+      // Defter, seri için profili yeniden okur.
+      'fetchProfile',
     ]);
     expect(find.byType(HomeShell), findsOneWidget);
     expect(find.byType(VerifyEmailScreen, skipOffstage: false), findsNothing);
@@ -118,6 +120,8 @@ void main() {
       'applySignupForm ikinci123|Elif Aydın|d2|4',
       'fetchProfile',
       'fetchRoles',
+      // Defter, seri için profili yeniden okur.
+      'fetchProfile',
     ]);
     expect(state.status, SessionStatus.signedIn);
     expect(find.byType(HomeShell), findsOneWidget);

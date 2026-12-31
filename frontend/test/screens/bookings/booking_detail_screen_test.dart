@@ -296,9 +296,10 @@ void main() {
     });
 
     testWidgets('ilk hata ekranda, yenileme hatası mesajdadır', (tester) async {
-      economy.failures['fetchSettings'] = AppErrorCode.network;
+      economy.outages['fetchSettings'] = AppErrorCode.network;
       await open(tester, delivered);
       expect(texts(network), findsOneWidget);
+      economy.outages.clear();
       await tester.tap(button('Tekrar dene'));
       await tester.pumpAndSettle();
       expect(texts('Onayını bekliyor'), findsOneWidget);
@@ -336,7 +337,7 @@ void main() {
     ) async {
       await open(tester, accepted);
       expect(listings.calls, isEmpty);
-      expect(economy.calls, isEmpty);
+      expect(economy.calls, ['fetchSettings'], reason: 'Defter okudu');
     });
   });
 

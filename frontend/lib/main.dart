@@ -12,7 +12,9 @@ import 'services/booking_service.dart';
 import 'services/chat_service.dart';
 import 'services/economy_service.dart';
 import 'services/game_service.dart';
+import 'services/home_service.dart';
 import 'services/listing_service.dart';
+import 'services/notification_service.dart';
 import 'services/photo_service.dart';
 import 'services/profile_service.dart';
 import 'services/wallet_service.dart';
@@ -47,6 +49,8 @@ Future<void> main() async {
     bookings: BookingService(supabase.client, auth),
     chat: ChatService(supabase.client, auth),
     games: GameService(supabase.client, auth),
+    notifications: NotificationService(supabase.client, auth),
+    home: HomeService(supabase.client, auth),
   );
   final state = AppState(services);
   unawaited(state.openSession());

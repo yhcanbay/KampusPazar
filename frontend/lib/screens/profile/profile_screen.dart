@@ -10,6 +10,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/format.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
 import '../../widgets/secondary_button.dart';
@@ -68,6 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
     final state = widget.state;
     return PageScaffold(
       title: 'Profil',
+      actions: [NotificationBell(services: services, state: state)],
       onRefresh: reload,
       body: ListenableBuilder(
         listenable: state,

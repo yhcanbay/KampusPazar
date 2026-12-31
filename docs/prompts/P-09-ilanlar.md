@@ -4,12 +4,12 @@ baslik: İlanlar ve başvuru
 durum: aktif
 rev: 13
 kod_rev: 13
-son_karar: D-106
+son_karar: D-111
 kaynaklar:
-  - docs/02-functional-requirements.md@30
-  - docs/03-technical-architecture.md@22
+  - docs/02-functional-requirements.md@31
+  - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@64
+  - docs/05-ui-ux-guidelines.md@69
   - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]

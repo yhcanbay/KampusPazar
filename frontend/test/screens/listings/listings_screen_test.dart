@@ -67,11 +67,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Filtre düğmesinin rozetindeki sayı; alt menüde de rozetler vardır.
+  /// Filtre düğmesinin rozetindeki sayı; alt menüde ve zilde de rozet vardır.
   int filterCount(WidgetTester tester) => tester
       .widget<CountBadge>(
         find.descendant(
-          of: find.byType(ListingsScreen),
+          of: find.byTooltip('Filtrele'),
           matching: find.byType(CountBadge),
         ),
       )
@@ -120,8 +120,8 @@ void main() {
     expect(find.text('Bugün\n12.10'), findsOneWidget);
     expect(find.text('18 Ara'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Selin Koç · ★ 4,8')), findsOneWidget);
-    // Kendi ilanı da listededir; zil P-13'te eklenir.
-    expect(find.byIcon(Icons.notifications_outlined), findsNothing);
+    // Kendi ilanı da listededir.
+    expect(find.byTooltip('Bildirimler'), findsOneWidget);
   });
 
   testWidgets('ölçüler ve renkler', (tester) async {

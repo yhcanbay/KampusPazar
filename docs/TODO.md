@@ -13,13 +13,13 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 106 karar kaydı var (D-001…D-106). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-12 `aktif`. P-01…P-10 ve P-12 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-13…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 111 karar kaydı var (D-001…D-111). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-13 `aktif`. P-01…P-10, P-12 ve P-13 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-14…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
 1. **P-12'nin buluta alınması:** Dokuz migration buluttadır, P-12'ninki (`20261230000200_games.sql`) değildir. Geliştirici promptun "Bitince" adımlarını yapar: `db push`, gizli değerin ve proje adresinin girilmesi, Edge Function'ın yayımlanması, ilk günün bulmacasının istenmesi.
-2. **Telefonda deneme:** Geliştirici profil ve fotoğraf yüklemeyi (P-07), ilanları ve başvuruyu (P-09), rezervasyon ekranlarını (P-10) ve iki telefonla sohbeti (P-11) dener. Oyunlar ekranı Defter'den açılır; P-13'ten sonra denenir.
-3. **P-13'ün okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Defter satırında ödül sınırı dolduğunda ve serinin tamamlandığı gün ne yazacağı da sorulur. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-13` ile yazılır.
+2. **Telefonda deneme:** Geliştirici profil ve fotoğraf yüklemeyi (P-07), ilanları ve başvuruyu (P-09), rezervasyon ekranlarını (P-10), iki telefonla sohbeti (P-11), oyunları (P-12, bulmacalar buluta alındıktan sonra), Defter'i ve bildirimleri (P-13) dener.
+3. **P-14'ün okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-14` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -279,7 +279,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 - [ ] P-11 Sohbet
 - [x] P-12 Günlük oyunlar
-- [ ] P-13 Defter ve bildirimler
+- [x] P-13 Defter ve bildirimler
 
 **Gün 12 · 31 Aralık Perşembe · Moderasyon ve yönetim**
 

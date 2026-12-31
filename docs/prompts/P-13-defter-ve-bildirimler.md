@@ -1,21 +1,61 @@
 ---
 id: P-13
 baslik: Defter ekranı ve bildirimler
-durum: taslak
-rev: 8
-kod_rev: 0
-son_karar: D-106
+durum: aktif
+rev: 9
+kod_rev: 9
+son_karar: D-111
 kaynaklar:
-  - docs/02-functional-requirements.md@30
-  - docs/03-technical-architecture.md@22
+  - docs/02-functional-requirements.md@31
+  - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@64
+  - docs/05-ui-ux-guidelines.md@69
   - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@6
-  - docs/modules/notifications.md@2
+  - docs/modules/notifications.md@3
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
 onkosul: [P-11, P-12]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/main.dart
+  - frontend/lib/models/app_notification.dart
+  - frontend/lib/models/daily_puzzle.dart
+  - frontend/lib/screens/bookings/bookings_screen.dart
+  - frontend/lib/screens/chat/chat_screen.dart
+  - frontend/lib/screens/chat/conversations_screen.dart
+  - frontend/lib/screens/games/games_screen.dart
+  - frontend/lib/screens/games/sudoku_screen.dart
+  - frontend/lib/screens/home/home_screen.dart
+  - frontend/lib/screens/home/home_shell.dart
+  - frontend/lib/screens/listings/listings_screen.dart
+  - frontend/lib/screens/notifications/notifications_screen.dart
+  - frontend/lib/screens/profile/profile_screen.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/services/home_service.dart
+  - frontend/lib/services/notification_service.dart
+  - frontend/lib/state/app_state.dart
+  - frontend/lib/widgets/format.dart
+  - frontend/lib/widgets/list_item.dart
+  - frontend/lib/widgets/margin_row.dart
+  - frontend/lib/widgets/notification_bell.dart
+  - frontend/test/screens/auth/verify_email_screen_test.dart
+  - frontend/test/screens/bookings/booking_detail_screen_test.dart
+  - frontend/test/screens/chat/conversations_screen_test.dart
+  - frontend/test/screens/economy/economy_settings_screen_test.dart
+  - frontend/test/screens/economy/ledger_screen_test.dart
+  - frontend/test/screens/games/games_screen_test.dart
+  - frontend/test/screens/home/home_screen_test.dart
+  - frontend/test/screens/home/home_shell_test.dart
+  - frontend/test/screens/listings/listing_detail_screen_test.dart
+  - frontend/test/screens/listings/listings_screen_test.dart
+  - frontend/test/screens/notifications/notifications_screen_test.dart
+  - frontend/test/screens/profile/profile_screen_test.dart
+  - frontend/test/state/app_state_test.dart
+  - frontend/test/support/fake_auth_service.dart
+  - frontend/test/support/fake_calls.dart
+  - frontend/test/support/fake_home_service.dart
+  - frontend/test/support/fake_notification_service.dart
+  - frontend/test/support/pump_app.dart
+  - frontend/test/widgets/format_test.dart
 ---
 
 # P-13 — Defter ekranı ve bildirimler
@@ -58,8 +98,8 @@ Giriş yapan kullanıcı bakiyesini, bölümündeki yardım isteklerini ve gün�
 Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 - Bildirim türleri aşağıdaki tablodadır. Bildirimi yalnız backend yazar.
-- Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur.
-- Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir.
+- Bir sohbetin okunmamış `new_message` bildirimi varken aynı kişiye yenisi yazılmaz. Okuma sınırı katılımcının ekrana alınmış son mesajının `(created_at, id)` ikilisidir. Sınır yalnız ileri taşınır. Daha yeni alınmamış mesajlar okunmamış kalır. Sohbetin `new_message` bildirimi ancak karşı taraftan sınırın ötesinde okunmamış mesaj kalmayınca okundu olur. Kullanıcı bütün bildirimlerini birden okundu işaretlerse bu bildirim de okundu olur; okuma sınırı ve okunmamış mesaj sayısı değişmez.
+- Bildirimler en yeni üstte, 20'şer yüklenir. Hepsi tek işlemle okundu işaretlenebilir: işlem, kullanıcının listesinde görünen en yeni bildirime kadar hepsini kapsar, `new_message` dahil. Sohbetlerdeki okunmamış mesaj sayısı değişmez; liste yüklendikten sonra gelen bildirim okunmamış kalır.
 - Kullanıcı bildirimi okundu işaretler; okunmamış sayısı gösterilir.
 - Bildirimler yalnız uygulama içindedir; telefona anlık bildirim gönderilmez.
 
@@ -83,24 +123,31 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 - Bölüm, `department_id` eşitliğidir; başka üniversitedeki aynı adlı bölüm sayılmaz. Kullanıcının kendi ilanı listede yer almaz.
 - "Bu hafta", pazartesi 00.00'dan (Türkiye saati) başlar. Aynı kişiye tamamlanan iki iş bir kişi sayılır.
-- `AppState.unreadNotifications`, okunmamış bildirim sayısıdır; oturum açılınca, uygulama öne gelince, sekme değişince, sohbetten ve bildirimlerden çıkınca yenilenir.
+- `AppState.unreadNotifications`, okunmamış bildirim sayısıdır; oturum açılınca, uygulama öne gelince, sekme değişince, Defter ve Bildirimler yenilenince, sohbetten ve bildirimlerden çıkınca yenilenir.
 - **[UX-008]** Bakiye ve iki okunmamış sayısı tek bir `AppState.refreshCounters()` ile birlikte yenilenir.
 
 ## 5. Ekranlar
 
 ### Defter (SCR-028)
 
-- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
+- **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır. Bulmaca satırının üst ve alt iç boşluğu 14 dp, adı ile alt satırı arası 2 dp'dir.
 
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
-- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." `streak_bonus` 0 ise cümlelerin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir. Günün bütün bulmacaları çözüldüyse "Bugünkü bulmacaları bitirdin."
+- **Bulmaca satırı:** Ad `text.body` `color.note`, alt satır `text.secondary` `color.text-secondary`, sağda `color.note` ok. Ad "Günün bulmacası, 2 kredi"dir (tutar `game_reward`). Yeni kredi kazanılamayacaksa (`game_reward` 0, bugünün ödül sınırı dolmuş ya da günün bütün bulmacaları çözülmüş) yalnız "Günün bulmacası" yazar. Satır her durumda Oyunlar ekranını açar. Alt satırda, aşağıdakilerden uyan ilki yazar:
+  1. Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." Bugün hiç bulmaca dosyası yoksa bu durum sayılmaz.
+  2. Seri bugün tamamlandıysa "Serini tamamladın. Yarın yeni bir seriye başlayabilirsin."
+  3. Seri sürüyorsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan."
+  4. Seri yoksa "7 gün üst üste oyna, 50 kredi kazan."
+
+  `streak_bonus` 0 ise son iki cümlenin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir.
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
 - **Davranış:** Bu hafta yardım edilen kişi sayısı 0 ise satır görünmez.
+- **Gün değişimi:** Uygulama öne geldiğinde, ekran son yüklendiğinden beri Türkiye'de gün değişmişse ekran kendiliğinden yenilenir.
 
 - **Sınıf:** `HomeScreen` (1. sekme). Üst çubuk olmadığından içerik durum çubuğunun altından başlar.
 - Kenar notlarında yalnız ilk satırda bugünün tarihi vardır: "Bugün" yerine gün ve ay ("20 Ara"), `color.note`. İlan satırlarında kenar notu ilanın yayın tarihidir (CMP-MARGIN-ROW).
-- Bulmaca satırının metni `color.note` ve `text.item`, alt satırı `text.secondary`'dir; kenar notu sütununda `extension_outlined` simgesi `color.note` rengindedir.
-- Günün bulmacaları: Oyunlar ile aynı hizmetten gelen, bugün dosyası bulunan ve `is_active = true` olan oyunlar. Queensguard ekranı migration ile etkinleşene kadar sayılmaz. Hepsi çözüldüyse "Bugünkü bulmacaları bitirdin." yazar; bugün hiç dosya yoksa satır olağan metniyle görünür. `game_reward` 0 ise satır "Günün bulmacası"dır. Seri gösterimi P-12'deki kurala uyar (dünden eski seri yok sayılır).
+- Bulmaca satırının kenar notu sütununda `extension_outlined` simgesi `color.note` rengindedir; sağındaki ok `chevron_right`'tır. Boş durumun simgesi `menu_book_outlined`, düğmesi ikincildir; bulmaca satırı boş durumun altında kalır.
+- Günün bulmacaları, ödül sınırının dolup dolmadığı P-12'deki `GameService.fetchToday()` ile, ödül ve seri ayarları P-06'daki `EconomyService.fetchSettings()` ile, seri P-05'teki profil alanlarıyla okunur. Queensguard ekranı migration ile etkinleşene kadar sayılmaz. Seri gösterimi P-12'deki kurala uyar (dünden eski seri yok sayılır); seri cümlesi için P-12'deki `streakGoalText` kullanılır.
 
 | Tetikleyici | Sonuç |
 |---|---|
@@ -118,15 +165,18 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
 - **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
-- **Davranış:** Dokununca okundu olur ve ilgili ekran açılır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
+- **Davranış:** Dokununca ilgili ekran hemen açılır, bildirim aynı anda okundu işaretlenir; işaretlenemezse hata gösterilmez ve bildirim okunmamış kalır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
+- **Hepsini okundu işaretle:** Listede görünen en yeni bildirime kadar bütün bildirimler okundu olur, "Yeni mesaj" bildirimleri de dahildir. Sohbet sekmesindeki sayı değişmez. Okunmamış bildirim yokken simge pasiftir.
+- **Ekran okuyucu:** Zil "Bildirimler, 2 okunmamış", okunmamış bildirim yoksa "Bildirimler" diye okunur. Okunmamış satır "Okunmamış: Yeni mesaj, Selin Koç", okunmuş satır "Yeni mesaj, Selin Koç" diye okunur.
+- **Okunamayan kayıt:** İlgili kayıt artık okunamıyorsa (ör. kaldırılan değerlendirme) bildirimin alt satırı boş kalır.
 - **Boş:** "Henüz bildirimin yok."
 
 - **Sınıf:** `NotificationsScreen`. Satırda alt satır (ilanın başlığı, kişinin adı) `text.secondary`'dir; "başvuran, ilanın başlığı" iki bilgiyi virgülle ayırır: "Elif Aydın, Calculus 1-2 eğitimi".
-- Dokununca önce okundu yapılır, sonra ekran açılır. Okundu yapılamazsa ekran yine açılır. `new_message` satırı sohbeti açar, okundu durumunu P-11'deki mesaj sınırı belirler. Alt satırın bilgisi artık okunamıyorsa (ör. kaldırılan değerlendirme) alt satır boş kalır.
-- "Hepsini okundu işaretle" simgesi (`done_all`, ekran okuyucu adı aynı) okunmamış bildirim yokken pasiftir.
+- `new_message` satırına dokunmak yalnız sohbeti açar; okundu durumunu P-11'deki mesaj sınırı belirler.
+- "Hepsini okundu işaretle" simgesi `done_all`'dır, ekran okuyucu adı aynıdır. Yapılamazsa hata CMP-MESSAGE ile gösterilir.
 - Boş durum simgesi `notifications_none`; düğme yoktur.
 
-**Bildirim zili:** `NotificationBell` bileşeni (`notifications_outlined`, ekran okuyucu adı "Bildirimler"), üzerinde CMP-BADGE ile `AppState.unreadNotifications`. Defter'de bakiye satırının sağında; İlanlar, Rezervasyonlarım, Sohbetler ve Profil'in (kendi) üst çubuğunun sağında durur.
+**Bildirim zili:** `NotificationBell` bileşeni (`notifications_outlined`), üzerinde CMP-BADGE ile `AppState.unreadNotifications`. Defter'de bakiye satırının sağında; İlanlar, Rezervasyonlarım, Sohbetler ve Profil'in (kendi) üst çubuğunun sağında durur.
 
 **Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
 
@@ -147,15 +197,16 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 
 ## 7. Backend iletişimi
 
-**Paylaşılan çağrılar.** `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead() → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`.
+**Paylaşılan çağrılar.** `NotificationService.fetch(int offset) → Future<List<AppNotification>>`; `fetchUnreadCount() → Future<int>`; `markRead(String id) → Future<void>`; `markAllRead(DateTime through) → Future<void>`. `HomeService.fetchDepartmentRequests(String departmentId) → Future<List<Listing>>`; `fetchHelpedThisWeek() → Future<int>`.
 
 `NotificationService` (`lib/services/notification_service.dart`):
 
 | İşlem | Çağrı / sorgu | Sıralama · sayfalama |
 |---|---|---|
-| `fetch(offset)` | `notifications`, kendi satırları | `created_at` azalan, 20'şer |
+| `fetch(offset)` | `notifications`, kendi satırları | `created_at` azalan, sonra `id` azalan; 20'şer |
 | `fetchUnreadCount()` | `read_at` boş olanların sayısı | — |
-| `markRead(id)` · `markAllRead()` | `read_at` güncelleme; yalnız boş olanlar | — |
+| `markRead(id)` | `read_at` güncelleme; yalnız boşsa | — |
+| `markAllRead(through)` | `read_at` güncelleme; `created_at` değeri `through`'dan büyük olmayan ve `read_at` değeri boş olanlar. `through`, listedeki en yeni bildirimin `created_at` değeridir | — |
 
 Alt satırlar aynı sayfanın `payload` kimlikleriyle toplu okunur: `booking_id` → ilan başlığı ve başvuranın adı; `conversation_id` → karşı tarafın adı; `review_id` → değerlendirenin adı.
 
@@ -201,6 +252,13 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 11 | "Hepsini okundu işaretle" sonrası zildeki sayı kalkar | widget testi |
 | 12 | İki etkin Sudoku bitirilip Queensguard veritabanında pasif kaldığında Defter "Bugünkü bulmacaları bitirdin." yazar. Queensguard etkinleşip o günün dosyası geldiğinde çözülmemişse metin günlük bulmacayı gösterir. | widget testi |
 | 13 | Yeni mesaj bildiriminden sohbet açılınca, ekrana alınmamış yeni mesaj kalmışsa bildirim okunmamış kalır. Son mesaj ekrana alınınca bildirim ve rozet güncellenir. | widget testi |
+| 14 | Bugünün ödül sınırı dolmuş ve çözülmemiş bulmaca varken satırın adı "Günün bulmacası"dır, kredi yazmaz | widget testi |
+| 15 | Serinin tamamlandığı gün çözülmemiş bulmaca varken alt satır "Serini tamamladın. Yarın yeni bir seriye başlayabilirsin." yazar | widget testi |
+| 16 | Bütün bulmacalar çözülünce ad "Günün bulmacası", alt satır "Bugünkü bulmacaları bitirdin." olur; satır Oyunlar ekranını açar | widget testi |
+| 17 | Uygulama Türkiye'de yeni bir günde öne gelince Defter yenilenir; aynı gün öne gelince ilan ve bulmaca istekleri yinelenmez | widget testi |
+| 18 | Okundu isteği yanıtlanmadan ilgili ekran açılır; istek başarısız olursa hata mesajı çıkmaz ve bildirim okunmamış kalır | widget testi |
+| 19 | [FR-070 AC5] Kullanıcı hepsini okundu işaretleyince mesaj bildirimi de okundu olur, okunmamış mesaj sayısı değişmez. Liste yüklendikten sonra gelen bildirim okunmamış kalır. | widget testi, elle |
+| 20 | Ekran okuyucu zili "Bildirimler, 2 okunmamış", okunmamış satırı "Okunmamış: Yeni mesaj, Selin Koç" diye okur | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -218,7 +276,17 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 6 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 | 7 | 2026-12-30 | D-078 | `fetchDepartmentRequests` bölüm parametresini kullanır |
 | 8 | 2026-12-31 | D-102 | Seri bonusu 0 iken bulmaca satırının metni |
+| 9 | 2026-12-31 | D-107, D-108, D-109, D-110, D-111 | Bulmaca satırının bütün durumları, yeni günde yenileme, bildirimin beklemeden açılması, hepsini okundu işaretlemenin sınırı, ekran okuyucu |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2026-12-31 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `frontend/lib/` (`models/`, `services/`, `state/app_state.dart`, `screens/home/`, `screens/notifications/`, `widgets/notification_bell.dart`, `format.dart`, `list_item.dart`, `margin_row.dart` ve zil eklenen dört sekme ekranı), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır. Veritabanı değişmedi.
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 729/729 · pgTAP: 1115/1115 geçti (SQL değişmedi). Dart kodu 49 ayrı yerde geçici olarak bozuldu; ilk denemede dört bozma kaçtı (profilin yenilenmesi, görünmeyen sekmenin yeni günde yenilenmesi, zilden çıkınca sayının yenilenmesi, zildeki sayının iki kez okunması), testler güçlendirildi ve hepsi yakalandı. `NotificationService` ve `HomeService` yerel Auth ve geçici PostgREST ile denendi: her bildirim, uygulamanın kullandığı fonksiyonlarla doğuruldu; alt satırlar, kaldırılan değerlendirme, okunma saatinin veritabanından gelmesi, görünen en yeni bildirimden bir mikrosaniye sonra gelenin okunmamış kalması, başkasının bildirimi, aynı saatli bildirimlerde sayfalama, haftanın pazartesi 00.00 sınırı. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla kullanıldı: Defter, bildirimden açılan ekranlar, sohbet okununca bildirimin kapanması, sohbetten çıkınca gelen mesajın yeni bildirimi, hepsini okundu işaretleme, bağlantı kesikken bildirime dokunma ve yenileme, 320 birim genişlik ve %130 yazı ölçeği. Yeni günde öne gelme yalnız widget testiyle doğrulandı. Deneme verisi silindi. Gerçek telefonda denenmedi.
+- **Kabul kontrolü:** 20/20
+- **Sonuç:** başarılı
+- **Sapmalar ve düzeltmeler:** Öykünücüde bulunan bir kusur düzeltildi (nasıl): ekran okuyucu "Bölümünden istekler" başlığını düğmelerden önce, haftalık satırla birlikte okuyordu. Promptta yazmayan teknik ayrıntılar (nasıl): `AppState` içindeki bakiye ve iki sayı aynı sınıfla okunur, geç gelen eski yanıt atılır; okunma saatini telefon değil Postgres verir; dokunulan bildirim, yanıt beklenmeden okunmuş görünür, istek başarısız olursa geri döner; Defter'deki zil, öteki sekmelerin üst çubuğundaki zille aynı hizadadır; liste satırının başlığı da "★" karakterini simge olarak çizer; sohbet ve Sudoku ekranları bakiye yerine bütün sayıları yeniler. Önceki promptların testleri, Defter açılışta veri okuduğu ve üst çubuklara zil geldiği için uyarlandı; doğruladıkları davranış değişmedi. 320 birim genişlikte ve %130 yazıda "Yeni değerlendirme: ★ 5" başlığında puan alt satıra geçebilir; metin kesilmez.

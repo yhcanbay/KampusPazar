@@ -19,7 +19,21 @@ class MarginRow extends StatelessWidget {
     required this.child,
     this.now = DateTime.now,
   }) : icon = null,
-       color = null;
+       color = null,
+       _isToday = false,
+       _right = AppSpace.xl;
+
+  /// Notu bugünün tarihi olan satır: "20 Ara". Üst çubuğu olmayan ekranın ilk
+  /// satırıdır; sağındaki simge düğmesi üst çubuktakilerle aynı hizada durur.
+  const MarginRow.today({
+    super.key,
+    required this.child,
+    this.now = DateTime.now,
+  }) : date = null,
+       icon = null,
+       color = null,
+       _isToday = true,
+       _right = AppSpace.sm;
 
   /// Notu simge olan satır.
   const MarginRow.icon({
@@ -28,23 +42,30 @@ class MarginRow extends StatelessWidget {
     required Color this.color,
     required this.child,
   }) : date = null,
-       now = DateTime.now;
+       now = DateTime.now,
+       _isToday = false,
+       _right = AppSpace.xl;
 
   /// Notu olmayan satır.
   const MarginRow.empty({super.key, required this.child})
     : date = null,
       icon = null,
       color = null,
-      now = DateTime.now;
+      now = DateTime.now,
+      _isToday = false,
+      _right = AppSpace.xl;
 
   final DateTime? date;
   final IconData? icon;
   final Color? color;
   final Widget child;
   final Clock now;
+  final bool _isToday;
+  final double _right;
 
   @override
   Widget build(BuildContext context) {
+    final note = _note();
     return CustomPaint(
       painter: _MarginLinePainter(
         // Liste kısa olsa da çizgi ekranın altına iner; PageScaffold taşan
@@ -56,21 +77,21 @@ class MarginRow extends StatelessWidget {
         children: [
           SizedBox(
             width: AppSize.marginColumn,
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: AppSpace.md,
-                top: _noteTop,
-                right: _noteRight,
-              ),
-              child: _note(),
-            ),
+            // Notu olmayan satır, içeriği kadar yüksektir.
+            child: note == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(
+                      left: AppSpace.md,
+                      top: _noteTop,
+                      right: _noteRight,
+                    ),
+                    child: note,
+                  ),
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(
-                left: AppSpace.lg,
-                right: AppSpace.xl,
-              ),
+              padding: EdgeInsets.only(left: AppSpace.lg, right: _right),
               child: child,
             ),
           ),
@@ -84,6 +105,12 @@ class MarginRow extends StatelessWidget {
       return Align(
         alignment: Alignment.topLeft,
         child: Icon(icon, color: color),
+      );
+    }
+    if (_isToday) {
+      return Text(
+        todayText(now: now),
+        style: AppText.note.copyWith(color: AppColors.note),
       );
     }
     if (date == null) return null;

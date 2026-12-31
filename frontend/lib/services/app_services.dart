@@ -3,7 +3,9 @@ import 'booking_service.dart';
 import 'chat_service.dart';
 import 'economy_service.dart';
 import 'game_service.dart';
+import 'home_service.dart';
 import 'listing_service.dart';
+import 'notification_service.dart';
 import 'photo_service.dart';
 import 'profile_service.dart';
 import 'puzzle_store.dart';
@@ -21,6 +23,8 @@ class AppServices {
     required this.bookings,
     required this.chat,
     required this.games,
+    required this.notifications,
+    required this.home,
     this.puzzles = const PuzzleStore(),
   });
 
@@ -33,5 +37,7 @@ class AppServices {
   final BookingService bookings;
   final ChatService chat;
   final GameService games;
+  final NotificationService notifications;
+  final HomeService home;
   final PuzzleStore puzzles;
 }

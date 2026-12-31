@@ -26,6 +26,8 @@ void main() {
       economy: economy,
       scale: scale,
     );
+    // Defter'in okuması sayılmaz.
+    economy.calls.clear();
     await openScreen(
       tester,
       (services, state) =>
@@ -213,10 +215,11 @@ void main() {
   testWidgets('yükleme hatası ekranda gösterilir, yeniden denenir', (
     tester,
   ) async {
-    economy.failures['fetchSettings'] = AppErrorCode.network;
+    economy.outages['fetchSettings'] = AppErrorCode.network;
     await open(tester);
     expect(find.text(network), findsOneWidget);
     expect(find.text('Bulmaca ödülü'), findsNothing);
+    economy.outages.clear();
 
     await tapAndSettle(tester, button('Tekrar dene'));
     expect(find.text(network), findsNothing);
