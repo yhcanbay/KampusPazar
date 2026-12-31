@@ -74,6 +74,16 @@ String ratingText(double rating) =>
 /// "30 kredi"; basamak ayırıcı yoktur.
 String creditText(int amount) => '$amount kredi';
 
+/// Serinin hedefi: "2 gün daha oyna, 50 kredi kazan.", seri yoksa "7 gün üst
+/// üste oyna, 50 kredi kazan.". Bonus 0 ise kredi yerine "serini tamamla" yazar.
+String streakGoalText(int streak, {required int days, required int bonus}) {
+  final goal = bonus > 0 ? '${creditText(bonus)} kazan' : 'serini tamamla';
+  if (streak == 0) return '$days gün üst üste oyna, $goal.';
+  // Seri uzunluğu ayarı, süren serinin altına düşürülmüş olabilir.
+  final left = days > streak ? days - streak : 1;
+  return '$left gün daha oyna, $goal.';
+}
+
 /// Okunmamış mesaj rozetinin ekran okuyucudaki adı.
 String unreadMessagesText(int count) => '$count okunmamış mesaj';
 

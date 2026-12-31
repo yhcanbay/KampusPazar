@@ -4,12 +4,12 @@ baslik: Kayıt, giriş, şifre ve test hesapları
 durum: aktif
 rev: 7
 kod_rev: 7
-son_karar: D-097
+son_karar: D-106
 kaynaklar:
-  - docs/02-functional-requirements.md@27
+  - docs/02-functional-requirements.md@30
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@30
-  - docs/05-ui-ux-guidelines.md@57
+  - docs/04-database-design.md@31
+  - docs/05-ui-ux-guidelines.md@64
   - docs/06-authentication-authorization.md@8
   - docs/modules/auth.md@6
 kapsar: [MOD-AUTH, FR-001, FR-002, FR-003, FR-004, FR-005, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SEC-017, SEC-101, SEC-102, ARCH-013]

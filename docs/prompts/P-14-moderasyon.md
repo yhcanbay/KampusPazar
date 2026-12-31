@@ -4,12 +4,12 @@ baslik: Şikâyet, itiraz ve askıya alma
 durum: taslak
 rev: 9
 kod_rev: 0
-son_karar: D-097
+son_karar: D-106
 kaynaklar:
-  - docs/02-functional-requirements.md@27
+  - docs/02-functional-requirements.md@30
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@30
-  - docs/05-ui-ux-guidelines.md@57
+  - docs/04-database-design.md@31
+  - docs/05-ui-ux-guidelines.md@64
   - docs/06-authentication-authorization.md@8
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]

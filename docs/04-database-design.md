@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 30
-son_karar: D-097
-guncelleme: 2026-12-30
+rev: 31
+son_karar: D-098
+guncelleme: 2026-12-31
 ---
 
 # Veri Modeli
@@ -507,7 +507,7 @@ Zamanlanmış görevler:
 
 | Görev | Sıklık | Ne yapar |
 |---|---|---|
-| Günlük bulmaca çekme (Edge Function) | her gün 23:00; eksik kalanlar için 00:05 (Türkiye saati) | FR-060 |
+| Günlük bulmaca çekme (Edge Function) | her gün 23:00, ertesi gün için; her saatin 5. dakikasında, bugünün eksik kalanları için (Türkiye saati) | FR-060 |
 | Otomatik tamamlama | saatte bir | FR-043 |
 
 ## 5. İlk veriler

@@ -1,3 +1,4 @@
+import '../widgets/format.dart';
 import 'department.dart';
 import 'university.dart';
 
@@ -60,4 +61,19 @@ class Profile {
   /// En son kazanılan bulmacanın günü, `YYYY-AA-GG`.
   final String? lastPlayDate;
   final bool signupBonusGiven;
+
+  /// Süren seri. Dün ve bugün bulmaca kazanılmadıysa seri bozulmuştur ve 0'dır.
+  int activeStreak({Clock now = DateTime.now}) {
+    final yesterday = turkeyToday(
+      now: () => now().subtract(const Duration(days: 1)),
+    );
+    final played = lastPlayDate;
+    return played == null || played.compareTo(yesterday) < 0
+        ? 0
+        : currentStreak;
+  }
+
+  /// Seri bugün mü tamamlandı? Tamamlanınca sayaç sıfırlanır.
+  bool streakCompletedToday({Clock now = DateTime.now}) =>
+      currentStreak == 0 && lastPlayDate == turkeyToday(now: now);
 }

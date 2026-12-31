@@ -2,9 +2,11 @@ import 'auth_service.dart';
 import 'booking_service.dart';
 import 'chat_service.dart';
 import 'economy_service.dart';
+import 'game_service.dart';
 import 'listing_service.dart';
 import 'photo_service.dart';
 import 'profile_service.dart';
+import 'puzzle_store.dart';
 import 'wallet_service.dart';
 
 /// Bütün servislerin tek örneğini taşır; `main.dart`'ta bir kez kurulur.
@@ -18,6 +20,8 @@ class AppServices {
     required this.listings,
     required this.bookings,
     required this.chat,
+    required this.games,
+    this.puzzles = const PuzzleStore(),
   });
 
   final AuthService auth;
@@ -28,4 +32,6 @@ class AppServices {
   final ListingService listings;
   final BookingService bookings;
   final ChatService chat;
+  final GameService games;
+  final PuzzleStore puzzles;
 }

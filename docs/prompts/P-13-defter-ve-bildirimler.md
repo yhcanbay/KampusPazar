@@ -2,14 +2,14 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: taslak
-rev: 7
+rev: 8
 kod_rev: 0
-son_karar: D-097
+son_karar: D-106
 kaynaklar:
-  - docs/02-functional-requirements.md@27
+  - docs/02-functional-requirements.md@30
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@30
-  - docs/05-ui-ux-guidelines.md@57
+  - docs/04-database-design.md@31
+  - docs/05-ui-ux-guidelines.md@64
   - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@6
   - docs/modules/notifications.md@2
@@ -93,7 +93,7 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
 
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
-- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." Günün bütün bulmacaları çözüldüyse "Bugünkü bulmacaları bitirdin."
+- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." `streak_bonus` 0 ise cümlelerin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir. Günün bütün bulmacaları çözüldüyse "Bugünkü bulmacaları bitirdin."
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
 - **Davranış:** Bu hafta yardım edilen kişi sayısı 0 ise satır görünmez.
 
@@ -217,6 +217,7 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 5 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 6 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 | 7 | 2026-12-30 | D-078 | `fetchDepartmentRequests` bölüm parametresini kullanır |
+| 8 | 2026-12-31 | D-102 | Seri bonusu 0 iken bulmaca satırının metni |
 
 ## Çalıştırma günlüğü
 

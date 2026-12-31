@@ -2,15 +2,15 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: taslak
-rev: 8
+rev: 9
 kod_rev: 0
-son_karar: D-097
+son_karar: D-106
 kaynaklar:
   - docs/03-technical-architecture.md@22
-  - docs/04-database-design.md@30
-  - docs/02-functional-requirements.md@27
-  - docs/05-ui-ux-guidelines.md@57
-  - docs/modules/games.md@2
+  - docs/04-database-design.md@31
+  - docs/02-functional-requirements.md@30
+  - docs/05-ui-ux-guidelines.md@64
+  - docs/modules/games.md@5
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017, ARCH-013]
 onkosul: [P-12]
 cikti_dosyalari: []
@@ -53,7 +53,7 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 
 - **Ölçü ve hizalama:** Tahta kare ve ortalıdır. 360 dp’de 8 × 8 örneğinde hücre 39 dp. Diğer boyutlar 316 dp dış çerçeveye eşit hücrelerle sığar; kullanılabilir alan darsa tahta küçülür. Her bölge ve tahta çizgisi aşağıdaki kendi 2 dp kuralına uyar. Tahta, açıklama, dokunma yönergesi ve temizleme düğmesi arasında 16 dp aralık bulunur. Kazanma penceresi CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
+- **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" (ödül alınmayacaksa yalnız "Zor") · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
 - **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
@@ -61,7 +61,7 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 - **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`, farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır. `24 × 24` çizim alanında dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir.
 - **Taç:** `CrownIcon(size, color)` taç yolunu `CustomPainter` ile, verilen boyuta ölçekleyerek çizer. Çarpı, hücrenin merkezinde `color.text-secondary` renginde 1 birim kalınlıklı iki çizgidir. Çizgiler hücrenin yatay ve dikey uzunluğunun %35 ile %65 konumları arasındadır.
 - Her karenin ekran okuyucu adı konumunu ve durumunu söyler: "3. satır, 5. sütun, taç".
-- Gönderme sırasında tahtanın kilitlenmesi, gece yarısı ve bağlantı hatası davranışı P-12'deki Sudoku ekranıyla aynıdır. Kazanma penceresi P-12'deki bileşendir.
+- Gönderme sırasında tahtanın ve geri tuşunun kilitlenmesi, gece yarısı, gönderme hatası ve gönderilememiş tahtaya dönüş davranışı P-12'deki Sudoku ekranıyla aynıdır. Kazanma penceresi P-12'deki bileşendir.
 - İstemci ile sunucu aynı kuralları denetlediği için sunucunun "yanlış" yanıtı beklenmez; gelirse UX-007'deki beklenmeyen hata gösterilir ve tahta yeniden açılır.
 
 **Oyunlar ekranı (SCR-015):** üçüncü satır olarak Queensguard eklenir; simgesi `CrownIcon`'dur, metni ve durumları öteki satırlarla aynıdır.
@@ -138,6 +138,7 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 7 | 2026-12-26 | D-041 | Etkinleştirilen günün bulmacasını isteme adımı |
 | 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 9 | 2026-12-31 | D-102, D-104, D-105 | Ödül alınmayacakken üst çubuk; gönderme sırasında ve sonrasında Sudoku ile aynı davranış |
 
 ## Çalıştırma günlüğü
 

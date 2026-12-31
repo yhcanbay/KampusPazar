@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 57
-son_karar: D-096
-guncelleme: 2026-12-30
+rev: 64
+son_karar: D-106
+guncelleme: 2026-12-31
 ---
 
 # Arayüz ve Kullanıcı Deneyimi
@@ -390,7 +390,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Kareli zemin ve tam boy kenar çizgisi. Tarih solda, bakiye ile zil aynı üst sırada, ilgili ikincil metin aşağıda. Yardım iste ve İstekleri gör aynı sırada 8 dp aralıklı; alan yetmezse aynı sırayı koruyarak alt alta geçer. Düğmelerden sonra bölüm başlamadan 26 dp, bölüm başlığı ve ilk satır arasında 12 dp bulunur. Bulmaca bölümü son liste satırının altında, kenar simgesi içerikle hizalıdır.
 
 - **Yerleşim:** Üst çubuk yoktur. Kenar notunda bugünün tarihi · bakiye (`text.display`) ve "kredi", sağda bildirim zili · "Bu hafta 2 kişiye yardım ettin" · [Yardım iste], ikincil [İstekleri gör] · "Bölümünden istekler" başlığı ve en çok 5 CMP-LIST-ITEM (ikincil satır: ilan sahibinin adı) · kırmızı bulmaca satırı, kenar notunda bulmaca simgesi.
-- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." `game_reward` 0 ise satır yalnız "Günün bulmacası" olur. Bugün hiç bulmaca dosyası yoksa satır olağan metniyle kalır.
+- **Bulmaca satırı:** "Günün bulmacası, 2 kredi" (tutar `game_reward`). Altında seri varsa "Serin 4 gün. 3 gün daha oyna, 50 kredi kazan.", yoksa "7 gün üst üste oyna, 50 kredi kazan." `streak_bonus` 0 ise cümlelerin sonu "50 kredi kazan." yerine "serini tamamla." olur; kalan gün en az 1'dir. Günün bütün bulmacaları (bugün dosyası olan etkin oyunlar) çözüldüyse "Bugünkü bulmacaları bitirdin." `game_reward` 0 ise satır yalnız "Günün bulmacası" olur. Bugün hiç bulmaca dosyası yoksa satır olağan metniyle kalır.
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
 - **Davranış:** Bu hafta yardım edilen kişi sayısı 0 ise satır görünmez.
 - **İstekleri açma:** [İstekleri gör] ve [Bütün istekleri gör], İlanlar'ı "İstekler" seçili açar; oradaki arama ve filtreler temizlenir.
@@ -561,23 +561,34 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Oyunlar (SCR-015)
 
-- **Ölçü ve hizalama:** Seri başlığı, açıklaması ve kareler blok halinde. Kareler eşit genişlikli ve 4 dp aralıklı. Oyun satırları tam içerik genişliğinde. Oyun adı üstte, durum 2 dp altında, kredi sağda. Gün yenilenme metni liste bitiminin 16 dp altında ortalıdır.
+- **Ölçü ve hizalama:** Seri başlığı, açıklaması ve kareler blok halinde. Kareler 40 × 40 ve bitişiktir; ortak kenarları üst üste biner. Oyun satırları tam içerik genişliğinde, üstlerinde ve listenin sonunda 1 dp `color.divider` çizgi. Satırın solunda 44 × 44, `color.nav-border` zeminli ve `radius.sm` köşeli kutuda `color.primary` simge; ortada oyun adı (`text.item` `color.primary`) ve 2 dp altında durum (`text.secondary` `color.text-secondary`); sağında ok. Gün yenilenme metni (`text.secondary` `color.text-secondary`) liste bitiminin 16 dp altında ortalıdır.
 
-- **Yerleşim:** Üst çubuk "Günün bulmacaları" · "Serin 5 gün" (`text.title`) ve "2 gün daha oyna, 50 kredi kazan." · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
-- **Seri kareleri:** `streak_days` kadar 40 × 40 bitişik kare; geçen günler `color.primary` zemin ve onay simgesi, kalanlar gün sayısı. Sığmayan kareler alt satıra geçer. Seri yoksa "Serin yok" ve "7 gün üst üste oyna, 50 kredi kazan."
-- **Oyun satırı:** simge, ad, "Orta · 2 kredi" ya da "Orta · Yarım kaldı" ya da "Orta · Çözüldü". Zorluk adları: "Kolay" (`easy`), "Orta" (`medium`), "Zor" (`hard`), "Uzman" (`expert`).
-- **Davranış:** Çözülen bulmaca yeniden açılmaz. Günün dosyası olmayan oyunun satırı pasiftir: "Bugün bu bulmaca yok." Etkin olmayan oyunun (`is_active = false`) satırı görünmez. Defter ekranı, tamamlanan bulmaca hesabında aynı etkin oyun kümesini kullanır.
+- **Yerleşim:** Üst çubuk "Günün bulmacaları" · seri başlığı (`text.title` `color.primary`) ve açıklaması · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
+
+| Seri | Başlık | Açıklama | Dolu kareler |
+|---|---|---|---|
+| sürüyor | "Serin 5 gün" | "2 gün daha oyna, 50 kredi kazan." | serideki gün sayısı kadar |
+| bugün tamamlandı (`last_play_date` bugün, `current_streak` 0) | "Serini tamamladın" | "Yarın yeni bir seriye başlayabilirsin." | hepsi |
+| yok | "Serin yok" | "7 gün üst üste oyna, 50 kredi kazan." | hiçbiri |
+
+- **Ayarların etkisi:** `streak_bonus` 0 ise açıklamalar "2 gün daha oyna, serini tamamla." ve "7 gün üst üste oyna, serini tamamla." olur. Seri uzunluğu kullanıcının serisine eşit ya da ondan küçükse kalan gün 1 yazar ve son kare boş kalır.
+- **Seri kareleri:** `streak_days` kadar kare, `color.primary` 1 dp çerçeve. Dolu kareler `color.primary` zemin ve `color.on-primary` onay simgesi, ötekiler `color.surface` zemin ve gün sayısı (`text.secondary` `color.text-secondary`). Sığmayan kareler alt satıra geçer.
+- **Oyun satırı:** simge, ad, "Orta · 2 kredi" ya da "Orta · Yarım kaldı" ya da "Orta · Çözüldü". Bulmacadan ödül alınmayacaksa (`game_reward` 0 ya da bugünün ödül sınırı dolmuş) kredi yerine yalnız "Orta" yazar. Zorluk adları: "Kolay" (`easy`), "Orta" (`medium`), "Zor" (`hard`), "Uzman" (`expert`). Çözülen bulmacada okun yerinde `check_circle` (`color.primary`) bulunur.
+- **Davranış:** Çözülen bulmaca yeniden açılmaz. Günün dosyası olmayan oyunun satırı pasiftir: "Bugün bu bulmaca yok."; simgesi ve adı `color.text-secondary` rengindedir, sağı boştur. Etkin olmayan oyunun (`is_active = false`) satırı görünmez. Etkin oyun yoksa satırların yerinde boş durum görünür: `extension_outlined` ve "Şu an oynanacak bulmaca yok." Defter ekranı, tamamlanan bulmaca hesabında aynı etkin oyun kümesini kullanır.
+- **Gün değişimi:** Satıra dokunulduğunda Türkiye'de gün değişmişse bulmaca açılmaz, ekran yeni günün bulmacalarıyla yenilenir.
 
 ### Sudoku ve Mini Sudoku (SCR-016)
 
 **Sabit Sudoku girdileri.** Diziler satır sırasıyla, 0 boş. Sol üstten itibaren ilk boş seçili. 9 × 9 başlangıç `530070000 / 600195000 / 098000060 / 800060003 / 400803001 / 700020006 / 060000280 / 000419005 / 000080079`; çözüm `534678912 / 672195348 / 198342567 / 859761423 / 426853791 / 713924856 / 961537284 / 287419635 / 345286179`. 6 × 6 başlangıç `100406 / 050120 / 204060 / 060200 / 305010 / 012045`; çözüm `123456 / 456123 / 234561 / 561234 / 345612 / 612345`. Çözümler yalnız yerel veritabanı testi ve sahte servis girdisindedir.
 
-- **Ölçü ve hizalama:** Tahta ortalı ve kare. 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp. Rakam ortalı 20 dp. Notlar hücrede artan sıra ile eşit sütunlara yerleşir, en çok 10 dp. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada. Kazanma penceresi CMP-SHEET kullanır.
+- **Ölçü ve hizalama:** Tahta ortalı ve kare. 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp. Rakam ortalı 20 dp. Notlar hücrede artan sıra ile eşit sütunlara yerleşir, en çok 10 dp. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada; 48 dp yüksek, `color.surface` zemin, 1 dp `color.divider` çerçeve, `radius.sm` köşe, rakam 20 dp 700 `color.primary`. Kazanma penceresi CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
+- **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" (`text.secondary` `color.text-secondary`; ödül alınmayacaksa Oyunlar'daki gibi yalnız "Orta") · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
 - **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
 - **Davranış:** Aynı satır, sütun ya da kutuda tekrar eden rakam kırmızı ve altı çizilidir. Not seçiliyken hücreye küçük aday rakamlar yazılır. Hücredeki rakamın tuşuna yeniden basınca rakam silinir. Süre, ipucu ve geri alma yoktur.
-- **Gönderme:** Tahta dolunca ve tekrar eden rakam yoksa çözüm kendiliğinden gönderilir. Sunucu kabul etmezse mesaj: "Henüz doğru değil. Rakamlarını kontrol et." Bu tahta, bir hücresi değişmeden yeniden gönderilmez. Bağlantı yoksa UX-007'deki mesaj çıkar, tahta korunur ve altında [Tekrar gönder] görünür.
+- **Gönderme:** Tahta dolunca ve tekrar eden rakam yoksa çözüm kendiliğinden gönderilir. Sunucu kabul etmezse mesaj: "Henüz doğru değil. Rakamlarını kontrol et." Bu tahta, bir hücresi değişmeden yeniden gönderilmez; ekrandan çıkıp dönünce de böyledir. Çözüm bağlantı ya da başka bir hata yüzünden gönderilemezse UX-007'deki mesaj çıkar, tahta korunur ve altında ikincil [Tekrar gönder] görünür. Gönderilememiş dolu tahta yeniden açılınca kendiliğinden gönderilmez, [Tekrar gönder] ile gelir.
+- **Gönderme sürerken:** Tahta kilitlidir, üst çubuğun altında ince ilerleme çizgisi görünür ve geri tuşu yanıt gelene kadar (en çok 10 saniye) çalışmaz.
+- **Ekran okuyucu ve yazı boyutu:** Hücre konumu ve içeriğiyle okunur: "3. satır, 5. sütun, 7"; boşsa "boş", notluysa "notlar 1, 7"; tekrar eden rakama ", hatalı" eklenir. Silme tuşunun adı "Sil"dir. Tahtadaki rakamlar ve notlar telefonun yazı boyutuyla büyümez, öteki metinler büyür.
 - **Mini Sudoku:** 6 × 6 tahta, 1–6 tuşları, 3 sütun × 2 satır kutular; metinde "1–6".
 
 ### Queensguard (SCR-017)
@@ -586,15 +597,15 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Ölçü ve hizalama:** Tahta kare ve ortalıdır. 360 dp’de 8 × 8 örneğinde hücre 39 dp. Diğer boyutlar 316 dp dış çerçeveye eşit hücrelerle sığar; kullanılabilir alan darsa tahta küçülür. Her bölge ve tahta çizgisi aşağıdaki kendi 2 dp kuralına uyar. Tahta, açıklama, dokunma yönergesi ve temizleme düğmesi arasında 16 dp aralık bulunur. Kazanma penceresi CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
+- **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" (ödül alınmayacaksa yalnız "Zor") · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
 - **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`, farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır. `24 × 24` çizim alanında dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir.
 - **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
 ### Kazanma penceresi (SCR-016 ve SCR-017)
 
-- **Yerleşim:** "Çözdün!" · "+2" dairesi · "2 kredi hesabına geçti." · "Serin 5 gün. 2 gün daha oyna, 50 kredi kazan." · [Diğer bulmacalar] (SCR-015).
-- **Durumlar:** seri tamamlandıysa "7 günlük seri tamam! 50 kredi daha kazandın."; günlük ödül sınırı dolduysa "Bugünün ödül sınırı doldu, ama serin sürüyor." Serinin tamamlandığı gün sınır metni "Bugünün ödül sınırı doldu." olur ve o gün kazanılan sonraki bulmacalarda seri cümlesi yazmaz. Ödül yazılmadıysa kredi dairesi ve "hesabına geçti" cümlesi yoktur.
+- **Yerleşim:** "Çözdün!" (`text.item` `color.primary`) · solda "+2" dairesi, 14 dp sağında alt alta "2 kredi hesabına geçti." ve "Serin 5 gün. 2 gün daha oyna, 50 kredi kazan." · tam genişlikte birincil [Diğer bulmacalar] (SCR-015).
+- **Durumlar:** seri tamamlandıysa "7 günlük seri tamam! 50 kredi daha kazandın."; günlük ödül sınırı dolduysa "Bugünün ödül sınırı doldu, ama serin sürüyor." Serinin tamamlandığı gün sınır metni "Bugünün ödül sınırı doldu." olur ve o gün kazanılan sonraki bulmacalarda seri cümlesi yazmaz. Ödül yazılmadıysa kredi dairesi ve "hesabına geçti" cümlesi yoktur. `streak_bonus` 0 ise seri cümleleri "Serin 5 gün. 2 gün daha oyna, serini tamamla." ve "7 günlük seri tamam!" olur; kalan gün en az 1'dir.
 - **Kapanınca:** pencere geri tuşuyla kapatılırsa da SCR-015 açılır.
 - **Gece yarısı geçtiyse** kazanma yerine: "Yeni gün başladı. Bu bulmacanın süresi doldu." ve [Yeni bulmacalar].
 

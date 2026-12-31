@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 27
-son_karar: D-095
-guncelleme: 2026-12-30
+rev: 30
+son_karar: D-104
+guncelleme: 2026-12-31
 ---
 
 # İşlevsel Gereksinimler
@@ -634,11 +634,12 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
 - **Açıklama:** Sunucu etkin oyunların bulmacalarını alır ve Türkiye saatiyle 00:00'da yeniler.
 - **İş kuralları:**
   - Coronet her tarih için ayrı bir bulmaca yayımlar ve oyuncuya kendi takvim gününün bulmacasını gösterir. Uygulama da aynı düzeni izler: gün, Türkiye saatine göre takvim günüdür.
-  - Zamanlanmış bir Edge Function her gün 23:00'te ertesi günün etkin oyun dosyalarını çekip `daily_puzzles`'a yazar. Alınamayan dosya için 00:05'te yeniden dener. (Dosyalar bir önceki gün 13:00'ten beri yayındadır.)
+  - Zamanlanmış bir Edge Function her gün 23:00'te ertesi günün etkin oyun dosyalarını çekip `daily_puzzles`'a yazar. (Dosyalar bir önceki gün 13:00'ten beri yayındadır.) 00:05'ten başlayarak her saatin 5. dakikasında, bugünün yalnız eksik bulmacaları yeniden istenir; eksik yoksa istek gönderilmez.
   - Ertesi günün bulmacası 00:00'dan önce istemciye görünmez.
   - Yalnız bugünün bulmacası oynanır. 00:00'dan sonra önceki günün bulmacası için gönderilen çözüm kabul edilmez; kullanıcı yeni bulmacaya yönlendirilir.
   - İstemci Coronet API'sini hiçbir zaman doğrudan çağırmaz.
-  - Dosya yoksa (404) o oyun o gün oynanamaz.
+  - Dosya yoksa (404) o oyun, dosya alınana kadar oynanamaz.
+  - Beklenen biçimde olmayan dosya alınamamış sayılır. Sudoku ve Mini Sudoku'da çözümünde boş hücre bulunan ya da çözümü `givens` ile uyuşmayan dosya da böyledir.
   - Yalnız etkin (`games.is_active = true`) oyunların dosyaları çekilir ve bu oyunlar Oyunlar ile Defter hesaplarında kullanılır. İlk verilerde Sudoku ve Mini Sudoku etkin, Queensguard pasiftir. Queensguard ekranı teslim edilince onun migration dosyası oyunu etkinleştirir.
 - **Veri:** DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS
 - **Ekran:** SCR-015
@@ -648,6 +649,7 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - [ ] AC3: 23:30'da istemci ertesi günün bulmacasını okuyamaz; 00:00'da okuyabilir.
   - [ ] AC4: 20 Aralık bulmacası için 21 Aralık 00:01'de gönderilen doğru çözüm reddedilir; ödül yazılmaz ve seri ilerlemez.
   - [ ] AC5: Etkin olmayan oyun için dosya isteği gönderilmez. Oyun listede, doğrudan oynama işleminde ve Defter tamamlanma hesabında yer almaz.
+  - [ ] AC6: 00:05'te alınamayan dosya için sonraki saatin 5. dakikasında yeniden istek gönderilir. Etkin oyunların hepsinin bulmacası varken istek gönderilmez.
 
 ### FR-061 — Çözüm gizli
 
@@ -670,8 +672,8 @@ Taraflardan biri askıya alınırsa `requested` ve `accepted` rezervasyonlar sis
   - Yanlış çözüm hiçbir kayıt oluşturmaz; kullanıcı kaldığı yerden devam eder.
   - Yarım kalan bulmaca telefonda saklanır; kullanıcı gün bitene kadar kaldığı yerden devam eder. Gün değişince silinir. Başka telefona taşınmaz.
   - Tahta kurallara uygun biçimde dolunca çözüm kendiliğinden gönderilir; ayrı bir gönderme düğmesi yoktur.
-  - Açılmış bulmaca bağlantısız da çözülebilir. Çözüm gönderilemezse tahta korunur ve kullanıcı yeniden gönderir.
-  - Sunucunun yanlış bulduğu dolu Sudoku tahtası, kullanıcı bir hücreyi değiştirmeden yeniden gönderilmez.
+  - Açılmış bulmaca bağlantısız da çözülebilir. Çözüm herhangi bir hatayla gönderilemezse tahta korunur ve kullanıcı yeniden gönderir. Gönderilememiş dolu tahta, yeniden açılınca kendiliğinden gönderilmez.
+  - Sunucunun yanlış bulduğu dolu Sudoku tahtası, kullanıcı bir hücreyi değiştirmeden yeniden gönderilmez; ekrandan çıkıp dönünce de böyledir.
   - Kazanılan bulmaca yeniden açılmaz.
   - Doğru çözüm gönderilince kullanıcı o bulmacayı kazanmış olur ve `game_plays`'e tek bir satır yazılır.
   - İlk başarılı gönderimde kullanıcıya dönen sonuç `game_plays.result_snapshot` alanına aynı transaction içinde yazılır. Aynı Türkiye gününde aynı kullanıcı ve bulmaca için yeniden gönderim bu JSON nesnesini döner. Ayarlar veya seri daha sonra değişse de ilk yanıtın değerleri korunur. Önceki günün gönderimi, kazanılmış olsa da `puzzle_expired` ile reddedilir.

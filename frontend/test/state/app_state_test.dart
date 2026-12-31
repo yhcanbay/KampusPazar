@@ -11,6 +11,7 @@ import '../support/fake_auth_service.dart';
 import '../support/fake_booking_service.dart';
 import '../support/fake_chat_service.dart';
 import '../support/fake_economy_service.dart';
+import '../support/fake_game_service.dart';
 import '../support/fake_listing_service.dart';
 import '../support/fake_photo_service.dart';
 import '../support/fake_profile_service.dart';
@@ -41,6 +42,7 @@ void main() {
         listings: FakeListingService(),
         bookings: FakeBookingService(),
         chat: chat,
+        games: FakeGameService(),
       ),
     );
     addTearDown(state.dispose);
