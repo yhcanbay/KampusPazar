@@ -14,6 +14,8 @@ import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
 import '../../widgets/secondary_button.dart';
+import '../../widgets/section_title.dart';
+import '../admin/stats_screen.dart';
 import '../admin/users_screen.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
@@ -146,7 +148,7 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                     _open(BlockedUsersScreen(services: services, state: state)),
               ),
               if (state.isStaff) ...[
-                const ProfileSectionTitle('Moderasyon'),
+                const SectionTitle('Moderasyon'),
                 _MenuRow(
                   icon: Icons.flag_outlined,
                   label: 'Şikâyetler ve itirazlar',
@@ -162,13 +164,18 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                 ),
               ],
               if (state.isAdmin) ...[
-                const ProfileSectionTitle('Yönetim'),
+                const SectionTitle('Yönetim'),
                 _MenuRow(
                   icon: Icons.tune,
                   label: 'Ekonomi ayarları',
                   onTap: () => _open(
                     EconomySettingsScreen(services: services, state: state),
                   ),
+                ),
+                _MenuRow(
+                  icon: Icons.bar_chart,
+                  label: 'İstatistikler',
+                  onTap: () => _open(StatsScreen(services: services)),
                 ),
               ],
               const SizedBox(height: AppSpace.lg),

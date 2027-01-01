@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 80
-son_karar: D-122
+rev: 81
+son_karar: D-124
 guncelleme: 2027-01-01
 ---
 
@@ -764,8 +764,10 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "İstatistikler", sağda yenile simgesi · iki sütunda dört sayı kutusu: "kullanıcı", "yayındaki ilan", "tamamlanan iş", "açık şikâyet" · "Krediler": Dolaşan, Emanette, Yakılan · "Denetim": Üretilen − yakılan, Dolaşan + emanette · onay simgesiyle "Krediler eşit".
 - **Sayı kutusu:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`; sayı `text.title` `color.primary`, altında ad `text.secondary`.
+- **Bölüm satırı:** ad `text.body` `color.text-secondary`, tutar "240 kredi" biçiminde `text.section` `color.primary`. Her satırın üstünde ve bölümün sonunda `color.divider` çizgi vardır.
+- **Denetim sonucu:** 24 birimlik daireli onay simgesi (`check_circle_outline`) ve `space.sm` sağında "Krediler eşit"; `text.section` `color.primary`.
 - **Eşitlik bozuksa:** hata simgesi ve `color.error` ile "Krediler eşit değil. Fark: 12 kredi".
-- **Davranış:** Sayılar ekran açılınca ve yenile simgesine basınca hesaplanır.
+- **Davranış:** Sayılar ekran açılınca, yenile simgesine basınca ve içerik aşağı çekilince hesaplanır.
 
 ### Kullanıcılar (SCR-027)
 

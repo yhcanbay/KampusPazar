@@ -1,3 +1,4 @@
+import 'package:kampusmentor/models/admin_stats.dart';
 import 'package:kampusmentor/models/managed_user.dart';
 import 'package:kampusmentor/models/pending_adjustment.dart';
 import 'package:kampusmentor/services/admin_service.dart';
@@ -29,6 +30,27 @@ ManagedUser managedUser(
   );
 }
 
+/// Varsayılanı çizimdeki sayılardır; krediler eşittir.
+AdminStats adminStats({
+  int userCount = 128,
+  int activeListingCount = 46,
+  int completedBookingCount = 73,
+  int openReportCount = 3,
+  int circulating = 9412,
+  int held = 615,
+  int minted = 10258,
+  int burned = 231,
+}) => AdminStats(
+  userCount: userCount,
+  activeListingCount: activeListingCount,
+  completedBookingCount: completedBookingCount,
+  openReportCount: openReportCount,
+  circulating: circulating,
+  held: held,
+  minted: minted,
+  burned: burned,
+);
+
 /// Ağa bağlanmayan [AdminService]. Rol, askı ve bakiye değişikliklerini
 /// [users]'a işler; yetkiye bakmaz.
 class FakeAdminService with FakeCalls implements AdminService {
@@ -50,6 +72,8 @@ class FakeAdminService with FakeCalls implements AdminService {
       roles: ['moderator', 'student'],
     ),
   ];
+
+  AdminStats stats = adminStats();
 
   /// Uygulanan düzeltmelerin anahtarları.
   final applied = <String>{};
@@ -134,6 +158,12 @@ class FakeAdminService with FakeCalls implements AdminService {
   Future<int?> getAdjustmentStatus(String requestId, String userId) async {
     await record('getAdjustmentStatus', '$requestId|$userId');
     return applied.contains(requestId) ? user(userId).balance : null;
+  }
+
+  @override
+  Future<AdminStats> fetchStats() async {
+    await record('fetchStats');
+    return stats;
   }
 }
 

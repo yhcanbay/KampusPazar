@@ -14,6 +14,7 @@ import '../../widgets/more_menu.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/rating_stars.dart';
+import '../../widgets/section_title.dart';
 import '../moderation/block_actions.dart';
 import '../moderation/report_sheet.dart';
 import 'profile_header.dart';
@@ -122,9 +123,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       photos: widget.services.photos,
                     ),
                     if (profile.ratingCount > 0)
-                      ProfileSectionTitle(
-                        'Değerlendirmeler (${profile.ratingCount})',
-                      ),
+                      SectionTitle('Değerlendirmeler (${profile.ratingCount})'),
                   ],
                 ),
               ),

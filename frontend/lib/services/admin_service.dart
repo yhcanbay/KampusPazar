@@ -1,11 +1,13 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../models/admin_stats.dart';
 import '../models/managed_user.dart';
 import '../models/report_group.dart';
 import 'auth_service.dart';
 import 'supabase_call.dart';
 
-/// Kullanıcı arama; rol, askı ve kredi işlemleri. Yetkiyi sunucu denetler.
+/// Kullanıcı arama; rol, askı ve kredi işlemleri; istatistikler. Yetkiyi
+/// sunucu denetler.
 class AdminService {
   AdminService(this._client, this._auth);
 
@@ -92,6 +94,12 @@ class AdminService {
         );
         return status['applied'] as bool ? status['balance'] as int : null;
       });
+
+  Future<AdminStats> fetchStats() => _guard(
+    () async => AdminStats.fromJson(
+      await _client.rpc<Map<String, dynamic>>('get_admin_stats'),
+    ),
+  );
 
   Future<T> _guard<T>(Future<T> Function() call) =>
       guard(call, onAccountSuspended: _auth.onAccountSuspended);

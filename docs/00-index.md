@@ -14,10 +14,10 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 32 | D-118 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 33 | D-123 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 24 | D-120 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 80 | D-122 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 81 | D-124 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
 | [modules/admin.md](modules/admin.md) | onayli | 3 | D-118 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -54,7 +54,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 10 | 10 | P-11 |  |
 | [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | aktif | 9 | 9 | P-14 |  |
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | aktif | 6 | 6 | P-11 |  |
-| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
+| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | aktif | 6 | 6 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 7 | 0 | P-09 |  |
 | [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 9 | 0 | P-12 |  |
 | [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 8 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
@@ -187,6 +187,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-120](decisions/D-120-kredi-duzeltmenin-belirsiz-sonucu.md) | Kredi düzeltmede beklenmeyen hata da belirsiz sonuçtur | 2027-01-01 | kabul | ARCH-010, FR-025, SCR-027 |
 | [D-121](decisions/D-121-engel-cubugunun-duzeni.md) | Engel metni ile engeli kaldırma düğmesi yan yana | 2027-01-01 | kabul | SCR-014 |
 | [D-122](decisions/D-122-engelin-yeniden-denetimi.md) | Açık sohbette engel, mesaj gelince ve uygulama öne gelince yeniden denetlenir | 2027-01-01 | kabul | SCR-014, FR-052 |
+| [D-123](decisions/D-123-istatistik-sayilarinin-kapsami.md) | İstatistik sayılarına bütün kayıtlar girer | 2027-01-01 | kabul | FR-081 |
+| [D-124](decisions/D-124-istatistikler-ekraninin-gorunumu.md) | İstatistikler ekranında tutarların, denetim sonucunun ve yenilemenin görünümü | 2027-01-01 | kabul | SCR-026 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -197,11 +199,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 43 | FR-071, FR-081 |
+| FR | 45 | 44 | FR-071 |
 | MOD | 9 | 9 |  |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 25 | SCR-010, SCR-017, SCR-026 |
-| SEC | 34 | 33 | SEC-026 |
+| SCR | 28 | 26 | SCR-010, SCR-017 |
+| SEC | 34 | 34 |  |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

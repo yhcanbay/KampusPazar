@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/models/profile.dart';
+import 'package:kampusmentor/screens/admin/stats_screen.dart';
 import 'package:kampusmentor/screens/admin/users_screen.dart';
 import 'package:kampusmentor/screens/economy/economy_settings_screen.dart';
 import 'package:kampusmentor/screens/economy/ledger_screen.dart';
@@ -124,6 +125,7 @@ void main() {
     await openTab(tester);
     expect(find.text('Yönetim'), findsNothing);
     expect(find.text('Ekonomi ayarları'), findsNothing);
+    expect(find.text('İstatistikler'), findsNothing);
 
     auth.roles = ['student', 'admin'];
     await state.openSession();
@@ -135,7 +137,7 @@ void main() {
       ...['Değerlendirmelerim', '9'],
       'Engellenenler',
       ...['Moderasyon', 'Şikâyetler ve itirazlar', 'Kullanıcılar'],
-      ...['Yönetim', 'Ekonomi ayarları'],
+      ...['Yönetim', 'Ekonomi ayarları', 'İstatistikler'],
       'Çıkış yap',
     ]);
   });
@@ -260,6 +262,7 @@ void main() {
       ('Değerlendirmelerim', UserProfileScreen),
       ('Engellenenler', BlockedUsersScreen),
       ('Ekonomi ayarları', EconomySettingsScreen),
+      ('İstatistikler', StatsScreen),
     ]) {
       testWidgets('$label; geri dönünce profil ve bakiye yenilenir', (
         tester,
@@ -363,7 +366,9 @@ void main() {
     expect(row('Kullanıcılar').top, row('Şikâyetler ve itirazlar').bottom);
     expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
     expect(find.byIcon(Icons.group_outlined), findsOneWidget);
-    expect(row('Çıkış yap').top, row('Ekonomi ayarları').bottom + 16);
+    expect(row('İstatistikler').top, row('Ekonomi ayarları').bottom);
+    expect(find.byIcon(Icons.bar_chart), findsOneWidget);
+    expect(row('Çıkış yap').top, row('İstatistikler').bottom + 16);
 
     for (final (text, size, weight, color) in [
       ('Elif Aydın', 22, FontWeight.w700, AppColors.primary),
@@ -386,7 +391,7 @@ void main() {
     expect((star.size, star.color), (16, AppColors.text));
     expect(icon.size, const Size(24, 24));
     // Çıkış yap ekran açmaz; sağında ok yoktur.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(7));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(8));
   });
 
   testWidgets('%130 yazı boyutunda en uzun değerlerde metin kesilmez', (

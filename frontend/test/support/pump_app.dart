@@ -76,11 +76,13 @@ Future<AppState> pumpApp(
   return state;
 }
 
-/// Açık uygulamada, kabuğun üstüne [build]'in verdiği ekranı açar.
+/// Açık uygulamada, kabuğun üstüne [build]'in verdiği ekranı açar. [settle]
+/// `false` ise ekranın süren isteği beklenmez.
 Future<void> openScreen(
   WidgetTester tester,
-  Widget Function(AppServices services, AppState state) build,
-) async {
+  Widget Function(AppServices services, AppState state) build, {
+  bool settle = true,
+}) async {
   final app = tester.widget<KampusMentorApp>(find.byType(KampusMentorApp));
   final navigator = tester.state<NavigatorState>(find.byType(Navigator));
   unawaited(
@@ -88,7 +90,12 @@ Future<void> openScreen(
       MaterialPageRoute<void>(builder: (_) => build(app.services, app.state)),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+  }
 }
 
 /// Adı [label] olan giriş alanı.

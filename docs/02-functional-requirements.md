@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 32
-son_karar: D-118
+rev: 33
+son_karar: D-123
 guncelleme: 2027-01-01
 ---
 
@@ -868,6 +868,7 @@ Ekonomi ayarları FR-023, kredi düzeltme FR-025, askıya alma FR-074'tedir. Ün
 - **Açıklama:** Admin sistemin genel durumunu tek ekranda görür.
 - **İş kuralları:**
   - Sayılar: kullanıcı, `active` ilan, `completed` rezervasyon, `open` şikâyet.
+  - Her şikâyet ayrı sayılır; aynı içerik hakkındakiler birleştirilmez. Kullanıcı sayısına doğrulanmamış ve askıdaki hesaplar, ilan sayısına askıdaki kişinin `active` ilanı da girer.
   - Krediler: dolaşan (Σ bakiyeler), emanetteki (Σ `held` emanetler) ve yakılan (FR-024'teki tanımla).
   - Değerler ekran açılınca ve yenilenince hesaplanır.
   - Denetim eşitliğinin (FR-024) sağlanıp sağlanmadığı; sağlanmıyorsa fark.

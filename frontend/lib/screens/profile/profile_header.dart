@@ -94,24 +94,3 @@ class _Rating extends StatelessWidget {
     );
   }
 }
-
-/// "Yönetim" gibi bir bölümün başlığı.
-class ProfileSectionTitle extends StatelessWidget {
-  const ProfileSectionTitle(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.lg, bottom: 6),
-      child: Semantics(
-        header: true,
-        child: Text(
-          text,
-          style: AppText.section.copyWith(color: AppColors.text),
-        ),
-      ),
-    );
-  }
-}

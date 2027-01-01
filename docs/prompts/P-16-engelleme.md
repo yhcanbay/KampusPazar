@@ -4,11 +4,11 @@ baslik: Engelleme
 durum: aktif
 rev: 6
 kod_rev: 6
-son_karar: D-122
+son_karar: D-124
 kaynaklar:
-  - docs/02-functional-requirements.md@32
+  - docs/02-functional-requirements.md@33
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@80
+  - docs/05-ui-ux-guidelines.md@81
   - docs/06-authentication-authorization.md@9
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-014, SCR-018, SCR-021, SEC-023]

@@ -1,20 +1,34 @@
 ---
 id: P-17
 baslik: İstatistikler
-durum: taslak
-rev: 5
-kod_rev: 0
-son_karar: D-122
+durum: aktif
+rev: 6
+kod_rev: 6
+son_karar: D-124
 kaynaklar:
-  - docs/02-functional-requirements.md@32
+  - docs/02-functional-requirements.md@33
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@80
+  - docs/05-ui-ux-guidelines.md@81
   - docs/06-authentication-authorization.md@9
   - docs/modules/admin.md@3
 kapsar: [MOD-ADMIN, FR-024, FR-081, SCR-026, SEC-026, ARCH-013]
 onkosul: [P-15]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/models/admin_stats.dart
+  - frontend/lib/screens/admin/stats_screen.dart
+  - frontend/lib/screens/profile/profile_header.dart
+  - frontend/lib/screens/profile/profile_screen.dart
+  - frontend/lib/screens/profile/user_profile_screen.dart
+  - frontend/lib/services/admin_service.dart
+  - frontend/lib/widgets/section_title.dart
+  - frontend/test/models/admin_stats_test.dart
+  - frontend/test/screens/admin/stats_screen_test.dart
+  - frontend/test/screens/profile/profile_screen_test.dart
+  - frontend/test/support/fake_admin_service.dart
+  - frontend/test/support/pump_app.dart
+  - supabase/migrations/20261231000300_stats.sql
+  - supabase/tests/130_stats.sql
 ---
 
 # P-17 — İstatistikler
@@ -48,6 +62,7 @@ Tablolar P-03'tedir; yalnız okunur: `profiles`, `listings`, `bookings`, `report
 Admin sistemin genel durumunu tek ekranda görür.
 
 - Sayılar: kullanıcı, `active` ilan, `completed` rezervasyon, `open` şikâyet.
+- Her şikâyet ayrı sayılır; aynı içerik hakkındakiler birleştirilmez. Kullanıcı sayısına doğrulanmamış ve askıdaki hesaplar, ilan sayısına askıdaki kişinin `active` ilanı da girer.
 - Krediler: dolaşan (Σ bakiyeler), emanetteki (Σ `held` emanetler) ve yakılan (FR-024'teki tanımla).
 - Değerler ekran açılınca ve yenilenince hesaplanır.
 - Denetim eşitliğinin (FR-024) sağlanıp sağlanmadığı; sağlanmıyorsa fark.
@@ -70,12 +85,14 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 
 - **Yerleşim:** Üst çubuk "İstatistikler", sağda yenile simgesi · iki sütunda dört sayı kutusu: "kullanıcı", "yayındaki ilan", "tamamlanan iş", "açık şikâyet" · "Krediler": Dolaşan, Emanette, Yakılan · "Denetim": Üretilen − yakılan, Dolaşan + emanette · onay simgesiyle "Krediler eşit".
 - **Sayı kutusu:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`; sayı `text.title` `color.primary`, altında ad `text.secondary`.
+- **Bölüm satırı:** ad `text.body` `color.text-secondary`, tutar "240 kredi" biçiminde `text.section` `color.primary`. Her satırın üstünde ve bölümün sonunda `color.divider` çizgi vardır.
+- **Denetim sonucu:** 24 birimlik daireli onay simgesi (`check_circle_outline`) ve `space.sm` sağında "Krediler eşit"; `text.section` `color.primary`.
 - **Eşitlik bozuksa:** hata simgesi ve `color.error` ile "Krediler eşit değil. Fark: 12 kredi".
-- **Davranış:** Sayılar ekran açılınca ve yenile simgesine basınca hesaplanır.
+- **Davranış:** Sayılar ekran açılınca, yenile simgesine basınca ve içerik aşağı çekilince hesaplanır.
 
 - **Sınıf:** `StatsScreen` · **Erişim:** yalnız ROLE-ADMIN · **Giriş noktası:** Profil menüsünde "Yönetim" başlığı altında, "Ekonomi ayarları"nın altındaki "İstatistikler" satırı; bu prompt ekler.
 - Kutuların sırası: kullanıcı ve yayındaki ilan üstte, tamamlanan iş ve açık şikâyet altta. "Krediler" ve "Denetim" `text.section` başlıklarıdır; altlarında solda ad, sağda "240 kredi" biçiminde tutar bulunan satırlar vardır.
-- Fark, işaretsiz yazılır. Yenilenirken eski sayılar kalır ve yenile simgesinin yerinde dönen gösterge bulunur. Boş durum yoktur; hata UX-001'dir.
+- Fark, işaretsiz yazılır. Yenilenirken eski sayılar kalır ve yenile simgesinin yerinde dönen gösterge bulunur. Yenilenemezse eski sayılar kalır ve hata CMP-MESSAGE ile gösterilir. İlk okumada yükleniyor ve hata durumları UX-001'dir; yenile simgesi sayılar gelince görünür. Boş durum yoktur.
 
 **Sabit görsel kabul.** P-00’daki saat ve ortak kayıtlar kullanılır.
 
@@ -110,7 +127,8 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 
 - `supabase/migrations/20261231000300_stats.sql`, `supabase/tests/130_stats.sql`
 - `lib/models/admin_stats.dart`, `lib/screens/admin/stats_screen.dart`; güncellenmiş `admin_service.dart`, `profile_screen.dart`
-- Testler: `test/screens/admin/stats_screen_test.dart`
+- Ortak parça: `lib/widgets/section_title.dart` (`SectionTitle`; "Yönetim" gibi bölüm başlığı). Profil, başkasının profili ve İstatistikler kullanır; `profile_header.dart` içinde ayrı bir başlık sınıfı bulunmaz.
+- Testler: `test/screens/admin/stats_screen_test.dart`, `test/models/admin_stats_test.dart`; güncellenmiş `profile_screen_test.dart` ve `test/support/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ### [ARCH-013] Geliştiricinin yapacakları
@@ -142,7 +160,26 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 | 3 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 4 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 5 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 6 | 2027-01-01 | D-123, D-124 | Sayıların kapsamı; tutarların ve denetim sonucunun görünümü, aşağı çekerek yenileme |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2027-01-01 — rev 6 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261231000300_stats.sql`, `supabase/tests/130_stats.sql`, `frontend/lib/` (`models/admin_stats.dart`, `services/admin_service.dart`, `screens/admin/stats_screen.dart`, `screens/profile/`, `widgets/section_title.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** `db reset` on üç migration'ı hatasız uyguladı · pgTAP: 1411/1411 geçti (P-17 16) · `flutter analyze` temiz, `flutter test` 948/948 · yayın APK'sı derlendi. SQL 14, Dart kodu 18 ayrı yerde geçici olarak bozuldu; SQL'dekilerin hepsi yakalandı. Dart'ta ilk denemede iki bozma kaçtı: denetim satırlarının yer değiştirmesi için test sıkılaştırıldı; kutu boyunu bozan değişiklik görünümü değiştirmiyordu, yerine gerçekten bozan bir değişiklik denendi. İkisi de yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth ve geçici PostgREST (v16.6) ile admin hesabında denendi: Profil'deki satır, sayıların sunucudakiyle aynı olması, deftere yazılmadan eklenen 12 kredinin yenile simgesiyle fark olarak çıkması, düzeltilince aşağı çekerek eşitliğin geri gelmesi, bağlantı yokken eski sayıların kalıp hata mesajının çıkması, %130 yazı boyutu. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi.
+- **Kabul kontrolü:** 5/5
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Eksikler kodlamadan önce kullanıcıya soruldu (ne) → D-123, D-124. Gövdeye işlenen teknik ek (nasıl): ortak bölüm başlığı `SectionTitle`. Gövdede yazmayan ayrıntılar (nasıl): yan yana iki kutunun boyu eşittir; ekran okuyucu sayıyı ve tutarı adıyla birlikte okur; yenileme sürerken ikinci istek gönderilmez.
+
+### 2027-01-01 — rev 6 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000300_stats.sql` bulut projesine hatasız uygulandı. Migration yalnız bir fonksiyon ve iznini ekler, buluttaki veriler değişmedi. Buluttaki fonksiyonun gövdesi, `security definer` ve `search_path` ayarları dosyadakiyle aynı; yalnız oturumlu kullanıcı çağırabilir. Oturum açmadan yapılan `get_admin_stats` çağrısı 401 (`42501`) döndü. Buluttaki kredi toplamlarında fark 0'dır. Ekran bulutla denenmedi.
+- **Kabul kontrolü:** 5/5
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
