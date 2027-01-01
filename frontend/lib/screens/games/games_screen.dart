@@ -13,12 +13,15 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/app_text.dart';
 import '../../widgets/app_message.dart';
+import '../../widgets/crown_icon.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/format.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
+import 'puzzle_screen.dart';
+import 'queensguard_screen.dart';
 import 'sudoku_screen.dart';
 
 /// Ekranın gösterdiği veri; [started], yarım kalan bulmacaların kimlikleridir.
@@ -131,17 +134,28 @@ class _GamesScreenState extends State<GamesScreen> with ReloadOnReturn {
       unawaited(reload());
       return;
     }
+    final reward = data.today.nextReward(data.settings);
+    final streakBonus = data.settings[EconomySetting.streakBonus.key]!;
     unawaited(
       Navigator.push(
         context,
         MaterialPageRoute<void>(
-          builder: (_) => SudokuScreen(
-            services: widget.services,
-            state: widget.state,
-            puzzle: puzzle,
-            reward: data.today.nextReward(data.settings),
-            streakBonus: data.settings[EconomySetting.streakBonus.key]!,
-          ),
+          builder: (_) => switch (puzzle) {
+            SudokuPuzzle() => SudokuScreen(
+              services: widget.services,
+              state: widget.state,
+              puzzle: puzzle,
+              reward: reward,
+              streakBonus: streakBonus,
+            ),
+            QueensguardPuzzle() => QueensguardScreen(
+              services: widget.services,
+              state: widget.state,
+              puzzle: puzzle,
+              reward: reward,
+              streakBonus: streakBonus,
+            ),
+          },
         ),
       ),
     );
@@ -197,14 +211,8 @@ class _GamesScreenState extends State<GamesScreen> with ReloadOnReturn {
           else ...[
             for (final game in games)
               _GameRow(
-                icon: switch (game.game) {
-                  Game.sudoku => Icons.grid_on,
-                  Game.sudokuMini => Icons.grid_view,
-                },
-                name: game.name,
+                game: game,
                 status: _statusOf(game, data),
-                isMissing: game.puzzle == null,
-                isSolved: game.solved,
                 onTap: switch (game.puzzle) {
                   final puzzle? when !game.solved => () => _open(puzzle, data),
                   _ => null,
@@ -316,28 +324,21 @@ class _DaySquare extends StatelessWidget {
 /// Bir oyunun satırı. [onTap] boşsa bulmaca açılamaz.
 class _GameRow extends StatelessWidget {
   const _GameRow({
-    required this.icon,
-    required this.name,
+    required this.game,
     required this.status,
-    required this.isMissing,
-    required this.isSolved,
     required this.onTap,
   });
 
   static const double _iconBox = 44;
   static const double _verticalPadding = 14;
 
-  final IconData icon;
-  final String name;
+  final TodayGame game;
   final String status;
-
-  /// Günün dosyası alınamadı.
-  final bool isMissing;
-  final bool isSolved;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final isMissing = game.puzzle == null;
     final color = isMissing ? AppColors.textSecondary : AppColors.primary;
     return Semantics(
       container: true,
@@ -363,14 +364,26 @@ class _GameRow extends StatelessWidget {
                       Radius.circular(AppRadius.sm),
                     ),
                   ),
-                  child: Icon(icon, color: color),
+                  child: Center(
+                    child: switch (game.game) {
+                      Game.sudoku => Icon(Icons.grid_on, color: color),
+                      Game.sudokuMini => Icon(Icons.grid_view, color: color),
+                      Game.queensguard => CrownIcon(
+                        size: AppSize.icon,
+                        color: color,
+                      ),
+                    },
+                  ),
                 ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(name, style: AppText.item.copyWith(color: color)),
+                      Text(
+                        game.name,
+                        style: AppText.item.copyWith(color: color),
+                      ),
                       Text(
                         status,
                         style: AppText.secondary.copyWith(
@@ -380,7 +393,7 @@ class _GameRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (isSolved)
+                if (game.solved)
                   const Icon(Icons.check_circle, color: AppColors.primary)
                 else if (!isMissing)
                   const Icon(

@@ -3,7 +3,8 @@ import 'economy_setting.dart';
 /// Uygulamada ekranı olan oyunlar, listedeki sırasıyla.
 enum Game {
   sudoku('sudoku'),
-  sudokuMini('sudoku_mini');
+  sudokuMini('sudoku_mini'),
+  queensguard('queensguard');
 
   const Game(this.code);
 
@@ -23,24 +24,40 @@ enum Difficulty {
 }
 
 /// Bir oyunun günlük bulmacası. Çözümü istemciye gelmez.
-class DailyPuzzle {
+sealed class DailyPuzzle {
   const DailyPuzzle({
     required this.id,
     required this.gameName,
     required this.date,
     required this.difficulty,
-    required this.givens,
   });
 
-  factory DailyPuzzle.fromJson(String gameName, Map<String, dynamic> json) {
+  factory DailyPuzzle.fromJson(
+    Game game,
+    String gameName,
+    Map<String, dynamic> json,
+  ) {
+    final id = json['id'] as String;
+    final date = json['puzzle_date'] as String;
+    final difficulty = Difficulty.values.byName(json['difficulty'] as String);
     final data = json['puzzle_data'] as Map<String, dynamic>;
-    return DailyPuzzle(
-      id: json['id'] as String,
-      gameName: gameName,
-      date: json['puzzle_date'] as String,
-      difficulty: Difficulty.values.byName(json['difficulty'] as String),
-      givens: List<int>.from(data['givens'] as List),
-    );
+    return switch (game) {
+      Game.sudoku || Game.sudokuMini => SudokuPuzzle(
+        id: id,
+        gameName: gameName,
+        date: date,
+        difficulty: difficulty,
+        givens: List<int>.from(data['givens'] as List),
+      ),
+      Game.queensguard => QueensguardPuzzle(
+        id: id,
+        gameName: gameName,
+        date: date,
+        difficulty: difficulty,
+        size: data['size'] as int,
+        regions: List<int>.from(data['regions'] as List),
+      ),
+    };
   }
 
   /// [DailyPuzzle.fromJson]'ın beklediği sütunlar.
@@ -52,9 +69,37 @@ class DailyPuzzle {
   /// Türkiye'deki günü, `YYYY-AA-GG`.
   final String date;
   final Difficulty difficulty;
+}
+
+/// Sudoku ya da Mini Sudoku.
+class SudokuPuzzle extends DailyPuzzle {
+  const SudokuPuzzle({
+    required super.id,
+    required super.gameName,
+    required super.date,
+    required super.difficulty,
+    required this.givens,
+  });
 
   /// Tahtanın verilen rakamları, satır satır; 0 boştur.
   final List<int> givens;
+}
+
+class QueensguardPuzzle extends DailyPuzzle {
+  const QueensguardPuzzle({
+    required super.id,
+    required super.gameName,
+    required super.date,
+    required super.difficulty,
+    required this.size,
+    required this.regions,
+  });
+
+  /// Tahtanın bir kenarındaki kare sayısı, 5–12.
+  final int size;
+
+  /// Karelerin bölge etiketleri, satır satır.
+  final List<int> regions;
 }
 
 /// Etkin bir oyunun bugünkü durumu.

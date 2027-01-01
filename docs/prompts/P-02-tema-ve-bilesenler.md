@@ -4,10 +4,10 @@ baslik: Tema ve ortak bileşenler
 durum: aktif
 rev: 9
 kod_rev: 9
-son_karar: D-126
+son_karar: D-128
 kaynaklar:
   - docs/03-technical-architecture.md@24
-  - docs/05-ui-ux-guidelines.md@83
+  - docs/05-ui-ux-guidelines.md@85
 kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
 cikti_dosyalari:

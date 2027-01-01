@@ -13,12 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 126 karar kaydı var (D-001…D-126). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-18 `aktif`. P-01…P-10 ve P-12…P-18 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-19 ve P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 128 karar kaydı var (D-001…D-128). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-19 `aktif`. P-01…P-10 ve P-12…P-19 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-19'un okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-19` ile yazılır.
-2. **Telefonda deneme (en sonda):** Telefon şimdi bağlanamadığı için promptlardan sonraya bırakıldı. On üç migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13). Moderasyon (P-14) telefonda, Kullanıcılar (P-15), engelleme (P-16), İstatistikler (P-17) ve Favoriler (P-18) öykünücüde yerel sunucuyla denendi; beşi bulutla denenmedi. Telefondaki sürüm P-15…P-18'in ekranlarını içermez, yeni sürüm kurulur.
+1. **P-20'nin okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Kod `/pdd-run P-20` ile yazılır.
+2. **Telefonda deneme (en sonda):** Telefon şimdi bağlanamadığı için promptlardan sonraya bırakıldı. On dört migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13). Moderasyon (P-14) telefonda, Kullanıcılar (P-15), engelleme (P-16), İstatistikler (P-17), Favoriler (P-18) ve Queensguard (P-19) öykünücüde yerel sunucuyla denendi; altısı bulutla denenmedi. Telefondaki sürüm P-15…P-19'un ekranlarını içermez, yeni sürüm kurulur.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -287,7 +287,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 - [x] P-16 Engelleme
 - [x] P-17 İstatistikler
 - [x] P-18 Favoriler
-- [ ] P-19 Queensguard ekranı
+- [x] P-19 Queensguard ekranı
 - [ ] **Aşama kontrolü:** en az 15 ekran ve 15 tablo çalışıyor; yeni özellik eklenmeyecek
 
 ### Aşama 4: Test ve teslim

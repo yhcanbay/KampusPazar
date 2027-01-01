@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 33 | D-123 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 24 | D-120 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 83 | D-126 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 85 | D-128 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
 | [modules/admin.md](modules/admin.md) | onayli | 3 | D-118 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -56,7 +56,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | aktif | 6 | 6 | P-11 |  |
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | aktif | 6 | 6 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | aktif | 8 | 8 | P-09 |  |
-| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 9 | 0 | P-12 |  |
+| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | aktif | 10 | 10 | P-12 |  |
 | [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 8 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
@@ -191,6 +191,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-124](decisions/D-124-istatistikler-ekraninin-gorunumu.md) | İstatistikler ekranında tutarların, denetim sonucunun ve yenilemenin görünümü | 2027-01-01 | kabul | SCR-026 |
 | [D-125](decisions/D-125-favorilerin-bos-gorunumleri.md) | Favoriler ekranının boş görünümleri | 2027-01-01 | kabul | SCR-010 |
 | [D-126](decisions/D-126-kalbin-gorundugu-ilanlar.md) | Moderatörün kaldırdığı ilanda favori düğmesi yoktur | 2027-01-01 | kabul | SCR-007 |
+| [D-127](decisions/D-127-queensguard-tahtasinin-cizgileri.md) | Queensguard'da en koyu bölgenin çizgileri beyazdır, hatalı tacın altı çizilir | 2027-01-01 | kabul | SCR-017 |
+| [D-128](decisions/D-128-queensguard-karelerinin-okunmasi.md) | Queensguard karesi ekran okuyucuda bölgesiyle okunur | 2027-01-01 | kabul | SCR-017 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -205,7 +207,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | MOD | 9 | 9 |  |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 27 | SCR-017 |
+| SCR | 28 | 28 |  |
 | SEC | 34 | 34 |  |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

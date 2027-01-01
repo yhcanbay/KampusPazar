@@ -1,19 +1,42 @@
 ---
 id: P-19
 baslik: Queensguard ekranı
-durum: taslak
-rev: 9
-kod_rev: 0
-son_karar: D-126
+durum: aktif
+rev: 10
+kod_rev: 10
+son_karar: D-128
 kaynaklar:
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
   - docs/02-functional-requirements.md@33
-  - docs/05-ui-ux-guidelines.md@83
+  - docs/05-ui-ux-guidelines.md@85
   - docs/modules/games.md@5
 kapsar: [MOD-GAMES, FR-062, FR-063, SCR-017, ARCH-013]
 onkosul: [P-12]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/models/daily_puzzle.dart
+  - frontend/lib/models/puzzle_board.dart
+  - frontend/lib/models/queensguard_board.dart
+  - frontend/lib/models/sudoku_board.dart
+  - frontend/lib/screens/games/games_screen.dart
+  - frontend/lib/screens/games/puzzle_screen.dart
+  - frontend/lib/screens/games/queensguard_board_view.dart
+  - frontend/lib/screens/games/queensguard_screen.dart
+  - frontend/lib/screens/games/sudoku_screen.dart
+  - frontend/lib/services/game_service.dart
+  - frontend/lib/widgets/crown_icon.dart
+  - frontend/test/models/daily_puzzle_test.dart
+  - frontend/test/models/queensguard_board_test.dart
+  - frontend/test/screens/games/games_screen_test.dart
+  - frontend/test/screens/games/queensguard_board_view_test.dart
+  - frontend/test/screens/games/queensguard_screen_test.dart
+  - frontend/test/screens/games/sudoku_screen_test.dart
+  - frontend/test/screens/home/home_screen_test.dart
+  - frontend/test/support/fake_game_service.dart
+  - frontend/test/widgets/crown_icon_test.dart
+  - supabase/migrations/20261231000400_enable_queensguard.sql
+  - supabase/tests/090_games.sql
+  - supabase/tests/150_queensguard.sql
 ---
 
 # P-19 — Queensguard ekranı
@@ -58,10 +81,10 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 - **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
 - **Sınıf:** `QueensguardScreen(puzzle)`. Tahta, ekranın genişliğine sığan karedir; 12 karede her kare en az 26 birimdir.
-- **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`, farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır. `24 × 24` çizim alanında dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir.
+- **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`; `color.divider` zeminli bölgenin içinde `color.surface`. Farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır; bu genişlik `24 × 24` çizim alanının kenarıdır. Alanda dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir; çizgi taç genişliğinde, tacın 2 birim altında, 2 birim kalınlığında ve `color.note` rengindedir.
 - **Taç:** `CrownIcon(size, color)` taç yolunu `CustomPainter` ile, verilen boyuta ölçekleyerek çizer. Çarpı, hücrenin merkezinde `color.text-secondary` renginde 1 birim kalınlıklı iki çizgidir. Çizgiler hücrenin yatay ve dikey uzunluğunun %35 ile %65 konumları arasındadır.
-- Her karenin ekran okuyucu adı konumunu ve durumunu söyler: "3. satır, 5. sütun, taç".
-- Gönderme sırasında tahtanın ve geri tuşunun kilitlenmesi, gece yarısı, gönderme hatası ve gönderilememiş tahtaya dönüş davranışı P-12'deki Sudoku ekranıyla aynıdır. Kazanma penceresi P-12'deki bileşendir.
+- **Ekran okuyucu:** Kare; konumu, bölgesi ve durumuyla okunur: "3. satır, 5. sütun, 2. bölge, taç". Durum "boş", "çarpı" ya da "taç"tır; kurala uymayan taca ", hatalı" eklenir. Bölgeler, etiketlerinin artan sırasıyla 1'den numaralanır.
+- Gönderme sırasında tahtanın ve geri tuşunun kilitlenmesi, gece yarısı, gönderme hatası ve gönderilememiş tahtaya dönüş davranışı P-12'deki Sudoku ekranıyla aynıdır. [Tekrar gönder] tahtanın hemen altındadır. Çözüm, bir dokunuş taç koyunca ya da kaldırınca tahta tamamlandıysa kendiliğinden gönderilir; çarpı koyan dokunuş gönderme başlatmaz. Kazanma penceresi P-12'deki bileşendir.
 - İstemci ile sunucu aynı kuralları denetlediği için sunucunun "yanlış" yanıtı beklenmez; gelirse UX-007'deki beklenmeyen hata gösterilir ve tahta yeniden açılır.
 
 **Oyunlar ekranı (SCR-015):** üçüncü satır olarak Queensguard eklenir; simgesi `CrownIcon`'dur, metni ve durumları öteki satırlarla aynıdır.
@@ -87,7 +110,9 @@ Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `cre
 Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgTAP sabit saatleri ve yerel transaction kuralı P-00’daki ortak kabul saatine uyar.
 
 - **Kullanılacak paketler:** yeni paket yok. Taç için simge paketi ya da resim dosyası eklenmez.
-- Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır. Etkinleştirme migration dosyası, tamamlanmış Queensguard ekranıyla birlikte uygulanır.
+- Kurallar ekrandan ayrı `lib/models/queensguard_board.dart` dosyasındadır.
+- İki bulmaca ekranının ortak davranışı (saklama, kendiliğinden gönderme, kilit, [Tekrar gönder], gün değişimi, kazanma penceresi) tek yerdedir: `lib/screens/games/puzzle_screen.dart`. Sudoku ve Queensguard ekranları buradan türer; iki tahta `lib/models/puzzle_board.dart` arayüzünü uygular. `DailyPuzzle`, `SudokuPuzzle` ve `QueensguardPuzzle` olarak ikiye ayrılır. Sudoku ekranının davranışı değişmez.
+- Etkinleştirme migration dosyası, tamamlanmış Queensguard ekranıyla birlikte uygulanır.
 
 ## 9. Kapsam dışı
 
@@ -95,9 +120,9 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 
 ## 10. Çıktı
 
-- `supabase/migrations/20261231000400_enable_queensguard.sql`, `supabase/tests/150_queensguard.sql`
-- `lib/models/queensguard_board.dart`, `lib/screens/games/queensguard_screen.dart`, `lib/screens/games/queensguard_board_view.dart`, `lib/widgets/crown_icon.dart`; güncellenmiş `games_screen.dart`
-- Testler: `test/models/queensguard_board_test.dart`, `test/screens/games/queensguard_screen_test.dart`
+- `supabase/migrations/20261231000400_enable_queensguard.sql`, `supabase/tests/150_queensguard.sql`; `090_games.sql`, etkin olmayan oyun örneği için Queensguard'ı başta pasif yapar
+- `lib/models/queensguard_board.dart`, `lib/models/puzzle_board.dart`, `lib/screens/games/queensguard_screen.dart`, `lib/screens/games/queensguard_board_view.dart`, `lib/screens/games/puzzle_screen.dart`, `lib/widgets/crown_icon.dart`; güncellenmiş `games_screen.dart`, `sudoku_screen.dart`, `sudoku_board.dart`, `daily_puzzle.dart`, `game_service.dart`
+- Testler: `test/models/queensguard_board_test.dart`, `test/models/daily_puzzle_test.dart`, `test/screens/games/queensguard_screen_test.dart`, `test/screens/games/queensguard_board_view_test.dart` (çizim, nokta nokta), `test/widgets/crown_icon_test.dart`; üçüncü oyuna göre güncellenmiş Oyunlar ve Defter testleri
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ### [ARCH-013] Geliştiricinin yapacakları
@@ -121,6 +146,8 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 6 | 5 ve 12 karelik tahtalar 360 birim genişlikte taşmadan çizilir | widget testi |
 | 7 | Aynı bölge verisinde renk sırası, dış çizgi kalınlığı ve taç yolu SCR-017 tarifine eşittir. 360 × 800 görünüm %100 ve %130 yazı ölçeğiyle kontrol edilir. | widget testi |
 | 8 | İlk veri Queensguard'ı pasif ekler. Ekranla gelen migration uygulandığında yalnız Queensguard satırının etkinliği `true` olur. | pgTAP |
+| 9 | `color.divider` zeminli bölgenin içindeki hücre çizgileri beyazdır, öteki bölgelerde `color.divider` rengindedir | widget testi |
+| 10 | Ekran okuyucu kareyi "3. satır, 5. sütun, 2. bölge, taç" biçiminde okur; kurala uymayan taca ", hatalı" eklenir | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -139,7 +166,26 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 7 | 2026-12-26 | D-041 | Etkinleştirilen günün bulmacasını isteme adımı |
 | 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 | 9 | 2026-12-31 | D-102, D-104, D-105 | Ödül alınmayacakken üst çubuk; gönderme sırasında ve sonrasında Sudoku ile aynı davranış |
+| 10 | 2027-01-01 | D-127, D-128 | En koyu bölgenin çizgisi, hatalı tacın alt çizgisi, karenin bölgesiyle okunması; kendiliğinden göndermenin anı |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261231000400_enable_queensguard.sql`, `supabase/tests/` (`150_queensguard.sql`, `090_games.sql`), `frontend/lib/` (`models/queensguard_board.dart`, `models/puzzle_board.dart`, `models/daily_puzzle.dart`, `models/sudoku_board.dart`, `screens/games/` altında beş dosya, `services/game_service.dart`, `widgets/crown_icon.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** pgTAP: 1436/1436 geçti (P-19 6) · `flutter analyze` temiz, `flutter test` 1029/1029 · yayın APK'sı derlendi. Dart kodu 36 ayrı yerde geçici olarak bozuldu, hepsi yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth ve geçici PostgREST (v16.6) ile, 1 Ocak 2027'nin gerçek 9 × 9 bulmacasıyla denendi: çarpı, taç ve hatalı taç, koyu bölgenin beyaz çizgileri, geri dönünce ve uygulama kapatılıp açılınca yarım tahta, temizleme, bağlantı yokken [Tekrar gönder], kazanma ve deftere geçen 2 kredi, %130 yazı boyutu. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi; migration buluta gönderilmedi.
+- **Kabul kontrolü:** 10/10. 2. maddenin ertesi gün bölümü yalnız widget testiyle doğrulandı.
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Eksikler kodlamadan önce kullanıcıya soruldu (ne) → D-127, D-128. Gövdeye işlenen ayrıntılar (nasıl): Sudoku ekranıyla ortak davranış `puzzle_screen.dart`'a alındı, Sudoku testlerinin beklentileri değişmedi; fazla taç kaldırılınca tamamlanan tahta da gönderilir. Queensguard etkin olduğu için `090_games.sql` onu baştan pasif yapar, Defter'in "bitirdin" cümlesi üç oyunu bekler.
+
+### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
+
+- **Mod:** buluta alma ("Geliştiricinin yapacakları", "Bitince" 1 ve 2)
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000400_enable_queensguard.sql` bulut projesine hatasız uygulandı, üç oyun da etkin. Günün bulmacası istendi (yanıt 200): 1 Ocak 2027'nin 9 × 9 Queensguard'ı 81 kare ve 9 bölgeyle kaydedildi. Çözüm yalnız `private.puzzle_solutions` tablosundadır, istemci rolleri okuyamaz. Telefondaki eski sürüm yalnız kendi bildiği iki oyunu okuduğu için etkilenmez (koddan görüldü). Queensguard ekranı bulutla denenmedi.
+- **Kabul kontrolü:** değişmedi (10/10)
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

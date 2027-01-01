@@ -4,11 +4,11 @@ baslik: Favoriler
 durum: aktif
 rev: 8
 kod_rev: 8
-son_karar: D-126
+son_karar: D-128
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@83
+  - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
   - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-071, SCR-010, SEC-022]

@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/app.dart';
 import 'package:kampusmentor/models/daily_puzzle.dart';
 import 'package:kampusmentor/screens/games/games_screen.dart';
+import 'package:kampusmentor/screens/games/queensguard_screen.dart';
 import 'package:kampusmentor/screens/games/sudoku_screen.dart';
 import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
+import 'package:kampusmentor/widgets/crown_icon.dart';
 import 'package:kampusmentor/widgets/format.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,7 +73,9 @@ void main() {
       expect(find.text('Kolay · 2 kredi'), findsOneWidget);
       expect(find.byIcon(Icons.grid_on), findsOneWidget);
       expect(find.byIcon(Icons.grid_view), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
+      expect(find.text('Queensguard'), findsOneWidget);
+      expect(find.text('Zor · 2 kredi'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(3));
       expect(
         find.text("Yeni bulmacalar her gece 00.00'da gelir."),
         findsOneWidget,
@@ -79,6 +83,23 @@ void main() {
       expect(
         tester.getTopLeft(find.text('Sudoku')).dy,
         lessThan(tester.getTopLeft(find.text('Mini Sudoku')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Mini Sudoku')).dy,
+        lessThan(tester.getTopLeft(find.text('Queensguard')).dy),
+      );
+    });
+
+    testWidgets('Queensguard\'ın simgesi taçtır ve ötekilerle hizalıdır', (
+      tester,
+    ) async {
+      await open(tester);
+      final crown = find.byType(CrownIcon);
+      expect(tester.getSize(crown), const Size(24, 24));
+      expect(tester.widget<CrownIcon>(crown).color, AppColors.primary);
+      expect(
+        tester.getCenter(crown).dx,
+        tester.getCenter(find.byIcon(Icons.grid_on)).dx,
       );
     });
 
@@ -190,6 +211,7 @@ void main() {
       await open(tester);
       expect(find.text('Orta'), findsOneWidget);
       expect(find.text('Kolay'), findsOneWidget);
+      expect(find.text('Zor'), findsOneWidget);
       expect(find.textContaining('· '), findsNothing);
     });
 
@@ -245,6 +267,17 @@ void main() {
       expect(find.text('Kolay · 2 kredi'), findsOneWidget);
     });
 
+    testWidgets('Queensguard kendi ekranında açılır', (tester) async {
+      await open(tester);
+      await tapAndSettle(tester, find.text('Queensguard'));
+      final screen = tester.widget<QueensguardScreen>(
+        find.byType(QueensguardScreen),
+      );
+      expect(screen.puzzle.id, 'p-queens');
+      expect(screen.reward, 2);
+      expect(screen.streakBonus, 50);
+    });
+
     testWidgets('sınır dolmuşken bulmaca ödülsüz açılır', (tester) async {
       games.rewardedCount = 3;
       await open(tester);
@@ -258,15 +291,17 @@ void main() {
       await open(tester);
       expect(find.text('Orta · Çözüldü'), findsOneWidget);
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
       await tapAndSettle(tester, find.text('Sudoku'));
       expect(find.byType(SudokuScreen), findsNothing);
     });
 
     testWidgets('günün dosyası yoksa pasiftir', (tester) async {
-      games.sudoku = null;
+      games
+        ..sudoku = null
+        ..queensguard = null;
       await open(tester);
-      expect(find.text('Bugün bu bulmaca yok.'), findsOneWidget);
+      expect(find.text('Bugün bu bulmaca yok.'), findsNWidgets(2));
       expect(find.byIcon(Icons.chevron_right), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('Sudoku')).style!.color,
@@ -276,8 +311,14 @@ void main() {
         tester.widget<Icon>(find.byIcon(Icons.grid_on)).color,
         AppColors.textSecondary,
       );
+      expect(
+        tester.widget<CrownIcon>(find.byType(CrownIcon)).color,
+        AppColors.textSecondary,
+      );
       await tapAndSettle(tester, find.text('Sudoku'));
       expect(find.byType(SudokuScreen), findsNothing);
+      await tapAndSettle(tester, find.text('Queensguard'));
+      expect(find.byType(QueensguardScreen), findsNothing);
     });
 
     testWidgets('[FR-060 AC5] etkin olmayan oyun listede yoktur', (
@@ -300,6 +341,7 @@ void main() {
     testWidgets('gün değiştiyse açılmaz, yeni bulmacalar yüklenir', (
       tester,
     ) async {
+      games.active = {Game.sudoku};
       await open(tester);
       // Türkiye'de 21 Aralık 00.00.
       time = DateTime.utc(2026, 12, 20, 21);

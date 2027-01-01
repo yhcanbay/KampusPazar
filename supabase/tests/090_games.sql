@@ -18,6 +18,9 @@ create temporary table people (name text primary key, id uuid not null unique);
 
 grant select on people to public;
 
+-- Queensguard, etkin olmayan oyunun örneğidir; gereken yerde açılır.
+update public.games set is_active = false where code = 'queensguard';
+
 insert into people values
   ('elif', tests.create_user('p12.elif@ogr.ornekuni.edu.tr', 'Elif Aydın')),
   ('selin', tests.create_user('p12.selin@ogr.ornekuni.edu.tr', 'Selin Koç')),

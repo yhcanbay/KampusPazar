@@ -419,6 +419,7 @@ void main() {
     ) async {
       games
         ..mini = null
+        ..queensguard = null
         ..solved = {'p-sudoku'};
       await open(tester);
       expect(puzzleRow(tester).last, 'Bugünkü bulmacaları bitirdin.');
@@ -482,7 +483,7 @@ void main() {
         'Serin 5 gün. 2 gün daha oyna, 50 kredi kazan.',
       );
 
-      games.solved = {'p-sudoku', 'p-mini'};
+      games.solved = {'p-sudoku', 'p-mini', 'p-queens'};
       notifications.stored = [messageNotification()];
       await pull(tester);
 

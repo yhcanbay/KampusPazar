@@ -84,7 +84,7 @@ void main() {
   /// Oyunlar ekranının üstünde bulmacayı açar.
   Future<void> open(
     WidgetTester tester, {
-    DailyPuzzle? puzzle,
+    SudokuPuzzle? puzzle,
     int reward = 2,
     int streakBonus = 50,
     double scale = 1,

@@ -53,7 +53,11 @@ class GameService {
     if (puzzle == null) {
       return TodayGame(game: game, name: name, puzzle: null, solved: false);
     }
-    final daily = DailyPuzzle.fromJson(name, puzzle as Map<String, dynamic>);
+    final daily = DailyPuzzle.fromJson(
+      game,
+      name,
+      puzzle as Map<String, dynamic>,
+    );
     return TodayGame(
       game: game,
       name: name,

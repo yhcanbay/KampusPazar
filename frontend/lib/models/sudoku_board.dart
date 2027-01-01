@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import 'puzzle_board.dart';
+
 /// Sudoku (9 × 9) ve Mini Sudoku (6 × 6) tahtası ile kuralları.
 ///
 /// Hücrenin sırası: satır × boyut + sütun.
-class SudokuBoard {
+class SudokuBoard implements PuzzleBoard {
   SudokuBoard(this.givens)
     : cells = [...givens],
       notes = [for (final _ in givens) {}];
@@ -87,7 +89,15 @@ class SudokuBoard {
   /// Tahta dolu ve tekrar eden rakam yok.
   bool get isComplete => !cells.contains(0) && conflicts.isEmpty;
 
+  /// Yanlış olduğu bilinen tahta yeniden gönderilmez.
+  @override
+  bool get canSubmit => isComplete && !_rejected;
+
+  @override
+  List<int> get solution => cells;
+
   /// Kullanıcının en az bir rakamı ya da notu var.
+  @override
   bool get isStarted =>
       !listEquals(cells, givens) || notes.any((digits) => digits.isNotEmpty);
 
@@ -97,6 +107,7 @@ class SudokuBoard {
     return index < 0 ? 0 : index;
   }
 
+  @override
   Map<String, Object?> toJson() => {
     'cells': cells,
     'notes': [for (final digits in notes) digits.toList()],
