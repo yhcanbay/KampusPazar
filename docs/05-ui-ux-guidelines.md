@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 81
-son_karar: D-124
+rev: 83
+son_karar: D-126
 guncelleme: 2027-01-01
 ---
 
@@ -417,7 +417,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Ölçü ve hizalama:** Tür ve zaman satırından 8 dp sonra başlık ve kredi aynı üst hizadadır, araları 12 dp. Başlık alanı genişleyip satıra bölünür. Bilgi satırları sol etiket ve sağ değer kullanır, açıklama bunların altında ayrı bölümdür. Bölümler 16 dp arayla, kişi satırında avatar ile metin 12 dp arayla yerleşir. Alt eylem tam genişliktedir. Başvuruda tutar özeti, not ve eylemler aynı CMP-SHEET akışında görünür.
 
 - **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf", hiç değerlendirmesi yoksa "Henüz değerlendirme yok · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
-- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
+- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez; moderatörün kaldırdığı ilanda düğme kimsede yoktur. Duraklatılmış ve kapalı ilanda düğme görünür.
 - **Durum adı:** duraklatılmış ve kapalı ilanda ilk satırın sonuna eklenir: "Teklif · Bugün 12.10 · Kapalı".
 
 | Kim bakıyor | Ana düğme | Üç nokta menüsü |
@@ -464,11 +464,12 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Favoriler (SCR-010)
 
-- **Ölçü ve hizalama:** Dolu listede SCR-006 satır geometrisi kullanılır. Boş görünümde simge, ortalı metin ve İlanlara göz at dikey bir grup oluşturur, öğeler arasında 12 dp bulunur.
+- **Ölçü ve hizalama:** Dolu listede SCR-006 satır geometrisi kullanılır. Boş görünüm sola hizalıdır: simge, metin ve düğme alt alta durur, araları 12 dp'dir (UX-001).
 
 - **Yerleşim:** Üst çubuk "Favoriler" · satırlar SCR-006 ile aynıdır; en yeni ilan üstte, 20'şer.
 - **Davranış:** Satır SCR-007'yi açar. İlan favoriden yalnız orada çıkarılır; listede çıkarma düğmesi yoktur.
 - **Boş:** kalp simgesi, "Henüz favori ilanın yok. Beğendiğin ilanda kalbe dokun, burada görünsün." ve [İlanlara göz at].
+- **Favorilerin hiçbiri yayında değilse:** aynı simge ve düğmeyle "Favori ilanların şu an yayında değil. Yeniden yayınlanınca burada görünür."
 
 ### Rezervasyonlarım (SCR-011)
 

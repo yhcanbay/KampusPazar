@@ -13,6 +13,7 @@ import 'fake_block_service.dart';
 import 'fake_booking_service.dart';
 import 'fake_chat_service.dart';
 import 'fake_economy_service.dart';
+import 'fake_favorite_service.dart';
 import 'fake_game_service.dart';
 import 'fake_home_service.dart';
 import 'fake_listing_service.dart';
@@ -32,6 +33,7 @@ Future<AppState> pumpApp(
   FakeProfileService? profiles,
   FakePhotoService? photos,
   FakeListingService? listings,
+  FakeFavoriteService? favorites,
   FakeBookingService? bookings,
   FakeChatService? chat,
   FakeGameService? games,
@@ -57,6 +59,7 @@ Future<AppState> pumpApp(
     profiles: profiles ?? FakeProfileService(),
     photos: photos ?? FakePhotoService(),
     listings: listings ?? FakeListingService(),
+    favorites: favorites ?? FakeFavoriteService(listings),
     bookings: bookings ?? FakeBookingService(),
     chat: chat ?? FakeChatService(),
     games: games ?? FakeGameService(),

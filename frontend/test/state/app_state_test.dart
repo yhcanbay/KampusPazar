@@ -14,6 +14,7 @@ import '../support/fake_block_service.dart';
 import '../support/fake_booking_service.dart';
 import '../support/fake_chat_service.dart';
 import '../support/fake_economy_service.dart';
+import '../support/fake_favorite_service.dart';
 import '../support/fake_game_service.dart';
 import '../support/fake_home_service.dart';
 import '../support/fake_listing_service.dart';
@@ -50,6 +51,7 @@ void main() {
         profiles: FakeProfileService(),
         photos: photos,
         listings: FakeListingService(),
+        favorites: FakeFavoriteService(),
         bookings: FakeBookingService(),
         chat: chat,
         games: FakeGameService(),

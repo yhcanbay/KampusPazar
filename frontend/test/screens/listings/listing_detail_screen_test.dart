@@ -11,11 +11,13 @@ import 'package:kampusmentor/screens/profile/user_profile_screen.dart';
 import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/state/app_state.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
+import 'package:kampusmentor/widgets/reload_on_return.dart';
 import 'package:kampusmentor/widgets/credit_circle.dart';
 import 'package:kampusmentor/widgets/user_avatar.dart';
 
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_booking_service.dart';
+import '../../support/fake_favorite_service.dart';
 import '../../support/fake_listing_service.dart';
 import '../../support/fake_moderation_service.dart';
 import '../../support/fake_wallet_service.dart';
@@ -28,12 +30,15 @@ const notListed = 'Bu ilan artık yayında değil.';
 const removedText = 'Bu ilan moderatör tarafından kaldırıldı.';
 const menu = 'Diğer seçenekler';
 const help = 'Yardım etmek istiyorum';
+const addFavorite = 'Favorilere ekle';
+const removeFavorite = 'Favorilerden çıkar';
 
 void main() {
   late FakeListingService listings;
   late FakeBookingService bookings;
   late FakeWalletService wallet;
   late FakeModerationService moderation;
+  late FakeFavoriteService favorites;
   late AppState state;
 
   setUp(() {
@@ -41,6 +46,7 @@ void main() {
     bookings = FakeBookingService();
     wallet = FakeWalletService();
     moderation = FakeModerationService();
+    favorites = FakeFavoriteService(listings);
   });
 
   Future<void> open(WidgetTester tester, String id, {double scale = 1}) async {
@@ -51,6 +57,7 @@ void main() {
       bookings: bookings,
       wallet: wallet,
       moderation: moderation,
+      favorites: favorites,
       scale: scale,
     );
     await openScreen(
@@ -314,6 +321,163 @@ void main() {
       expect(find.text(calculus().title), findsOneWidget);
       expect(find.byTooltip(menu), findsNothing);
     });
+  });
+
+  group('[FR-071] favori', () {
+    final heart = find.byWidgetPredicate(
+      (widget) =>
+          widget is IconButton &&
+          (widget.tooltip == addFavorite || widget.tooltip == removeFavorite),
+    );
+
+    /// Kalbin simgesi, rengi ve ekran okuyucu adı birlikte değişir.
+    void expectHeart(WidgetTester tester, {required bool filled}) {
+      expect(
+        tester.widget<IconButton>(heart).tooltip,
+        filled ? removeFavorite : addFavorite,
+      );
+      final icon = find.descendant(of: heart, matching: find.byType(Icon));
+      expect(
+        tester.widget<Icon>(icon).icon,
+        filled ? Icons.favorite : Icons.favorite_border,
+      );
+      expect(IconTheme.of(tester.element(icon)).color, AppColors.primary);
+    }
+
+    testWidgets('kalp üç noktanın solundadır; dokununca dolar ve boşalır', (
+      tester,
+    ) async {
+      await open(tester, 'a');
+      expectHeart(tester, filled: false);
+      final rect = tester.getRect(heart);
+      final dots = tester.getRect(find.byTooltip(menu));
+      expect(rect.size, const Size(48, 48));
+      expect(rect.right, lessThanOrEqualTo(dots.left));
+      expect(rect.center.dy, dots.center.dy);
+
+      await tester.tap(heart);
+      await tester.pumpAndSettle();
+      expectHeart(tester, filled: true);
+      expect(favorites.ids, {'a'});
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tap(heart);
+      await tester.pumpAndSettle();
+      expectHeart(tester, filled: false);
+      expect(favorites.ids, isEmpty);
+      expect(favorites.named('add'), ['add a']);
+      expect(favorites.named('remove'), ['remove a']);
+    });
+
+    testWidgets('favorideki ilan dolu kalple açılır', (tester) async {
+      favorites.ids.add('a');
+      await open(tester, 'a');
+      expectHeart(tester, filled: true);
+    });
+
+    for (final filled in [false, true]) {
+      testWidgets('simge yanıtı beklemez; bağlantı yoksa '
+          '${filled ? 'yeniden dolar' : 'yeniden boşalır'}', (tester) async {
+        if (filled) favorites.ids.add('a');
+        final call = filled ? 'remove' : 'add';
+        favorites
+          ..pending[call] = Completer()
+          ..failures[call] = AppErrorCode.network;
+        await open(tester, 'a');
+        await tester.tap(heart);
+        await tester.pump();
+        expectHeart(tester, filled: !filled);
+        await tester.tap(heart);
+        await tester.pump();
+        expectHeart(tester, filled: !filled);
+
+        favorites.pending.remove(call)!.complete();
+        await tester.pumpAndSettle();
+        expectHeart(tester, filled: filled);
+        expect(find.text(network), findsOneWidget);
+        expect(
+          favorites.named('add').length + favorites.named('remove').length,
+          1,
+        );
+
+        await tester.tap(heart);
+        await tester.pumpAndSettle();
+        expectHeart(tester, filled: !filled);
+      });
+    }
+
+    testWidgets('istek sürerken yenilenen ekran simgeyi geri çevirmez', (
+      tester,
+    ) async {
+      await open(tester, 'a');
+      favorites.pending['add'] = Completer();
+      await tester.tap(heart);
+      await tester.pump();
+      final screen = tester.state(find.byType(ListingDetailScreen));
+      await (screen as ReloadOnReturn).reload();
+      await tester.pump();
+      expectHeart(tester, filled: true);
+      favorites.pending.remove('add')!.complete();
+      await tester.pumpAndSettle();
+      expectHeart(tester, filled: true);
+    });
+
+    testWidgets('dokunmadan önce gönderilmiş okuma simgeyi geri çevirmez', (
+      tester,
+    ) async {
+      await open(tester, 'a');
+      final reading = favorites.pending['isFavorite'] = Completer();
+      final screen = tester.state(find.byType(ListingDetailScreen));
+      final reloading = (screen as ReloadOnReturn).reload();
+      await tester.pump();
+      await tester.tap(heart);
+      await tester.pumpAndSettle();
+      reading.complete();
+      await reloading;
+      await tester.pumpAndSettle();
+      expectHeart(tester, filled: true);
+    });
+
+    testWidgets('başka yerde değişen favori yenileyince görünür', (
+      tester,
+    ) async {
+      await open(tester, 'a');
+      favorites.ids.add('a');
+      final screen = tester.state(find.byType(ListingDetailScreen));
+      await (screen as ReloadOnReturn).reload();
+      await tester.pumpAndSettle();
+      expectHeart(tester, filled: true);
+    });
+
+    testWidgets('istek sürerken ekran kapanırsa hata oluşmaz', (tester) async {
+      await open(tester, 'a');
+      favorites
+        ..pending['add'] = Completer()
+        ..failures['add'] = AppErrorCode.network;
+      await tester.tap(heart);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      favorites.pending.remove('add')!.complete();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (status, owner, visible) in [
+      (ListingStatus.active, selinOwner, true),
+      (ListingStatus.paused, selinOwner, true),
+      (ListingStatus.closed, selinOwner, true),
+      (ListingStatus.removed, selinOwner, false),
+      (ListingStatus.active, elifOwner, false),
+      (ListingStatus.removed, elifOwner, false),
+    ]) {
+      testWidgets('${status.label}, sahibi ${owner.fullName}: kalp '
+          '${visible ? 'görünür' : 'görünmez'}', (tester) async {
+        listings.listings = [calculus(status: status, owner: owner)];
+        await open(tester, 'a');
+        expect(heart, visible ? findsOneWidget : findsNothing);
+      });
+    }
   });
 
   group('ilan sahibi', () {

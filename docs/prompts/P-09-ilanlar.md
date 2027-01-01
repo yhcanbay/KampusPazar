@@ -2,14 +2,14 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: aktif
-rev: 14
-kod_rev: 14
-son_karar: D-124
+rev: 15
+kod_rev: 15
+son_karar: D-126
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@81
+  - docs/05-ui-ux-guidelines.md@83
   - docs/06-authentication-authorization.md@9
   - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
@@ -152,7 +152,7 @@ Kredi alanı pozitif tam sayı ve en çok 2.147.483.647. Üst sınır ihlalinde 
 - **Ölçü ve hizalama:** Tür ve zaman satırından 8 dp sonra başlık ve kredi aynı üst hizadadır, araları 12 dp. Başlık alanı genişleyip satıra bölünür. Bilgi satırları sol etiket ve sağ değer kullanır, açıklama bunların altında ayrı bölümdür. Bölümler 16 dp arayla, kişi satırında avatar ile metin 12 dp arayla yerleşir. Alt eylem tam genişliktedir. Başvuruda tutar özeti, not ve eylemler aynı CMP-SHEET akışında görünür.
 
 - **Yerleşim:** Üst çubuk "İlan", sağda favori (kalp) ve üç nokta · "Teklif · Bugün 12.10" · başlık (`text.title`) ve CMP-CREDIT · Kategori, Yapılış şekli, Konum, Kontenjan ("3 kişi, 1 yer dolu") satırları · Açıklama · ilan sahibi satırı: CMP-AVATAR, ad, "★ 4,8 (12) · Matematik, 4. sınıf", hiç değerlendirmesi yoksa "Henüz değerlendirme yok · Matematik, 4. sınıf" (SCR-018'i açar) · altta sabit ana düğme.
-- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez.
+- **Görünmeyen satırlar:** uzaktan ilanda Konum, istek ilanında Kontenjan. İlan sahibi favori düğmesini görmez; moderatörün kaldırdığı ilanda düğme kimsede yoktur. Duraklatılmış ve kapalı ilanda düğme görünür.
 - **Durum adı:** duraklatılmış ve kapalı ilanda ilk satırın sonuna eklenir: "Teklif · Bugün 12.10 · Kapalı".
 
 | Kim bakıyor | Ana düğme | Üç nokta menüsü |
@@ -354,6 +354,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 12 | 2026-12-30 | D-078, D-079, D-080, D-081, D-082, D-083 | Üniversite ve bölüm parametreleri, kontenjan sınırı, kaldırılan ilanda form, liste düğmeleri, başvuruda bakiye, filtre hataları; çıktı listesi ve okuma servisleri |
 | 13 | 2026-12-30 | D-084 | İstekte başvuru penceresinin başlığı; değerlendirmesi olmayan ilan sahibi |
 | 14 | 2027-01-01 | D-112 | Kaldırılan ilanda "Şikâyet et" yoktur; seçeneği P-14 ekler |
+| 15 | 2027-01-01 | D-126 | Kaldırılan ilanda favori düğmesi yoktur; düğmeyi P-18 ekler |
 
 ## Çalıştırma günlüğü
 
@@ -382,6 +383,15 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 - **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
 - **Değişen dosyalar:** `frontend/lib/screens/listings/listing_detail_screen.dart`, `frontend/lib/widgets/info_row.dart`, `frontend/lib/widgets/more_menu.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`
 - **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Başkasının ilanındaki üç nokta menüsü ve şikâyet telefonda yerel sunucuyla denendi; kaldırılan ilanda menünün görünmediğini widget testi doğrular.
+- **Kabul kontrolü:** 34/34
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2027-01-01 — rev 15 — elle değişiklik
+
+- **Mod:** elle (günlük): karar D-126; kod P-18 ile yazıldı
+- **Değişen dosyalar:** `frontend/lib/screens/listings/listing_detail_screen.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 982/982. Kalbin duraklatılmış ve kapalı ilanda göründüğünü, kendi ilanında ve kaldırılan ilanda görünmediğini widget testi doğrular.
 - **Kabul kontrolü:** 34/34
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** yok

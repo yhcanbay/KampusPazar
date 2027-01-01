@@ -13,6 +13,7 @@ import 'services/block_service.dart';
 import 'services/booking_service.dart';
 import 'services/chat_service.dart';
 import 'services/economy_service.dart';
+import 'services/favorite_service.dart';
 import 'services/game_service.dart';
 import 'services/home_service.dart';
 import 'services/listing_service.dart';
@@ -49,6 +50,7 @@ Future<void> main() async {
     profiles: ProfileService(supabase.client, auth),
     photos: PhotoService(supabase.client, auth),
     listings: ListingService(supabase.client, auth),
+    favorites: FavoriteService(supabase.client, auth),
     bookings: BookingService(supabase.client, auth),
     chat: ChatService(supabase.client, auth),
     games: GameService(supabase.client, auth),

@@ -4,6 +4,7 @@ import 'block_service.dart';
 import 'booking_service.dart';
 import 'chat_service.dart';
 import 'economy_service.dart';
+import 'favorite_service.dart';
 import 'game_service.dart';
 import 'home_service.dart';
 import 'listing_service.dart';
@@ -24,6 +25,7 @@ class AppServices {
     required this.profiles,
     required this.photos,
     required this.listings,
+    required this.favorites,
     required this.bookings,
     required this.chat,
     required this.games,
@@ -42,6 +44,7 @@ class AppServices {
   final ProfileService profiles;
   final PhotoService photos;
   final ListingService listings;
+  final FavoriteService favorites;
   final BookingService bookings;
   final ChatService chat;
   final GameService games;

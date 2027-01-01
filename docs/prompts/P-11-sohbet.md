@@ -4,12 +4,12 @@ baslik: Sohbet
 durum: aktif
 rev: 12
 kod_rev: 12
-son_karar: D-124
+son_karar: D-126
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@81
+  - docs/05-ui-ux-guidelines.md@83
   - docs/06-authentication-authorization.md@9
   - docs/modules/chat.md@8
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]

@@ -19,6 +19,7 @@ import '../admin/stats_screen.dart';
 import '../admin/users_screen.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
+import '../listings/favorites_screen.dart';
 import '../listings/my_listings_screen.dart';
 import '../moderation/blocked_users_screen.dart';
 import '../moderation/moderation_screen.dart';
@@ -126,6 +127,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                 label: 'İlanlarım',
                 onTap: () =>
                     _open(MyListingsScreen(services: services, state: state)),
+              ),
+              _MenuRow(
+                icon: Icons.favorite_border,
+                label: 'Favoriler',
+                onTap: () =>
+                    _open(FavoritesScreen(services: services, state: state)),
               ),
               _MenuRow(
                 icon: Icons.star_border,

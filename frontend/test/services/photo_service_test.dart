@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../support/fake_auth_service.dart';
 import '../support/fake_photo_service.dart';
+import '../support/signed_in_client.dart';
 
 const userId = '11111111-1111-4111-8111-111111111111';
 const path = '$userId/0b7f2c1e-3d4a-4f5b-8c6d-9e0f1a2b3c4d.png';
@@ -61,30 +62,7 @@ void main() {
       await response.close();
     });
 
-    client = SupabaseClient(
-      'http://127.0.0.1:${server.port}',
-      'deneme',
-      authOptions: const AuthClientOptions(autoRefreshToken: false),
-    );
-    String part(Object value) =>
-        base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-    await client.auth.setInitialSession(
-      jsonEncode({
-        'access_token':
-            '${part({'alg': 'HS256'})}.${part({'sub': userId, 'exp': 4102444800})}.x',
-        'refresh_token': 'x',
-        'token_type': 'bearer',
-        'expires_in': 3600,
-        'expires_at': 4102444800,
-        'user': {
-          'id': userId,
-          'aud': 'authenticated',
-          'app_metadata': <String, Object>{},
-          'user_metadata': <String, Object>{},
-          'created_at': '2026-12-20T00:00:00Z',
-        },
-      }),
-    );
+    client = await signedInClient(server.port, userId);
     auth = FakeAuthService(hasSession: true);
     photos = PhotoService(client, auth);
   });

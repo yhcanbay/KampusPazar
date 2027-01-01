@@ -4,12 +4,12 @@ baslik: Şikâyet, itiraz ve askıya alma
 durum: aktif
 rev: 10
 kod_rev: 10
-son_karar: D-124
+son_karar: D-126
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@81
+  - docs/05-ui-ux-guidelines.md@83
   - docs/06-authentication-authorization.md@9
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]

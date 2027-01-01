@@ -5,6 +5,7 @@ import 'package:kampusmentor/screens/admin/stats_screen.dart';
 import 'package:kampusmentor/screens/admin/users_screen.dart';
 import 'package:kampusmentor/screens/economy/economy_settings_screen.dart';
 import 'package:kampusmentor/screens/economy/ledger_screen.dart';
+import 'package:kampusmentor/screens/listings/favorites_screen.dart';
 import 'package:kampusmentor/screens/listings/my_listings_screen.dart';
 import 'package:kampusmentor/screens/moderation/blocked_users_screen.dart';
 import 'package:kampusmentor/screens/moderation/moderation_screen.dart';
@@ -113,6 +114,7 @@ void main() {
       'Profili düzenle',
       ...['Kredi hareketleri', '240 kredi'],
       'İlanlarım',
+      'Favoriler',
       ...['Değerlendirmelerim', '9'],
       'Engellenenler',
       'Çıkış yap',
@@ -134,6 +136,7 @@ void main() {
     expect(texts(tester).sublist(8), [
       ...['Kredi hareketleri', '240 kredi'],
       'İlanlarım',
+      'Favoriler',
       ...['Değerlendirmelerim', '9'],
       'Engellenenler',
       ...['Moderasyon', 'Şikâyetler ve itirazlar', 'Kullanıcılar'],
@@ -207,6 +210,7 @@ void main() {
       'Profili düzenle',
       ...['Kredi hareketleri', '240 kredi'],
       'İlanlarım',
+      'Favoriler',
       'Değerlendirmelerim',
       'Engellenenler',
       'Çıkış yap',
@@ -259,6 +263,7 @@ void main() {
       ('Profili düzenle', EditProfileScreen),
       ('Kredi hareketleri', LedgerScreen),
       ('İlanlarım', MyListingsScreen),
+      ('Favoriler', FavoritesScreen),
       ('Değerlendirmelerim', UserProfileScreen),
       ('Engellenenler', BlockedUsersScreen),
       ('Ekonomi ayarları', EconomySettingsScreen),
@@ -346,10 +351,12 @@ void main() {
     expect(row('Kredi hareketleri').top, edit.bottom + 16);
     expect(row('Kredi hareketleri').height, greaterThanOrEqualTo(50));
     expect(row('İlanlarım').top, row('Kredi hareketleri').bottom);
-    expect(row('Değerlendirmelerim').top, row('İlanlarım').bottom);
+    expect(row('Favoriler').top, row('İlanlarım').bottom);
+    expect(row('Değerlendirmelerim').top, row('Favoriler').bottom);
     expect(row('Engellenenler').top, row('Değerlendirmelerim').bottom);
     expect(find.byIcon(Icons.block), findsOneWidget);
     expect(find.byIcon(Icons.list_alt), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     final icon = tester.getRect(find.byIcon(Icons.receipt_long_outlined));
     expect(
       tester.getRect(find.text('Kredi hareketleri')).left,
@@ -391,7 +398,7 @@ void main() {
     expect((star.size, star.color), (16, AppColors.text));
     expect(icon.size, const Size(24, 24));
     // Çıkış yap ekran açmaz; sağında ok yoktur.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(8));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(9));
   });
 
   testWidgets('%130 yazı boyutunda en uzun değerlerde metin kesilmez', (

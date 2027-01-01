@@ -46,6 +46,7 @@ typedef _Details = ({
 
   /// Tamamlanan işten yapılan kesintinin yüzdesi.
   int feePercent,
+  bool isFavorite,
 });
 
 /// SCR-007: ilan detayı ve başvuru.
@@ -81,6 +82,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
   int _requests = 0;
   bool _changingStatus = false;
 
+  /// Kalbin görünen durumu; dokununca sunucunun yanıtı beklenmeden değişir.
+  bool _isFavorite = false;
+  bool _savingFavorite = false;
+
+  /// Kalbe dokunma sayısı. Dokunmadan önce gönderilmiş okumanın yanıtı kalbi
+  /// geri çevirmez.
+  int _favoriteTaps = 0;
+
   @override
   void initState() {
     super.initState();
@@ -90,6 +99,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
   @override
   Future<void> reload() async {
     final request = ++_requests;
+    final favoriteTaps = _favoriteTaps;
     try {
       final details = await _fetch();
       if (!mounted || request != _requests) return;
@@ -97,6 +107,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
         _details = details;
         _missing = details == null;
         _error = null;
+        if (details != null &&
+            !_savingFavorite &&
+            favoriteTaps == _favoriteTaps) {
+          _isFavorite = details.isFavorite;
+        }
       });
     } on AppException catch (error) {
       if (!mounted || request != _requests) return;
@@ -117,6 +132,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
     late int activeCount;
     late String? openBookingId;
     late int feePercent;
+    late bool isFavorite;
     await Future.wait([
       listings.fetchCategories().then(
         (categories) => category = categories
@@ -131,6 +147,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
         (settings) =>
             feePercent = settings[EconomySetting.platformFeePercent.key]!,
       ),
+      widget.services.favorites
+          .isFavorite(listing.id)
+          .then((value) => isFavorite = value),
     ]);
     return (
       listing: listing,
@@ -138,6 +157,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
       activeCount: activeCount,
       openBookingId: openBookingId,
       feePercent: feePercent,
+      isFavorite: isFavorite,
     );
   }
 
@@ -153,6 +173,26 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
   void _backToListings() {
     Navigator.popUntil(context, (route) => route.isFirst);
     widget.state.selectTab(AppState.listingsTab);
+  }
+
+  Future<void> _toggleFavorite() async {
+    if (_savingFavorite) return;
+    final value = !_isFavorite;
+    _savingFavorite = true;
+    _favoriteTaps++;
+    setState(() => _isFavorite = value);
+    final favorites = widget.services.favorites;
+    try {
+      await (value
+          ? favorites.add(widget.listingId)
+          : favorites.remove(widget.listingId));
+    } on AppException catch (error) {
+      if (mounted) {
+        setState(() => _isFavorite = !value);
+        showError(context, error);
+      }
+    }
+    _savingFavorite = false;
   }
 
   Future<void> _changeStatus(ListingStatus status) async {
@@ -245,17 +285,23 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
       title: _title,
       onRefresh: reload,
       actions: [
-        if (!isRemoved)
-          isOwner
-              ? _StatusMenu(details: details, onSelected: _changeStatus)
-              : MoreMenu({
-                  'Şikâyet et': () => showReportSheet(
-                    context,
-                    widget.services.moderation,
-                    ReportTarget.listing,
-                    listing.id,
-                  ),
-                }),
+        if (!isRemoved && isOwner)
+          _StatusMenu(details: details, onSelected: _changeStatus),
+        if (!isRemoved && !isOwner) ...[
+          IconButton(
+            onPressed: _toggleFavorite,
+            tooltip: _isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
+            icon: Icon(_isFavorite ? Icons.favorite : Icons.favorite_border),
+          ),
+          MoreMenu({
+            'Şikâyet et': () => showReportSheet(
+              context,
+              widget.services.moderation,
+              ReportTarget.listing,
+              listing.id,
+            ),
+          }),
+        ],
       ],
       bottom: [?_mainButton(details, isOwner: isOwner)],
       body: Column(

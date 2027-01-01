@@ -4,12 +4,12 @@ baslik: Defter ekranı ve bildirimler
 durum: aktif
 rev: 9
 kod_rev: 9
-son_karar: D-124
+son_karar: D-126
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@81
+  - docs/05-ui-ux-guidelines.md@83
   - docs/06-authentication-authorization.md@9
   - docs/modules/listings.md@6
   - docs/modules/notifications.md@3
