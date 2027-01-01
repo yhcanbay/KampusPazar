@@ -4,12 +4,12 @@ baslik: Şikâyet, itiraz ve askıya alma
 durum: aktif
 rev: 10
 kod_rev: 10
-son_karar: D-120
+son_karar: D-122
 kaynaklar:
   - docs/02-functional-requirements.md@32
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@78
+  - docs/05-ui-ux-guidelines.md@80
   - docs/06-authentication-authorization.md@9
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]
@@ -390,3 +390,12 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 - **Kabul kontrolü:** 40/40. Elle maddeler: 20. ve 21. telefonda (askıdaki hesabın girişi ve açık oturumdaki ilk isteği reddedildi, oturum kapandı); 40. telefonda ve öykünücüde (askıdan sonraki canlı mesaj gelmedi, sohbet yeniden bağlanırken giriş ekranı askı metniyle açıldı, fotoğraf yüklemesi 403 ile reddedildi; fotoğraf yüklemesi uygulama arayüzünden değil doğrudan istekle denendi).
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Beş eksik kodlamadan önce kullanıcıya soruldu (ne) → D-112…D-116. Test sırasında bulunan kusur düzeltildi (nasıl): gerekçe alanı ekranın altındayken "Gerekçe yaz." görünmüyor, düğme çalışmıyor sanılıyordu; liste artık alana kayar. Gövdeye işlenen teknik ekler (nasıl): iki yardımcı SQL fonksiyonu, `get_reported_message`'ın `sender_id` sütunu, `fetchDispute`, `fetchContent` ve `fetchAccount`, ekranların gerçek parametreleri, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): silinen ya da kaldırılan mesaja uzun basınca bir şey olmaz, çünkü şikâyet edilecek metin kalmamıştır; kullanıcı kartı profil ekranının başlığıyla çizilir; karar kaydedilirken seçim değişmez ve ekran yenilenmez; `UserProfileScreen` `AppState` alır.
+
+### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000100_moderation.sql` bulut projesine hatasız uygulandı. Migration yalnız fonksiyon ve izin ekler, buluttaki veriler değişmedi. Buluttaki sekiz fonksiyonun gövdesi, `security definer` ve `search_path` ayarları dosyadakiyle aynı; beşini yalnız oturumlu kullanıcı çağırabilir, üç özel fonksiyon istemciye kapalıdır. Ekranlar bulutla denenmedi.
+- **Kabul kontrolü:** 40/40
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

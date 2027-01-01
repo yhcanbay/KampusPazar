@@ -16,6 +16,10 @@ mixin FakeCalls {
   /// Adı verilen çağrı, buradaki işlem bitene kadar bekler.
   final pending = <String, Completer<void>>{};
 
+  /// Adı [name] olan çağrılar.
+  List<String> named(String name) =>
+      calls.where((call) => call.split(' ').first == name).toList();
+
   void Function()? get onAccountSuspended => null;
 
   Future<void> record(String name, [String arguments = '']) async {

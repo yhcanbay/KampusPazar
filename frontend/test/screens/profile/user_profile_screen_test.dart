@@ -8,6 +8,7 @@ import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_block_service.dart';
 import '../../support/fake_moderation_service.dart' hide review;
 import '../../support/fake_profile_service.dart';
 import '../../support/pump_app.dart';
@@ -17,10 +18,12 @@ const network = 'İnternet bağlantını kontrol edip tekrar dene.';
 void main() {
   late FakeProfileService profiles;
   late FakeModerationService moderation;
+  late FakeBlockService blocks;
 
   setUp(() {
     profiles = FakeProfileService();
     moderation = FakeModerationService();
+    blocks = FakeBlockService();
   });
 
   Review review(
@@ -49,6 +52,7 @@ void main() {
       FakeAuthService(hasSession: true),
       profiles: profiles,
       moderation: moderation,
+      blocks: blocks,
       scale: scale,
     );
     await openScreen(
@@ -152,6 +156,100 @@ void main() {
       expect(menus, findsOneWidget);
       await report(tester, menus);
       expect(moderation.calls, ['createReport review|r1|spam|']);
+    });
+  });
+
+  group('engelleme', () {
+    const question = 'Bu kişi engellensin mi?';
+    final menu = find.byTooltip('Diğer seçenekler');
+
+    Future<void> choose(WidgetTester tester, String option) async {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+    }
+
+    /// Menüdeki seçenekler, yukarıdan aşağıya.
+    Future<List<String?>> options(WidgetTester tester) async {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      final labels = [
+        for (final item in tester.widgetList<PopupMenuItem<VoidCallback>>(
+          find.byType(PopupMenuItem<VoidCallback>),
+        ))
+          (item.child! as Text).data,
+      ];
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+      return labels;
+    }
+
+    testWidgets('onaydan sonra engeller; [Geri dön] engellemez', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(await options(tester), ['Şikâyet et', 'Engelle']);
+
+      await choose(tester, 'Engelle');
+      expect(find.text(question), findsOneWidget);
+      expect(
+        find.text(
+          'Birbirinizin ilanlarını göremez ve mesajlaşamazsınız. Süren '
+          'işleriniz devam eder.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(button('Geri dön'));
+      await tester.pumpAndSettle();
+      expect(blocks.calls, ['isBlockedByMe selin']);
+
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(blocks.calls.last, 'block selin');
+      expect(find.text(question), findsNothing);
+      expect(find.text('Kişi engellendi.'), findsOneWidget);
+      expect(await options(tester), ['Şikâyet et', 'Engeli kaldır']);
+    });
+
+    testWidgets('engeli kaldırmak onay sormaz', (tester) async {
+      blocks.blocked = [blockedUser(id: 'selin')];
+      await open(tester);
+      await choose(tester, 'Engeli kaldır');
+      expect(blocks.calls.last, 'unblock selin');
+      expect(find.text('Engel kaldırıldı.'), findsOneWidget);
+      expect(await options(tester), ['Şikâyet et', 'Engelle']);
+    });
+
+    testWidgets('işlem başarısızsa hata görünür, seçenek değişmez', (
+      tester,
+    ) async {
+      blocks.failures['block'] = AppErrorCode.network;
+      await open(tester);
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(find.text(network), findsOneWidget);
+      expect(find.text('Kişi engellendi.'), findsNothing);
+      expect(await options(tester), ['Şikâyet et', 'Engelle']);
+    });
+
+    testWidgets('engel okunamazsa yeniden denenir', (tester) async {
+      blocks
+        ..blocked = [blockedUser(id: 'selin')]
+        ..failures['isBlockedByMe'] = AppErrorCode.network;
+      await open(tester);
+      expect(await options(tester), ['Şikâyet et']);
+      await tester.tap(button('Tekrar dene'));
+      await tester.pumpAndSettle();
+      expect(await options(tester), ['Şikâyet et', 'Engeli kaldır']);
+    });
+
+    testWidgets('kendi profilinde engel okunmaz', (tester) async {
+      await open(tester, userId: 'elif');
+      expect(menu, findsNothing);
+      expect(blocks.calls, isEmpty);
     });
   });
 

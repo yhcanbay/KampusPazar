@@ -9,6 +9,7 @@ import 'services/admin_service.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/auth_session_storage.dart';
+import 'services/block_service.dart';
 import 'services/booking_service.dart';
 import 'services/chat_service.dart';
 import 'services/economy_service.dart';
@@ -54,6 +55,7 @@ Future<void> main() async {
     notifications: NotificationService(supabase.client, auth),
     home: HomeService(supabase.client, auth),
     moderation: ModerationService(supabase.client, auth),
+    blocks: BlockService(supabase.client, auth),
     admin: AdminService(supabase.client, auth),
   );
   final state = AppState(services);

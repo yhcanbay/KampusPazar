@@ -112,10 +112,6 @@ class FakeChatService with FakeCalls implements ChatService {
     message,
   ];
 
-  /// Kimliği [prefix] ile başlayan çağrılar.
-  List<String> named(String prefix) =>
-      calls.where((call) => call.split(' ').first == prefix).toList();
-
   @override
   void Function() watch(
     String conversationId,

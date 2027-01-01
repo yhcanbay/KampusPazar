@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 78
-son_karar: D-120
+rev: 80
+son_karar: D-122
 guncelleme: 2027-01-01
 ---
 
@@ -549,7 +549,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
 - **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
 - **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
-- **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi ayrıca [Engeli kaldır] görür.
+- **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi metnin sağında ikincil [Engeli kaldır] düğmesini de görür; araları `space.sm`, ikisi dikey ortalıdır. Sığmayan metin alt satıra geçer.
+- **Engel denetimi:** sohbet açılınca, başka ekrandan dönülünce, uygulama öne gelince, mesaj gönderimi reddedilince ve sohbet kapalıyken yeni mesaj ya da sistem kartı gelince yapılır. Engel kalktıysa yazma alanı kendiliğinden açılır.
 
 **İtiraz incelemesinde** (moderatör ve admin, salt okunur):
 

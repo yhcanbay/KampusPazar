@@ -14,6 +14,7 @@ import '../../widgets/more_menu.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/paged_list.dart';
 import '../../widgets/rating_stars.dart';
+import '../moderation/block_actions.dart';
 import '../moderation/report_sheet.dart';
 import 'profile_header.dart';
 
@@ -45,14 +46,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   /// Okunana kadar `null`.
   Profile? _profile;
 
+  /// Oturumdaki kullanıcı bu kişiyi engelledi mi? Okunana kadar `null`.
+  bool? _isBlocked;
+
   @override
   void initState() {
     super.initState();
     _myId = widget.state.profile!.id;
   }
 
-  /// İlk sayfayla birlikte profili de okur; böylece "Tekrar dene" ve aşağı
-  /// çekme ikisini birden yeniler.
+  /// İlk sayfayla birlikte profili ve engeli de okur; böylece "Tekrar dene" ve
+  /// aşağı çekme hepsini birden yeniler.
   Future<List<Review>> _load(int offset) async {
     final profiles = widget.services.profiles;
     if (offset > 0) return profiles.fetchReviews(widget.userId, offset);
@@ -63,8 +67,24 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         if (mounted) setState(() => _profile = profile);
       }),
       profiles.fetchReviews(widget.userId, 0).then((page) => reviews = page),
+      if (widget.userId != _myId)
+        widget.services.blocks.isBlockedByMe(widget.userId).then(_setBlocked),
     ]);
     return reviews;
+  }
+
+  void _setBlocked(bool isBlocked) {
+    if (mounted) setState(() => _isBlocked = isBlocked);
+  }
+
+  Future<void> _block() async {
+    final blocks = widget.services.blocks;
+    if (await blockUser(context, blocks, widget.userId)) _setBlocked(true);
+  }
+
+  Future<void> _unblock() async {
+    final blocks = widget.services.blocks;
+    if (await unblockUser(context, blocks, widget.userId)) _setBlocked(false);
   }
 
   void _report(ReportTarget targetType, String targetId) => showReportSheet(
@@ -83,6 +103,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         if (profile != null && profile.id != _myId)
           MoreMenu({
             'Şikâyet et': () => _report(ReportTarget.user, profile.id),
+            if (_isBlocked case final isBlocked?)
+              if (isBlocked) 'Engeli kaldır': _unblock else 'Engelle': _block,
           }),
       ],
       body: PagedList<Review>(

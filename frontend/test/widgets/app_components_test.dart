@@ -1112,6 +1112,84 @@ void main() {
       expect(find.text('Satır 7'), findsOneWidget);
     });
 
+    group('satır çıkarma', () {
+      int rowCount(WidgetTester tester) => tester
+          .widget<SliverList>(find.byType(SliverList))
+          .delegate
+          .estimatedChildCount!;
+
+      testWidgets('sonraki sayfa bir satır geriden istenir', (tester) async {
+        final state = await pumpList(tester);
+        rows.remove(3);
+        state.remove(3);
+        await tester.pumpAndSettle();
+        expect(find.text('Satır 3'), findsNothing);
+        expect(offsets, [0]);
+
+        for (var i = 0; i < 3; i++) {
+          await tester.fling(list(), const Offset(0, -9000), 9000);
+          await tester.pumpAndSettle();
+        }
+        expect(offsets, [0, 19, 39]);
+        expect(rowCount(tester), 44);
+      });
+
+      testWidgets('sonraki sayfa yüklenirken çıkarılınca sayfa yeniden '
+          'istenir', (tester) async {
+        final state = await pumpList(tester);
+        final old = gate = Completer();
+        await tester.drag(list(), const Offset(0, -900));
+        await tester.pump();
+        expect(offsets, [0, 20]);
+
+        gate = null;
+        rows.remove(3);
+        state.remove(3);
+        await tester.pumpAndSettle();
+        old.complete();
+        await tester.pumpAndSettle();
+        expect(offsets, [0, 20, 19]);
+        expect(rowCount(tester), 39);
+      });
+
+      testWidgets('yenilenirken çıkarılan satır geri gelmez', (tester) async {
+        rows = [1, 2, 3];
+        final state = await pumpList(tester);
+        final answers = [Completer<void>(), Completer<void>()];
+        gate = answers[0];
+        unawaited(state.reload());
+        await tester.pump();
+        gate = answers[1];
+        final before = rows;
+        rows = [1, 3];
+        state.remove(2);
+        await tester.pump();
+        expect(offsets, [0, 0, 0]);
+
+        // Eski istek, çıkarılan satırı da içeren yanıtla biter.
+        rows = before;
+        answers[0].complete();
+        await tester.pump();
+        expect(find.text('Satır 2'), findsNothing);
+        rows = [1, 3];
+        answers[1].complete();
+        await tester.pumpAndSettle();
+        expect(find.text('Satır 2'), findsNothing);
+        expect(rowCount(tester), 2);
+      });
+
+      testWidgets('son satır çıkınca boş durum görünür', (tester) async {
+        rows = [1];
+        final state = await pumpList(tester);
+        rows = [];
+        state
+          ..remove(9)
+          ..remove(1);
+        await tester.pumpAndSettle();
+        expect(find.text('Boş.'), findsOneWidget);
+      });
+    });
+
     testWidgets('eski isteğin geç gelen yanıtı atılır', (tester) async {
       final answers = <Completer<List<int>>>[];
       final key = GlobalKey<PagedListState<int>>();

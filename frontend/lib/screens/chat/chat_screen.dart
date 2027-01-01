@@ -6,6 +6,7 @@ import '../../models/message.dart';
 import '../../models/report_group.dart';
 import '../../services/app_exception.dart';
 import '../../services/app_services.dart';
+import '../../services/block_service.dart';
 import '../../services/chat_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_sizes.dart';
@@ -18,8 +19,10 @@ import '../../widgets/loading_view.dart';
 import '../../widgets/more_menu.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
+import '../../widgets/secondary_button.dart';
 import '../../widgets/text_validation.dart';
 import '../bookings/booking_detail_screen.dart';
+import '../moderation/block_actions.dart';
 import '../moderation/report_sheet.dart';
 import '../profile/user_profile_screen.dart';
 import 'chat_bar.dart';
@@ -91,7 +94,19 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
   late final ChatMessages _messages;
 
   ConversationHeader? _header;
+
+  /// Taraflardan biri ötekini engelledi mi? Engelliyse sohbete yazılamaz.
   bool _isBlocked = false;
+
+  /// Engeli oturumdaki kullanıcı mı koydu? İki taraf da koymuş olabilir.
+  bool _isBlockedByMe = false;
+  bool _unblocking = false;
+
+  /// Engel her okunduğunda ve değiştiğinde artar; eski yanıtlar böylece atılır.
+  int _blockVersion = 0;
+
+  /// Engel denetiminin yapıldığı son mesaj.
+  String? _checkedId;
 
   /// Karşı taraf, engel ve ilk mesajlar okundu mu?
   bool _loaded = false;
@@ -105,6 +120,7 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
   bool _marking = false;
 
   ChatService get _chat => widget.services.chat;
+  BlockService get _blocks => widget.services.blocks;
 
   @override
   void initState() {
@@ -118,7 +134,7 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
       onForbidden: _refreshBlock,
       now: widget.now,
     );
-    _lifecycle = AppLifecycleListener(onResume: _messages.sync);
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
     unawaited(_load());
   }
 
@@ -132,9 +148,13 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
 
   Future<void> _load() async {
     try {
-      await Future.wait([_loadHeader(), _loadBlock(), _messages.load()]);
+      await Future.wait([
+        _loadHeader().then((_) => _loadBlock()),
+        _messages.load(),
+      ]);
       if (!mounted) return;
       setState(() => _loaded = true);
+      _checkedId = _messages.readThrough;
       _markReadAfterFrame();
     } on AppException catch (error) {
       if (mounted) setState(() => _error = error);
@@ -147,8 +167,21 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
   }
 
   Future<void> _loadBlock() async {
-    final isBlocked = await _chat.isBlocked(widget.conversationId);
-    if (mounted) setState(() => _isBlocked = isBlocked);
+    final version = ++_blockVersion;
+    final [isBlocked, isBlockedByMe] = await Future.wait([
+      _chat.isBlocked(widget.conversationId),
+      _blocks.isBlockedByMe(_header!.otherUserId),
+    ]);
+    if (version == _blockVersion) _setBlock(isBlocked, byMe: isBlockedByMe);
+  }
+
+  void _setBlock(bool isBlocked, {required bool byMe}) {
+    _blockVersion++;
+    if (!mounted) return;
+    setState(() {
+      _isBlocked = isBlocked;
+      _isBlockedByMe = byMe;
+    });
   }
 
   /// Engeli yeniden okur. Okunamazsa ekran değişmez; engeli sunucu da denetler.
@@ -158,6 +191,32 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
     } on AppException {
       return;
     }
+  }
+
+  Future<void> _block() async {
+    if (await blockUser(context, _blocks, _header!.otherUserId)) {
+      _setBlock(true, byMe: true);
+    }
+  }
+
+  Future<void> _unblock() async {
+    if (_unblocking) return;
+    setState(() => _unblocking = true);
+    if (await unblockUser(context, _blocks, _header!.otherUserId)) {
+      try {
+        // Öteki taraf da engellemiş olabilir.
+        await _loadBlock();
+      } on AppException {
+        // Okunamazsa alan açılır; engel sürüyorsa sunucu mesajı reddeder.
+        _setBlock(false, byMe: false);
+      }
+    }
+    if (mounted) setState(() => _unblocking = false);
+  }
+
+  void _onResume() {
+    unawaited(_messages.sync());
+    if (_loaded) unawaited(_refreshBlock());
   }
 
   void _retry() {
@@ -186,6 +245,11 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
     if (!_loaded) return;
     _list.currentState?.update();
     _markReadAfterFrame();
+    final newest = _messages.readThrough;
+    if (newest == null || newest == _checkedId) return;
+    _checkedId = newest;
+    // Kapalı sohbete mesaj geldiyse engel kalkmış olabilir.
+    if (_isBlocked) unawaited(_refreshBlock());
   }
 
   void _markReadAfterFrame() {
@@ -272,6 +336,11 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
         if (_header case final header?)
           MoreMenu({
             'Şikâyet et': () => _report(ReportTarget.user, header.otherUserId),
+            if (_loaded)
+              if (_isBlockedByMe)
+                'Engeli kaldır': _unblock
+              else
+                'Engelle': _block,
           }),
       ],
       body: _error != null
@@ -326,10 +395,25 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
 
   /// Yazma çubuğu; engel varsa yerinde nedeni.
   Widget _bottomBar() {
-    if (_isBlocked) return const ChatNoticeBar('Bu sohbete mesaj yazılamıyor.');
+    if (_isBlocked) {
+      return ChatNoticeBar(
+        'Bu sohbete mesaj yazılamıyor.',
+        action: _isBlockedByMe
+            ? SecondaryButton(
+                label: 'Engeli kaldır',
+                onPressed: _unblocking ? null : _unblock,
+              )
+            : null,
+      );
+    }
     return ChatBar(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpace.xl, 10, AppSpace.md, 10),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.xl,
+          chatBarPadding,
+          AppSpace.md,
+          chatBarPadding,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           spacing: AppSpace.sm,

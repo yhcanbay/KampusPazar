@@ -13,13 +13,12 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 120 karar kaydı var (D-001…D-120). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-15 `aktif`. P-01…P-10 ve P-12…P-15 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-16…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 122 karar kaydı var (D-001…D-122). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-16 `aktif`. P-01…P-10 ve P-12…P-16 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-17…P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-14 ile P-15'in buluta alınması:** On migration buluttadır; P-14'ünki (`20261231000100_moderation.sql`) ile P-15'inki (`20261231000200_users.sql`) değildir. Gönderilene kadar Moderasyon ve Kullanıcılar ekranları bulutta çalışmaz. Telefondaki sürüm P-14'ün ekranlarını içerir, P-15'inkileri içermez. Geliştirici `npx --yes supabase@2.122.1 db push` ile gönderir.
-2. **Telefonda deneme:** İlk on migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13). Moderasyon (P-14) telefonda, Kullanıcılar (P-15) öykünücüde yerel sunucuyla denendi.
-3. **P-16'nın okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-16` ile yazılır.
+1. **Telefonda deneme:** On iki migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13). Moderasyon (P-14) telefonda, Kullanıcılar (P-15) ve engelleme (P-16) öykünücüde yerel sunucuyla denendi; üçü bulutla denenmedi. Telefondaki sürüm P-15 ve P-16'nın ekranlarını içermez, yeni sürüm kurulur.
+2. **P-17'nin okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-17` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -285,7 +284,7 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 - [x] P-14 Şikâyet, itiraz ve askıya alma
 - [x] P-15 Kullanıcı yönetimi
-- [ ] P-16 Engelleme
+- [x] P-16 Engelleme
 - [ ] P-17 İstatistikler
 - [ ] P-18 Favoriler
 - [ ] P-19 Queensguard ekranı

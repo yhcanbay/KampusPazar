@@ -4,12 +4,12 @@ baslik: Günlük oyunlar ve Sudoku
 durum: aktif
 rev: 10
 kod_rev: 10
-son_karar: D-120
+son_karar: D-122
 kaynaklar:
   - docs/02-functional-requirements.md@32
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@78
+  - docs/05-ui-ux-guidelines.md@80
   - docs/06-authentication-authorization.md@9
   - docs/modules/games.md@5
 kapsar: [MOD-GAMES, FR-060, FR-061, FR-062, FR-063, FR-064, SCR-015, SCR-016, SEC-013, SEC-024, ARCH-003, NFR-003, ARCH-013]

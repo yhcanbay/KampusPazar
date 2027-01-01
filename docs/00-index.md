@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 32 | D-118 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 24 | D-120 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 78 | D-120 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 80 | D-122 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
 | [modules/admin.md](modules/admin.md) | onayli | 3 | D-118 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -48,12 +48,12 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
 | [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 14 | 14 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 11 | 11 | P-10 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 12 | 12 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 10 | 10 | P-06 |  |
 | [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 9 | 9 | P-11, P-12 |  |
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 10 | 10 | P-11 |  |
 | [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | aktif | 9 | 9 | P-14 |  |
-| [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
+| [P-16](prompts/P-16-engelleme.md) | Engelleme | aktif | 6 | 6 | P-11 |  |
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 7 | 0 | P-09 |  |
 | [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | taslak | 9 | 0 | P-12 |  |
@@ -185,6 +185,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-118](decisions/D-118-admin-hesabinin-rolu.md) | Admin hesabının rolü uygulamadan değişmez | 2027-01-01 | kabul | FR-080, SEC-009, SCR-027, MOD-ADMIN |
 | [D-119](decisions/D-119-kullanici-aramasinin-metinleri.md) | Kullanıcı aramasında kısa arama ve boş liste metinleri | 2027-01-01 | kabul | SCR-027 |
 | [D-120](decisions/D-120-kredi-duzeltmenin-belirsiz-sonucu.md) | Kredi düzeltmede beklenmeyen hata da belirsiz sonuçtur | 2027-01-01 | kabul | ARCH-010, FR-025, SCR-027 |
+| [D-121](decisions/D-121-engel-cubugunun-duzeni.md) | Engel metni ile engeli kaldırma düğmesi yan yana | 2027-01-01 | kabul | SCR-014 |
+| [D-122](decisions/D-122-engelin-yeniden-denetimi.md) | Açık sohbette engel, mesaj gelince ve uygulama öne gelince yeniden denetlenir | 2027-01-01 | kabul | SCR-014, FR-052 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -195,11 +197,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 42 | FR-071, FR-072, FR-081 |
+| FR | 45 | 43 | FR-071, FR-081 |
 | MOD | 9 | 9 |  |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 24 | SCR-010, SCR-017, SCR-021, SCR-026 |
+| SCR | 28 | 25 | SCR-010, SCR-017, SCR-026 |
 | SEC | 34 | 33 | SEC-026 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

@@ -4,12 +4,12 @@ baslik: Kullanıcı yönetimi
 durum: aktif
 rev: 9
 kod_rev: 9
-son_karar: D-120
+son_karar: D-122
 kaynaklar:
   - docs/02-functional-requirements.md@32
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@78
+  - docs/05-ui-ux-guidelines.md@80
   - docs/06-authentication-authorization.md@9
   - docs/modules/admin.md@3
 kapsar: [MOD-ADMIN, FR-025, FR-074, FR-080, SCR-027, SEC-009, SEC-010, SEC-014, SEC-028, SEC-031, ARCH-013]
@@ -262,3 +262,12 @@ Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `fro
 - **Kabul kontrolü:** 30/30. Elle madde: 26. öykünücüde (uygulama öldürülüp açılınca düzeltme aynı anahtarla geldi; çıkıştan sonra kayıt cihazda kaldı, öteki adminin penceresi boş açıldı). Aynı maddenin "cihazda saklanamazsa fonksiyon çağrılmaz" bölümü yalnız widget testiyle denendi.
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** Dört eksik kodlamadan önce kullanıcıya soruldu (ne) → D-117…D-120. Gövdeye işlenen teknik ekler (nasıl): `removePendingAdjustment`'ın kaydın kendisini alması, kaydın yedeğe girmeyen klasörde durması, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): dosya yazıldıktan sonra geri okunup karşılaştırılır, çünkü `AtomicFile.finishWrite` hatayı bildirmez; uygulanmış düzeltmenin kaydı silinememişse sonraki açılışta pencere sonucu öğrenip kendiliğinden kapanır; pencere açıkken moderatör olan hesapta moderatör hiçbir düğme görmez.
+
+### 2027-01-01 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000200_users.sql` bulut projesine hatasız uygulandı. Migration yalnız fonksiyon ve izin ekler, buluttaki veriler değişmedi. Buluttaki iki fonksiyonun gövdesi, `security definer` ve `search_path` ayarları dosyadakiyle aynı; ikisini de yalnız oturumlu kullanıcı çağırabilir. Oturum açmadan yapılan `search_users` çağrısı 401 (`42501`) döndü. Ekranlar bulutla denenmedi.
+- **Kabul kontrolü:** 30/30
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

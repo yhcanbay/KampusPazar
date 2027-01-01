@@ -18,6 +18,7 @@ import '../admin/users_screen.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
 import '../listings/my_listings_screen.dart';
+import '../moderation/blocked_users_screen.dart';
 import '../moderation/moderation_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_header.dart';
@@ -137,6 +138,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                     userId: profile.id,
                   ),
                 ),
+              ),
+              _MenuRow(
+                icon: Icons.block,
+                label: 'Engellenenler',
+                onTap: () =>
+                    _open(BlockedUsersScreen(services: services, state: state)),
               ),
               if (state.isStaff) ...[
                 const ProfileSectionTitle('Moderasyon'),

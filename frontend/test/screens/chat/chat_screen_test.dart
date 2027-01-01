@@ -15,6 +15,7 @@ import 'package:kampusmentor/state/app_state.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_block_service.dart';
 import '../../support/fake_booking_service.dart';
 import '../../support/fake_chat_service.dart';
 import '../../support/fake_moderation_service.dart';
@@ -30,12 +31,14 @@ void main() {
   late FakeAuthService auth;
   late FakeChatService chat;
   late FakeModerationService moderation;
+  late FakeBlockService blocks;
   late AppState state;
 
   setUp(() {
     auth = FakeAuthService(hasSession: true);
     chat = FakeChatService()..stored = [message('a')];
     moderation = FakeModerationService();
+    blocks = FakeBlockService();
   });
 
   /// Sohbeti açar. [settle] `false` ise yüklenmesi beklenmez.
@@ -49,12 +52,14 @@ void main() {
       auth,
       chat: chat,
       moderation: moderation,
+      blocks: blocks,
       bookings: FakeBookingService()
         ..bookings = [booking(status: BookingStatus.accepted)],
       scale: scale,
     );
     chat.calls.clear();
     auth.calls.clear();
+    blocks.calls.clear();
     final app = tester.widget<KampusMentorApp>(find.byType(KampusMentorApp));
     unawaited(
       tester
@@ -1264,6 +1269,292 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(blockedText), findsOneWidget);
+    });
+
+    final menu = find.byTooltip('Diğer seçenekler');
+    final unblock = button('Engeli kaldır');
+
+    /// Engeli oturumdaki kullanıcı, Elif koymuş.
+    void blockByMe() {
+      chat.blocked = true;
+      blocks.blocked = [blockedUser(id: 'selin')];
+    }
+
+    Future<void> choose(WidgetTester tester, String option) async {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('[7] [Engeli kaldır] düğmesini yalnız engelleyen görür', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(unblock, findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      blockByMe();
+      await open(tester);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(unblock, findsOneWidget);
+    });
+
+    testWidgets('metin ile düğme yan yana ve dikey ortalıdır', (tester) async {
+      blockByMe();
+      await open(tester);
+      final text = tester.getRect(find.text(blockedText));
+      final action = tester.getRect(unblock);
+      expect(text.left, 20);
+      expect(action.right, 340);
+      expect(action.left - text.right, closeTo(8, 0.01));
+      expect(action.center.dy, closeTo(text.center.dy, 0.5));
+      expect((action.top, action.bottom), (800 - 10 - 48, 800 - 10));
+    });
+
+    testWidgets('%130 ölçekte engel çubuğu taşmaz', (tester) async {
+      blockByMe();
+      await open(tester, scale: 1.3);
+      expectNoClippedText(tester);
+      expect(tester.getRect(unblock).right, 340);
+    });
+
+    testWidgets('menüden engelleyince onaydan sonra yazma alanı kapanır', (
+      tester,
+    ) async {
+      await open(tester);
+      await choose(tester, 'Engelle');
+      expect(find.text('Bu kişi engellensin mi?'), findsOneWidget);
+      await tester.tap(button('Geri dön'));
+      await tester.pumpAndSettle();
+      expect(blocks.named('block'), isEmpty);
+      expect(input, findsOneWidget);
+
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(blocks.named('block'), ['block selin']);
+      expect(find.text('Kişi engellendi.'), findsOneWidget);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(unblock, findsOneWidget);
+      expect(input, findsNothing);
+      expect(find.text('Mesaj a'), findsOneWidget);
+    });
+
+    testWidgets('engellenemezse yazma alanı açık kalır', (tester) async {
+      blocks.failures['block'] = AppErrorCode.network;
+      await open(tester);
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(find.text(network), findsOneWidget);
+      expect(input, findsOneWidget);
+    });
+
+    testWidgets('karşı taraf engellediyse menüden o da engellenebilir', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(unblock, findsOneWidget);
+    });
+
+    for (final (name, tap) in [
+      ('çubuktaki düğmeyle', (WidgetTester tester) => tester.tap(unblock)),
+      ('menüden', (WidgetTester tester) => choose(tester, 'Engeli kaldır')),
+    ]) {
+      testWidgets('engel $name onaysız kalkar, yazma alanı açılır', (
+        tester,
+      ) async {
+        blockByMe();
+        await open(tester);
+        chat.blocked = false;
+        await tap(tester);
+        await tester.pumpAndSettle();
+        expect(blocks.named('unblock'), ['unblock selin']);
+        expect(find.text('Engel kaldırıldı.'), findsOneWidget);
+        expect(find.text(blockedText), findsNothing);
+        expect(input, findsOneWidget);
+
+        await tester.tap(menu);
+        await tester.pumpAndSettle();
+        expect(find.text('Engelle'), findsOneWidget);
+      });
+    }
+
+    testWidgets('kaldırma sürerken düğme pasiftir; hatada yeniden denenir', (
+      tester,
+    ) async {
+      blockByMe();
+      await open(tester);
+      blocks
+        ..pending['unblock'] = Completer()
+        ..failures['unblock'] = AppErrorCode.network;
+      await tester.tap(unblock);
+      await tester.pump();
+      expect(isEnabled(tester, unblock), isFalse);
+
+      blocks.pending.remove('unblock')!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(network), findsOneWidget);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(isEnabled(tester, unblock), isTrue);
+    });
+
+    testWidgets('kaldırma sürerken menüden ikinci istek gitmez', (
+      tester,
+    ) async {
+      blockByMe();
+      await open(tester);
+      blocks.pending['unblock'] = Completer();
+      await tester.tap(unblock);
+      await tester.pump();
+      await choose(tester, 'Engeli kaldır');
+      expect(blocks.named('unblock'), hasLength(1));
+
+      blocks.pending.remove('unblock')!.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('iki taraf da engellediyse kendi engeli kalkar, sohbet '
+        'kapalı kalır', (tester) async {
+      blockByMe();
+      await open(tester);
+      await tester.tap(unblock);
+      await tester.pumpAndSettle();
+      expect(find.text('Engel kaldırıldı.'), findsOneWidget);
+      expect(find.text(blockedText), findsOneWidget);
+      expect(unblock, findsNothing);
+      expect(input, findsNothing);
+    });
+
+    testWidgets('kalkan engelden sonra durum okunamazsa yazma alanı açılır', (
+      tester,
+    ) async {
+      blockByMe();
+      await open(tester);
+      chat.failures['isBlocked'] = AppErrorCode.network;
+      await tester.tap(unblock);
+      await tester.pumpAndSettle();
+      expect(input, findsOneWidget);
+    });
+
+    testWidgets('[9] kapalı sohbete mesaj gelince engel yeniden denetlenir', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      chat.calls.clear();
+
+      // Kart engel sürerken de gelir; sohbet kapalı kalır.
+      await emit(
+        tester,
+        message('b', from: null, at: DateTime(2026, 12, 20, 14, 20)),
+      );
+      expect(chat.named('isBlocked'), hasLength(1));
+      expect(find.text(blockedText), findsOneWidget);
+
+      chat.blocked = false;
+      await emit(tester, message('c', at: DateTime(2026, 12, 20, 14, 21)));
+      expect(chat.named('isBlocked'), hasLength(2));
+      expect(find.text(blockedText), findsNothing);
+      expect(input, findsOneWidget);
+
+      // Açık sohbette mesaj gelince denetlenmez.
+      await emit(tester, message('d', at: DateTime(2026, 12, 20, 14, 22)));
+      expect(chat.named('isBlocked'), hasLength(2));
+    });
+
+    testWidgets('kapalı sohbette mesaj silinince engel denetlenmez', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      chat.calls.clear();
+      await emit(tester, message('a', deletedAt: DateTime(2026, 12, 20, 15)));
+      expect(find.text('Bu mesaj silindi'), findsOneWidget);
+      expect(chat.named('isBlocked'), isEmpty);
+    });
+
+    testWidgets('[9] uygulama öne gelince engel yeniden denetlenir', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      background(tester);
+      chat.blocked = false;
+      foreground(tester);
+      await tester.pumpAndSettle();
+      expect(input, findsOneWidget);
+
+      background(tester);
+      chat.blocked = true;
+      foreground(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(blockedText), findsOneWidget);
+    });
+
+    testWidgets('denetlenemezse çubuk değişmez, hata da görünmez', (
+      tester,
+    ) async {
+      chat.blocked = true;
+      await open(tester);
+      chat
+        ..blocked = false
+        ..failures['isBlocked'] = AppErrorCode.network;
+      await emit(tester, message('b', at: DateTime(2026, 12, 20, 14, 20)));
+      expect(find.text(blockedText), findsOneWidget);
+      expect(find.text(network), findsNothing);
+    });
+
+    testWidgets('engellemeden önce istenen denetimin yanıtı atılır', (
+      tester,
+    ) async {
+      await open(tester);
+      chat.pending['isBlocked'] = Completer();
+      background(tester);
+      foreground(tester);
+      await tester.pumpAndSettle();
+      await choose(tester, 'Engelle');
+      await tester.tap(button('Engelle'));
+      await tester.pumpAndSettle();
+      expect(find.text(blockedText), findsOneWidget);
+
+      chat.pending.remove('isBlocked')!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(blockedText), findsOneWidget);
+    });
+
+    testWidgets('engel okunana kadar menüde engelleme seçeneği yoktur', (
+      tester,
+    ) async {
+      blocks.pending['isBlockedByMe'] = Completer();
+      blockByMe();
+      await open(tester, settle: false);
+      await tester.tap(menu);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Şikâyet et'), findsOneWidget);
+      expect(find.text('Engelle'), findsNothing);
+      expect(find.text('Engeli kaldır'), findsNothing);
+
+      blocks.pending.remove('isBlockedByMe')!.complete();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('engel okunamazsa sohbet yerine hata görünür', (tester) async {
+      blocks.failures['isBlockedByMe'] = AppErrorCode.network;
+      await open(tester);
+      expect(find.text(network), findsOneWidget);
+      await tester.tap(button('Tekrar dene'));
+      await tester.pumpAndSettle();
+      expect(find.text('Mesaj a'), findsOneWidget);
     });
   });
 

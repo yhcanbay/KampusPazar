@@ -1,19 +1,40 @@
 ---
 id: P-16
 baslik: Engelleme
-durum: taslak
-rev: 5
-kod_rev: 0
-son_karar: D-120
+durum: aktif
+rev: 6
+kod_rev: 6
+son_karar: D-122
 kaynaklar:
   - docs/02-functional-requirements.md@32
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@78
+  - docs/05-ui-ux-guidelines.md@80
   - docs/06-authentication-authorization.md@9
   - docs/modules/moderation.md@2
-kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]
+kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-014, SCR-018, SCR-021, SEC-023]
 onkosul: [P-11]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/main.dart
+  - frontend/lib/screens/chat/chat_bar.dart
+  - frontend/lib/screens/chat/chat_screen.dart
+  - frontend/lib/screens/moderation/block_actions.dart
+  - frontend/lib/screens/moderation/blocked_users_screen.dart
+  - frontend/lib/screens/profile/profile_screen.dart
+  - frontend/lib/screens/profile/user_profile_screen.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/services/block_service.dart
+  - frontend/lib/widgets/paged_list.dart
+  - frontend/test/screens/chat/chat_screen_test.dart
+  - frontend/test/screens/moderation/blocked_users_screen_test.dart
+  - frontend/test/screens/profile/profile_screen_test.dart
+  - frontend/test/screens/profile/user_profile_screen_test.dart
+  - frontend/test/state/app_state_test.dart
+  - frontend/test/support/fake_block_service.dart
+  - frontend/test/support/fake_calls.dart
+  - frontend/test/support/fake_chat_service.dart
+  - frontend/test/support/pump_app.dart
+  - frontend/test/widgets/app_components_test.dart
+  - supabase/tests/120_blocks.sql
 ---
 
 # P-16 — Engelleme
@@ -69,7 +90,8 @@ Kullanıcı başka bir kullanıcıyı engeller.
 **Sohbet (SCR-014)**
 
 - Üç nokta menüsüne aynı seçenek, aynı onay ve mesajlarla eklenir; işlemden sonra yazma alanı hemen kapanır ya da açılır.
-- Engel varken yazma alanının yerinde "Bu sohbete mesaj yazılamıyor." yazar. Engeli koyan kişi bunun yanında [Engeli kaldır] düğmesini görür. İki kişi birbirini engellediyse kullanıcı yalnız kendi engelini kaldırır ve sohbet kapalı kalır.
+- Engel varken yazma alanının yerinde "Bu sohbete mesaj yazılamıyor." yazar. Engeli koyan kişi metnin sağında ikincil [Engeli kaldır] düğmesini de görür; araları `space.sm`, ikisi dikey ortalıdır. Sığmayan metin alt satıra geçer. İki kişi birbirini engellediyse kullanıcı yalnız kendi engelini kaldırır ve sohbet kapalı kalır.
+- Engel sohbet açılınca, başka ekrandan dönülünce, uygulama öne gelince, mesaj gönderimi reddedilince ve sohbet kapalıyken yeni mesaj ya da sistem kartı gelince denetlenir. Engel kalktıysa yazma alanı kendiliğinden açılır. Uygulama öne gelince ve sohbet kapalıyken mesaj gelince yapılan denetimi bu prompt ekler; ötekiler P-11'de hazırdır.
 
 | Tetikleyici | Sistem | Hata |
 |---|---|---|
@@ -92,7 +114,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 ## 7. Backend iletişimi
 
-`BlockService` (`lib/services/block_service.dart`): `fetchBlocked(offset)` (`blocks` + kişinin adı ve bölümü; `created_at` azalan, 20'şer), `isBlockedByMe(userId)`, `block(userId)`, `unblock(userId)`.
+`BlockService` (`lib/services/block_service.dart`): `fetchBlocked(offset)` (`blocks` + kişinin adı ve bölümü; `created_at` azalan, eşitse `blocked_id`, 20'şer), `isBlockedByMe(userId)`, `block(userId)`, `unblock(userId)`. Liste satırı `BlockedUser` kaydıdır: `id`, `fullName`, `departmentName`, `blockedAt`.
 
 ## 8. Kısıtlar
 
@@ -104,8 +126,9 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 ## 10. Çıktı
 
-- `lib/services/block_service.dart`, `lib/screens/moderation/blocked_users_screen.dart`; güncellenmiş `app_services.dart`, `profile_screen.dart`, `user_profile_screen.dart`, `chat_screen.dart`
-- `supabase/tests/120_blocks.sql`; `test/screens/moderation/blocked_users_screen_test.dart`
+- `lib/services/block_service.dart`, `lib/screens/moderation/blocked_users_screen.dart`; güncellenmiş `main.dart`, `app_services.dart`, `profile_screen.dart`, `user_profile_screen.dart`, `chat_screen.dart`
+- Ortak parçalar: `lib/screens/moderation/block_actions.dart` (`blockUser` onay sorup engeller, `unblockUser` onaysız kaldırır; profil, sohbet ve Engellenenler kullanır); `PagedListState.remove(id)` satırı listeden çıkarır ve sonraki sayfanın başlangıcını bir azaltır; `chat_bar.dart` içindeki `ChatNoticeBar` isteğe bağlı düğme alır.
+- `supabase/tests/120_blocks.sql`; `test/screens/moderation/blocked_users_screen_test.dart`, `test/support/fake_block_service.dart`; güncellenmiş `chat_screen_test.dart`, `profile_screen_test.dart`, `user_profile_screen_test.dart`, `app_state_test.dart`, `app_components_test.dart` ve `test/support/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
 ## 11. Kabul kontrolü
@@ -120,6 +143,7 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | 6 | [FR-052 AC2] Engellemeden sonra iki taraf da yazamaz, eski mesajları okuyabilir. | pgTAP, elle |
 | 7 | Engelleyen kişi sohbette [Engeli kaldır] düğmesini görür; engellenen kişi yalnız "Bu sohbete mesaj yazılamıyor." metnini görür | widget testi |
 | 8 | [Kaldır] sonrası satır listeden çıkar ve "Engel kaldırıldı." gösterilir | widget testi |
+| 9 | Sohbet kapalıyken yeni mesaj gelince ve uygulama öne gelince engel yeniden denetlenir; engel kalktıysa yazma alanı açılır, sürüyorsa kapalı kalır | widget testi |
 
 <!-- PROMPT:BITIS -->
 
@@ -134,7 +158,17 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | 3 | 2026-12-25 | — | Modül kimliği |
 | 4 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 5 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 6 | 2027-01-01 | D-121, D-122 | Engel metni ile [Engeli kaldır] yan yana; engelin yeniden denetlendiği anlar |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2027-01-01 — rev 6 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `frontend/lib/` (`services/block_service.dart`, `services/app_services.dart`, `main.dart`, `screens/moderation/`, `screens/profile/`, `screens/chat/`, `widgets/paged_list.dart`), `frontend/test/`, `supabase/tests/120_blocks.sql`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** `db reset` on iki migration'ı hatasız uyguladı · pgTAP: 1395/1395 geçti (P-16 37) · `flutter analyze` temiz, `flutter test` 930/930 · yayın APK'sı derlendi. SQL 13, Dart kodu 26 ayrı yerde geçici olarak bozuldu. İlk denemede Dart'ta iki bozma kaçtı (kaldırma sürerken menüden ikinci istek, engel okunmadan menüde "Engelle"); iki test eklendi ve ikisi de yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth, Realtime ve geçici PostgREST (v16.6) ile Elif'in hesabında denendi, Selin'in istekleri kendi oturumuyla betikten gönderildi: boş liste, menüden engelleme, çubuktan kaldırma, iki tarafın da engellemesi, engel kalkınca gelen mesajla alanın açılması, arka plandayken konan ve kalkan engel, başka cihazdan zaten engellenmiş kişiyi engelleme, ilanların listeden çıkması, 24 kişilik listede sayfalama, satır kaldırma ve profilden dönünce yenilenme. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi.
+- **Kabul kontrolü:** 9/9. Elle madde: 6. öykünücüde (Elif'te yazma alanı kapandı, eski mesajlar göründü; Selin'in mesajını sunucu 403 ile reddetti).
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** İki eksik kodlamadan önce kullanıcıya soruldu (ne) → D-121, D-122. Gövdeye işlenen teknik ekler (nasıl): `BlockedUser` kaydı, aynı anda konan engellerin sırası, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): düğmeli engel çubuğu yazma çubuğuyla aynı yüksekliktedir; menüdeki seçenek, engel okunana kadar görünmez; engel kalktıktan sonra durum okunamazsa yazma alanı açılır, karşı engel sürüyorsa sunucu mesajı reddeder ve alan yeniden kapanır; eski denetimin geç gelen yanıtı atılır.

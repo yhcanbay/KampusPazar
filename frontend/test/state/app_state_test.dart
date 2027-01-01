@@ -10,6 +10,7 @@ import 'package:kampusmentor/state/app_state.dart';
 
 import '../support/fake_admin_service.dart';
 import '../support/fake_auth_service.dart';
+import '../support/fake_block_service.dart';
 import '../support/fake_booking_service.dart';
 import '../support/fake_chat_service.dart';
 import '../support/fake_economy_service.dart';
@@ -55,6 +56,7 @@ void main() {
         notifications: notifications,
         home: FakeHomeService(),
         moderation: FakeModerationService(),
+        blocks: FakeBlockService(),
         admin: FakeAdminService(),
         pendingAdjustments: adjustments,
       ),

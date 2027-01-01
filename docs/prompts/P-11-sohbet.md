@@ -2,14 +2,14 @@
 id: P-11
 baslik: Sohbet
 durum: aktif
-rev: 11
-kod_rev: 11
-son_karar: D-120
+rev: 12
+kod_rev: 12
+son_karar: D-122
 kaynaklar:
   - docs/02-functional-requirements.md@32
   - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@78
+  - docs/05-ui-ux-guidelines.md@80
   - docs/06-authentication-authorization.md@9
   - docs/modules/chat.md@8
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
@@ -165,7 +165,7 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
 - **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
 - **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
-- **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi ayrıca [Engeli kaldır] görür.
+- **Engel varsa** yazma alanının yerinde: "Bu sohbete mesaj yazılamıyor." Engeli koyan kişi metnin sağında ikincil [Engeli kaldır] düğmesini de görür; araları `space.sm`, ikisi dikey ortalıdır. Sığmayan metin alt satıra geçer.
 
 **İtiraz incelemesinde** (moderatör ve admin, salt okunur):
 
@@ -181,7 +181,7 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - Silinen ve kaldırılan mesajın yerindeki metin `color.text-secondary` ile yazılır; saat kalır, uzun basma menüsü yoktur.
 - [Sil] `delete_message` çağırır ve mesajın yerinde hemen "Bu mesaj silindi" görünür. Hata CMP-MESSAGE ile gösterilir; `state_changed` gelince sohbet eşitlenir. Sunucuya ulaşmamış mesajda uzun basma menüsü yoktur.
 - Liste başına yaklaşınca önceki 30 mesaj yüklenir. Mesajlar ekranı doldurmuyorsa liste üstten başlar.
-- Engel denetimi `is_conversation_blocked` ile ekran açılınca yapılır; gönderme `forbidden` ile reddedilirse yeniden yapılır ve yazma alanı engel metnine dönüşür. Engel metni yazma çubuğunun içinde, `text.body` `color.text` ile yazar.
+- Engel denetimi `is_conversation_blocked` ile yapılır: sohbet açılınca, başka ekrandan dönülünce, uygulama öne gelince, gönderme `forbidden` ile reddedilince ve sohbet kapalıyken yeni mesaj ya da sistem kartı gelince. Engel varsa yazma alanı engel metnine dönüşür, kalktıysa kendiliğinden açılır. Engel metni yazma çubuğunun içinde, `text.body` `color.text` ile yazar.
 - **Durumlar:** hiç mesaj olmaması mümkün değildir; ilk mesaj her zaman başvuru kartıdır.
 
 **Sohbet sekmesi:** `AppState.unreadMessages`, `get_unread_message_count()` ile oturum açılınca, uygulama öne gelince, sekme değişince, mesajlar okundu işaretlenince ve sohbetten çıkınca yenilenir; CMP-BOTTOM-NAV'daki Sohbet simgesinde CMP-BADGE ile görünür.
@@ -303,6 +303,7 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 9 | 2026-12-30 | D-091, D-092, D-093, D-094, D-095, D-096, D-097 | Sohbetin görünümü, gönderim durumu, okundu koşulu, 5 saniyelik bekleme, silme onayı ve mesajın saati |
 | 10 | 2026-12-31 | D-110 | Mesaj bildirimi, bütün bildirimler birden okundu işaretlenince de okundu olur |
 | 11 | 2027-01-01 | D-112 | Karşı tarafın mesajına uzun basınca şikâyet penceresi doğrudan açılır; P-14 ekler |
+| 12 | 2027-01-01 | D-121, D-122 | Engel metni ile [Engeli kaldır] yan yana; engelin yeniden denetlendiği anlar. Kodunu P-16 yazar |
 
 ## Çalıştırma günlüğü
 
@@ -340,6 +341,15 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 - **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
 - **Değişen dosyalar:** `frontend/lib/screens/chat/` (`chat_screen.dart`, `chat_messages.dart`, `message_list.dart`, `message_bubble.dart`, `system_message_card.dart`, `message_source.dart`, `chat_bar.dart`), `frontend/lib/models/message.dart`, `frontend/test/screens/chat/chat_screen_test.dart`
 - **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Karşı tarafın mesajına uzun basınca pencerenin doğrudan açılması ve üç nokta menüsü telefonda yerel sunucuyla denendi. Gün ayırıcısı mesaj listesine taşındı; görünümü değişmedi.
+- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
+- **Sonuç:** kısmen
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2027-01-01 — rev 12 — elle değişiklik
+
+- **Mod:** elle (günlük): karar D-121, D-122; kod P-16 ile yazıldı
+- **Değişen dosyalar:** `frontend/lib/screens/chat/` (`chat_screen.dart`, `chat_bar.dart`), `frontend/test/screens/chat/chat_screen_test.dart`, `frontend/test/support/fake_chat_service.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 930/930. Engel çubuğu ve engelin iki yeni denetim anı öykünücüde yerel sunucuyla denendi.
 - **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
 - **Sonuç:** kısmen
 - **Sapmalar ve düzeltmeler:** yok

@@ -9,6 +9,7 @@ import 'package:kampusmentor/state/app_state.dart';
 
 import 'fake_admin_service.dart';
 import 'fake_auth_service.dart';
+import 'fake_block_service.dart';
 import 'fake_booking_service.dart';
 import 'fake_chat_service.dart';
 import 'fake_economy_service.dart';
@@ -37,6 +38,7 @@ Future<AppState> pumpApp(
   FakeNotificationService? notifications,
   FakeHomeService? home,
   FakeModerationService? moderation,
+  FakeBlockService? blocks,
   FakeAdminService? admin,
   FakePendingAdjustmentStore? pendingAdjustments,
   double scale = 1,
@@ -61,6 +63,7 @@ Future<AppState> pumpApp(
     notifications: notifications ?? FakeNotificationService(),
     home: home ?? FakeHomeService(),
     moderation: moderation ?? FakeModerationService(),
+    blocks: blocks ?? FakeBlockService(),
     admin: admin ?? FakeAdminService(),
     pendingAdjustments: pendingAdjustments ?? FakePendingAdjustmentStore(),
   );

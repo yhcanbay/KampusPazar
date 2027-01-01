@@ -116,6 +116,26 @@ class PagedListState<T> extends State<PagedList<T>> {
     _checkAfterFrame();
   }
 
+  /// Sunucudan silinen satırı listeden çıkarır. Süren istek eski sıraya göre
+  /// gönderilmiş olabileceği için yenisi istenir.
+  void remove(Object id) {
+    final index = _items.indexWhere((item) => widget.idOf(item) == id);
+    if (index < 0) return;
+    setState(() {
+      _items.removeAt(index);
+      _offset--;
+      if (_loadingMore) {
+        _generation++;
+        _loadingMore = false;
+      }
+    });
+    if (_reloading) {
+      reload();
+    } else {
+      _checkAfterFrame();
+    }
+  }
+
   void _finishReload() {
     _reloading = false;
     _loadingMore = false;
