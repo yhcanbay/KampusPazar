@@ -14,12 +14,12 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
-| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 31 | D-110 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 23 | D-110 |
+| [02-functional-requirements.md](02-functional-requirements.md) | onayli | 32 | D-118 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 24 | D-120 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 74 | D-116 |
-| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
-| [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 78 | D-120 |
+| [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
+| [modules/admin.md](modules/admin.md) | onayli | 3 | D-118 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
 | [modules/bookings.md](modules/bookings.md) | onayli | 5 | D-077 |
 | [modules/chat.md](modules/chat.md) | onayli | 8 | D-110 |
@@ -37,7 +37,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:PROMPTLAR:BASLANGIC -->
 | Prompt | Başlık | Durum | Rev | Kod | Önkoşul | Uyarı |
 |---|---|---|---|---|---|---|
-| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 16 | — | — |  |
+| [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 17 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 11 | 11 | P-00 |  |
 | [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 9 | 9 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 11 | 11 | P-01 |  |
@@ -52,7 +52,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 10 | 10 | P-06 |  |
 | [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 9 | 9 | P-11, P-12 |  |
 | [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 10 | 10 | P-11 |  |
-| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 8 | 0 | P-14 |  |
+| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | aktif | 9 | 9 | P-14 |  |
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | taslak | 7 | 0 | P-09 |  |
@@ -181,6 +181,10 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-114](decisions/D-114-sikayet-edilen-degerlendirmenin-puani.md) | Şikâyet edilen değerlendirmede puan görünür | 2027-01-01 | kabul | SCR-024 |
 | [D-115](decisions/D-115-kalkan-icerigin-incelemesi.md) | Kalkan içeriğin incelemesinde şikâyet satırları kalır | 2027-01-01 | kabul | SCR-024 |
 | [D-116](decisions/D-116-cozulmus-itiraz.md) | Bu arada çözülen itirazda listeye dönülür | 2027-01-01 | kabul | SCR-024 |
+| [D-117](decisions/D-117-pencere-icinde-basari-mesaji.md) | Kullanıcı penceresinde başarı mesajı pencerenin içinde | 2027-01-01 | kabul | SCR-027 |
+| [D-118](decisions/D-118-admin-hesabinin-rolu.md) | Admin hesabının rolü uygulamadan değişmez | 2027-01-01 | kabul | FR-080, SEC-009, SCR-027, MOD-ADMIN |
+| [D-119](decisions/D-119-kullanici-aramasinin-metinleri.md) | Kullanıcı aramasında kısa arama ve boş liste metinleri | 2027-01-01 | kabul | SCR-027 |
+| [D-120](decisions/D-120-kredi-duzeltmenin-belirsiz-sonucu.md) | Kredi düzeltmede beklenmeyen hata da belirsiz sonuçtur | 2027-01-01 | kabul | ARCH-010, FR-025, SCR-027 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -191,11 +195,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 41 | FR-071, FR-072, FR-080, FR-081 |
-| MOD | 9 | 8 | MOD-ADMIN |
+| FR | 45 | 42 | FR-071, FR-072, FR-081 |
+| MOD | 9 | 9 |  |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 23 | SCR-010, SCR-017, SCR-021, SCR-026, SCR-027 |
-| SEC | 34 | 31 | SEC-009, SEC-026, SEC-028 |
+| SCR | 28 | 24 | SCR-010, SCR-017, SCR-021, SCR-026 |
+| SEC | 34 | 33 | SEC-026 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

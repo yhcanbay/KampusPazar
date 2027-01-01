@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/models/listing.dart';
+import 'package:kampusmentor/models/pending_adjustment.dart';
 import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
+import '../support/fake_admin_service.dart';
 import '../support/fake_auth_service.dart';
 import '../support/fake_booking_service.dart';
 import '../support/fake_chat_service.dart';
@@ -29,6 +31,7 @@ void main() {
   late FakePhotoService photos;
   late FakeChatService chat;
   late FakeNotificationService notifications;
+  late FakePendingAdjustmentStore adjustments;
   late AppState state;
 
   void create({bool hasSession = true}) {
@@ -37,6 +40,7 @@ void main() {
     photos = FakePhotoService();
     chat = FakeChatService();
     notifications = FakeNotificationService();
+    adjustments = FakePendingAdjustmentStore();
     state = AppState(
       AppServices(
         auth: auth,
@@ -51,6 +55,8 @@ void main() {
         notifications: notifications,
         home: FakeHomeService(),
         moderation: FakeModerationService(),
+        admin: FakeAdminService(),
+        pendingAdjustments: adjustments,
       ),
     );
     addTearDown(state.dispose);
@@ -479,6 +485,114 @@ void main() {
       await old;
 
       expect(state.balance, isNull);
+    });
+  });
+
+  group('bekleyen kredi düzeltmeleri', () {
+    const first = PendingAdjustment(
+      userId: 'can',
+      requestId: 'ilk',
+      amount: 25,
+      note: 'Ödül',
+    );
+    const second = PendingAdjustment(
+      userId: 'can',
+      requestId: 'ikinci',
+      amount: -5,
+      note: 'Düzeltme',
+    );
+    final throwsUnexpected = throwsA(
+      isA<AppException>().having(
+        (error) => error.code,
+        'code',
+        AppErrorCode.unexpected,
+      ),
+    );
+
+    setUp(() {
+      create();
+      auth.roles = ['student', 'admin'];
+      adjustments.rows['elif'] = [first];
+    });
+
+    test('admin oturumu açılınca bir kez okunur', () async {
+      await state.openSession();
+      expect(adjustments.calls, ['load elif']);
+
+      expect(await state.pendingAdjustment('can'), same(first));
+      expect(await state.pendingAdjustment('onur'), isNull);
+      expect(adjustments.calls, ['load elif']);
+    });
+
+    test('admin olmayanda okunmaz', () async {
+      auth.roles = ['student', 'moderator'];
+      await state.openSession();
+      expect(adjustments.calls, isEmpty);
+    });
+
+    test('okunamazsa oturum yine açılır, sonra yeniden okunur', () async {
+      adjustments.outages['load'] = AppErrorCode.unexpected;
+      await state.openSession();
+      expect(state.profile, isNotNull);
+      await expectLater(state.pendingAdjustment('can'), throwsUnexpected);
+
+      adjustments.outages.clear();
+      expect(await state.pendingAdjustment('can'), same(first));
+    });
+
+    test('yazılamayan kayıt bellekte de kalmaz', () async {
+      adjustments.rows.clear();
+      await state.openSession();
+      adjustments.failures['save'] = AppErrorCode.unexpected;
+      await expectLater(state.savePendingAdjustment(first), throwsUnexpected);
+      expect(await state.pendingAdjustment('can'), isNull);
+
+      await state.savePendingAdjustment(first);
+      expect(await state.pendingAdjustment('can'), same(first));
+      expect(adjustments.of('elif'), [first]);
+    });
+
+    test('geç gelen sonuç daha yeni kaydı silmez', () async {
+      await state.openSession();
+      await state.savePendingAdjustment(second);
+
+      await state.removePendingAdjustment(first);
+      expect(await state.pendingAdjustment('can'), same(second));
+      expect(adjustments.of('elif'), [second]);
+
+      await state.removePendingAdjustment(second);
+      expect(await state.pendingAdjustment('can'), isNull);
+      expect(adjustments.of('elif'), isEmpty);
+    });
+
+    test('silinemeyen kayıt kalır', () async {
+      await state.openSession();
+      adjustments.failures['remove'] = AppErrorCode.unexpected;
+      await state.removePendingAdjustment(first);
+      expect(await state.pendingAdjustment('can'), same(first));
+    });
+
+    test('çıkışta bellekten silinir, telefonda kalır', () async {
+      await state.openSession();
+      await state.signOut();
+      expect(await state.pendingAdjustment('can'), isNull);
+      await expectLater(state.savePendingAdjustment(second), throwsUnexpected);
+      await state.removePendingAdjustment(first);
+      expect(adjustments.of('elif'), [first]);
+
+      auth.hasSession = true;
+      await state.openSession();
+      expect(await state.pendingAdjustment('can'), same(first));
+    });
+
+    test('okunurken kapanan oturumun kayıtları sonrakine geçmez', () async {
+      final slow = adjustments.pending['load'] = Completer();
+      final opening = state.openSession();
+      await pumpEventQueue();
+      await state.signOut();
+      slow.complete();
+      await opening;
+      expect(await state.pendingAdjustment('can'), isNull);
     });
   });
 

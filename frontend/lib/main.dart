@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'config.dart';
+import 'services/admin_service.dart';
 import 'services/app_services.dart';
 import 'services/auth_service.dart';
 import 'services/auth_session_storage.dart';
@@ -53,6 +54,7 @@ Future<void> main() async {
     notifications: NotificationService(supabase.client, auth),
     home: HomeService(supabase.client, auth),
     moderation: ModerationService(supabase.client, auth),
+    admin: AdminService(supabase.client, auth),
   );
   final state = AppState(services);
   unawaited(state.openSession());

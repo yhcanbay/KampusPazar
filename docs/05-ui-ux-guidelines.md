@@ -1,8 +1,8 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 74
-son_karar: D-116
+rev: 78
+son_karar: D-120
 guncelleme: 2027-01-01
 ---
 
@@ -772,16 +772,16 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Yerleşim:** Üst çubuk "Kullanıcılar" · arama alanı "Ad soyad ya da e-posta" · CMP-SEGMENT: Hepsi / Moderatörler / Askıdakiler · liste, ada göre sıralı, 20'şer.
 - **Satır:** CMP-AVATAR, ad, "Fizik, 2. sınıf"; sağda hesap askıdaysa "Askıda", değilse ve kullanıcı moderatör ya da adminse rolünün adı.
-- **Davranış:** Arama, klavyedeki ara tuşuna basınca ve en az 2 harfle çalışır; alan boşken basılırsa bütün liste gelir. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
-- **Boş:** "Bu aramaya uyan kullanıcı yok."
+- **Davranış:** Arama, klavyedeki ara tuşuna basınca ve en az 2 harfle çalışır; alan boşken basılırsa bütün liste gelir. Tek harfle basılırsa alanın altında "En az 2 harf yaz." çıkar ve liste değişmez. Moderatörde arama alanı "Ad soyad" yazar ve Moderatörler seçeneği yoktur; yalnız öğrenciler listelenir.
+- **Boş:** "Bu aramaya uyan kullanıcı yok." Arama yapılmamışken Moderatörler'de "Henüz moderatör yok.", Askıdakiler'de "Askıda kullanıcı yok."
 - **Kullanıcı penceresi (admin):** ad · e-posta, bölüm, sınıf, üniversite · Bakiye, Rol, Hesap ("Açık" ya da "Askıda") satırları · ikincil [Kredi düzelt] · ikincil [Moderatör yap] ya da [Moderatörlüğü geri al] · ikincil [Askıya al] ya da [Askıyı kaldır].
 - **Kullanıcı penceresi (moderatör):** ad, bölüm, sınıf, Hesap satırı ve askı düğmesi.
-- **Görünmeyen düğmeler:** kendi hesabında rol ve askı düğmeleri; admin hesabında askı düğmesi.
+- **Görünmeyen düğmeler:** kendi hesabında ve admin hesaplarında rol ve askı düğmeleri.
 - **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" (düğmesi [Geri al]) · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
-- **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı."
+- **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı." · "Kredi düzeltildi." Kullanıcı penceresi açık kaldığı için mesaj pencerenin içinde, düğmelerin hemen üstünde yazar: solda 18 birimlik `color.primary` `check` simgesi, `space.xs` boşlukla sağında `text.note` `color.text` metin. Yeni işlem başlayınca kalkar.
 - **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
 - **Kesin ret:** `state_changed` kesin ret olarak gelirse UX-007'deki değişen kayıt mesajı çıkar ve bakiye yenilenir. Sonraki [Kaydet] yeni bir düzeltme sayılır.
-- **Sonucu belirsiz düzeltme:** Sonuç sorgulanırken "Düzeltme denetleniyor." gösterilir. İşlem defterde bulunursa güncel bakiye yüklenir, düzeltme penceresi kapanır ve "Kredi düzeltildi." gösterilir. Bulunmazsa veya bağlantı kurulamazsa "Önceki düzeltmenin sonucu doğrulanamadı." ve [Tekrar dene] gösterilir. [Tekrar dene] ilk hedef, tutar, gerekçe ve işlem anahtarını gönderir. [Geri dön] pencereyi kapatır, bekleyen işlemi korur. Sunucudan kesin ret alındığında ilgili hata gösterilir ve yeni düzeltmeye izin verilir.
+- **Sonucu belirsiz düzeltme:** Gönderirken bağlantı koparsa ya da beklenmeyen sunucu hatası gelirse pencere kapanmaz; alanlar kilitlenir, "Önceki düzeltmenin sonucu doğrulanamadı." ve [Tekrar dene] gösterilir. Pencere yeniden açılınca sonuç sorgulanır. Sonuç sorgulanırken "Düzeltme denetleniyor." gösterilir. İşlem defterde bulunursa güncel bakiye yüklenir, düzeltme penceresi kapanır ve "Kredi düzeltildi." gösterilir. Bulunmazsa veya bağlantı kurulamazsa "Önceki düzeltmenin sonucu doğrulanamadı." ve [Tekrar dene] gösterilir. [Tekrar dene] ilk hedef, tutar, gerekçe ve işlem anahtarını gönderir. [Geri dön] pencereyi kapatır, bekleyen işlemi korur. Sunucudan kesin ret alındığında ilgili hata gösterilir ve yeni düzeltmeye izin verilir.
 
 ## 7. Sabit görsel kabul verisi
 

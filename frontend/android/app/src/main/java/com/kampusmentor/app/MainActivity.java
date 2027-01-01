@@ -18,9 +18,13 @@ import java.util.concurrent.Executors;
 
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.engine.FlutterEngine;
+import io.flutter.plugin.common.BinaryMessenger;
 import io.flutter.plugin.common.MethodChannel;
 
-/** Flutter ekranı ve profil fotoğrafının seçildiği Android dosya seçicisi. */
+/**
+ * Flutter ekranı, profil fotoğrafının seçildiği Android dosya seçicisi ve
+ * {@link PendingAdjustmentStore}'un bağlandığı yer.
+ */
 public class MainActivity extends FlutterActivity {
     private static final String CHANNEL = "com.kampusmentor.app/photo";
     private static final int PICK_IMAGE_REQUEST = 1;
@@ -38,7 +42,9 @@ public class MainActivity extends FlutterActivity {
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
         super.configureFlutterEngine(flutterEngine);
-        new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), CHANNEL)
+        BinaryMessenger messenger = flutterEngine.getDartExecutor().getBinaryMessenger();
+        PendingAdjustmentStore.register(this, messenger);
+        new MethodChannel(messenger, CHANNEL)
                 .setMethodCallHandler((call, result) -> {
                     if (call.method.equals("pickImage")) {
                         pickImage(result);

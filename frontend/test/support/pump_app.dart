@@ -7,6 +7,7 @@ import 'package:kampusmentor/app.dart';
 import 'package:kampusmentor/services/app_services.dart';
 import 'package:kampusmentor/state/app_state.dart';
 
+import 'fake_admin_service.dart';
 import 'fake_auth_service.dart';
 import 'fake_booking_service.dart';
 import 'fake_chat_service.dart';
@@ -36,6 +37,8 @@ Future<AppState> pumpApp(
   FakeNotificationService? notifications,
   FakeHomeService? home,
   FakeModerationService? moderation,
+  FakeAdminService? admin,
+  FakePendingAdjustmentStore? pendingAdjustments,
   double scale = 1,
   bool settle = true,
 }) async {
@@ -58,6 +61,8 @@ Future<AppState> pumpApp(
     notifications: notifications ?? FakeNotificationService(),
     home: home ?? FakeHomeService(),
     moderation: moderation ?? FakeModerationService(),
+    admin: admin ?? FakeAdminService(),
+    pendingAdjustments: pendingAdjustments ?? FakePendingAdjustmentStore(),
   );
   final state = AppState(services);
   addTearDown(state.dispose);

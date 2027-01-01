@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kampusmentor/models/profile.dart';
+import 'package:kampusmentor/screens/admin/users_screen.dart';
 import 'package:kampusmentor/screens/economy/economy_settings_screen.dart';
 import 'package:kampusmentor/screens/economy/ledger_screen.dart';
 import 'package:kampusmentor/screens/listings/my_listings_screen.dart';
@@ -130,7 +131,7 @@ void main() {
       ...['Kredi hareketleri', '240 kredi'],
       'İlanlarım',
       ...['Değerlendirmelerim', '9'],
-      ...['Moderasyon', 'Şikâyetler ve itirazlar'],
+      ...['Moderasyon', 'Şikâyetler ve itirazlar', 'Kullanıcılar'],
       ...['Yönetim', 'Ekonomi ayarları'],
       'Çıkış yap',
     ]);
@@ -141,7 +142,15 @@ void main() {
       await openTab(tester);
       expect(find.text('Moderasyon'), findsNothing);
       expect(find.text('Şikâyetler ve itirazlar'), findsNothing);
+      expect(find.text('Kullanıcılar'), findsNothing);
       expect(moderation.calls, isEmpty);
+    });
+
+    testWidgets('moderatör "Kullanıcılar" ekranını açar', (tester) async {
+      auth.roles = ['student', 'moderator'];
+      await openTab(tester);
+      await tapAndSettle(tester, find.text('Kullanıcılar'));
+      expect(find.byType(UsersScreen), findsOneWidget);
     });
 
     testWidgets('moderatör iki sekmenin toplamını görür; dönünce yenilenir', (
@@ -338,13 +347,15 @@ void main() {
     );
     for (final (title, before, first) in [
       ('Moderasyon', 'Değerlendirmelerim', 'Şikâyetler ve itirazlar'),
-      ('Yönetim', 'Şikâyetler ve itirazlar', 'Ekonomi ayarları'),
+      ('Yönetim', 'Kullanıcılar', 'Ekonomi ayarları'),
     ]) {
       final section = tester.getRect(find.text(title));
       expect(section.top, closeTo(row(before).bottom + 16, 0.01));
       expect(row(first).top, closeTo(section.bottom + 6, 0.01));
     }
+    expect(row('Kullanıcılar').top, row('Şikâyetler ve itirazlar').bottom);
     expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.group_outlined), findsOneWidget);
     expect(row('Çıkış yap').top, row('Ekonomi ayarları').bottom + 16);
 
     for (final (text, size, weight, color) in [
@@ -368,7 +379,7 @@ void main() {
     expect((star.size, star.color), (16, AppColors.text));
     expect(icon.size, const Size(24, 24));
     // Çıkış yap ekran açmaz; sağında ok yoktur.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(5));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(6));
   });
 
   testWidgets('%130 yazı boyutunda en uzun değerlerde metin kesilmez', (

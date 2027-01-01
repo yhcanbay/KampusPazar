@@ -2,15 +2,15 @@
 id: P-00
 baslik: Temel bağlam ve kodlama kuralları
 durum: aktif
-rev: 16
+rev: 17
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-116
+son_karar: D-120
 kaynaklar:
   - docs/01-project-overview.md@4
-  - docs/03-technical-architecture.md@23
-  - docs/05-ui-ux-guidelines.md@74
-  - docs/06-authentication-authorization.md@8
+  - docs/03-technical-architecture.md@24
+  - docs/05-ui-ux-guidelines.md@78
+  - docs/06-authentication-authorization.md@9
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
 onkosul: []
 cikti_dosyalari: []
@@ -172,7 +172,7 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
 - **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
 - **Profil fotoğrafı:** Dosyanın adı, fotoğraf seçilince bir kez üretilir. Aynı ad yeniden yüklenince Storage `409` döner; yükleme tamamlanmış sayılır. Profil güncellemesi bağlantı hatasıyla ya da beklenmeyen hatayla biterse kayıt sunucuda yapılmış olabilir: yüklenen dosya silinmez, yeniden [Kaydet] aynı dosyayı gönderir. Kesin rette dosya silinir.
-- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
+- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir. Gönderim bağlantı hatasıyla ya da beklenmeyen hatayla biterse düzeltme yapılmış olabilir: sonuç belirsizdir ve bekleyen kayıt silinmez. Kesin rette kayıt silinir.
 - Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür.
 
 ### [ARCH-011] Log
@@ -640,6 +640,7 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 | 14 | 2026-12-28 | D-070, D-072 | Fotoğraf yüklemenin süresi ve belirsiz sonucu; okunamayan dosyada askı denetimi |
 | 15 | 2026-12-28 | D-074, D-075 | Profil güncellemesinin beklenmeyen hatasında fotoğraf; askıda ayrıca hata gösterilmemesi |
 | 16 | 2026-12-30 | D-085 | Yan yana seçim düğmelerinin pasif görünümü; üç nokta menüsünün adı ve pasif seçeneği |
+| 17 | 2027-01-01 | D-120 | Kredi düzeltmede beklenmeyen hatanın belirsiz sonuç sayılması |
 
 ## Çalıştırma günlüğü
 

@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 23
-son_karar: D-110
-guncelleme: 2026-12-31
+rev: 24
+son_karar: D-120
+guncelleme: 2027-01-01
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -151,7 +151,7 @@ Tablolar, yetki kuralları, fonksiyonlar ve trigger'lar depodaki migration dosya
 - İlanda ve mesajda anahtar, kaydın `id` değeridir. Kredi düzeltmede `request_id` parametresidir.
 - **İlan:** `alreadyExists` dönerse formdaki son içerik aynı ilana güncelleme olarak gönderilir; o da başarılıysa ilan yayınlanmış sayılır.
 - **Profil fotoğrafı:** Dosyanın adı, fotoğraf seçilince bir kez üretilir. Aynı ad yeniden yüklenince Storage `409` döner; yükleme tamamlanmış sayılır. Profil güncellemesi bağlantı hatasıyla ya da beklenmeyen hatayla biterse kayıt sunucuda yapılmış olabilir: yüklenen dosya silinmez, yeniden [Kaydet] aynı dosyayı gönderir. Kesin rette dosya silinir.
-- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir.
+- **Kredi düzeltme:** aynı `request_id` aynı kullanıcı, tutar ve gerekçeyle gelirse güncel bakiye döner. Biri farklıysa `state_changed` döner ve hiçbir şey yazılmaz; ekran güncel bakiyeyi gösterir ve pencere için yeni bir anahtar üretir. Gönderim bağlantı hatasıyla ya da beklenmeyen hatayla biterse düzeltme yapılmış olabilir: sonuç belirsizdir ve bekleyen kayıt silinmez. Kesin rette kayıt silinir.
 - Admin istemcisi, gönderimden önce hedefi, işlem anahtarını, işaretli tutarı ve kırpılmış gerekçeyi admin kimliğine bağlı olarak cihazın özel alanında saklar ve oturumun ortak durumuna alır. Kayıt, kesin sonuç gelene kadar pencere kapanışından ve uygulamanın yeniden başlamasından etkilenmez. Pencere yeniden açıldığında bu anahtarla durum sorgulanır. Sonuç belirsizken tutar ve gerekçe kilitli kalır. Kullanıcı yalnız ilk içerikle aynı anahtarı yeniden gönderebilir ve aynı hedefe ayrı düzeltme başlatamaz. Eşzamanlı çağrılar işlem anahtarına göre tek sırada yürür. Durum sorgusu salt okunurdur ve defterde kaydı varsa hedefin güncel bakiyesini döner. Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz.
 
 ### ARCH-011 — Log

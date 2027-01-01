@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 31
-son_karar: D-110
-guncelleme: 2026-12-31
+rev: 32
+son_karar: D-118
+guncelleme: 2027-01-01
 ---
 
 # İşlevsel Gereksinimler
@@ -850,7 +850,7 @@ Ekonomi ayarları FR-023, kredi düzeltme FR-025, askıya alma FR-074'tedir. Ün
   - Admin kullanıcıyı ad soyad ya da e-posta ile arar. Moderatör yalnız öğrencileri ve yalnız ad soyadla arar; e-postaları görmez.
   - Arama en az 2 harfle başlar; büyük ve küçük harf ayırmaz. Sonuçlar ada göre sıralı, 20'şer gelir; admin yalnız moderatörleri, iki rol de yalnız askıdaki kullanıcıları listeleyebilir.
   - E-postasını doğrulamamış hesaplar da listede ve arama sonuçlarında görünür.
-  - Hiç kimse kendi rolünü değiştiremez.
+  - Hiç kimse kendi rolünü değiştiremez. Admin hesabının rolü uygulamadan değişmez.
   - Uygulamadan yalnız `moderator` rolü verilir ve geri alınır. `admin` rolü yalnız Supabase panelinden ya da kurulum betiğiyle verilir.
   - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.
 - **Veri:** DM-USER-ROLES, DM-ROLES, DM-PROFILES
@@ -861,6 +861,7 @@ Ekonomi ayarları FR-023, kredi düzeltme FR-025, askıya alma FR-074'tedir. Ün
   - [ ] AC2: Uygulamadan `admin` rolü verme denemesi, admin yapsa bile reddedilir.
   - [ ] AC3: Moderatörün rol verme denemesi reddedilir.
   - [ ] AC4: Moderatörün arama sonucunda e-posta alanı dönmez; e-posta ile araması sonuç getirmez.
+  - [ ] AC5: Adminin başka bir adminin rolünü değiştirme denemesi reddedilir.
 
 ### FR-081 — İstatistikler
 

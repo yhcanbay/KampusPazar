@@ -150,8 +150,7 @@ class _ReportReviewScreenState extends State<ReportReviewScreen>
         question: 'Kullanıcı askıya alınsın mı?',
         detail:
             '${decision == ReportDecision.suspend ? '' : '$removes, '}'
-            '${possessive(authorName)} erişimi kesilir. Bekleyen ve süren '
-            'işleri iptal edilir, emanetteki krediler alıcılara döner.',
+            '${suspensionText(authorName)}',
         confirmLabel: 'Askıya al',
       ),
       ReportDecision.dismiss || ReportDecision.close => null,

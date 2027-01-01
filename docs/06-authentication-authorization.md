@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 8
-son_karar: D-076
-guncelleme: 2026-12-29
+rev: 9
+son_karar: D-118
+guncelleme: 2027-01-01
 ---
 
 # Kimlik Doğrulama ve Yetkilendirme
@@ -54,7 +54,7 @@ Betik `tool/create_accounts.dart` dosyasıdır; Dart ile yazılır ve paket kull
 | SEC-006 | Bakiye ve defter okuma | tümü | yalnız kendi | yalnız kendi |
 | SEC-007 | Bakiye, defter ve emanet yazma | yalnız fonksiyon | yalnız fonksiyon | yalnız fonksiyon |
 | SEC-008 | Ekonomi ayarlarını değiştirme | ✓ | ✗ | ✗ |
-| SEC-009 | Moderatör rolü verme ve geri alma | ✓ kendisi dışında | ✗ | ✗ |
+| SEC-009 | Moderatör rolü verme ve geri alma | ✓ kendisi ve admin hesapları dışında | ✗ | ✗ |
 | SEC-010 | Kullanıcıyı askıya alma ve askıdan çıkarma | ✓ öğrenci ve moderatör; kendisi ve admin hesapları değil | ✓ yalnız öğrenci | ✗ |
 | SEC-011 | Şikâyet oluşturma | ✓ | ✓ | ✓ |
 | SEC-012 | Şikâyet çözme | ✓ kendisi hakkında olmayan | ✓ kendisi hakkında olmayan | ✗ |

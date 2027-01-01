@@ -14,6 +14,7 @@ import '../../widgets/notification_bell.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
 import '../../widgets/secondary_button.dart';
+import '../admin/users_screen.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
 import '../listings/my_listings_screen.dart';
@@ -145,6 +146,12 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                   value: _openCases == 0 ? null : '$_openCases açık',
                   onTap: () =>
                       _open(ModerationScreen(services: services, state: state)),
+                ),
+                _MenuRow(
+                  icon: Icons.group_outlined,
+                  label: 'Kullanıcılar',
+                  onTap: () =>
+                      _open(UsersScreen(services: services, state: state)),
                 ),
               ],
               if (state.isAdmin) ...[

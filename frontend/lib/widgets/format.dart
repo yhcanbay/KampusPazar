@@ -107,6 +107,11 @@ String possessive(String name) {
   return "$name'${endsWithVowel ? 'n' : ''}$suffix";
 }
 
+/// Askıya alma onayının açıklaması.
+String suspensionText(String name) =>
+    '${possessive(name)} erişimi kesilir. Bekleyen ve süren işleri iptal '
+    'edilir, emanetteki krediler alıcılara döner.';
+
 /// Okunmamış mesaj rozetinin ekran okuyucudaki adı.
 String unreadMessagesText(int count) => '$count okunmamış mesaj';
 

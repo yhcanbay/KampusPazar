@@ -1,3 +1,4 @@
+import 'admin_service.dart';
 import 'auth_service.dart';
 import 'booking_service.dart';
 import 'chat_service.dart';
@@ -7,6 +8,7 @@ import 'home_service.dart';
 import 'listing_service.dart';
 import 'moderation_service.dart';
 import 'notification_service.dart';
+import 'pending_adjustment_store.dart';
 import 'photo_service.dart';
 import 'profile_service.dart';
 import 'puzzle_store.dart';
@@ -27,7 +29,9 @@ class AppServices {
     required this.notifications,
     required this.home,
     required this.moderation,
+    required this.admin,
     this.puzzles = const PuzzleStore(),
+    this.pendingAdjustments = const PendingAdjustmentStore(),
   });
 
   final AuthService auth;
@@ -42,5 +46,7 @@ class AppServices {
   final NotificationService notifications;
   final HomeService home;
   final ModerationService moderation;
+  final AdminService admin;
   final PuzzleStore puzzles;
+  final PendingAdjustmentStore pendingAdjustments;
 }

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../models/listing.dart';
+import '../models/pending_adjustment.dart';
 import '../models/profile.dart';
 import '../services/app_exception.dart';
 import '../services/app_services.dart';
 import '../services/auth_service.dart';
+import '../services/pending_adjustment_store.dart';
 import '../services/photo_service.dart';
 import '../services/wallet_service.dart';
 
@@ -36,6 +38,7 @@ class AppState extends ChangeNotifier {
     : _auth = services.auth,
       _wallet = services.wallet,
       _photos = services.photos,
+      _adjustmentStore = services.pendingAdjustments,
       _balance = _Remote(null, services.wallet.fetchBalance),
       _unreadMessages = _Remote(0, services.chat.fetchUnreadCount),
       _unreadNotifications = _Remote(
@@ -62,6 +65,7 @@ class AppState extends ChangeNotifier {
   final AuthService _auth;
   final WalletService _wallet;
   final PhotoService _photos;
+  final PendingAdjustmentStore _adjustmentStore;
   late final StreamSubscription<void> _sessionLost;
   late final AppLifecycleListener _lifecycle;
 
@@ -73,6 +77,10 @@ class AppState extends ChangeNotifier {
   int _selectedTab = 0;
   ListingsRequest? _listingsRequest;
   int _signupBonus = 0;
+
+  /// Oturumdaki adminin sonucu belirsiz kredi düzeltmeleri; anahtar, kredisi
+  /// düzeltilen kullanıcıdır. Telefondan okunana kadar `null`'dır.
+  Map<String, PendingAdjustment>? _adjustments;
 
   final _Remote<int?> _balance;
   final _Remote<int> _unreadMessages;
@@ -166,6 +174,12 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     await refreshCounters();
+    if (!isAdmin) return;
+    try {
+      await _loadAdjustments();
+    } on AppException {
+      // Kredi düzeltme penceresi açılırken yeniden okunur.
+    }
   }
 
   /// Verilmemiş başlangıç bonusunu yükler. Yüklenemezse oturum yine açılır;
@@ -222,6 +236,45 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Adminin [userId] için gönderdiği, sonucu belirsiz kredi düzeltmesi; yoksa
+  /// `null`. Kayıtlar telefondan okunamazsa hata verir.
+  Future<PendingAdjustment?> pendingAdjustment(String userId) async {
+    await _loadAdjustments();
+    return _adjustments?[userId];
+  }
+
+  Future<void> _loadAdjustments() async {
+    final adminId = _profile?.id;
+    if (adminId == null || _adjustments != null) return;
+    final rows = await _adjustmentStore.load(adminId);
+    if (_profile?.id != adminId) return;
+    _adjustments ??= {for (final row in rows) row.userId: row};
+  }
+
+  /// Gönderilecek düzeltmeyi telefona yazar. Yazılamazsa hata verir; o zaman
+  /// düzeltme gönderilmez.
+  Future<void> savePendingAdjustment(PendingAdjustment adjustment) async {
+    final adminId = _profile?.id;
+    if (adminId == null) throw const AppException(AppErrorCode.unexpected);
+    await _adjustmentStore.save(adminId, adjustment);
+    if (_profile?.id == adminId) _adjustments?[adjustment.userId] = adjustment;
+  }
+
+  /// Sonucu kesinleşen düzeltmeyi siler. Aynı kullanıcı için yazılmış daha yeni
+  /// bir düzeltmeye dokunmaz. Silinemezse kayıt kalır ve pencere yeniden
+  /// açılınca sonucu bir daha sorulur.
+  Future<void> removePendingAdjustment(PendingAdjustment adjustment) async {
+    final adminId = _profile?.id;
+    final current = _adjustments?[adjustment.userId];
+    if (adminId == null || current?.requestId != adjustment.requestId) return;
+    try {
+      await _adjustmentStore.remove(adminId, adjustment.userId);
+    } on AppException {
+      return;
+    }
+    if (_profile?.id == adminId) _adjustments?.remove(adjustment.userId);
+  }
+
   Future<void> _onResume() async {
     await _checkSession();
     await refreshCounters();
@@ -252,6 +305,7 @@ class AppState extends ChangeNotifier {
     _selectedTab = 0;
     _listingsRequest = null;
     _signupBonus = 0;
+    _adjustments = null;
     _balance.reset();
     _unreadMessages.reset();
     _unreadNotifications.reset();

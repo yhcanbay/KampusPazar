@@ -2,9 +2,9 @@
 tur: modul
 id: MOD-ADMIN
 durum: onayli
-rev: 2
-son_karar: D-003
-guncelleme: 2026-12-20
+rev: 3
+son_karar: D-118
+guncelleme: 2027-01-01
 ---
 
 # MOD-ADMIN — Yönetim
@@ -48,7 +48,7 @@ FR-080, FR-081
 - Moderatörlüğü geri alınan kullanıcı öğrenci olarak devam eder.
 - Kullanıcılar ekranını moderatör de açar; yalnız öğrencileri ve askı işlemini görür, yalnız ad soyadla arar ve e-postaları görmez.
 - Arama en az 2 harfle başlar, büyük ve küçük harf ayırmaz; sonuçlar ada göre sıralı, 20'şer gelir.
-- Hiç kimse kendi rolünü ya da hesap durumunu değiştiremez.
+- Hiç kimse kendi rolünü ya da hesap durumunu değiştiremez; admin hesaplarının rolü uygulamadan değişmez.
 
 ## 6. Backend iletişimi
 
@@ -58,7 +58,7 @@ FR-080, FR-081
 
 | İşlem | ROLE-ADMIN | ROLE-MODERATOR | ROLE-STUDENT | Kural |
 |---|---|---|---|---|
-| Moderatör rolü verme ve geri alma | kendisi dışında | ✗ | ✗ | SEC-009 |
+| Moderatör rolü verme ve geri alma | kendisi ve admin hesapları dışında | ✗ | ✗ | SEC-009 |
 | İstatistikleri görme | ✓ | ✗ | ✗ | SEC-026 |
 | Kullanıcı arama | tümü; ad soyad ya da e-posta | yalnız öğrenciler; ad soyad | ✗ | SEC-028 |
 | Kullanıcı rollerini okuma | tümü | tümü | kendi | SEC-031 |

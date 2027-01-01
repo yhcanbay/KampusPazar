@@ -4,13 +4,13 @@ baslik: Defter ekranı ve bildirimler
 durum: aktif
 rev: 9
 kod_rev: 9
-son_karar: D-116
+son_karar: D-120
 kaynaklar:
-  - docs/02-functional-requirements.md@31
-  - docs/03-technical-architecture.md@23
+  - docs/02-functional-requirements.md@32
+  - docs/03-technical-architecture.md@24
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@74
-  - docs/06-authentication-authorization.md@8
+  - docs/05-ui-ux-guidelines.md@78
+  - docs/06-authentication-authorization.md@9
   - docs/modules/listings.md@6
   - docs/modules/notifications.md@3
 kapsar: [MOD-LISTINGS, MOD-NOTIFICATIONS, FR-006, FR-035, FR-070, SCR-022, SCR-028, SEC-006, SEC-021, SEC-027]
