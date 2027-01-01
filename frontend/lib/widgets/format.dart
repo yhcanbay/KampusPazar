@@ -89,6 +89,24 @@ String streakGoalText(int streak, {required int days, required int bonus}) {
   return '$left gün daha oyna, $goal.';
 }
 
+/// Adın tamlayan eki, son ünlüsüne göre: "Selin Koç'un", "Ayşe Kaya'nın".
+String possessive(String name) {
+  const vowels = 'aıeiouöü';
+  final letters = lowerTurkish(name)
+      .replaceAll('â', 'a')
+      .replaceAll('î', 'i')
+      .replaceAll('û', 'u');
+  final last = letters.lastIndexOf(RegExp('[$vowels]'));
+  final suffix = switch (last < 0 ? '' : letters[last]) {
+    'a' || 'ı' => 'ın',
+    'o' || 'u' => 'un',
+    'ö' || 'ü' => 'ün',
+    _ => 'in',
+  };
+  final endsWithVowel = last >= 0 && last == letters.length - 1;
+  return "$name'${endsWithVowel ? 'n' : ''}$suffix";
+}
+
 /// Okunmamış mesaj rozetinin ekran okuyucudaki adı.
 String unreadMessagesText(int count) => '$count okunmamış mesaj';
 

@@ -388,6 +388,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
                 onTap: () => _open(
                   UserProfileScreen(
                     services: widget.services,
+                    state: widget.state,
                     userId: view.other.id,
                   ),
                 ),

@@ -8,11 +8,7 @@ import '../../widgets/format.dart';
 
 /// Rezervasyon olayının sohbetteki kartı: ilanın başlığı, olay ve saati.
 class SystemMessageCard extends StatelessWidget {
-  const SystemMessageCard({
-    super.key,
-    required this.message,
-    required this.onTap,
-  });
+  const SystemMessageCard({super.key, required this.message, this.onTap});
 
   static const _padding = EdgeInsets.symmetric(
     horizontal: AppSpace.md,
@@ -20,13 +16,15 @@ class SystemMessageCard extends StatelessWidget {
   );
 
   final Message message;
-  final VoidCallback onTap;
+
+  /// Verilmezse kart dokunulmazdır ve oku yoktur.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
-      button: true,
+      button: onTap != null,
       child: Material(
         color: AppColors.surface,
         shape: const RoundedRectangleBorder(
@@ -66,11 +64,12 @@ class SystemMessageCard extends StatelessWidget {
                   timeText(message.createdAt),
                   style: AppText.nav.copyWith(color: AppColors.textSecondary),
                 ),
-                const Icon(
-                  Icons.chevron_right,
-                  size: 20,
-                  color: AppColors.textSecondary,
-                ),
+                if (onTap != null)
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.textSecondary,
+                  ),
               ],
             ),
           ),

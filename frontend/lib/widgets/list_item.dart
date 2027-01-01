@@ -47,6 +47,7 @@ class ListItem extends StatelessWidget {
     this.lines = const [],
     this.status,
     this.trailing,
+    this.centersTrailing = false,
     this.onTap,
     this.titleStyle,
     this.divider = true,
@@ -62,6 +63,9 @@ class ListItem extends StatelessWidget {
   /// ya da başka renkte bölümü olabilir.
   final TextSpan? status;
   final Widget? trailing;
+
+  /// Sağdaki öğe başlık hizasında değil, satırın ortasında durur.
+  final bool centersTrailing;
   final VoidCallback? onTap;
 
   /// Verilmezse `text.item` ve `color.primary`.
@@ -87,7 +91,9 @@ class ListItem extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: centersTrailing
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
             spacing: AppSpace.sm,
             children: [
               Expanded(

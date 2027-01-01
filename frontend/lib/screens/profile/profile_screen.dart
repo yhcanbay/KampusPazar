@@ -17,6 +17,7 @@ import '../../widgets/secondary_button.dart';
 import '../economy/economy_settings_screen.dart';
 import '../economy/ledger_screen.dart';
 import '../listings/my_listings_screen.dart';
+import '../moderation/moderation_screen.dart';
 import 'edit_profile_screen.dart';
 import 'profile_header.dart';
 import 'user_profile_screen.dart';
@@ -33,18 +34,24 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
+  /// Karar bekleyen şikâyet ve itirazların toplamı; yalnız moderatör ve admin
+  /// için okunur.
+  int _openCases = 0;
+
   @override
   void initState() {
     super.initState();
     unawaited(reload());
   }
 
-  /// Profili ve bakiyeyi yeniden okur. Okunamazsa eski bilgiler kalır.
+  /// Profili, bakiyeyi ve bekleyen incelemeleri yeniden okur. Okunamazsa eski
+  /// bilgiler kalır.
   @override
   Future<void> reload() async {
     final errors = await Future.wait([
       _refreshProfile(),
       widget.state.refreshBalance(),
+      if (widget.state.isStaff) _refreshOpenCases(),
     ]);
     final error = errors.nonNulls.firstOrNull;
     if (error != null && mounted) showError(context, error);
@@ -53,6 +60,20 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
   Future<AppException?> _refreshProfile() async {
     try {
       await widget.state.refreshProfile();
+      return null;
+    } on AppException catch (error) {
+      return error;
+    }
+  }
+
+  Future<AppException?> _refreshOpenCases() async {
+    final moderation = widget.services.moderation;
+    try {
+      final cases = await Future.wait([
+        moderation.fetchOpenReports(),
+        moderation.fetchDisputes(),
+      ]);
+      if (mounted) setState(() => _openCases = cases.expand((e) => e).length);
       return null;
     } on AppException catch (error) {
       return error;
@@ -109,9 +130,23 @@ class _ProfileScreenState extends State<ProfileScreen> with ReloadOnReturn {
                     ? null
                     : '${profile.ratingCount}',
                 onTap: () => _open(
-                  UserProfileScreen(services: services, userId: profile.id),
+                  UserProfileScreen(
+                    services: services,
+                    state: state,
+                    userId: profile.id,
+                  ),
                 ),
               ),
+              if (state.isStaff) ...[
+                const ProfileSectionTitle('Moderasyon'),
+                _MenuRow(
+                  icon: Icons.flag_outlined,
+                  label: 'Şikâyetler ve itirazlar',
+                  value: _openCases == 0 ? null : '$_openCases açık',
+                  onTap: () =>
+                      _open(ModerationScreen(services: services, state: state)),
+                ),
+              ],
               if (state.isAdmin) ...[
                 const ProfileSectionTitle('Yönetim'),
                 _MenuRow(

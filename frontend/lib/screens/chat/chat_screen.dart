@@ -3,24 +3,26 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../models/message.dart';
+import '../../models/report_group.dart';
 import '../../services/app_exception.dart';
 import '../../services/app_services.dart';
 import '../../services/chat_service.dart';
 import '../../state/app_state.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
-import '../../theme/app_text.dart';
 import '../../widgets/app_input.dart';
 import '../../widgets/app_message.dart';
 import '../../widgets/app_sheet.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/format.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/more_menu.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/reload_on_return.dart';
 import '../../widgets/text_validation.dart';
 import '../bookings/booking_detail_screen.dart';
+import '../moderation/report_sheet.dart';
 import '../profile/user_profile_screen.dart';
+import 'chat_bar.dart';
 import 'chat_messages.dart';
 import 'message_bubble.dart';
 import 'message_list.dart';
@@ -224,7 +226,18 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
   }
 
   void _openProfile() => _open(
-    UserProfileScreen(services: widget.services, userId: _header!.otherUserId),
+    UserProfileScreen(
+      services: widget.services,
+      state: widget.state,
+      userId: _header!.otherUserId,
+    ),
+  );
+
+  void _report(ReportTarget targetType, String targetId) => showReportSheet(
+    context,
+    widget.services.moderation,
+    targetType,
+    targetId,
   );
 
   void _send() {
@@ -255,6 +268,12 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
     return PageScaffold.list(
       title: _header?.otherName ?? 'Sohbet',
       onTitleTap: _header == null ? null : _openProfile,
+      actions: [
+        if (_header case final header?)
+          MoreMenu({
+            'Şikâyet et': () => _report(ReportTarget.user, header.otherUserId),
+          }),
+      ],
       body: _error != null
           ? ErrorView(error: _error!, onRetry: _retry)
           : !_loaded
@@ -265,6 +284,7 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
                   child: MessageList(
                     key: _list,
                     messages: _messages,
+                    now: widget.now,
                     itemBuilder: _item,
                   ),
                 ),
@@ -274,42 +294,18 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
     );
   }
 
-  /// Mesaj ve, günün ilk mesajıysa, üstünde günü.
-  Widget _item(BuildContext context, Message message, Message? older) {
-    final now = widget.now();
-    final day = dayText(message.createdAt, now: () => now);
-    final startsDay =
-        older == null || dayText(older.createdAt, now: () => now) != day;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (startsDay)
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 12),
-            child: Semantics(
-              header: true,
-              child: Text(
-                day,
-                textAlign: TextAlign.center,
-                style: AppText.note.copyWith(color: AppColors.textSecondary),
-              ),
+  Widget _item(Message message) => message.kind == MessageKind.system
+      ? SystemMessageCard(
+          message: message,
+          onTap: () => _open(
+            BookingDetailScreen(
+              services: widget.services,
+              state: widget.state,
+              bookingId: message.bookingId!,
             ),
           ),
-        message.kind == MessageKind.system
-            ? SystemMessageCard(
-                message: message,
-                onTap: () => _open(
-                  BookingDetailScreen(
-                    services: widget.services,
-                    state: widget.state,
-                    bookingId: message.bookingId!,
-                  ),
-                ),
-              )
-            : _bubble(message),
-      ],
-    );
-  }
+        )
+      : _bubble(message);
 
   Widget _bubble(Message message) {
     final isMine = message.senderId == _messages.userId;
@@ -317,11 +313,10 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
       message: message,
       isMine: isMine,
       author: isMine ? 'Sen' : _header!.otherName,
-      onLongPress:
-          isMine &&
-              message.hasText &&
-              message.sendState == MessageSendState.sent
-          ? () => _delete(message)
+      onLongPress: message.hasText && message.sendState == MessageSendState.sent
+          ? () => isMine
+                ? _delete(message)
+                : _report(ReportTarget.message, message.id)
           : null,
       onRetry: message.sendState == MessageSendState.failed
           ? () => _messages.retry(message)
@@ -331,57 +326,33 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
 
   /// Yazma çubuğu; engel varsa yerinde nedeni.
   Widget _bottomBar() {
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          top: BorderSide(color: AppColors.navBorder, width: AppSize.line),
-        ),
-      ),
-      child: SafeArea(
-        top: false,
-        child: _isBlocked
-            ? Padding(
-                padding: const EdgeInsets.all(AppSpace.xl),
-                child: Text(
-                  'Bu sohbete mesaj yazılamıyor.',
-                  style: AppText.body.copyWith(color: AppColors.text),
-                ),
-              )
-            : Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.xl,
-                  10,
-                  AppSpace.md,
-                  10,
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: AppSpace.sm,
-                  children: [
-                    Expanded(
-                      child: AppInput(
-                        controller: _text,
-                        hint: 'Mesaj yaz',
-                        inputFormatters: [_limit],
-                        minLines: 1,
-                        maxLines: 5,
-                      ),
-                    ),
-                    ValueListenableBuilder(
-                      valueListenable: _text,
-                      builder: (context, value, _) => IconButton(
-                        onPressed: codePointLength(value.text) == 0
-                            ? null
-                            : _send,
-                        tooltip: 'Gönder',
-                        icon: const Icon(Icons.send),
-                      ),
-                    ),
-                  ],
-                ),
+    if (_isBlocked) return const ChatNoticeBar('Bu sohbete mesaj yazılamıyor.');
+    return ChatBar(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpace.xl, 10, AppSpace.md, 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: AppSpace.sm,
+          children: [
+            Expanded(
+              child: AppInput(
+                controller: _text,
+                hint: 'Mesaj yaz',
+                inputFormatters: [_limit],
+                minLines: 1,
+                maxLines: 5,
               ),
+            ),
+            ValueListenableBuilder(
+              valueListenable: _text,
+              builder: (context, value, _) => IconButton(
+                onPressed: codePointLength(value.text) == 0 ? null : _send,
+                tooltip: 'Gönder',
+                icon: const Icon(Icons.send),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

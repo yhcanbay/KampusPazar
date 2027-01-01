@@ -4,11 +4,11 @@ baslik: Engelleme
 durum: taslak
 rev: 5
 kod_rev: 0
-son_karar: D-111
+son_karar: D-116
 kaynaklar:
   - docs/02-functional-requirements.md@31
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@69
+  - docs/05-ui-ux-guidelines.md@74
   - docs/06-authentication-authorization.md@8
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-033, FR-052, FR-072, SCR-021, SEC-023]

@@ -2,14 +2,14 @@
 id: P-11
 baslik: Sohbet
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-111
+rev: 11
+kod_rev: 11
+son_karar: D-116
 kaynaklar:
   - docs/02-functional-requirements.md@31
   - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@69
+  - docs/05-ui-ux-guidelines.md@74
   - docs/06-authentication-authorization.md@8
   - docs/modules/chat.md@8
 kapsar: [MOD-CHAT, FR-050, FR-051, FR-052, FR-053, FR-054, FR-055, FR-070, SCR-013, SCR-014, SEC-005, SEC-015, ARCH-013]
@@ -161,7 +161,7 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 - **Sistem mesajı:** tam genişlikte kart; `color.surface` zemin, `color.divider` çerçeve, köşe `radius.sm`. Solda ilanın başlığı (`text.secondary` 700 `color.primary`) ve altında olay metni (`text.secondary` `color.text`; FR-051), sağda saat (`text.nav`) ve sağ ok; ikisi de `color.text-secondary`. Dokununca SCR-012 açılır.
 - **Yazma çubuğu:** `color.surface` zemin, üstte 1 birimlik `color.nav-border` çizgi. Alan CMP-INPUT'tur ve metin uzadıkça 5 satıra kadar büyür; karakter sayacı yoktur. Gönder simgesi `color.primary` rengindedir, pasifken %40 opaktır.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır.
-- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında [Şikâyet et].
+- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında menü çıkmaz, şikâyet penceresi doğrudan açılır.
 - **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
 - **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
 - **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
@@ -302,6 +302,7 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
 | 9 | 2026-12-30 | D-091, D-092, D-093, D-094, D-095, D-096, D-097 | Sohbetin görünümü, gönderim durumu, okundu koşulu, 5 saniyelik bekleme, silme onayı ve mesajın saati |
 | 10 | 2026-12-31 | D-110 | Mesaj bildirimi, bütün bildirimler birden okundu işaretlenince de okundu olur |
+| 11 | 2027-01-01 | D-112 | Karşı tarafın mesajına uzun basınca şikâyet penceresi doğrudan açılır; P-14 ekler |
 
 ## Çalıştırma günlüğü
 
@@ -330,6 +331,15 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 - **Mod:** elle (günlük): karar D-110
 - **Değişen dosyalar:** yok
 - **Doğrulama:** Kod, D-110 ile yazılan kurala zaten uygundur: bildirimi okundu yapma izni P-04'te vardır, yeni mesaj bildirimi yalnız okunmamış bildirim yoksa yazılır. İşlemin kendisi P-13'tedir.
+- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
+- **Sonuç:** kısmen
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2027-01-01 — rev 11 — elle değişiklik
+
+- **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
+- **Değişen dosyalar:** `frontend/lib/screens/chat/` (`chat_screen.dart`, `chat_messages.dart`, `message_list.dart`, `message_bubble.dart`, `system_message_card.dart`, `message_source.dart`, `chat_bar.dart`), `frontend/lib/models/message.dart`, `frontend/test/screens/chat/chat_screen_test.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Karşı tarafın mesajına uzun basınca pencerenin doğrudan açılması ve üç nokta menüsü telefonda yerel sunucuyla denendi. Gün ayırıcısı mesaj listesine taşındı; görünümü değişmedi.
 - **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
 - **Sonuç:** kısmen
 - **Sapmalar ve düzeltmeler:** yok

@@ -57,10 +57,7 @@ class ProfileService {
       _guard(() async {
         final rows = await _client
             .from('reviews')
-            .select(
-              'id, rating, comment, created_at, '
-              'reviewer:profiles!reviewer_id(full_name)',
-            )
+            .select(Review.columns)
             .eq('reviewee_id', userId)
             .isFilter('removed_at', null)
             .order('created_at')

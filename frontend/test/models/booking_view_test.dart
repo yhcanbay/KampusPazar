@@ -228,13 +228,7 @@ void main() {
       (30, 0, 0, 30),
       (2147483647, 50, 1073741823, 1073741824),
     ]) {
-      final current = view(
-        offer,
-        BookingStatus.delivered,
-        'elif',
-        price: price,
-        feePercent: percent,
-      );
+      final current = booking(price: price, feePercent: percent);
       expect((current.fee, current.net), (fee, net));
     }
   });

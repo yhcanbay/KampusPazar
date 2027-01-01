@@ -17,6 +17,7 @@ import 'package:kampusmentor/theme/app_colors.dart';
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_booking_service.dart';
 import '../../support/fake_chat_service.dart';
+import '../../support/fake_moderation_service.dart';
 import '../../support/pump_app.dart';
 
 const network = 'İnternet bağlantını kontrol edip tekrar dene.';
@@ -28,11 +29,13 @@ const blockedText = 'Bu sohbete mesaj yazılamıyor.';
 void main() {
   late FakeAuthService auth;
   late FakeChatService chat;
+  late FakeModerationService moderation;
   late AppState state;
 
   setUp(() {
     auth = FakeAuthService(hasSession: true);
     chat = FakeChatService()..stored = [message('a')];
+    moderation = FakeModerationService();
   });
 
   /// Sohbeti açar. [settle] `false` ise yüklenmesi beklenmez.
@@ -45,6 +48,7 @@ void main() {
       tester,
       auth,
       chat: chat,
+      moderation: moderation,
       bookings: FakeBookingService()
         ..bookings = [booking(status: BookingStatus.accepted)],
       scale: scale,
@@ -1140,9 +1144,7 @@ void main() {
       expect(find.text(deleteQuestion), findsNothing);
     });
 
-    testWidgets('[FR-055 AC2] karşı tarafın mesajında uzun basma menüsü yok', (
-      tester,
-    ) async {
+    testWidgets('[FR-055 AC2] karşı tarafın mesajı silinemez', (tester) async {
       await open(tester);
       await tester.longPress(find.text('Onunki'));
       await tester.pumpAndSettle();
@@ -1176,6 +1178,57 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(stateChanged), findsOneWidget);
       expect(find.text('Bu mesaj kaldırıldı'), findsOneWidget);
+    });
+  });
+
+  group('şikâyet', () {
+    Future<void> send(WidgetTester tester) async {
+      await tapAndSettle(tester, find.text('Spam ya da reklam'));
+      await tapAndSettle(tester, button('Gönder'));
+    }
+
+    testWidgets('karşı tarafın mesajına uzun basınca pencere açılır', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.longPress(find.text('Mesaj a'));
+      await tester.pumpAndSettle();
+      expect(find.text('Neden?'), findsOneWidget);
+      await send(tester);
+      expect(moderation.calls, ['createReport message|a|spam|']);
+    });
+
+    testWidgets('üç nokta menüsünden karşı taraf şikâyet edilir', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byTooltip('Diğer seçenekler'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Şikâyet et'));
+      await tester.pumpAndSettle();
+      await send(tester);
+      expect(moderation.calls, ['createReport user|selin|spam|']);
+    });
+
+    testWidgets('silinen, kaldırılan ve sistem mesajında uzun basma yok', (
+      tester,
+    ) async {
+      final at = DateTime(2026, 12, 20, 14, 20);
+      chat.stored = [
+        message('a', deletedAt: at),
+        message('b', removedAt: at),
+        message('c', from: null, body: 'Başvuru kabul edildi.'),
+      ];
+      await open(tester);
+      for (final text in [
+        'Bu mesaj silindi',
+        'Bu mesaj kaldırıldı',
+        'Başvuru kabul edildi.',
+      ]) {
+        await tester.longPress(find.text(text));
+        await tester.pumpAndSettle();
+        expect(find.text('Neden?'), findsNothing, reason: text);
+      }
     });
   });
 

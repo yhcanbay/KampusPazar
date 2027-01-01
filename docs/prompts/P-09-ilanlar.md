@@ -2,14 +2,14 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: aktif
-rev: 13
-kod_rev: 13
-son_karar: D-111
+rev: 14
+kod_rev: 14
+son_karar: D-116
 kaynaklar:
   - docs/02-functional-requirements.md@31
   - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@69
+  - docs/05-ui-ux-guidelines.md@74
   - docs/06-authentication-authorization.md@8
   - docs/modules/listings.md@6
 kapsar: [MOD-LISTINGS, FR-030, FR-031, FR-032, FR-033, FR-034, FR-040, FR-045, FR-075, SCR-006, SCR-007, SCR-008, SCR-009, SEC-001, SEC-017, SEC-027, ARCH-013]
@@ -163,6 +163,7 @@ Kredi alanı pozitif tam sayı ve en çok 2.147.483.647. Üst sınır ihlalinde 
 | İlan sahibi | [Düzenle] | Duraklat ya da Yayınla · Kapat ya da Yeniden aç |
 | İlan sahibi, kaldırılan ilan | yok | yok |
 | Başkası, yayında olmayan ilan | yok; açık rezervasyonu varsa [Başvurunu gör] | Şikâyet et |
+| Başkası, moderatörün kaldırdığı ilan | yok; açık rezervasyonu varsa [Başvurunu gör] | yok |
 
 - **Kapatma onayı:** "İlan kapatılsın mı? Bekleyen başvurular reddedilir."
 - **Durumlar:** kaldırılan ilanda sahibine "Bu ilan moderatör tarafından kaldırıldı."; artık görünmeyen ilanda "Bu ilan artık yayında değil." ve [İlanlara dön].
@@ -352,6 +353,7 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 11 | 2026-12-28 | — | `newUuid()` P-07’de yazılır |
 | 12 | 2026-12-30 | D-078, D-079, D-080, D-081, D-082, D-083 | Üniversite ve bölüm parametreleri, kontenjan sınırı, kaldırılan ilanda form, liste düğmeleri, başvuruda bakiye, filtre hataları; çıktı listesi ve okuma servisleri |
 | 13 | 2026-12-30 | D-084 | İstekte başvuru penceresinin başlığı; değerlendirmesi olmayan ilan sahibi |
+| 14 | 2027-01-01 | D-112 | Kaldırılan ilanda "Şikâyet et" yoktur; seçeneği P-14 ekler |
 
 ## Çalıştırma günlüğü
 
@@ -371,6 +373,15 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 - **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
 - **Değişen dosyalar:** yok
 - **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen tek migration (P-09) buluta uygulandı, sekiz migration da bulutta. Fonksiyonların tanımı ve çalıştırma izinleri, tablo kısıtları ve politikalar salt okunur sorguyla yereldekiyle karşılaştırıldı: 213 tanımın hepsi aynı (satır sonu biçimi dışında). `get_listed_listings` bulutta giriş yapmış kullanıcı rolüyle çalıştı, girişsiz REST isteği reddedildi. Mevcut beş profil ve denetim eşitliği korundu; bulutta henüz ilan yok. P-08'in otomatik tamamlama görevi bulutta 17 kez hatasız çalışmış. Telefonda denenmedi.
+- **Kabul kontrolü:** 34/34
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok
+
+### 2027-01-01 — rev 14 — elle değişiklik
+
+- **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
+- **Değişen dosyalar:** `frontend/lib/screens/listings/listing_detail_screen.dart`, `frontend/lib/widgets/info_row.dart`, `frontend/lib/widgets/more_menu.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Başkasının ilanındaki üç nokta menüsü ve şikâyet telefonda yerel sunucuyla denendi; kaldırılan ilanda menünün görünmediğini widget testi doğrular.
 - **Kabul kontrolü:** 34/34
 - **Sonuç:** kabul
 - **Sapmalar ve düzeltmeler:** yok

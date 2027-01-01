@@ -112,6 +112,17 @@ class Booking {
     );
   }
 
+  /// [Booking.fromJson]'ın beklediği sütunlar; `my_review` ayrıca istenir.
+  static const columns =
+      'id, listing_id, price_snapshot, fee_percent_snapshot, status, note, '
+      'created_at, status_changed_at, accepted_at, delivered_at, '
+      'completed_at, cancelled_at, dispute_reason, '
+      'listing:listings(title, type, owner_id, capacity), '
+      'applicant:profiles!applicant_id(${ListingOwner.columns}), '
+      'buyer:profiles!buyer_id(${ListingOwner.columns}), '
+      'seller:profiles!seller_id(${ListingOwner.columns}), '
+      'escrow:escrows(amount, fee_amount, status, resolution_note)';
+
   static ListingOwner _person(Object? json) =>
       ListingOwner.fromJson(json! as Map<String, dynamic>);
 
@@ -158,4 +169,10 @@ class Booking {
 
   /// Oturumdaki kullanıcının bu iş için yazdığı değerlendirme.
   final Review? myReview;
+
+  /// İş tamamlanınca yakılacak kredi.
+  int get fee => price * feePercent ~/ 100;
+
+  /// İş tamamlanınca yardım edene geçecek kredi.
+  int get net => price - fee;
 }

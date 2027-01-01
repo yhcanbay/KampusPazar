@@ -17,7 +17,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 31 | D-110 |
 | [03-technical-architecture.md](03-technical-architecture.md) | onayli | 23 | D-110 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
-| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 69 | D-111 |
+| [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 74 | D-116 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 8 | D-076 |
 | [modules/admin.md](modules/admin.md) | onayli | 2 | D-003 |
 | [modules/auth.md](modules/auth.md) | onayli | 6 | D-065 |
@@ -46,12 +46,12 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 8 | 8 | P-05 |  |
 | [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
 | [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
-| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 13 | 13 | P-07, P-08 |  |
+| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 14 | 14 | P-07, P-08 |  |
 | [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 10 | 10 | P-10 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 11 | 11 | P-10 |  |
 | [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 10 | 10 | P-06 |  |
 | [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 9 | 9 | P-11, P-12 |  |
-| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | taslak | 9 | 0 | P-11 |  |
+| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 10 | 10 | P-11 |  |
 | [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | taslak | 8 | 0 | P-14 |  |
 | [P-16](prompts/P-16-engelleme.md) | Engelleme | taslak | 5 | 0 | P-11 |  |
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | taslak | 5 | 0 | P-15 |  |
@@ -176,6 +176,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-109](decisions/D-109-bildirime-dokununca-ekran-hemen-acilir.md) | Bildirime dokununca ekran beklemeden açılır | 2026-12-31 | kabul | SCR-022 |
 | [D-110](decisions/D-110-hepsini-okundu-isaretlemenin-kapsami.md) | Hepsini okundu işaretlemek mesaj bildirimlerini de kapsar | 2026-12-31 | kabul | FR-054, FR-070, SCR-022, MOD-NOTIFICATIONS, MOD-CHAT |
 | [D-111](decisions/D-111-okunmamis-bildirimin-okunmasi.md) | Okunmamış bildirim ekran okuyucuda da ayırt edilir | 2026-12-31 | kabul | SCR-022, SCR-028 |
+| [D-112](decisions/D-112-sikayet-penceresi.md) | Şikâyet penceresinin açılışı ve ayrıntı alanı | 2027-01-01 | kabul | SCR-007, SCR-014, SCR-018 |
+| [D-113](decisions/D-113-inceleme-listesi-bicimleri.md) | Şikâyet sayısının ve şikâyet edenin yazılışı | 2027-01-01 | kabul | SCR-023, SCR-024 |
+| [D-114](decisions/D-114-sikayet-edilen-degerlendirmenin-puani.md) | Şikâyet edilen değerlendirmede puan görünür | 2027-01-01 | kabul | SCR-024 |
+| [D-115](decisions/D-115-kalkan-icerigin-incelemesi.md) | Kalkan içeriğin incelemesinde şikâyet satırları kalır | 2027-01-01 | kabul | SCR-024 |
+| [D-116](decisions/D-116-cozulmus-itiraz.md) | Bu arada çözülen itirazda listeye dönülür | 2027-01-01 | kabul | SCR-024 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama
@@ -186,11 +191,11 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | ARCH | 13 | 13 |  |
 | CMP | 17 | 17 |  |
 | DM | 24 | 24 |  |
-| FR | 45 | 39 | FR-071, FR-072, FR-073, FR-074, FR-080, FR-081 |
-| MOD | 9 | 7 | MOD-ADMIN, MOD-MODERATION |
+| FR | 45 | 41 | FR-071, FR-072, FR-080, FR-081 |
+| MOD | 9 | 8 | MOD-ADMIN |
 | NFR | 3 | 3 |  |
 | ROLE | 3 | 3 |  |
-| SCR | 28 | 21 | SCR-010, SCR-017, SCR-021, SCR-023, SCR-024, SCR-026, SCR-027 |
-| SEC | 34 | 28 | SEC-002, SEC-009, SEC-010, SEC-012, SEC-026, SEC-028 |
+| SCR | 28 | 23 | SCR-010, SCR-017, SCR-021, SCR-026, SCR-027 |
+| SEC | 34 | 31 | SEC-009, SEC-026, SEC-028 |
 | UX | 11 | 11 |  |
 <!-- PDD:KAPSAMA:BITIS -->

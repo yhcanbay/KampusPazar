@@ -4,24 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../models/message.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
+import '../../theme/app_text.dart';
+import '../../widgets/format.dart';
 import '../../widgets/secondary_button.dart';
-import 'chat_messages.dart';
+import 'message_source.dart';
 
-/// Sohbetin mesaj listesi. Yeni mesaj, kullanıcı listenin sonundaysa görünür
-/// kalır; yukarıda eski mesajları okuyorsa okuduğu yer oynamaz.
+/// Sohbetin, günlere ayrılmış mesaj listesi. Yeni mesaj, kullanıcı listenin
+/// sonundaysa görünür kalır; yukarıda eski mesajları okuyorsa okuduğu yer
+/// oynamaz.
 class MessageList extends StatefulWidget {
   const MessageList({
     super.key,
     required this.messages,
     required this.itemBuilder,
+    this.now = DateTime.now,
   });
 
-  final ChatMessages messages;
-
-  /// [older], [message]'dan hemen önceki mesajdır.
-  final Widget Function(BuildContext context, Message message, Message? older)
-  itemBuilder;
+  final MessageSource messages;
+  final Widget Function(Message message) itemBuilder;
+  final Clock now;
 
   @override
   State<MessageList> createState() => MessageListState();
@@ -49,7 +52,7 @@ class MessageListState extends State<MessageList> {
   /// En son çizilen listenin en yeni mesajı.
   String? _newestId;
 
-  ChatMessages get _messages => widget.messages;
+  MessageSource get _messages => widget.messages;
 
   @override
   void initState() {
@@ -116,11 +119,7 @@ class MessageListState extends State<MessageList> {
       final message = items[index];
       return KeyedSubtree(
         key: ValueKey(message.id),
-        child: widget.itemBuilder(
-          context,
-          message,
-          index == 0 ? null : items[index - 1],
-        ),
+        child: _withDay(message, index == 0 ? null : items[index - 1]),
       );
     }
 
@@ -165,6 +164,33 @@ class MessageListState extends State<MessageList> {
             ),
           ),
         ),
+      ],
+    );
+  }
+
+  /// Mesaj ve, günün ilk mesajıysa, üstünde günü. [older], hemen önceki
+  /// mesajdır.
+  Widget _withDay(Message message, Message? older) {
+    final now = widget.now();
+    final day = dayText(message.createdAt, now: () => now);
+    final startsDay =
+        older == null || dayText(older.createdAt, now: () => now) != day;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (startsDay)
+          Padding(
+            padding: const EdgeInsets.only(top: 2, bottom: 12),
+            child: Semantics(
+              header: true,
+              child: Text(
+                day,
+                textAlign: TextAlign.center,
+                style: AppText.note.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+          ),
+        widget.itemBuilder(message),
       ],
     );
   }

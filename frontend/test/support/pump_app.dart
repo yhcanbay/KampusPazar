@@ -14,6 +14,7 @@ import 'fake_economy_service.dart';
 import 'fake_game_service.dart';
 import 'fake_home_service.dart';
 import 'fake_listing_service.dart';
+import 'fake_moderation_service.dart';
 import 'fake_notification_service.dart';
 import 'fake_photo_service.dart';
 import 'fake_profile_service.dart';
@@ -34,6 +35,7 @@ Future<AppState> pumpApp(
   FakeGameService? games,
   FakeNotificationService? notifications,
   FakeHomeService? home,
+  FakeModerationService? moderation,
   double scale = 1,
   bool settle = true,
 }) async {
@@ -55,6 +57,7 @@ Future<AppState> pumpApp(
     games: games ?? FakeGameService(),
     notifications: notifications ?? FakeNotificationService(),
     home: home ?? FakeHomeService(),
+    moderation: moderation ?? FakeModerationService(),
   );
   final state = AppState(services);
   addTearDown(state.dispose);

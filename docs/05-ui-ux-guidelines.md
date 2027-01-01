@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 69
-son_karar: D-111
-guncelleme: 2026-12-31
+rev: 74
+son_karar: D-116
+guncelleme: 2027-01-01
 ---
 
 # Arayüz ve Kullanıcı Deneyimi
@@ -428,6 +428,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 | İlan sahibi | [Düzenle] | Duraklat ya da Yayınla · Kapat ya da Yeniden aç |
 | İlan sahibi, kaldırılan ilan | yok | yok |
 | Başkası, yayında olmayan ilan | yok; açık rezervasyonu varsa [Başvurunu gör] | Şikâyet et |
+| Başkası, moderatörün kaldırdığı ilan | yok; açık rezervasyonu varsa [Başvurunu gör] | yok |
 
 - **Kapatma onayı:** "İlan kapatılsın mı? Bekleyen başvurular reddedilir."
 - **Pasif "Yeniden aç":** `accepted` ya da `delivered` rezervasyonu olan (`get_listing_active_count` 0'dan büyük) istek ilanında bu seçenek pasiftir (FR-031).
@@ -544,7 +545,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Sistem mesajı:** tam genişlikte kart; `color.surface` zemin, `color.divider` çerçeve, köşe `radius.sm`. Solda ilanın başlığı (`text.secondary` 700 `color.primary`) ve altında olay metni (`text.secondary` `color.text`; FR-051), sağda saat (`text.nav`) ve sağ ok; ikisi de `color.text-secondary`. Dokununca SCR-012 açılır.
 - **Yazma çubuğu:** `color.surface` zemin, üstte 1 birimlik `color.nav-border` çizgi. Alan CMP-INPUT'tur ve metin uzadıkça 5 satıra kadar büyür; karakter sayacı yoktur. Gönder simgesi `color.primary` rengindedir, pasifken %40 opaktır.
 - **Üç nokta menüsü:** Şikâyet et · Engelle ya da Engeli kaldır.
-- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında [Şikâyet et].
+- **Uzun basınca:** kendi mesajında silme onayı (UX-006): "Mesaj silinsin mi?", altında "Mesaj iki tarafta da silinir.", düğmesi [Sil]. Silinince ayrıca mesaj gösterilmez. Karşı tarafın mesajında menü çıkmaz, şikâyet penceresi doğrudan açılır.
 - **Davranış:** Alan boşken gönder pasiftir; 2000 karakterden fazlası yazılamaz.
 - **Gönderim durumu:** Mesaj gönderilirken saatin yerinde "Gönderiliyor" yazar. Gönderilemeyen mesajda saat yoktur; balonun altında hata simgesiyle "Gönderilemedi. Tekrar dene" (`text.note` `color.error`) yazar, dokununca yeniden gönderilir. Gönderilemeyen mesaj telefonda saklanmaz; sohbetten çıkınca kaybolur.
 - **Ekran okuyucu:** Mesaj, yazanın adıyla okunur: "Sen" ya da "Selin Koç". Gönder simgesinin adı "Gönder"dir.
@@ -685,7 +686,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 ### Şikâyet penceresi (SCR-007, SCR-014 ve SCR-018)
 
-- **Yerleşim:** "Şikâyet et" · CMP-OPTION-LIST, başlığı "Neden?", seçenekler FR-073'teki sırayla · "Ayrıntı (isteğe bağlı)", 0/500, örnek metin "Moderatöre yardımcı olacak bilgiyi yaz." · [Gönder]. "Akademik dürüstlüğe aykırı" seçeneğinin altında "Ör. sınavda yardım istemek" yazar.
+- **Yerleşim:** "Şikâyet et" · CMP-OPTION-LIST, başlığı "Neden?", seçenekler FR-073'teki sırayla · "Ayrıntı (isteğe bağlı)", 0/500, örnek metin "Moderatöre yardımcı olacak bilgiyi yaz." · [Gönder]. "Diğer" seçiliyken alanın adı "Ayrıntı" olur. "Akademik dürüstlüğe aykırı" seçeneğinin altında "Ör. sınavda yardım istemek" yazar.
 - **Davranış:** Kullanıcı, ilan, mesaj ve değerlendirme için aynıdır. Neden seçilmeden [Gönder] pasiftir. "Diğer" seçilince ayrıntı zorunlu olur; hata: "Ne olduğunu yaz."
 - **Mesajlar:** "Şikâyetin alındı. Moderatör inceleyecek." · önceki şikâyeti açıksa "Bunu zaten şikâyet ettin."
 
@@ -701,7 +702,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Ölçü ve hizalama:** Üst çubuğun altında iki eşit sekme. Liste kenar notlu; başlık, neden ve varsa şikâyet sayısı solda. Şikâyette ok, itirazda kredi sağda ve dikey ortalanır.
 
-- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
+- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı; liste boşsa "Şikâyetler (0)", liste yüklenirken sayı yazmaz) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
 - **Şikâyet satırı:** "İlan: {başlık}", "Mesaj: {yazanın adı}", "Değerlendirme: {yazanın adı}" ya da "Kullanıcı: {ad}"; ikincil satırda neden; birden çok şikâyet varsa altında "2 şikâyet"; sağda sağ ok. Kenar notu ilk şikâyetin tarihidir. Satır SCR-024'ü açar.
 - **İtiraz satırı:** ilanın başlığı; ikincil satırlarda "Yardım alan: Elif Aydın" ve altında "Yardım eden: Selin Koç"; sağda emanetteki kredi (CMP-CREDIT). Kenar notu itirazın açıldığı tarihtir (`status_changed_at`). Satır SCR-024'ü açar.
 - **Davranış:** Aynı içerik hakkındaki açık şikâyetler tek satırdır. Kullanıcı, kendisiyle ilgili şikâyeti ve taraf olduğu itirazı bu listede görmez.
@@ -711,8 +712,8 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 
 - **Ölçü ve hizalama:** Üst çubuk altında başlık, içerik kartı veya olay bilgileri, karar ve gerekçe tek sütunda 16 dp aralıklı. İçerik kartı yatay 12 ve dikey 10 dp iç boşluklu. Bilgi satırında etiket solda, sağdaki değer satıra bölünebilir. Kaydet tam içerik genişliğinde sabit alt alandadır. Askı ve karar onayları CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden (ad ve tarih, her biri ayrı satırda), Ayrıntı ("Can: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
-- **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesaj ve değerlendirmede yalnız o metin ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
+- **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden ("Can Demir · Bugün 12.10", her biri ayrı satırda), Ayrıntı ("Can Demir: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
+- **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesajda yalnız o metin ve yazanın adı; değerlendirmede beş yıldızlık puan, yorum (varsa) ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
 
 | Şikâyet edilen | Kararlar |
 |---|---|
@@ -724,7 +725,9 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Moderatör, başka bir moderatör hakkındaki askı seçeneğini pasif görür: "Bu hesabı yalnız admin askıya alabilir." Admin hesabında bu seçenek iki rolde de pasiftir: "Admin hesabı askıya alınamaz."
 - **Kaldırma onayları (UX-006):** "İlan kaldırılsın mı? Bekleyen başvurular reddedilir ve ilan yeniden açılamaz." · [İlanı kaldır]. "Mesaj kaldırılsın mı? Yerinde 'Bu mesaj kaldırıldı' yazar." · [Mesajı kaldır]. "Değerlendirme kaldırılsın mı? Puan ortalamasından da çıkar." · [Değerlendirmeyi kaldır]. Şikâyeti reddetmek onay sormaz; aynı içerik yeniden şikâyet edilebilir.
 - **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in erişimi kesilir. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır; bu durumda yalnız askı onayı sorulur, kaldırma onayı ayrıca sorulmaz.
-- **İçerik bu arada kalktıysa:** "Bu içerik artık yok." ve yalnız [Şikâyeti kapat]. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa "Bu hesap zaten askıda." ve yalnız [Şikâyeti kapat]. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
+- **İçerik bu arada kalktıysa:** içerik kartının yerinde "Bu içerik artık yok." yazar. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa kart kalır ve altında "Bu hesap zaten askıda." yazar. İki durumda da Neden, Şikâyet eden ve Ayrıntı satırları kalır, karar listesi çizilmez, altta yalnız [Şikâyeti kapat] bulunur. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
+- **Neden satırı:** birden çok şikâyet varsa her nedenin önünde şikâyet edenin adı yazar ("Can Demir: Spam ya da reklam"); tek şikâyette yalnız neden yazar.
+- **Şikâyet bu arada kapandıysa** SCR-023'e dönülür ve "Bu arada durum değişti. Ekran yenilendi." gösterilir.
 - **Mesaj:** "Karar kaydedildi."
 
 ### İnceleme: itiraz (SCR-024)
@@ -733,6 +736,7 @@ Bağlantı hatası, sunucu hatası ve işlem sırasında değişen kayıt her ek
 - **Kararlar:** "Krediyi yardım alana iade et", altında "30 kredi" (`refunded`) · "Krediyi yardım edene aktar", altında "27 kredi, %10 kesinti" (`completed`).
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Hata: "Gerekçe yaz."
 - **Onay (UX-006):** aktarmada "Karar kaydedilsin mi? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. Karar geri alınamaz.", iadede "Karar kaydedilsin mi? {tutar} kredi yardım alana hemen iade edilir. Karar geri alınamaz." · [Kararı kaydet]. `{net}` ve `{kesinti}` rezervasyonun sabit fiyat ve oranından hesaplanır. `{tutar}` emanetin tamamıdır.
+- **İtiraz bu arada çözüldüyse** SCR-023'e dönülür ve "Bu arada durum değişti. Ekran yenilendi." gösterilir.
 - **Mesaj:** "Karar kaydedildi."
 
 ### Ekonomi ayarları (SCR-025)

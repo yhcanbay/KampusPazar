@@ -48,6 +48,7 @@ void main() {
       'rating': 5,
       'comment': null,
       'created_at': '2026-12-20T14:00:00+00:00',
+      'reviewer_id': 'elif',
       'reviewer': {'full_name': 'Elif Aydın'},
     },
   };

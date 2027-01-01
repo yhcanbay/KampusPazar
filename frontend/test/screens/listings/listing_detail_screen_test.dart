@@ -17,6 +17,7 @@ import 'package:kampusmentor/widgets/user_avatar.dart';
 import '../../support/fake_auth_service.dart';
 import '../../support/fake_booking_service.dart';
 import '../../support/fake_listing_service.dart';
+import '../../support/fake_moderation_service.dart';
 import '../../support/fake_wallet_service.dart';
 import '../../support/pump_app.dart';
 
@@ -32,12 +33,14 @@ void main() {
   late FakeListingService listings;
   late FakeBookingService bookings;
   late FakeWalletService wallet;
+  late FakeModerationService moderation;
   late AppState state;
 
   setUp(() {
     listings = FakeListingService()..listings = [java(), calculus()];
     bookings = FakeBookingService();
     wallet = FakeWalletService();
+    moderation = FakeModerationService();
   });
 
   Future<void> open(WidgetTester tester, String id, {double scale = 1}) async {
@@ -47,6 +50,7 @@ void main() {
       listings: listings,
       bookings: bookings,
       wallet: wallet,
+      moderation: moderation,
       scale: scale,
     );
     await openScreen(
@@ -101,7 +105,6 @@ void main() {
       expect(richText('\uFFFC 4,8 (12) · Matematik, 4. sınıf'), findsOneWidget);
       expect(tester.widget<CreditCircle>(find.byType(CreditCircle)).text, '30');
       expect(button('Başvur'), findsOneWidget);
-      expect(find.byTooltip(menu), findsNothing);
     });
 
     testWidgets('istekte kontenjan, uzaktan ilanda konum satırı yoktur', (
@@ -159,7 +162,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Teklif · Bugün 12.10 · Kapalı'), findsOneWidget);
       expect(button('Başvur'), findsNothing);
-      expect(find.byTooltip(menu), findsNothing);
 
       bookings.bookings = [booking(id: 'booking')];
       await tester.tap(button('Başvurunu gör'));
@@ -282,6 +284,35 @@ void main() {
       await first;
       await tester.pumpAndSettle();
       expect(find.textContaining('Duraklatıldı'), findsOneWidget);
+    });
+  });
+
+  group('şikâyet', () {
+    testWidgets('başkasının ilanı üç nokta menüsünden şikâyet edilir', (
+      tester,
+    ) async {
+      await open(tester, 'a');
+      await openMenu(tester);
+      expect(find.byType(PopupMenuItem<VoidCallback>), findsOneWidget);
+      await tester.tap(find.text('Şikâyet et'));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('Spam ya da reklam'));
+      await tapAndSettle(tester, button('Gönder'));
+      expect(moderation.calls, ['createReport listing|a|spam|']);
+    });
+
+    testWidgets('kendi ilanında seçenek yoktur', (tester) async {
+      await open(tester, 'b');
+      await openMenu(tester);
+      expect(find.text('Kapat'), findsOneWidget);
+      expect(find.text('Şikâyet et'), findsNothing);
+    });
+
+    testWidgets('kaldırılan ilanda menü yoktur', (tester) async {
+      listings.listings = [calculus(status: ListingStatus.removed)];
+      await open(tester, 'a');
+      expect(find.text(calculus().title), findsOneWidget);
+      expect(find.byTooltip(menu), findsNothing);
     });
   });
 

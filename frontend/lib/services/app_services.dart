@@ -5,6 +5,7 @@ import 'economy_service.dart';
 import 'game_service.dart';
 import 'home_service.dart';
 import 'listing_service.dart';
+import 'moderation_service.dart';
 import 'notification_service.dart';
 import 'photo_service.dart';
 import 'profile_service.dart';
@@ -25,6 +26,7 @@ class AppServices {
     required this.games,
     required this.notifications,
     required this.home,
+    required this.moderation,
     this.puzzles = const PuzzleStore(),
   });
 
@@ -39,5 +41,6 @@ class AppServices {
   final GameService games;
   final NotificationService notifications;
   final HomeService home;
+  final ModerationService moderation;
   final PuzzleStore puzzles;
 }

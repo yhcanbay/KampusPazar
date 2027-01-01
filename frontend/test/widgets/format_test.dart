@@ -71,6 +71,25 @@ void main() {
     expect(creditText(1250), '1250 kredi');
   });
 
+  test('adın tamlayan eki son ünlüsüne uyar', () {
+    for (final (name, expected) in [
+      ('Selin Koç', "Selin Koç'un"),
+      ('Elif Aydın', "Elif Aydın'ın"),
+      ('Ayşe Kaya', "Ayşe Kaya'nın"),
+      ('Onur Tekin', "Onur Tekin'in"),
+      ('Can Öztürk', "Can Öztürk'ün"),
+      ('Ali Sergici', "Ali Sergici'nin"),
+      ('Ece Sönmezoğlu', "Ece Sönmezoğlu'nun"),
+      ('Can Ünlü', "Can Ünlü'nün"),
+      // Türkçede "I" harfinin küçüğü "ı"dır.
+      ('CAN KIR', "CAN KIR'ın"),
+      ('Ebru Âlâ', "Ebru Âlâ'nın"),
+      ('KRT', "KRT'in"),
+    ]) {
+      expect(possessive(name), expected);
+    }
+  });
+
   test('Türkiye günü UTC 21.00\'de değişir', () {
     final before = DateTime.parse('2026-12-20T20:59:59Z');
     final after = DateTime.parse('2026-12-20T21:00:00Z');

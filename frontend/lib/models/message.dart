@@ -22,6 +22,7 @@ class Message implements Comparable<Message> {
     required this.createdAt,
     this.deletedAt,
     this.removedAt,
+    this.senderName,
     this.sendState = MessageSendState.sent,
   });
 
@@ -44,6 +45,22 @@ class Message implements Comparable<Message> {
     );
   }
 
+  /// İtiraz incelemesinde gelen satır: silinen ve kaldırılan metin de doludur,
+  /// sohbetin ve rezervasyonun kimliği gelmez.
+  factory Message.fromDispute(Map<String, dynamic> json) => Message(
+    id: json['id'] as String,
+    conversationId: '',
+    senderId: json['sender_id'] as String?,
+    senderName: json['sender_name'] as String?,
+    kind: MessageKind.values.byName(json['kind'] as String),
+    body: json['body'] as String?,
+    bookingId: null,
+    listingTitle: json['listing_title'] as String?,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    deletedAt: _date(json['deleted_at']),
+    removedAt: _date(json['removed_at']),
+  );
+
   static const columns =
       'id, conversation_id, sender_id, kind, body, booking_id, created_at, '
       'deleted_at, removed_at, booking:bookings(listing:listings(title))';
@@ -56,9 +73,12 @@ class Message implements Comparable<Message> {
 
   /// Sistem mesajında boştur.
   final String? senderId;
+
+  /// Yazanın adı; yalnız itiraz incelemesinde gelir.
+  final String? senderName;
   final MessageKind kind;
 
-  /// Silinen ve kaldırılan mesajda boştur.
+  /// Silinen ve kaldırılan mesajda, itiraz incelemesi dışında boştur.
   final String? body;
 
   /// Sistem mesajının rezervasyonu ve ilanının başlığı.

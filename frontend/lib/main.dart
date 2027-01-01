@@ -14,6 +14,7 @@ import 'services/economy_service.dart';
 import 'services/game_service.dart';
 import 'services/home_service.dart';
 import 'services/listing_service.dart';
+import 'services/moderation_service.dart';
 import 'services/notification_service.dart';
 import 'services/photo_service.dart';
 import 'services/profile_service.dart';
@@ -51,6 +52,7 @@ Future<void> main() async {
     games: GameService(supabase.client, auth),
     notifications: NotificationService(supabase.client, auth),
     home: HomeService(supabase.client, auth),
+    moderation: ModerationService(supabase.client, auth),
   );
   final state = AppState(services);
   unawaited(state.openSession());

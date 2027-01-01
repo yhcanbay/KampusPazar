@@ -4,6 +4,7 @@ import 'package:kampusmentor/models/profile.dart';
 import 'package:kampusmentor/screens/economy/economy_settings_screen.dart';
 import 'package:kampusmentor/screens/economy/ledger_screen.dart';
 import 'package:kampusmentor/screens/listings/my_listings_screen.dart';
+import 'package:kampusmentor/screens/moderation/moderation_screen.dart';
 import 'package:kampusmentor/screens/profile/edit_profile_screen.dart';
 import 'package:kampusmentor/screens/profile/profile_screen.dart';
 import 'package:kampusmentor/screens/profile/user_profile_screen.dart';
@@ -13,6 +14,7 @@ import 'package:kampusmentor/theme/app_colors.dart';
 import 'package:kampusmentor/widgets/user_avatar.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_moderation_service.dart';
 import '../../support/fake_photo_service.dart';
 import '../../support/fake_wallet_service.dart';
 import '../../support/pump_app.dart';
@@ -47,12 +49,14 @@ void main() {
   late FakeAuthService auth;
   late FakeWalletService wallet;
   late FakePhotoService photos;
+  late FakeModerationService moderation;
   late AppState state;
 
   setUp(() {
     auth = FakeAuthService(hasSession: true)..profile = elifWith();
     wallet = FakeWalletService();
     photos = FakePhotoService();
+    moderation = FakeModerationService();
   });
 
   Future<void> openTab(WidgetTester tester, {double scale = 1}) async {
@@ -61,6 +65,7 @@ void main() {
       auth,
       wallet: wallet,
       photos: photos,
+      moderation: moderation,
       scale: scale,
     );
     await tester.tap(
@@ -125,9 +130,58 @@ void main() {
       ...['Kredi hareketleri', '240 kredi'],
       'İlanlarım',
       ...['Değerlendirmelerim', '9'],
+      ...['Moderasyon', 'Şikâyetler ve itirazlar'],
       ...['Yönetim', 'Ekonomi ayarları'],
       'Çıkış yap',
     ]);
+  });
+
+  group('"Moderasyon" bölümü', () {
+    testWidgets('öğrenci görmez, sayılar da istenmez', (tester) async {
+      await openTab(tester);
+      expect(find.text('Moderasyon'), findsNothing);
+      expect(find.text('Şikâyetler ve itirazlar'), findsNothing);
+      expect(moderation.calls, isEmpty);
+    });
+
+    testWidgets('moderatör iki sekmenin toplamını görür; dönünce yenilenir', (
+      tester,
+    ) async {
+      auth.roles = ['student', 'moderator'];
+      moderation
+        ..openReports = [
+          for (final id in ['a', 'b', 'c']) reportGroup(targetId: id),
+        ]
+        ..disputes = [dispute()];
+      await openTab(tester);
+      expect(find.text('4 açık'), findsOneWidget);
+
+      await tapAndSettle(tester, find.text('Şikâyetler ve itirazlar'));
+      expect(find.byType(ModerationScreen), findsOneWidget);
+      moderation
+        ..openReports = []
+        ..disputes = [];
+      await tester.tap(find.byTooltip('Geri'));
+      await tester.pumpAndSettle();
+      expect(find.text('Şikâyetler ve itirazlar'), findsOneWidget);
+      expect(find.textContaining('açık'), findsNothing);
+    });
+
+    testWidgets('sayı okunamazsa eskisi kalır ve mesaj görünür', (
+      tester,
+    ) async {
+      auth.roles = ['student', 'admin'];
+      moderation.disputes = [dispute()];
+      await openTab(tester);
+      moderation.failures['fetchDisputes'] = AppErrorCode.network;
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, 400),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('1 açık'), findsOneWidget);
+      expect(find.text(network), findsOneWidget);
+    });
   });
 
   testWidgets('değerlendirme ve hakkında yazısı yoksa', (tester) async {
@@ -282,9 +336,15 @@ void main() {
       tester.getRect(find.text('Kredi hareketleri')).left,
       icon.right + 12,
     );
-    final section = tester.getRect(find.text('Yönetim'));
-    expect(section.top, row('Değerlendirmelerim').bottom + 16);
-    expect(row('Ekonomi ayarları').top, closeTo(section.bottom + 6, 0.01));
+    for (final (title, before, first) in [
+      ('Moderasyon', 'Değerlendirmelerim', 'Şikâyetler ve itirazlar'),
+      ('Yönetim', 'Şikâyetler ve itirazlar', 'Ekonomi ayarları'),
+    ]) {
+      final section = tester.getRect(find.text(title));
+      expect(section.top, closeTo(row(before).bottom + 16, 0.01));
+      expect(row(first).top, closeTo(section.bottom + 6, 0.01));
+    }
+    expect(find.byIcon(Icons.flag_outlined), findsOneWidget);
     expect(row('Çıkış yap').top, row('Ekonomi ayarları').bottom + 16);
 
     for (final (text, size, weight, color) in [
@@ -308,7 +368,7 @@ void main() {
     expect((star.size, star.color), (16, AppColors.text));
     expect(icon.size, const Size(24, 24));
     // Çıkış yap ekran açmaz; sağında ok yoktur.
-    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(5));
   });
 
   testWidgets('%130 yazı boyutunda en uzun değerlerde metin kesilmez', (
@@ -318,6 +378,7 @@ void main() {
       ..roles = ['student', 'admin']
       ..profile = elifWith(bio: 'Uzun bir hakkında yazısı. ' * 11);
     wallet.balance = 2147483647;
+    moderation.disputes = [for (var i = 0; i < 120; i++) dispute(id: '$i')];
     await openTab(tester, scale: 1.3);
     expectNoClippedText(tester);
   });

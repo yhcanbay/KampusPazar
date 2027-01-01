@@ -4,7 +4,7 @@ baslik: Yetki kuralları ve askı kontrolü
 durum: aktif
 rev: 7
 kod_rev: 7
-son_karar: D-111
+son_karar: D-116
 kaynaklar:
   - docs/02-functional-requirements.md@31
   - docs/03-technical-architecture.md@23

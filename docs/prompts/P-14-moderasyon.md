@@ -1,20 +1,73 @@
 ---
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
-durum: taslak
-rev: 9
-kod_rev: 0
-son_karar: D-111
+durum: aktif
+rev: 10
+kod_rev: 10
+son_karar: D-116
 kaynaklar:
   - docs/02-functional-requirements.md@31
   - docs/03-technical-architecture.md@23
   - docs/04-database-design.md@31
-  - docs/05-ui-ux-guidelines.md@69
+  - docs/05-ui-ux-guidelines.md@74
   - docs/06-authentication-authorization.md@8
   - docs/modules/moderation.md@2
 kapsar: [MOD-MODERATION, FR-034, FR-044, FR-046, FR-055, FR-073, FR-074, SCR-014, SCR-023, SCR-024, SEC-002, SEC-004, SEC-005, SEC-010, SEC-011, SEC-012, SEC-029, ARCH-013]
 onkosul: [P-11]
-cikti_dosyalari: []
+cikti_dosyalari:
+  - frontend/lib/main.dart
+  - frontend/lib/models/booking.dart
+  - frontend/lib/models/booking_view.dart
+  - frontend/lib/models/message.dart
+  - frontend/lib/models/report_group.dart
+  - frontend/lib/models/review.dart
+  - frontend/lib/screens/bookings/booking_detail_screen.dart
+  - frontend/lib/screens/chat/chat_bar.dart
+  - frontend/lib/screens/chat/chat_messages.dart
+  - frontend/lib/screens/chat/chat_screen.dart
+  - frontend/lib/screens/chat/dispute_chat_screen.dart
+  - frontend/lib/screens/chat/message_bubble.dart
+  - frontend/lib/screens/chat/message_list.dart
+  - frontend/lib/screens/chat/message_source.dart
+  - frontend/lib/screens/chat/system_message_card.dart
+  - frontend/lib/screens/listings/listing_detail_screen.dart
+  - frontend/lib/screens/moderation/dispute_review_screen.dart
+  - frontend/lib/screens/moderation/moderation_screen.dart
+  - frontend/lib/screens/moderation/report_review_screen.dart
+  - frontend/lib/screens/moderation/report_sheet.dart
+  - frontend/lib/screens/moderation/review_page.dart
+  - frontend/lib/screens/notifications/notifications_screen.dart
+  - frontend/lib/screens/profile/profile_screen.dart
+  - frontend/lib/screens/profile/user_profile_screen.dart
+  - frontend/lib/services/app_services.dart
+  - frontend/lib/services/booking_service.dart
+  - frontend/lib/services/moderation_service.dart
+  - frontend/lib/services/profile_service.dart
+  - frontend/lib/widgets/format.dart
+  - frontend/lib/widgets/info_row.dart
+  - frontend/lib/widgets/list_item.dart
+  - frontend/lib/widgets/more_menu.dart
+  - frontend/lib/widgets/rating_stars.dart
+  - frontend/test/models/booking_test.dart
+  - frontend/test/models/booking_view_test.dart
+  - frontend/test/models/report_group_test.dart
+  - frontend/test/screens/chat/chat_screen_test.dart
+  - frontend/test/screens/chat/dispute_chat_screen_test.dart
+  - frontend/test/screens/listings/listing_detail_screen_test.dart
+  - frontend/test/screens/moderation/dispute_review_screen_test.dart
+  - frontend/test/screens/moderation/moderation_screen_test.dart
+  - frontend/test/screens/moderation/report_review_screen_test.dart
+  - frontend/test/screens/moderation/report_sheet_test.dart
+  - frontend/test/screens/profile/profile_screen_test.dart
+  - frontend/test/screens/profile/user_profile_screen_test.dart
+  - frontend/test/state/app_state_test.dart
+  - frontend/test/support/fake_booking_service.dart
+  - frontend/test/support/fake_moderation_service.dart
+  - frontend/test/support/pump_app.dart
+  - frontend/test/widgets/format_test.dart
+  - supabase/migrations/20261231000100_moderation.sql
+  - supabase/tests/100_moderation.sql
+  - supabase/tests/101_suspension.sql
 ---
 
 # P-14 — Şikâyet, itiraz ve askıya alma
@@ -84,11 +137,13 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | Fonksiyon | Davranış |
 |---|---|
 | `public.get_open_reports()` | Açık şikâyetler, içerik başına tek satır, ilk şikâyeti en eski olan üstte. Çağıranın kendisi ya da içeriği hakkındakiler gelmez. Sütunlar: `report_id` (ilk şikâyet), `target_type`, `target_id`, `title` (ilanın başlığı; mesaj ve değerlendirmede yazanın, kullanıcıda kendi adı), `reasons` (nedenler, şikâyet sırasıyla, yinelenmeden), `report_count`, `first_reported_at` |
-| `public.get_reported_message(p_report_id)` | Yalnız o şikâyetin mesajı: yazanın adı, metin (silinmişse saklanan metin), `created_at`, `deleted_at`, `removed_at`. Şikâyet mesaj hakkında değilse, açık değilse ya da çağıranın kendi mesajıysa `forbidden` |
+| `public.get_reported_message(p_report_id)` | Yalnız o şikâyetin mesajı: `sender_id`, `sender_name`, `body` (silinmişse saklanan metin), `created_at`, `deleted_at`, `removed_at`. Şikâyet mesaj hakkında değilse, açık değilse ya da çağıranın kendi mesajıysa `forbidden` |
 | `public.get_dispute_messages(p_booking_id, p_before timestamptz default null, p_before_id uuid default null)` | Rezervasyon `disputed` değilse ya da çağıran tarafıysa `forbidden`. İki taraf arasındaki sohbetin mesajları, silinen ve kaldırılan metinlerle; `(created_at,id)` azalan, 30 satır. İki imleç de doluysa satır ikilisi sınırdan küçük olmalıdır. Yalnız biri doluysa `invalid_input`. Sütunlar: `id`, `sender_id`, `sender_name`, `kind`, `body`, `listing_title`, `created_at`, `deleted_at`, `removed_at` |
 | `public.resolve_report(p_report_id, p_decision text)` | Aşağıdaki kararı uygular; aynı içeriğin bütün `open` şikâyetlerini tek işlemde kapatır, `handled_by` ve `handled_at` yazar |
 | `public.set_user_suspension(p_user_id, p_suspended bool)` | Askıya alır ya da askıyı kaldırır. Kullanıcı zaten istenen durumdaysa `state_changed` |
 | `private.suspend_user(p_user_id)` | Ortak askı işlemi: yetki denetimi, `status = suspended`, rezervasyonların iptali |
+| `private.check_suspension_right(p_user_id)` | Aşağıdaki askı yetkisini denetler; askıya almada, askıyı kaldırmada ve `remove_and_suspend` kararında ortaktır |
+| `private.lock_open_work(p_user_id)` | Hesabı, ilanlarını ve bekleyen ya da süren işlerini hep aynı sırayla kilitler |
 
 `resolve_report` kararları:
 
@@ -101,23 +156,23 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | `close` | hepsi; yalnız içerik zaten kaldırılmışsa ya da kullanıcı zaten askıdaysa | hiçbir şeyi değiştirmez | `resolved` |
 
 - Şikâyet açık değilse `state_changed`. Çağıran, içeriğin sahibiyse `forbidden`. İçerik zaten kaldırılmışken `remove_…`, kullanıcı askıdayken `suspend`, içerik dururken `close` → `state_changed`. Türe uymayan karar `invalid_input`.
-- **Askı yetkisi:** hedef `admin` ise ya da çağıranın kendisiyse `forbidden`; hedef `moderator` ise yalnız admin. Askıyı kaldırmada da aynı kural geçerlidir.
-- **Askıya alınca:** kullanıcının alıcı ya da satıcı olduğu `requested` ve `accepted` rezervasyonlar `cancelled` olur (`cancelled_by` boş), emanet iade edilir, sohbete "İş iptal edildi." (emanet varsa ardından "Kredi geri döndü.") yazılır, askıya alınmayan tarafa `booking_cancelled` bildirimi gider. `delivered` ve `disputed` işlere dokunulmaz. Rezervasyonlar ilan ve rezervasyon kimliği sırasıyla kilitlenir.
+- **Askı yetkisi:** hedef `admin` ise ya da çağıranın kendisiyse `forbidden`; hedef `moderator` ise yalnız admin. Askıyı kaldırmada ve hedef zaten askıdayken `remove_and_suspend` kararında da aynı kural geçerlidir.
+- **Askıya alınca:** kullanıcının alıcı ya da satıcı olduğu `requested` ve `accepted` rezervasyonlar `cancelled` olur (`cancelled_by` boş), emanet iade edilir, sohbete tek mesajda "İş iptal edildi." (emanet varsa "İş iptal edildi. Kredi geri döndü.") yazılır, askıya alınmayan tarafa `booking_cancelled` bildirimi gider. `delivered` ve `disputed` işlere dokunulmaz. Rezervasyonlar ilan ve rezervasyon kimliği sırasıyla kilitlenir.
 
 ## 5. Ekranlar
 
 ### Şikâyet penceresi (SCR-007, SCR-014 ve SCR-018)
 
-- **Yerleşim:** "Şikâyet et" · CMP-OPTION-LIST, başlığı "Neden?", seçenekler FR-073'teki sırayla · "Ayrıntı (isteğe bağlı)", 0/500, örnek metin "Moderatöre yardımcı olacak bilgiyi yaz." · [Gönder]. "Akademik dürüstlüğe aykırı" seçeneğinin altında "Ör. sınavda yardım istemek" yazar.
+- **Yerleşim:** "Şikâyet et" · CMP-OPTION-LIST, başlığı "Neden?", seçenekler FR-073'teki sırayla · "Ayrıntı (isteğe bağlı)", 0/500, örnek metin "Moderatöre yardımcı olacak bilgiyi yaz." · [Gönder]. "Diğer" seçiliyken alanın adı "Ayrıntı" olur. "Akademik dürüstlüğe aykırı" seçeneğinin altında "Ör. sınavda yardım istemek" yazar.
 - **Davranış:** Kullanıcı, ilan, mesaj ve değerlendirme için aynıdır. Neden seçilmeden [Gönder] pasiftir. "Diğer" seçilince ayrıntı zorunlu olur; hata: "Ne olduğunu yaz."
 - **Mesajlar:** "Şikâyetin alındı. Moderatör inceleyecek." · önceki şikâyeti açıksa "Bunu zaten şikâyet ettin."
 
-- **Bileşen:** `showReportSheet(context, targetType, targetId)`. Bu prompt şu yerlere "Şikâyet et" ekler:
+- **Bileşen:** `showReportSheet(context, moderation, targetType, targetId)`; `moderation`, `ModerationService`'tir. Bu prompt şu yerlere "Şikâyet et" ekler:
 
 | Yer | Nereden | Şikâyet edilen |
 |---|---|---|
-| SCR-007 | üç nokta menüsü (kendi ilanı dışında) | ilan |
-| SCR-014 | karşı tarafın mesajına uzun basınca [Şikâyet et] | mesaj |
+| SCR-007 | üç nokta menüsü; kendi ilanında ve moderatörün kaldırdığı ilanda görünmez | ilan |
+| SCR-014 | karşı tarafın mesajına uzun basınca; menü çıkmaz, pencere doğrudan açılır | mesaj |
 | SCR-014 | üst çubukta üç nokta menüsü | karşı taraf (kullanıcı) |
 | SCR-018, başkasının profili | üst çubukta üç nokta menüsü; kendi profilinde görünmez | kullanıcı |
 | SCR-018, değerlendirme satırı | satırın üç noktası; kendi yazdığı değerlendirmede görünmez | değerlendirme |
@@ -128,7 +183,7 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 - **Ölçü ve hizalama:** Üst çubuğun altında iki eşit sekme. Liste kenar notlu; başlık, neden ve varsa şikâyet sayısı solda. Şikâyette ok, itirazda kredi sağda ve dikey ortalanır.
 
-- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
+- **Yerleşim:** Üst çubuk "Şikâyetler ve itirazlar" · CMP-SEGMENT: "Şikâyetler (3)" / "İtirazlar (1)" (parantezde satır sayısı; liste boşsa "Şikâyetler (0)", liste yüklenirken sayı yazmaz) · liste. Yalnız açık kayıtlar görünür, en eskisi üstte; liste sayfalara bölünmez, hepsi birden yüklenir.
 - **Şikâyet satırı:** "İlan: {başlık}", "Mesaj: {yazanın adı}", "Değerlendirme: {yazanın adı}" ya da "Kullanıcı: {ad}"; ikincil satırda neden; birden çok şikâyet varsa altında "2 şikâyet"; sağda sağ ok. Kenar notu ilk şikâyetin tarihidir. Satır SCR-024'ü açar.
 - **İtiraz satırı:** ilanın başlığı; ikincil satırlarda "Yardım alan: Elif Aydın" ve altında "Yardım eden: Selin Koç"; sağda emanetteki kredi (CMP-CREDIT). Kenar notu itirazın açıldığı tarihtir (`status_changed_at`). Satır SCR-024'ü açar.
 - **Davranış:** Aynı içerik hakkındaki açık şikâyetler tek satırdır. Kullanıcı, kendisiyle ilgili şikâyeti ve taraf olduğu itirazı bu listede görmez.
@@ -141,8 +196,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 - **Ölçü ve hizalama:** Üst çubuk altında başlık, içerik kartı veya olay bilgileri, karar ve gerekçe tek sütunda 16 dp aralıklı. İçerik kartı yatay 12 ve dikey 10 dp iç boşluklu. Bilgi satırında etiket solda, sağdaki değer satıra bölünebilir. Kaydet tam içerik genişliğinde sabit alt alandadır. Askı ve karar onayları CMP-SHEET kullanır.
 
-- **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden (ad ve tarih, her biri ayrı satırda), Ayrıntı ("Can: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
-- **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesaj ve değerlendirmede yalnız o metin ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
+- **Yerleşim:** Üst çubuk "İnceleme" · "İlan şikâyeti" (`text.title`; diğerleri "Mesaj şikâyeti", "Değerlendirme şikâyeti", "Kullanıcı şikâyeti") · içerik kartı · Neden, Şikâyet eden ("Can Demir · Bugün 12.10", her biri ayrı satırda), Ayrıntı ("Can Demir: Sınav sorusu satıyor.") satırları · CMP-OPTION-LIST, başlığı "Karar" · altta sabit [Kararı kaydet].
+- **İçerik kartı:** `color.surface` zemin, `color.divider` çerçeve, `radius.sm`. İlanda başlık, CMP-CREDIT, açıklama ve "Teklif · Onur Tekin" (SCR-007'yi açar); mesajda yalnız o metin ve yazanın adı; değerlendirmede beş yıldızlık puan, yorum (varsa) ve yazanın adı. Silinmiş mesajın metni de görünür. Kullanıcıda CMP-AVATAR, ad, "Fizik, 2. sınıf", üniversite, "★ 4,7 (9)" ve hakkında yazısı (varsa); SCR-018'i açar.
 
 | Şikâyet edilen | Kararlar |
 |---|---|
@@ -154,10 +209,11 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - **Davranış:** Karar seçilmeden [Kararı kaydet] pasiftir. Moderatör, başka bir moderatör hakkındaki askı seçeneğini pasif görür: "Bu hesabı yalnız admin askıya alabilir." Admin hesabında bu seçenek iki rolde de pasiftir: "Admin hesabı askıya alınamaz."
 - **Kaldırma onayları (UX-006):** "İlan kaldırılsın mı? Bekleyen başvurular reddedilir ve ilan yeniden açılamaz." · [İlanı kaldır]. "Mesaj kaldırılsın mı? Yerinde 'Bu mesaj kaldırıldı' yazar." · [Mesajı kaldır]. "Değerlendirme kaldırılsın mı? Puan ortalamasından da çıkar." · [Değerlendirmeyi kaldır]. Şikâyeti reddetmek onay sormaz; aynı içerik yeniden şikâyet edilebilir.
 - **Askı onayı (UX-006):** "Kullanıcı askıya alınsın mı?" · "İlan kaldırılır, Onur Tekin'in erişimi kesilir. Bekleyen ve süren işleri iptal edilir, emanetteki krediler alıcılara döner." · [Askıya al]. İlk cümlecik yalnız içerik de kaldırılıyorsa, o içeriğin adıyla yazılır; bu durumda yalnız askı onayı sorulur, kaldırma onayı ayrıca sorulmaz.
-- **İçerik bu arada kalktıysa:** "Bu içerik artık yok." ve yalnız [Şikâyeti kapat]. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa "Bu hesap zaten askıda." ve yalnız [Şikâyeti kapat]. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
+- **İçerik bu arada kalktıysa:** içerik kartının yerinde "Bu içerik artık yok." yazar. Kullanıcı şikâyetinde, kullanıcı zaten askıdaysa kart kalır ve altında "Bu hesap zaten askıda." yazar. İki durumda da Neden, Şikâyet eden ve Ayrıntı satırları kalır, karar listesi çizilmez, altta yalnız [Şikâyeti kapat] bulunur. Sahibinin duraklattığı ya da kapattığı ilan kalkmış sayılmaz; kararlar değişmez.
 - **Mesaj:** "Karar kaydedildi."
 
-- **Sınıf:** `ReportReviewScreen(reportId, targetType, targetId)`. Aynı içeriğin bütün açık şikâyetleri listelenir; "Neden" ve "Ayrıntı" satırlarında her şikâyet, yazanın adıyla ayrı satırdır.
+- **Sınıf:** `ReportReviewScreen(targetType, targetId)`. Mesajı okurken ve kararı kaydederken içeriğin en eski açık şikâyetinin kimliği kullanılır. Aynı içeriğin bütün açık şikâyetleri listelenir; "Neden", "Şikâyet eden" ve "Ayrıntı"da her şikâyet ayrı satırdır. Ayrıntının önünde her zaman şikâyet edenin adı yazar. Nedenin önünde ad yalnız birden çok şikâyet varsa bulunur ("Can Demir: Spam ya da reklam"). Hiçbir şikâyette ayrıntı yoksa "Ayrıntı" satırı çizilmez.
+- Ekran açılırken ya da yenilenirken içeriğin açık şikâyeti kalmamışsa SCR-023'e dönülür ve UX-007'deki mesaj gösterilir.
 
 | Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
 |---|---|---|---|---|
@@ -177,12 +233,12 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 - **Onay (UX-006):** aktarmada "Karar kaydedilsin mi? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. Karar geri alınamaz.", iadede "Karar kaydedilsin mi? {tutar} kredi yardım alana hemen iade edilir. Karar geri alınamaz." · [Kararı kaydet]. `{net}` ve `{kesinti}` rezervasyonun dondurulmuş fiyat ve oranından hesaplanır. `{tutar}` emanetin tamamıdır.
 - **Mesaj:** "Karar kaydedildi."
 
-- **Sınıf:** `DisputeReviewScreen(bookingId)`. "Gerekçe yaz." hatası, gerekçe boşken [Kararı kaydet]'e basılınca alanın altında görünür.
-- Başarıda SCR-023'e dönülür. `state_changed` olursa SCR-023'e dönülür ve UX-007'deki mesaj gösterilir.
+- **Sınıf:** `DisputeReviewScreen(bookingId)`. "Gerekçe yaz." hatası, gerekçe boşken [Kararı kaydet]'e basılınca alanın altında görünür; alan ekranın dışındaysa liste oraya kayar.
+- Başarıda SCR-023'e dönülür. İtiraz bu arada çözüldüyse (`state_changed` ya da ekran okunurken rezervasyon `disputed` değilse) SCR-023'e dönülür ve UX-007'deki mesaj gösterilir.
 
 **İtiraz incelemesinde sohbet (SCR-014)**
 
-- **Sınıf:** `DisputeChatScreen(bookingId)`; P-11'deki mesaj balonu ve sistem kartı bileşenlerini kullanır, canlı değildir.
+- **Sınıf:** `DisputeChatScreen(booking)`; P-11'deki mesaj balonu ve sistem kartı bileşenlerini kullanır, canlı değildir.
 - **Yerleşim:** üst çubuk "Sohbet incelemesi", üç nokta yoktur · gün ayırıcılarıyla mesajlar · yazma alanının yerinde "Bu sohbeti yalnız okuyabilirsin."
 - **Mesaj:** yardım alanın mesajları solda (karşı tarafın mesajı görünümünde), yardım edeninkiler sağda (kendi mesajın görünümünde). Her mesajın üstünde yazanın adı bulunur. Taraflar, incelenen rezervasyona göre belirlenir.
 - **Silinen ve kaldırılan mesaj:** metin görünür; başında gönderenin sildiğinde "Silindi:", moderatörün kaldırdığında "Kaldırıldı:" yazar. İkisi birden olduysa "Kaldırıldı:" yazar.
@@ -222,8 +278,11 @@ Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `cre
 | `createReport(targetType, targetId, reason, details)` | `reports` ekleme; eklenen satır geri istenmez | — |
 | `fetchOpenReports()` | `rpc get_open_reports` | ilk şikâyeti en eski üstte |
 | `fetchDisputes()` | `bookings`, `disputed`, kendisi taraf değil; ilan, iki taraf, emanet | `status_changed_at` artan |
+| `fetchDispute(bookingId)` | aynı sorgu, tek rezervasyon; `disputed` değilse boş döner | — |
 | `fetchReportsOf(targetType, targetId)` | `reports`, `open`; yazanın adı | `created_at` artan |
-| `fetchReportedMessage(reportId)` · `fetchDisputeMessages(bookingId, before, beforeId)` | aynı adlı `rpc` | — |
+| `fetchContent(targetType, targetId, reportId)` | ilan, değerlendirme ve kullanıcı kendi tablosundan, mesaj `fetchReportedMessage` ile; içerik kalkmışsa boş döner | — |
+| `fetchAccount(userId)` | `profiles`; `status` ve roller | — |
+| `fetchReportedMessage(reportId)` · `fetchDisputeMessages(bookingId, before)` | aynı adlı `rpc` | — |
 | `resolveReport(reportId, decision)` · `resolveDispute(bookingId, outcome, note)` | `rpc resolve_report` · `rpc resolve_dispute` | — |
 
 ## 8. Kısıtlar
@@ -240,10 +299,10 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 
 ## 10. Çıktı
 
-Ekran test dosyaları `frontend/test/screens/moderation/moderation_screen_test.dart`, `frontend/test/screens/moderation/report_review_screen_test.dart`, `frontend/test/screens/moderation/dispute_review_screen_test.dart`, `frontend/test/screens/chat/dispute_chat_screen_test.dart`.
+Ekran test dosyaları `frontend/test/screens/moderation/moderation_screen_test.dart`, `frontend/test/screens/moderation/report_review_screen_test.dart`, `frontend/test/screens/moderation/dispute_review_screen_test.dart`, `frontend/test/screens/moderation/report_sheet_test.dart`, `frontend/test/screens/chat/dispute_chat_screen_test.dart`; model testi `frontend/test/models/report_group_test.dart`.
 
 - `supabase/migrations/20261231000100_moderation.sql`, `supabase/tests/100_moderation.sql`, `supabase/tests/101_suspension.sql`
-- `lib/models/report_group.dart`; `lib/services/moderation_service.dart`; `lib/screens/moderation/` (`moderation_screen.dart`, `report_review_screen.dart`, `dispute_review_screen.dart`, `report_sheet.dart`), `lib/screens/chat/dispute_chat_screen.dart`; güncellenmiş `app_services.dart`, `format.dart`, `profile_screen.dart`, `user_profile_screen.dart`, `listing_detail_screen.dart`, `chat_screen.dart`
+- `lib/models/report_group.dart`; `lib/services/moderation_service.dart`; `lib/screens/moderation/` (`moderation_screen.dart`, `report_review_screen.dart`, `dispute_review_screen.dart`, `report_sheet.dart`; iki inceleme ekranının ortak yükleme, kaydetme ve listeye dönme davranışı `review_page.dart`), `lib/screens/chat/` (`dispute_chat_screen.dart`; iki sohbet ekranının ortak mesaj kaynağı arayüzü `message_source.dart`, alt çubuğu `chat_bar.dart`), `lib/widgets/` (`info_row.dart`, `rating_stars.dart`, `more_menu.dart`); güncellenmiş `app_services.dart`, `format.dart`, `list_item.dart`, `profile_screen.dart`, `user_profile_screen.dart`, `listing_detail_screen.dart`, `chat_screen.dart` ve mesaj bileşenleri
 - Testler: `test/screens/moderation/`
 - Bitince: analiz ve test sonuçlarını ve varsayımları raporla.
 
@@ -317,7 +376,17 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 7 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
 | 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
 | 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
+| 10 | 2027-01-01 | D-112, D-113, D-114, D-115, D-116 | Şikâyet penceresinin açılışı, sayı ve ad biçimleri, değerlendirme kartında puan, kalkan içeriğin ve çözülmüş itirazın ekranı |
 
 ## Çalıştırma günlüğü
 
 <!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
+
+### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
+
+- **Mod:** ilk çalıştırma
+- **Değişen dosyalar:** `supabase/migrations/20261231000100_moderation.sql`, `supabase/tests/100_moderation.sql`, `supabase/tests/101_suspension.sql`, `frontend/lib/` (`models/`, `services/`, `screens/moderation/`, `screens/chat/`, `screens/listings/listing_detail_screen.dart`, `screens/profile/`, `widgets/`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
+- **Doğrulama:** `db reset` on bir migration'ı hatasız uyguladı · pgTAP: 1296/1296 geçti (P-14 181) · `flutter analyze` temiz, `flutter test` 819/819. SQL 60, Dart kodu 53 ayrı yerde geçici olarak bozuldu; Dart'ta ilk denemede dört bozma kaçtı (kaydedilirken seçimin değişmesi, birden çok şikâyette hangi kimliğin gönderildiği, yoldaki yenilemenin iki denetimi), testler güçlendirildi ve hepsi yakalandı. SQL'de kaçanlar için test eklendi; kalanlar davranışı değiştirmeyen bozmalardı. Uygulama gerçek telefonda (Android 13, 360 birim genişlik) yerel Auth, Realtime, Storage ve geçici PostgREST (v16.6) ile denendi: dört yerden şikâyet, ikinci şikâyetin reddi, "Diğer"de zorunlu ayrıntı, iki sekme ve sayılar, 40'tan çok mesajlı itiraz sohbeti, kredinin aktarılması (27 ve 3), mesajın kaldırılması, başka moderatörün aynı anda verdiği karar, ilanı kaldırıp askıya alma (üç şikâyet birden kapandı, iki işin kredisi döndü), zaten askıdaki hesabın şikâyeti. Öykünücüde (Pixel 7, %130 yazı) admin hesabıyla: moderatörü askıya alma onayı, göndereni silmiş mesaj, duraklatılmış ilan, kalkmış ilan, kredinin iadesi. Deneme verisi silindi. Bulutla denenmedi; migration buluta gönderilmedi.
+- **Kabul kontrolü:** 40/40. Elle maddeler: 20. ve 21. telefonda (askıdaki hesabın girişi ve açık oturumdaki ilk isteği reddedildi, oturum kapandı); 40. telefonda ve öykünücüde (askıdan sonraki canlı mesaj gelmedi, sohbet yeniden bağlanırken giriş ekranı askı metniyle açıldı, fotoğraf yüklemesi 403 ile reddedildi; fotoğraf yüklemesi uygulama arayüzünden değil doğrudan istekle denendi).
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Beş eksik kodlamadan önce kullanıcıya soruldu (ne) → D-112…D-116. Test sırasında bulunan kusur düzeltildi (nasıl): gerekçe alanı ekranın altındayken "Gerekçe yaz." görünmüyor, düğme çalışmıyor sanılıyordu; liste artık alana kayar. Gövdeye işlenen teknik ekler (nasıl): iki yardımcı SQL fonksiyonu, `get_reported_message`'ın `sender_id` sütunu, `fetchDispute`, `fetchContent` ve `fetchAccount`, ekranların gerçek parametreleri, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): silinen ya da kaldırılan mesaja uzun basınca bir şey olmaz, çünkü şikâyet edilecek metin kalmamıştır; kullanıcı kartı profil ekranının başlığıyla çizilir; karar kaydedilirken seçim değişmez ve ekran yenilenmez; `UserProfileScreen` `AppState` alır.

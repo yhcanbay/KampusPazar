@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/booking.dart';
-import '../models/listing.dart';
+import '../models/review.dart';
 import 'app_exception.dart';
 import 'auth_service.dart';
 import 'supabase_call.dart';
@@ -12,19 +12,9 @@ class BookingService {
 
   static const _pageSize = 20;
 
-  /// [Booking.fromJson]'ın beklediği sütunlar. `my_review`, sorguda yazanıyla
-  /// süzülür.
+  /// `my_review`, sorguda yazanıyla süzülür.
   static const _columns =
-      'id, listing_id, price_snapshot, fee_percent_snapshot, status, note, '
-      'created_at, status_changed_at, accepted_at, delivered_at, '
-      'completed_at, cancelled_at, dispute_reason, '
-      'listing:listings(title, type, owner_id, capacity), '
-      'applicant:profiles!applicant_id(${ListingOwner.columns}), '
-      'buyer:profiles!buyer_id(${ListingOwner.columns}), '
-      'seller:profiles!seller_id(${ListingOwner.columns}), '
-      'escrow:escrows(amount, fee_amount, status, resolution_note), '
-      'my_review:reviews(id, rating, comment, created_at, '
-      'reviewer:profiles!reviewer_id(full_name))';
+      '${Booking.columns}, my_review:reviews(${Review.columns})';
 
   final SupabaseClient _client;
   final AuthService _auth;

@@ -6,10 +6,11 @@ import '../../services/auth_service.dart';
 import '../../services/chat_service.dart';
 import '../../services/uuid.dart';
 import '../../widgets/format.dart';
+import 'message_source.dart';
 
 /// Açık sohbetin mesajları. Sayfaları, canlı olayları ve gönderilen mesajları
 /// tek listede birleştirir; bağlantı kopup gelince aradaki mesajları tamamlar.
-class ChatMessages {
+class ChatMessages implements MessageSource {
   /// Liste değişince [onChanged], sunucu yazmaya izin vermeyince [onForbidden]
   /// çalışır.
   ChatMessages({
@@ -65,10 +66,14 @@ class ChatMessages {
   /// İlk sayfa geldi mi?
   bool isLoaded = false;
   bool hasOlder = false;
+
+  @override
   bool isLoadingOlder = false;
+
+  @override
   bool olderFailed = false;
 
-  /// Listede görünen mesajlar; eskiden yeniye.
+  @override
   List<Message> get items => [..._messages, ..._unsent];
 
   /// Okundu sayılabilecek en yeni mesaj. Eşitleme bitmeden `null`'dır; aradaki
@@ -192,7 +197,7 @@ class ChatMessages {
     _messages.insert(position, message);
   }
 
-  /// Önceki 30 mesajı listenin başına ekler.
+  @override
   Future<void> loadOlder() async {
     if (!hasOlder || isLoadingOlder) return;
     isLoadingOlder = true;

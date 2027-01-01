@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/economy_setting.dart';
 import '../../models/listing.dart';
+import '../../models/report_group.dart';
 import '../../services/app_exception.dart';
 import '../../services/app_services.dart';
 import '../../state/app_state.dart';
@@ -16,12 +17,15 @@ import '../../widgets/credit_circle.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/format.dart';
+import '../../widgets/info_row.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/more_menu.dart';
 import '../../widgets/page_scaffold.dart';
 import '../../widgets/person_row.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/reload_on_return.dart';
 import '../bookings/booking_detail_screen.dart';
+import '../moderation/report_sheet.dart';
 import '../profile/user_profile_screen.dart';
 import 'apply_sheet.dart';
 import 'listing_fields.dart';
@@ -241,8 +245,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
       title: _title,
       onRefresh: reload,
       actions: [
-        if (isOwner && !isRemoved)
-          _StatusMenu(details: details, onSelected: _changeStatus),
+        if (!isRemoved)
+          isOwner
+              ? _StatusMenu(details: details, onSelected: _changeStatus)
+              : MoreMenu({
+                  'Şikâyet et': () => showReportSheet(
+                    context,
+                    widget.services.moderation,
+                    ReportTarget.listing,
+                    listing.id,
+                  ),
+                }),
       ],
       bottom: [?_mainButton(details, isOwner: isOwner)],
       body: Column(
@@ -263,6 +276,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen>
             onTap: () => _open(
               UserProfileScreen(
                 services: widget.services,
+                state: widget.state,
                 userId: listing.ownerId,
               ),
             ),
@@ -404,9 +418,6 @@ class _Heading extends StatelessWidget {
 class _InfoRows extends StatelessWidget {
   const _InfoRows(this.details);
 
-  static const double _labelWidth = 110;
-  static const double _verticalPadding = 9;
-
   final _Details details;
 
   @override
@@ -415,44 +426,15 @@ class _InfoRows extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _row('Kategori', details.category),
-        _row('Yapılış şekli', listing.deliveryMode.label),
-        if (listing.locationText case final location?) _row('Konum', location),
+        InfoRow('Kategori', [details.category]),
+        InfoRow('Yapılış şekli', [listing.deliveryMode.label]),
+        if (listing.locationText case final location?)
+          InfoRow('Konum', [location]),
         if (listing.type == ListingType.offer)
-          _row('Kontenjan', capacityText(listing, details.activeCount)),
+          InfoRow('Kontenjan', [capacityText(listing, details.activeCount)]),
       ],
     );
   }
-
-  Widget _row(String label, String value) => DecoratedBox(
-    decoration: const BoxDecoration(
-      border: Border(
-        top: BorderSide(color: AppColors.divider, width: AppSize.line),
-      ),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: _verticalPadding),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: AppSpace.md,
-        children: [
-          SizedBox(
-            width: _labelWidth,
-            child: Text(
-              label,
-              style: AppText.secondary.copyWith(color: AppColors.textSecondary),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppText.body.copyWith(color: AppColors.text),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
 
 class _Description extends StatelessWidget {

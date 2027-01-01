@@ -18,6 +18,8 @@ class MessageBubble extends StatelessWidget {
     required this.message,
     required this.isMine,
     required this.author,
+    this.showsAuthor = false,
+    this.text,
     this.onLongPress,
     this.onRetry,
   });
@@ -28,8 +30,14 @@ class MessageBubble extends StatelessWidget {
   final Message message;
   final bool isMine;
 
-  /// Yazanın ekran okuyucunun söylediği adı.
+  /// Yazanın adını ekran okuyucu söyler; [showsAuthor] ise balonun üstünde de
+  /// yazar.
   final String author;
+  final bool showsAuthor;
+
+  /// Verilirse balonda mesajın metni yerine bu yazar; silinen ve kaldırılan
+  /// mesaj da öteki mesajlar gibi görünür.
+  final String? text;
   final VoidCallback? onLongPress;
 
   /// Gönderilemeyen mesajı yeniden gönderir.
@@ -48,6 +56,13 @@ class MessageBubble extends StatelessWidget {
               : CrossAxisAlignment.start,
           spacing: AppSpace.xs,
           children: [
+            if (showsAuthor)
+              ExcludeSemantics(
+                child: Text(
+                  author,
+                  style: AppText.note.copyWith(color: AppColors.textSecondary),
+                ),
+              ),
             Semantics(container: true, label: author, child: _bubble()),
             if (failed)
               IntrinsicWidth(
@@ -63,7 +78,8 @@ class MessageBubble extends StatelessWidget {
   }
 
   Widget _bubble() {
-    final filled = isMine && message.hasText;
+    final hasText = text != null || message.hasText;
+    final filled = isMine && hasText;
     final time = switch (message.sendState) {
       MessageSendState.sending => 'Gönderiliyor',
       MessageSendState.sent => timeText(message.createdAt),
@@ -96,7 +112,7 @@ class MessageBubble extends StatelessWidget {
                   style: AppText.body.copyWith(
                     color: filled
                         ? AppColors.onPrimary
-                        : message.hasText
+                        : hasText
                         ? AppColors.text
                         : AppColors.textSecondary,
                   ),
@@ -120,6 +136,7 @@ class MessageBubble extends StatelessWidget {
   }
 
   String get _text {
+    if (text != null) return text!;
     if (message.removedAt != null) return removedMessageText;
     if (message.deletedAt != null) return deletedMessageText;
     return message.body!;

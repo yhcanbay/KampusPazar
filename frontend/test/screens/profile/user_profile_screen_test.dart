@@ -8,6 +8,7 @@ import 'package:kampusmentor/services/app_exception.dart';
 import 'package:kampusmentor/theme/app_colors.dart';
 
 import '../../support/fake_auth_service.dart';
+import '../../support/fake_moderation_service.dart' hide review;
 import '../../support/fake_profile_service.dart';
 import '../../support/pump_app.dart';
 
@@ -15,35 +16,47 @@ const network = 'İnternet bağlantını kontrol edip tekrar dene.';
 
 void main() {
   late FakeProfileService profiles;
+  late FakeModerationService moderation;
 
-  setUp(() => profiles = FakeProfileService());
+  setUp(() {
+    profiles = FakeProfileService();
+    moderation = FakeModerationService();
+  });
 
   Review review(
     String id,
     int rating, {
     String? comment = 'İntegrali açık anlattı.',
+    String reviewerId = 'elif',
     String reviewer = 'Elif Aydın',
     DateTime? createdAt,
   }) => Review(
     id: id,
     rating: rating,
     comment: comment,
+    reviewerId: reviewerId,
     reviewerName: reviewer,
     createdAt: createdAt ?? DateTime(2026, 12, 20, 9),
   );
 
-  Future<void> open(WidgetTester tester, {double scale = 1}) async {
+  Future<void> open(
+    WidgetTester tester, {
+    String userId = 'selin',
+    double scale = 1,
+  }) async {
     await pumpApp(
       tester,
       FakeAuthService(hasSession: true),
       profiles: profiles,
+      moderation: moderation,
       scale: scale,
     );
     await openScreen(
       tester,
-      (services, _) => UserProfileScreen(
+      (services, state) => UserProfileScreen(
         services: services,
-        userId: 'selin',
+        state: state,
+        userId: userId,
         now: () => DateTime(2026, 12, 20, 14, 30),
       ),
     );
@@ -75,6 +88,7 @@ void main() {
         'r2',
         4,
         comment: null,
+        reviewerId: 'can',
         reviewer: 'Can Demir',
         createdAt: DateTime(2026, 12, 9, 22, 15),
       ),
@@ -91,8 +105,54 @@ void main() {
     ]);
     expect(find.textContaining('@'), findsNothing);
     expect(find.textContaining('kredi'), findsNothing);
-    // Menüleri P-14 ve P-16 ekler.
-    expect(find.byIcon(Icons.more_vert), findsNothing);
+  });
+
+  group('şikâyet', () {
+    final menus = find.byTooltip('Diğer seçenekler');
+
+    Future<void> report(WidgetTester tester, Finder menu) async {
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Şikâyet et'));
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('Spam ya da reklam'));
+      await tapAndSettle(tester, button('Gönder'));
+    }
+
+    testWidgets('kullanıcı ve başkasının değerlendirmesi şikâyet edilir', (
+      tester,
+    ) async {
+      profiles.reviews = [
+        review('r1', 5),
+        review('r2', 4, reviewerId: 'can', reviewer: 'Can Demir'),
+      ];
+      await open(tester);
+      // Üst çubukta ve Can'ın satırında; kendi değerlendirmesinde menü yok.
+      expect(menus, findsNWidgets(2));
+      expect(
+        tester.getCenter(menus.last).dy,
+        greaterThan(tester.getRect(find.text('Elif Aydın · Bugün')).bottom),
+      );
+
+      await report(tester, menus.first);
+      expect(moderation.calls, ['createReport user|selin|spam|']);
+      moderation.calls.clear();
+
+      await report(tester, menus.last);
+      expect(moderation.calls, ['createReport review|r2|spam|']);
+    });
+
+    testWidgets('kendi profilinde menü yok, değerlendirmelerde var', (
+      tester,
+    ) async {
+      profiles.reviews = [
+        review('r1', 5, reviewerId: 'can', reviewer: 'Can Demir'),
+      ];
+      await open(tester, userId: 'elif');
+      expect(menus, findsOneWidget);
+      await report(tester, menus);
+      expect(moderation.calls, ['createReport review|r1|spam|']);
+    });
   });
 
   testWidgets('yıldızlar: dolular mavi, boşlar gri; ekran okuyucu sayıyı '

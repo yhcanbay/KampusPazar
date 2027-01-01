@@ -105,12 +105,6 @@ class BookingView {
     _ => const [],
   };
 
-  /// İş tamamlanınca yakılacak kredi.
-  int get fee => booking.price * booking.feePercent ~/ 100;
-
-  /// İş tamamlanınca yardım edene geçecek kredi.
-  int get net => booking.price - fee;
-
   /// Kabul edilince istek sahibinin bakiyesinden kredi ayrılır mı?
   bool get _paysOnAccept =>
       _status == BookingStatus.requested &&
@@ -137,7 +131,7 @@ class BookingView {
       _ => const <String>[],
     },
     if (!isBuyer && isOpen && _status != BookingStatus.disputed)
-      'Tamamlanınca ${creditText(net)} alırsın '
+      'Tamamlanınca ${creditText(booking.net)} alırsın '
           '(${creditText(booking.price)}, %${booking.feePercent} kesinti).',
   ];
 
@@ -227,8 +221,8 @@ class BookingView {
     BookingAction.confirmReceived => (
       question: 'Yardımı aldığını onaylıyor musun?',
       detail:
-          'Yardım edene ${creditText(net)} geçer, ${creditText(fee)} kesilir. '
-          'İşlem geri alınamaz.',
+          'Yardım edene ${creditText(booking.net)} geçer, '
+          '${creditText(booking.fee)} kesilir. İşlem geri alınamaz.',
       confirmLabel: action.label,
       success: 'Kredi aktarıldı.',
     ),

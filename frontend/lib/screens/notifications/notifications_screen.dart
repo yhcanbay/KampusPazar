@@ -104,6 +104,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           builder: (_) => switch (notification.type) {
             'review_received' => UserProfileScreen(
               services: services,
+              state: state,
               userId: state.profile!.id,
             ),
             'streak_bonus' => GamesScreen(services: services, state: state),

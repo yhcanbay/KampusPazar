@@ -14,6 +14,7 @@ import '../support/fake_economy_service.dart';
 import '../support/fake_game_service.dart';
 import '../support/fake_home_service.dart';
 import '../support/fake_listing_service.dart';
+import '../support/fake_moderation_service.dart';
 import '../support/fake_notification_service.dart';
 import '../support/fake_photo_service.dart';
 import '../support/fake_profile_service.dart';
@@ -49,6 +50,7 @@ void main() {
         games: FakeGameService(),
         notifications: notifications,
         home: FakeHomeService(),
+        moderation: FakeModerationService(),
       ),
     );
     addTearDown(state.dispose);
