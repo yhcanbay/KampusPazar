@@ -376,12 +376,6 @@ class _ChatScreenState extends State<ChatScreen> with ReloadOnReturn {
                             ? null
                             : _send,
                         tooltip: 'Gönder',
-                        style: IconButton.styleFrom(
-                          foregroundColor: AppColors.primary,
-                          disabledForegroundColor: AppColors.primary.withValues(
-                            alpha: 0.4,
-                          ),
-                        ),
                         icon: const Icon(Icons.send),
                       ),
                     ),

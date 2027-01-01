@@ -351,3 +351,12 @@ Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `fro
 - **Kabul kontrolü:** 37/37
 - **Sonuç:** başarılı
 - **Sapmalar ve düzeltmeler:** Öykünücüde ve görüntülerde bulunan üç kusur düzeltildi (nasıl): kutu çizgisi ince çizgilerle kesiştiği yerde çentikliydi; bulmaca çözülünce kazanma penceresinin arkasında [Tekrar gönder] beliriyordu; çözülen bulmaca saklanan tahtaların temizliğinde telefonu paylaşan öteki kullanıcının tahtasını da siliyordu. Promptta yazmayan teknik ayrıntılar (nasıl): uygulama yalnız ekranı olan oyunları listeler, Queensguard P-19'da eklenir; boş tahta saklanmaz, "Yarım kaldı" saklanan tahta varsa yazar; 9×9 hücresi tam sayı ölçüdedir ve geniş ekranda büyür, Mini Sudoku aynı dış ölçüyü paylaşır; notların hücredeki yeri sabittir; kazanma penceresindeki daireyi ekran okuyucu okumaz, tutarı cümle söyler. "Henüz doğru değil" mesajı, bulmacaların tek çözümü olduğu için gerçek bulmacalarla görülmez; widget testiyle doğrulandı. İstek sırasında kopan bağlantı (sunucuya ulaşıldıktan sonra kapanan) P-00'daki eşlemeye göre "Bir şeyler ters gitti. Tekrar dene." yazar; bağlantı hiç kurulamazsa bağlantı mesajı çıkar.
+
+### 2026-12-31 — rev 10 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları ve telefonda deneme
+- **Değişen dosyalar:** yok
+- **Doğrulama:** `db push` ve `functions deploy` proje sahibinin isteğiyle çalıştırıldı; `20261230000200_games.sql` bulut projesine hatasız uygulandı. Buluttaki fonksiyonlar, çalıştırma izinleri, eklentiler, zamanlanmış görevler ve etkin oyunlar yereldekiyle aynı. Gizli değeri proje sahibi panelden girdi (`CRON_SECRET`, Vault `cron_secret`); proje adresi Vault'a `project_url` adıyla yazıldı. Gizli değer olmadan yapılan çağrı 401 döndü. `private.request_puzzles` ile 31 Aralık'ın Sudoku ve Mini Sudoku dosyaları indi, çözümleriyle kaydedildi. Uygulamanın yayın sürümü gerçek telefonda (Android 13, 360 birim genişlik) bulutla denendi: Oyunlar listesi, yarım bırakılan Mini Sudoku'nun uygulama kapatılıp açılınca aynen gelmesi, çözülünce kazanma penceresi; deftere 2 kredi `game_reward` yazıldı, bakiye 50'den 52'ye, seri 1'e çıktı. Zamanlanmış görevlerin kendiliğinden bulmaca getirmesi henüz görülmedi; ilki 23.00'te ertesi gün için çalışır.
+- **Kabul kontrolü:** 37/37
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** yok

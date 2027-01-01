@@ -103,11 +103,16 @@ ThemeData buildTheme() {
       color: AppColors.primary,
       refreshBackgroundColor: AppColors.surface,
     ),
-    iconButtonTheme: const IconButtonThemeData(
+    iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
-        minimumSize: WidgetStatePropertyAll(Size.square(AppSize.touch)),
-        iconSize: WidgetStatePropertyAll(AppSize.icon),
-        foregroundColor: WidgetStatePropertyAll(AppColors.primary),
+        minimumSize: const WidgetStatePropertyAll(Size.square(AppSize.touch)),
+        iconSize: const WidgetStatePropertyAll(AppSize.icon),
+        // Pasif düğme, öteki düğmeler gibi %40 opaktır.
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? AppColors.primary.withValues(alpha: 0.4)
+              : AppColors.primary,
+        ),
         overlayColor: ripple,
       ),
     ),

@@ -33,6 +33,7 @@ cikti_dosyalari:
   - frontend/lib/services/home_service.dart
   - frontend/lib/services/notification_service.dart
   - frontend/lib/state/app_state.dart
+  - frontend/lib/theme/app_theme.dart
   - frontend/lib/widgets/format.dart
   - frontend/lib/widgets/list_item.dart
   - frontend/lib/widgets/margin_row.dart
@@ -290,3 +291,12 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 - **Kabul kontrolü:** 20/20
 - **Sonuç:** başarılı
 - **Sapmalar ve düzeltmeler:** Öykünücüde bulunan bir kusur düzeltildi (nasıl): ekran okuyucu "Bölümünden istekler" başlığını düğmelerden önce, haftalık satırla birlikte okuyordu. Promptta yazmayan teknik ayrıntılar (nasıl): `AppState` içindeki bakiye ve iki sayı aynı sınıfla okunur, geç gelen eski yanıt atılır; okunma saatini telefon değil Postgres verir; dokunulan bildirim, yanıt beklenmeden okunmuş görünür, istek başarısız olursa geri döner; Defter'deki zil, öteki sekmelerin üst çubuğundaki zille aynı hizadadır; liste satırının başlığı da "★" karakterini simge olarak çizer; sohbet ve Sudoku ekranları bakiye yerine bütün sayıları yeniler. Önceki promptların testleri, Defter açılışta veri okuduğu ve üst çubuklara zil geldiği için uyarlandı; doğruladıkları davranış değişmedi. 320 birim genişlikte ve %130 yazıda "Yeni değerlendirme: ★ 5" başlığında puan alt satıra geçebilir; metin kesilmez.
+
+### 2026-12-31 — rev 9 — Claude Code / Claude Opus 5.6
+
+- **Mod:** elle (günlük): telefonda deneme ve düzeltme
+- **Değişen dosyalar:** `frontend/lib/theme/app_theme.dart`, `frontend/lib/screens/chat/chat_screen.dart`, `frontend/test/screens/notifications/notifications_screen_test.dart`
+- **Doğrulama:** `flutter analyze` temiz, `flutter test` 729/729. Uygulamanın yayın sürümü gerçek telefonda (Android 13, 360 birim genişlik) bulutla denendi: Defter'in boş bölüm görünümü ve bulmaca satırı, bulmaca çözülünce bakiyenin yenilenmesi, beş sekmedeki zil, Bildirimler'in boş görünümü, [Yardım iste] ve [İstekleri gör]. Bulutta başka kullanıcının ilanı ve bildirim olmadığından dolu listeler telefonda görülmedi; onlar öykünücüde yerel sunucuyla denenmiştir.
+- **Kabul kontrolü:** 20/20
+- **Sonuç:** kabul
+- **Sapmalar ve düzeltmeler:** Telefonda bulunan bir kusur düzeltildi (nasıl): okunmamış bildirim yokken pasif olan "Hepsini okundu işaretle" simgesi etkin gibi görünüyordu. Pasif simge düğmesi artık öteki düğmeler ve sohbetteki gönder simgesi gibi %40 opaktır; kural ortak temaya alındı.

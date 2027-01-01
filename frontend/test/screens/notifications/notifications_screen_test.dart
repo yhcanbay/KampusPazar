@@ -78,6 +78,9 @@ void main() {
   bool canMarkAll(WidgetTester tester) =>
       tester.widget<IconButton>(markAllButton).onPressed != null;
 
+  Color? markAllColor(WidgetTester tester) =>
+      IconTheme.of(tester.element(find.byIcon(Icons.done_all))).color;
+
   bool isRead(WidgetTester tester, String title) {
     final style = tester.widget<Text>(find.text(title)).style!;
     expect(
@@ -117,6 +120,8 @@ void main() {
     expect(find.byIcon(Icons.notifications_none), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
     expect(canMarkAll(tester), isFalse);
+    // Pasif simge soluktur.
+    expect(markAllColor(tester), AppColors.primary.withValues(alpha: 0.4));
   });
 
   group('[8] türler', () {
@@ -374,6 +379,7 @@ void main() {
       await tester.tap(find.byTooltip('Bildirimler, 2 okunmamış'));
       await tester.pumpAndSettle();
       expect(canMarkAll(tester), isTrue);
+      expect(markAllColor(tester), AppColors.primary);
 
       final slow = notifications.pending['markAllRead'] = Completer<void>();
       await tester.tap(find.byTooltip(markAll));

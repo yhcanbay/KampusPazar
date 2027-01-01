@@ -17,9 +17,8 @@
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-12'nin buluta alınması:** Dokuz migration buluttadır, P-12'ninki (`20261230000200_games.sql`) değildir. Geliştirici promptun "Bitince" adımlarını yapar: `db push`, gizli değerin ve proje adresinin girilmesi, Edge Function'ın yayımlanması, ilk günün bulmacasının istenmesi.
-2. **Telefonda deneme:** Geliştirici profil ve fotoğraf yüklemeyi (P-07), ilanları ve başvuruyu (P-09), rezervasyon ekranlarını (P-10), iki telefonla sohbeti (P-11), oyunları (P-12, bulmacalar buluta alındıktan sonra), Defter'i ve bildirimleri (P-13) dener.
-3. **P-14'ün okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-14` ile yazılır.
+1. **Telefonda deneme:** On migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13).
+2. **P-14'ün okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Sonraki promptlar da kodlanmadan önce böyle okunur. Kod `/pdd-run P-14` ile yazılır.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
