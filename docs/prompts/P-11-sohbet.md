@@ -4,10 +4,10 @@ baslik: Sohbet
 durum: aktif
 rev: 12
 kod_rev: 12
-son_karar: D-128
+son_karar: D-130
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@24
+  - docs/03-technical-architecture.md@26
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9

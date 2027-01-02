@@ -13,9 +13,9 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 <!-- PDD:DOKUMANLAR:BASLANGIC -->
 | Doküman | Durum | Rev | Son karar |
 |---|---|---|---|
-| [01-project-overview.md](01-project-overview.md) | onayli | 4 | D-061 |
+| [01-project-overview.md](01-project-overview.md) | onayli | 5 | D-129 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 33 | D-123 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 24 | D-120 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 26 | D-130 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 85 | D-128 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
@@ -57,7 +57,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [P-17](prompts/P-17-istatistikler.md) | İstatistikler | aktif | 6 | 6 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | aktif | 8 | 8 | P-09 |  |
 | [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | aktif | 10 | 10 | P-12 |  |
-| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | taslak | 8 | 0 | P-13, P-16, P-17, P-18, P-19 |  |
+| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | aktif | 9 | 9 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
 ## Kararlar
@@ -193,6 +193,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-126](decisions/D-126-kalbin-gorundugu-ilanlar.md) | Moderatörün kaldırdığı ilanda favori düğmesi yoktur | 2027-01-01 | kabul | SCR-007 |
 | [D-127](decisions/D-127-queensguard-tahtasinin-cizgileri.md) | Queensguard'da en koyu bölgenin çizgileri beyazdır, hatalı tacın altı çizilir | 2027-01-01 | kabul | SCR-017 |
 | [D-128](decisions/D-128-queensguard-karelerinin-okunmasi.md) | Queensguard karesi ekran okuyucuda bölgesiyle okunur | 2027-01-01 | kabul | SCR-017 |
+| [D-129](decisions/D-129-elle-denemelerin-duzeni.md) | Teslimdeki elle denemeler bir telefon ve bir öykünücüyle yapılır, kayıt adımı tekrarlanmaz | 2027-01-02 | kabul | ARCH-013 |
+| [D-130](decisions/D-130-ekran-karsilastirmasinin-kaydi.md) | Teslimdeki ekran karşılaştırması P-20'nin çalıştırma günlüğüne yazılır | 2027-01-02 | kabul | NFR-002, ARCH-013 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama

@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 4
-son_karar: D-061
-guncelleme: 2026-12-26
+rev: 5
+son_karar: D-129
+guncelleme: 2027-01-02
 ---
 
 # Proje Genel Bakış
@@ -20,7 +20,7 @@ KampüsMentör'de yardım eden kredi kazanır ve bu krediyle kendi ihtiyacı iç
 
 Proje şu dört ölçüt sağlanınca başarılı sayılır:
 
-1. İlan, başvuru, sohbet, teslim, onay ve kredi akışı iki telefonda hatasız tamamlanır.
+1. İlan, başvuru, sohbet, teslim, onay ve kredi akışı iki Android cihazda (bir telefon ve bir öykünücü) hatasız tamamlanır.
 2. Bütün denemelerden sonra kredi denetimindeki fark 0'dır (FR-024).
 3. `06`'daki 39 yetki senaryosunun hepsi beklenen sonucu verir.
 4. En az 15 ekran ve en az 15 tablo çalışır.

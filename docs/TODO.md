@@ -13,12 +13,14 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 128 karar kaydı var (D-001…D-128). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-19 `aktif`. P-01…P-10 ve P-12…P-19 kodlandı ve kabul edildi. P-11 kodlandı; iki telefonla denenmesi kaldı. P-20 kullanıcı incelemesi için `taslak` durumdadır. Bir promptun kodu, o prompt onaylandıktan sonra yazılır.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 130 karar kaydı var (D-001…D-130). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-20 `aktif`; P-01…P-20 kodlandı ve kabul edildi. Bütün veritabanı testleri (1569), `flutter analyze` ve `flutter test` (1029) geçiyor.
 
 **Sıradaki iş, bu sırayla:**
 
-1. **P-20'nin okunması:** Kullanıcı promptu ve sorulan eksikleri okur, uygun bulursa `aktif` yaptırır. Kod `/pdd-run P-20` ile yazılır.
-2. **Telefonda deneme (en sonda):** Telefon şimdi bağlanamadığı için promptlardan sonraya bırakıldı. On dört migration, bulmaca fonksiyonu ve gizli değerler buluttadır; oyunlar (P-12) ile Defter ve Bildirimler (P-13) telefonda tek hesapla denendi. Geliştirici profil ve fotoğraf yüklemeyi (P-07) dener. İki hesap isteyenler de kaldı: ilan ve başvuru (P-09), rezervasyon ekranları (P-10), iki telefonla sohbet (P-11), dolu Bildirimler listesi (P-13). Moderasyon (P-14) telefonda, Kullanıcılar (P-15), engelleme (P-16), İstatistikler (P-17), Favoriler (P-18) ve Queensguard (P-19) öykünücüde yerel sunucuyla denendi; altısı bulutla denenmedi. Telefondaki sürüm P-15…P-19'un ekranlarını içermez, yeni sürüm kurulur.
+1. **P-20'nin geliştirici adımları:** Panelin SQL düzenleyicisinde `select circulating + held - minted + burned as fark from private.credit_totals();` çalıştırılır, sonuç 0 olmalıdır. Dört test hesabının şifreleri hocaya ayrıca verilir.
+2. **Teslim:** `docs/` klasörü, GitHub'daki kaynak kod ve APK hocaya verilir. Gösterim için buluttaki örnek verinin yeterli olup olmadığına proje sahibi karar verir.
+
+**Telefonda deneme (2 Ocak 2027):** On dört migration buluttadır. P-07, P-09, P-10, P-11, P-13, P-14, P-15, P-16, P-17, P-18 ve P-19 yeni sürümle telefonda, bulut projesine bağlı olarak denendi ve geçti. Karşı tarafın işleri test hesaplarıyla sunucuya istek atılarak yapıldı; P-20'nin sekiz elle adımı aynı gün bir telefon ve Pixel 7 öykünücüsüyle denendi ve geçti; 26 ekran 360 × 800 dp'de %100 ve %130 yazı ölçeğinde incelendi.
 
 **Çalışma biçimi:** Onaylı doküman yalnız karar kaydıyla değişir: değişiklik istenince `/pdd-decide` çalışır, dokümanın `rev` değeri artar ve etkilenen promptlar yeniden derlenir. Her prompt, kullanıcı okuyup uygun bulunca `aktif` olur. Kodlarken çıkan eksikler ve değişen kararlar, sonraki prompta geçilmeden dokümana ve prompta geri yazılır (`PDD.md` → 2, kural 10).
 
@@ -265,18 +267,18 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 
 - [x] P-05 Kimlik doğrulama
 - [x] P-06 Kredi ekonomisi
-- [ ] P-07 Profil
+- [x] P-07 Profil
 
 **Gün 10 · 29 Aralık Salı · İlan ve rezervasyon**
 
 - [x] P-08 Rezervasyon fonksiyonları
 - [x] P-09 İlanlar
-- [ ] P-10 Rezervasyon ekranları
+- [x] P-10 Rezervasyon ekranları
 - [ ] **Ara kontrol:** gecikme varsa 1.3 kapsamındaki daraltma proje sahibinin ayrı kararıyla uygulanır. Değerlendirme sırası Queensguard (P-19), favoriler (P-18), istatistikler (P-17), engelleme (P-16). Çıkarılan promptlar ve uygulanamayan testler karar kaydında belirtilir, P-20 yeniden derlenir.
 
 **Gün 11 · 30 Aralık Çarşamba · Sohbet, bildirim ve oyun**
 
-- [ ] P-11 Sohbet
+- [x] P-11 Sohbet
 - [x] P-12 Günlük oyunlar
 - [x] P-13 Defter ve bildirimler
 
@@ -288,25 +290,25 @@ Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUN
 - [x] P-17 İstatistikler
 - [x] P-18 Favoriler
 - [x] P-19 Queensguard ekranı
-- [ ] **Aşama kontrolü:** en az 15 ekran ve 15 tablo çalışıyor; yeni özellik eklenmeyecek
+- [x] **Aşama kontrolü:** en az 15 ekran ve 15 tablo çalışıyor; yeni özellik eklenmeyecek
 
 ### Aşama 4: Test ve teslim
 
 **Gün 13 · 1 Ocak Cuma (resmî tatil) · Test ve düzeltme**
 
-- [ ] P-20 Uçtan uca senaryolar ve yetki testleri
-- [ ] Tam teslimde P-16–P-19 dahil modüller hazır ve 39 yetki testi geçiyor. 15 ekran ve 15 tablo kanıtı P-20 raporuna işlenir.
-- [ ] İki telefonla tam akış denendi: ilan → başvuru → sohbet → teslim → onay → kredi
-- [ ] İtiraz, iptal ve iade akışları denendi
-- [ ] Toplam kredi eşitliği doğrulandı (FR-024)
-- [ ] Bulunan hatalar düzeltildi
+- [x] P-20 Uçtan uca senaryolar ve yetki testleri
+- [x] Tam teslimde P-16–P-19 dahil modüller hazır ve 39 yetki testi geçiyor. 15 ekran ve 15 tablo kanıtı P-20 raporuna işlenir.
+- [x] İki telefonla tam akış denendi: ilan → başvuru → sohbet → teslim → onay → kredi
+- [x] İtiraz, iptal ve iade akışları denendi
+- [x] Toplam kredi eşitliği doğrulandı (FR-024)
+- [x] Bulunan hatalar düzeltildi
 
 **Gün 14 · 2 Ocak Cumartesi · Teslim**
 
 Hocaya teslim edilecekler: `docs/` klasörü, GitHub'daki kaynak kod ve çalışan APK (karar 1.8).
 
 - [ ] Gösterim için test hesapları ve örnek veriler hazır
-- [ ] Android kurulum dosyası (APK) oluşturuldu ve telefona kurulup denendi
+- [x] Android kurulum dosyası (APK) oluşturuldu ve telefona kurulup denendi
 - [ ] README yazıldı: proje tanıtımı, kurulum, test hesaplarının adresleri (şifreler yazılmaz)
 - [ ] Test hesaplarının şifreleri hocaya ayrıca verildi
 - [ ] Son `/pdd-lint` temiz; `00-index.md` güncel

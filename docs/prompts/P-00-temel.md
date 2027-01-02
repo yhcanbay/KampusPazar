@@ -5,10 +5,10 @@ durum: aktif
 rev: 17
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-128
+son_karar: D-130
 kaynaklar:
-  - docs/01-project-overview.md@4
-  - docs/03-technical-architecture.md@24
+  - docs/01-project-overview.md@5
+  - docs/03-technical-architecture.md@26
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]

@@ -1,9 +1,9 @@
 ---
 tur: dokuman
 durum: onayli
-rev: 24
-son_karar: D-120
-guncelleme: 2027-01-01
+rev: 26
+son_karar: D-130
+guncelleme: 2027-01-02
 ---
 
 # Teknik Mimari ve Kodlama Standartları
@@ -276,7 +276,7 @@ Geliştirici, promptu çalıştıran kişidir. Bulut projesi, Supabase paneli, g
 | P-05 | Kodları gönderecek Gmail hesabı açılır, uygulama şifresi alınır | `db push`'tan sonra: panele SMTP bilgileri, oturum ayarları ve iki e-posta şablonu girilir; `tool/.env` doldurulur, test hesapları eklenir |
 | P-12 | — | `db push`'tan sonra: `CRON_SECRET` Edge Function ortamına, `project_url` ve `cron_secret` Vault'a girilir; `npx --yes supabase@2.122.1 functions deploy fetch-daily-puzzles`; ilk günün bulmacası istenir |
 | P-19 | — | `db push`'tan sonra bugünün Queensguard bulmacası istenir |
-| P-20 | Bütün migration'lar bulut projesine gönderilmiştir; iki telefon ve test hesapları hazırdır | APK iki telefona kurulur, elle denemeler yapılır; ardından panelde kredi farkının 0 olduğu sorgulanır; test hesaplarının şifreleri hocaya ayrıca verilir |
+| P-20 | Bütün migration'lar bulut projesine gönderilmiştir; bir telefon ve bir Android öykünücüsü (Pixel 7) hazırdır; geliştirici iki cihazda Selin ve Kerem hesaplarına giriş yapar | APK iki cihaza kurulur, elle denemeler yapılır (kayıt adımı P-05'te denendiği için tekrarlanmaz); ekran karşılaştırmasının sonucu P-20'nin çalıştırma günlüğüne yazılır, görüntüler depoya eklenmez; ardından panelde kredi farkının 0 olduğu sorgulanır; test hesaplarının şifreleri hocaya ayrıca verilir |
 
 ## Açık sorular
 

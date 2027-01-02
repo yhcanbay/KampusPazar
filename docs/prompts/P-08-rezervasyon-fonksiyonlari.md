@@ -4,10 +4,10 @@ baslik: Rezervasyon ve emanet fonksiyonları
 durum: aktif
 rev: 10
 kod_rev: 10
-son_karar: D-123
+son_karar: D-130
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@24
+  - docs/03-technical-architecture.md@26
   - docs/04-database-design.md@31
   - docs/06-authentication-authorization.md@9
   - docs/modules/bookings.md@5
