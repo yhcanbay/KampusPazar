@@ -1,5 +1,5 @@
 ---
-description: Bir PDD promptunu çalıştırıp kodu üretir, doğrular ve çalıştırma günlüğüne kaydeder (.agents/skills/pdd-run/SKILL.md).
+description: Bir PDD promptunu çalıştırıp kodu üretir, doğrular, ayrıntıları prompta geri yazar ve çalışma günlüğüne (docs/calisma-gunlugu.md) kaydeder (.agents/skills/pdd-run/SKILL.md).
 argument-hint: "P-## [düzeltme <ne> | günlük]"
 disable-model-invocation: true
 allowed-tools:

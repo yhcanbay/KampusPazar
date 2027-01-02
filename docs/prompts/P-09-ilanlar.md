@@ -2,12 +2,12 @@
 id: P-09
 baslik: İlanlar ve başvuru
 durum: aktif
-rev: 15
-kod_rev: 15
-son_karar: D-130
+rev: 16
+kod_rev: 16
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -267,6 +267,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 - **Kullanılacak paketler:** `supabase_flutter`. UUID için paket eklenmez.
 - Migration dosyası: `20261229000200_listings.sql`.
 - Liste satırı (`ListingListItem`) ayrı bir bileşendir; Favoriler (P-18) onu kullanır.
+- Veritabanı, giriş yapmış kullanıcının yazma isteğini 8 saniyede keser (`statement_timeout`). Bu, bağlantı hatası değil "Bir şeyler ters gitti. Tekrar dene." olarak görünür; ilan kaydedilmez.
 
 ## 9. Kapsam dışı
 
@@ -293,7 +294,7 @@ Ekran test dosyaları `frontend/test/screens/listings/listings_screen_test.dart`
 
 Sınır verileri: 1 ve 2147483647 geçerli fiyat. 2147483648 girilince alan altında "Kredi tutarı desteklenen sınırı aşıyor." gösterilir ve kayıt gönderilmez.
 
-Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını ayrı ayrı raporla.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -333,65 +334,3 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 34 | Listenin sonuna kaydırılınca son satır [+ İlan ver] düğmesinin altında kalmaz | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | İlan detayında durum adı ve favori düğmesi, yeni ilan formunun başlangıç değerleri |
-| 3 | 2026-12-20 | D-010 | Yayınlanan ilanın detayı açılır; kural ekran tanımında |
-| 4 | 2026-12-22 | D-011 | Yeniden denenen ilanda `alreadyExists` |
-| 5 | 2026-12-23 | D-022, D-023 | İçeriği değişen ilanın yeniden gönderilmesi; "Yeniden aç" seçeneğinin pasifliği ve testi |
-| 6 | 2026-12-25 | — | Modül kimliği |
-| 7 | 2026-12-25 | D-26 | Kontenjan düzenlemesi ve hata metni |
-| 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 9 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 10 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 11 | 2026-12-28 | — | `newUuid()` P-07’de yazılır |
-| 12 | 2026-12-30 | D-078, D-079, D-080, D-081, D-082, D-083 | Üniversite ve bölüm parametreleri, kontenjan sınırı, kaldırılan ilanda form, liste düğmeleri, başvuruda bakiye, filtre hataları; çıktı listesi ve okuma servisleri |
-| 13 | 2026-12-30 | D-084 | İstekte başvuru penceresinin başlığı; değerlendirmesi olmayan ilan sahibi |
-| 14 | 2027-01-01 | D-112 | Kaldırılan ilanda "Şikâyet et" yoktur; seçeneği P-14 ekler |
-| 15 | 2027-01-01 | D-126 | Kaldırılan ilanda favori düğmesi yoktur; düğmeyi P-18 ekler |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-30 — rev 13 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261229000200_listings.sql`, `supabase/tests/070_listings.sql`, `frontend/lib/` (`screens/listings/`, `models/`, `services/`, `state/app_state.dart`, `theme/app_theme.dart`, `widgets/`, `home_shell.dart`, `screens/profile/`, `main.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` sekiz migration'ı hatasız uyguladı · pgTAP: 957/957 geçti (P-09 63) · `flutter analyze` temiz, `flutter test` 416/416. Dart kodu 57 ayrı yerde geçici olarak bozuldu; ilk denemede kaçan üçü için teste denetim eklendi ve üçü de yakalandı. Migration'ın bozulmuş sürümlerinin hepsi yakalandı. Servisler yerel Auth ve geçici PostgREST (v16.6) ile uçtan uca denendi: tekrarlanan anahtar, güncelleme, başkasının ilanı, bütün süzgeçler, "%" ve "_" araması, 45 ilanın üç sayfası, başvuru ve retleri, başvuru sayıları, durum değişiklikleri, kaldırılan ilan, askı. Uygulama Android öykünücüsünde yerel sunucuyla denendi: ilan kaydedildikten sonra yanıtı kesilen [Yayınla], içeriği değiştirilip yeniden gönderilince tek ilan ve son içerik kaldı; arama, başvuru ve klavye açıkken iki pencere. Ekranlar 360 × 800'de ve %130 yazı boyutunda görüntüyle denetlendi. Deneme verisi ve geçici sürüm silindi. Telefonda ve bulut projesinde denenmedi.
-- **Kabul kontrolü:** 34/34
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Promptta yazmayan üç görünüm ayrıntısını kullanıcı onayladı (ne) → D-085: pasif CMP-SEGMENT %40 opaktır; menüdeki pasif seçeneğin metni `color.text-secondary` rengindedir; üç nokta düğmesinin ekran okuyucu adı "Diğer seçenekler"dir. Üniversite ve bölüm okuması askı hatasını bildirmiyordu; `AuthService` düzeltildi (nasıl). Çıktı listesinde olmayan dosyalar: kategori seçenekleri ile kredi ve kontenjan metninin okunması `listing_fields.dart`'ta ortaktır; yıldız boyutu profil ekranlarından `list_item.dart`'a taşındı; `app_segment.dart` ad ve pasif durum aldı (nasıl). Veritabanı yazmayı 8 saniyede keser; bu, istemcide bağlantı hatası değil "Bir şeyler ters gitti. Tekrar dene." olarak görünür ve ilan kaydedilmez (nasıl). "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-30 — rev 13 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen tek migration (P-09) buluta uygulandı, sekiz migration da bulutta. Fonksiyonların tanımı ve çalıştırma izinleri, tablo kısıtları ve politikalar salt okunur sorguyla yereldekiyle karşılaştırıldı: 213 tanımın hepsi aynı (satır sonu biçimi dışında). `get_listed_listings` bulutta giriş yapmış kullanıcı rolüyle çalıştı, girişsiz REST isteği reddedildi. Mevcut beş profil ve denetim eşitliği korundu; bulutta henüz ilan yok. P-08'in otomatik tamamlama görevi bulutta 17 kez hatasız çalışmış. Telefonda denenmedi.
-- **Kabul kontrolü:** 34/34
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2027-01-01 — rev 14 — elle değişiklik
-
-- **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
-- **Değişen dosyalar:** `frontend/lib/screens/listings/listing_detail_screen.dart`, `frontend/lib/widgets/info_row.dart`, `frontend/lib/widgets/more_menu.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Başkasının ilanındaki üç nokta menüsü ve şikâyet telefonda yerel sunucuyla denendi; kaldırılan ilanda menünün görünmediğini widget testi doğrular.
-- **Kabul kontrolü:** 34/34
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2027-01-01 — rev 15 — elle değişiklik
-
-- **Mod:** elle (günlük): karar D-126; kod P-18 ile yazıldı
-- **Değişen dosyalar:** `frontend/lib/screens/listings/listing_detail_screen.dart`, `frontend/test/screens/listings/listing_detail_screen_test.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 982/982. Kalbin duraklatılmış ve kapalı ilanda göründüğünü, kendi ilanında ve kaldırılan ilanda görünmediğini widget testi doğrular.
-- **Kabul kontrolü:** 34/34
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

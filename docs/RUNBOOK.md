@@ -21,7 +21,7 @@ Her prompt için:
 3. Yapay zekâda yeni bir oturum açın ve 3. bölümdeki ilk mesajı gönderin.
 4. Raporu okuyun. Testler geçtiyse promptun **Bitince** adımlarını yapın.
 5. "Kabul kontrolü" tablosunda "elle" yazan maddeleri çalışan uygulamada deneyin.
-6. Sonucu yapay zekâya yazın: kabul, kısmen ya da ret. Çalıştırma günlüğünü o yazar.
+6. Sonucu yapay zekâya yazın: kabul, kısmen ya da ret. Çalışma günlüğünü (`docs/calisma-gunlugu.md`) o yazar.
 7. Değişiklikleri commit edin. Örnek mesaj: `P-01 rev 7: Proje iskeleti ve Supabase bağlantısı`.
 
 Bütün promptları tek mesajda vermeyin. Aralarda sizin yapacağınız adımlar vardır; örneğin `db push` atlanırsa telefondaki uygulama eski veritabanına bağlanır.
@@ -45,7 +45,7 @@ docs/RUNBOOK.md dosyasını oku. P-01 promptunun kodunda şu nokta prompta uymuy
 Sonucu bildirme:
 
 ```text
-Sonuç: kabul. Çalıştırma günlüğünü yaz.
+Sonuç: kabul. Çalışma günlüğünü yaz.
 ```
 
 ## 4. Sıra ve birlikte okunacak promptlar
@@ -95,10 +95,11 @@ Tablo, promptların başındaki `onkosul` alanlarından çıkarılmıştır. Bir
 8. P-00'ın istediği analiz ve test komutlarını çalıştır. Başarısız olanı çıktısıyla birlikte yaz.
 9. "Kabul kontrolü" tablosundaki her madde için şunlardan birini yaz: testle doğrulandı, elle denenecek, karşılanmadı. Yetki kurallarının yalnız ekranda değil, veritabanında zorlandığını kontrol et.
 10. Raporla: değişen dosyalar, test sonuçları, kabul tablosu, varsayımlar, eksik bilgiler ve geliştiricinin "Bitince" adımları. Commit ve `db push` komutlarını yalnız geliştirici isterse çalıştır.
-11. Geliştirici sonucu bildirince promptun "Çalıştırma günlüğü" bölümünün sonuna aşağıdaki kaydı ekle. Önceki kayıtları değiştirme. Prompt gövdesi yalnız 6. bölümdeki yolla değişir.
+11. Kodlarken uyguladığın ve davranışı etkileyen ayrıntıları (sınır, sıra, zaman aşımı, ölçü, ekran okuyucu metni, yardımcı fonksiyon) promptun gövdesinde ilgili bölüme, baştan beri öyleymiş gibi yaz; değişen satırları göster ve `rev` değerini bir artır. Davranışı değiştirmeyen kod ayrıntısını yazma. Promptta eksik, yanlış ya da değişen karar varsa gövde yalnız 6. bölümdeki yolla değişir.
+12. Geliştirici sonucu bildirince `docs/calisma-gunlugu.md`'de promptun bölümüne yaz: `rev` değiştiyse "Revizyonlar" tablosuna satır, "Çalıştırmalar" bölümünün sonuna aşağıdaki kayıt. Önceki kayıtları değiştirme. Prompt dosyasına kayıt ya da tarihçe bölümü yazma.
 
 ```markdown
-### YYYY-AA-GG — rev N — (araç ve model adı)
+#### YYYY-AA-GG — rev N — (araç ve model adı)
 
 - **Mod:** ilk çalıştırma | yeniden üretim | düzeltme
 - **Değişen dosyalar:** `yol`, `yol`
@@ -108,14 +109,14 @@ Tablo, promptların başındaki `onkosul` alanlarından çıkarılmıştır. Bir
 - **Sapmalar ve düzeltmeler:** …
 ```
 
-12. Promptun başındaki alanları güncelle. Sonuç kabul ya da kısmen ise `kod_rev` değerini çalıştırılan `rev` yap; ret ise değiştirme. Değişen dosyaları `cikti_dosyalari` listesine ekle.
+13. Promptun başındaki alanları güncelle. Sonuç kabul ya da kısmen ise `kod_rev` değerini çalıştırılan `rev` yap; ret ise değiştirme. Değişen dosyaları `cikti_dosyalari` listesine ekle.
 
 ## 6. Sonuç beğenilmezse
 
 | Durum | Yapılacak |
 |---|---|
 | Prompt açık, yapay zekâ uymamış | 3. bölümdeki düzeltme mesajını gönderin. |
-| Küçük bir uygulama ayrıntısı | Kodu düzeltin, günlüğe not düşün. |
+| Küçük bir uygulama ayrıntısı | Kodu düzeltin; davranışı etkiliyorsa yapay zekâ onu promptun gövdesine yazar. |
 | Promptta bilgi eksik, yanlış ya da belirsiz; ya da kararınız değişti | Kararı siz verirsiniz, yapay zekâ kodu düzeltir. Sonraki prompta geçmeden aşağıdaki mesajı gönderin. |
 
 ```text

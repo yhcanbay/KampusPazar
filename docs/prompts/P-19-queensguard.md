@@ -2,11 +2,11 @@
 id: P-19
 baslik: Queensguard ekranı
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-130
+rev: 11
+kod_rev: 11
+son_karar: D-131
 kaynaklar:
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/02-functional-requirements.md@33
   - docs/05-ui-ux-guidelines.md@85
@@ -78,7 +78,7 @@ Bulmaca verisi: `{"size": n, "regions": […]}`; `n` 5–12, `regions` `n × n` 
 
 - **Yerleşim:** Üst çubuk "Queensguard", sağda "Zor · 2 kredi" (ödül alınmayacaksa yalnız "Zor") · tahta · "Her satırda, her sütunda ve kalın çizgiyle ayrılan her bölgede bir taç olmalı. Taçlar çapraz da olsa yan yana gelemez." · "Bir kez dokun: çarpı. İki kez dokun: taç. Üçüncü dokunuş temizler." · ikincil [Tahtayı temizle].
 - **Tahta:** bölgeler `color.primary` kalın çizgiyle ayrılır. Zeminleri `color.surface`, `color.grid`, `color.nav-border` ve `color.divider` tonlarındandır; komşu bölgeler farklı tondadır. Kareler tahta ekrana sığacak kadar küçülür (5–12 kare). Taç simgesi uygulamada çizilir.
-- **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
+- **Davranış:** Kurala uymayan taçlar kırmızı ve altı çizilidir. Taç sayısı tahta boyuna ulaşınca ve hata yoksa çözüm kendiliğinden gönderilir; fazla taç kaldırılıp tahta bu duruma gelince de gönderilir; gönderilemezse SCR-016'daki gibi [Tekrar gönder] görünür. Temizleme onayı: "Bütün taçlar ve çarpılar silinsin mi?" · [Temizle]. Tahta boşken [Tahtayı temizle] pasiftir.
 
 - **Sınıf:** `QueensguardScreen(puzzle)`. Tahta, ekranın genişliğine sığan karedir; 12 karede her kare en az 26 birimdir.
 - **Çizim:** Bitişik hücre sınırları 1 birim `color.divider`; `color.divider` zeminli bölgenin içinde `color.surface`. Farklı bölge sınırları ve dış çerçeve 2 birim `color.primary`. Komşuluk ortak kenardır. Bölge etiketleri sayısal artan sırayla, tonlar `color.surface`, `color.grid`, `color.nav-border`, `color.divider` sırasıyla denenir. İlk geçerli renk dizisi seçilir. Dört tonla geçerli dizi yoksa her bölgeye kendinden önce atanmış komşularda en az kullanılan ton verilir, eşitlikte listedeki ilk ton kullanılır. Taç hücre kenarının %60 genişliğindedir ve ortalanır; bu genişlik `24 × 24` çizim alanının kenarıdır. Alanda dolu, çerçevesiz yol noktaları sırayla `(3,7), (8,12), (12,4), (16,12), (21,7), (19,18), (5,18)` olur ve başlangıç noktasına kapanır. Normal taç `color.primary`, hatalı taç `color.note` ve altı çizilidir; çizgi taç genişliğinde, tacın 2 birim altında, 2 birim kalınlığında ve `color.note` rengindedir.
@@ -150,42 +150,3 @@ Gün ve teslim sınırları üretimde `private.clock_now()` ile hesaplanır. PgT
 | 10 | Ekran okuyucu kareyi "3. satır, 5. sütun, 2. bölge, taç" biçiminde okur; kurala uymayan taca ", hatalı" eklenir | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-010 | Temizleme onayının düğmesi ve boş tahta; kural ekran tanımında |
-| 3 | 2026-12-25 | — | Modül kimliği |
-| 4 | 2026-12-25 | D-29, D-31 | Etkinleştirme ve ölçülü tahta çizimi |
-| 5 | 2026-12-26 | D-033, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 7 | 2026-12-26 | D-041 | Etkinleştirilen günün bulmacasını isteme adımı |
-| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 9 | 2026-12-31 | D-102, D-104, D-105 | Ödül alınmayacakken üst çubuk; gönderme sırasında ve sonrasında Sudoku ile aynı davranış |
-| 10 | 2027-01-01 | D-127, D-128 | En koyu bölgenin çizgisi, hatalı tacın alt çizgisi, karenin bölgesiyle okunması; kendiliğinden göndermenin anı |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261231000400_enable_queensguard.sql`, `supabase/tests/` (`150_queensguard.sql`, `090_games.sql`), `frontend/lib/` (`models/queensguard_board.dart`, `models/puzzle_board.dart`, `models/daily_puzzle.dart`, `models/sudoku_board.dart`, `screens/games/` altında beş dosya, `services/game_service.dart`, `widgets/crown_icon.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** pgTAP: 1436/1436 geçti (P-19 6) · `flutter analyze` temiz, `flutter test` 1029/1029 · yayın APK'sı derlendi. Dart kodu 36 ayrı yerde geçici olarak bozuldu, hepsi yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth ve geçici PostgREST (v16.6) ile, 1 Ocak 2027'nin gerçek 9 × 9 bulmacasıyla denendi: çarpı, taç ve hatalı taç, koyu bölgenin beyaz çizgileri, geri dönünce ve uygulama kapatılıp açılınca yarım tahta, temizleme, bağlantı yokken [Tekrar gönder], kazanma ve deftere geçen 2 kredi, %130 yazı boyutu. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi; migration buluta gönderilmedi.
-- **Kabul kontrolü:** 10/10. 2. maddenin ertesi gün bölümü yalnız widget testiyle doğrulandı.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Eksikler kodlamadan önce kullanıcıya soruldu (ne) → D-127, D-128. Gövdeye işlenen ayrıntılar (nasıl): Sudoku ekranıyla ortak davranış `puzzle_screen.dart`'a alındı, Sudoku testlerinin beklentileri değişmedi; fazla taç kaldırılınca tamamlanan tahta da gönderilir. Queensguard etkin olduğu için `090_games.sql` onu baştan pasif yapar, Defter'in "bitirdin" cümlesi üç oyunu bekler.
-
-### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** buluta alma ("Geliştiricinin yapacakları", "Bitince" 1 ve 2)
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000400_enable_queensguard.sql` bulut projesine hatasız uygulandı, üç oyun da etkin. Günün bulmacası istendi (yanıt 200): 1 Ocak 2027'nin 9 × 9 Queensguard'ı 81 kare ve 9 bölgeyle kaydedildi. Çözüm yalnız `private.puzzle_solutions` tablosundadır, istemci rolleri okuyamaz. Telefondaki eski sürüm yalnız kendi bildiği iki oyunu okuduğu için etkilenmez (koddan görüldü). Queensguard ekranı bulutla denenmedi.
-- **Kabul kontrolü:** değişmedi (10/10)
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

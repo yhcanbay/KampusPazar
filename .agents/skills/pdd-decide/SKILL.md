@@ -15,7 +15,7 @@ description: Sohbette, prompt çalıştırmasında ya da kodda ortaya çıkan ka
 
 - **Sohbet:** Kullanıcının söyledikleri ve sizin önerileriniz. Kimin ne dediğini ayırın.
 - **Kod (kod önce değiştiyse):** `git status`, `git diff [aralık]`. Davranış değiştiren her değişiklik için sorun: dokümanda karşılığı var mı?
-- **Prompt çalıştırması:** `pdd-run`'ın bulgu listesi; ayrı oturumdaysa ilgili promptun `Çalıştırma günlüğü` → `Sapmalar ve düzeltmeler`.
+- **Prompt çalıştırması:** `pdd-run`'ın bulgu listesi; ayrı oturumdaysa `docs/calisma-gunlugu.md`'de ilgili promptun son girişi → `Sapmalar ve düzeltmeler`.
 
 ## 2. Karar adaylarını çıkar ve sınıfla
 
@@ -30,7 +30,7 @@ Her aday için:
 
 Önceki kararları da tarayın (`grep -l "<kimlik>" docs/decisions/*.md`). Yeni karar eskisiyle çelişiyorsa bu bir "geçersiz kılma"dır.
 
-**Uygulama ayrıntısı** ("nasıl" düzeyi: değişken adı, küçük bug, padding) karar değildir. Dokümana yazılmaz; ilgili promptun günlüğüne not düşülmesini önerin. Ancak aynı ayrıntı birden fazla modülde tekrar ediyorsa bir `ARCH-###` kuralı adayıdır.
+**Uygulama ayrıntısı** ("nasıl" düzeyi: sınır, sıra, ölçü, küçük bug, padding) karar değildir ve dokümana yazılmaz. Davranışı etkiliyorsa ilgili promptun gövdesine yazılır (`PDD.md` → 2, kural 10); yalnız davranışı değiştirmeyen kod ayrıntısı (değişken adı gibi) yazılmaz. Ancak aynı ayrıntı birden fazla modülde tekrar ediyorsa bir `ARCH-###` kuralı adayıdır.
 
 ## 3. Kullanıcıya onaylat
 
@@ -88,7 +88,7 @@ Dokümanlarda yeni **Y** bulgusu (çift kimlik, kırık kimlik, tutarsız rev) b
 
 `.agents/skills/pdd-compile/SKILL.md` dosyasını okuyun ve **etkilenen** modunda, bu oturumda yazılan kararlarla uygulayın. Ayrıca onay istemeyin; kararlar zaten onaylandı.
 
-**Kod önce değiştiyse** (girdi `kod` / `git`): Hangi promptların kodunun değişikliği zaten içerdiğini kullanıcıya sorun. "İçeriyor" denen promptlar için pdd-compile'a bunu iletin; o promptun `kod_rev`'i yeni rev'e çekilir ve günlüğe "elle yapılan değişiklikle uyumlu" girişi eklenir. Emin olunmayanlar bayat kalır.
+**Kod önce değiştiyse** (girdi `kod` / `git`): Hangi promptların kodunun değişikliği zaten içerdiğini kullanıcıya sorun. "İçeriyor" denen promptlar için pdd-compile'a bunu iletin; o promptun `kod_rev`'i yeni rev'e çekilir ve `docs/calisma-gunlugu.md`'ye "elle yapılan değişiklikle uyumlu" girişi eklenir. Emin olunmayanlar bayat kalır.
 
 **Girdi `P-##` ise:** Çalıştırılan promptun kodu düzeltilmiş ve testleri geçmiştir; bunu sormadan pdd-compile'a "kod zaten uyumlu" diye iletin. Soru yalnız daha önce çalıştırılmış öteki promptlar içindir.
 

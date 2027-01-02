@@ -2,12 +2,12 @@
 id: P-14
 baslik: Şikâyet, itiraz ve askıya alma
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-130
+rev: 11
+kod_rev: 11
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -178,6 +178,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 | SCR-018, değerlendirme satırı | satırın üç noktası; kendi yazdığı değerlendirmede görünmez | değerlendirme |
 
 - `alreadyExists` hatasında "Bunu zaten şikâyet ettin." mesajı gösterilir; pencere kapanır.
+- Silinen ya da kaldırılan mesaja uzun basınca bir şey olmaz; şikâyet edilecek metin kalmamıştır.
+- `UserProfileScreen(services, state, userId)`: bu prompt `AppState` parametresini ekler; profil ekranını açan bütün yerler onu verir.
 
 ### Şikâyetler ve itirazlar (SCR-023)
 
@@ -214,6 +216,8 @@ Moderatör ilanı kaldırır (`removed`), kullanıcıyı askıya alır (`suspend
 
 - **Sınıf:** `ReportReviewScreen(targetType, targetId)`. Mesajı okurken ve kararı kaydederken içeriğin en eski açık şikâyetinin kimliği kullanılır. Aynı içeriğin bütün açık şikâyetleri listelenir; "Neden", "Şikâyet eden" ve "Ayrıntı"da her şikâyet ayrı satırdır. Ayrıntının önünde her zaman şikâyet edenin adı yazar. Nedenin önünde ad yalnız birden çok şikâyet varsa bulunur ("Can Demir: Spam ya da reklam"). Hiçbir şikâyette ayrıntı yoksa "Ayrıntı" satırı çizilmez.
 - Ekran açılırken ya da yenilenirken içeriğin açık şikâyeti kalmamışsa SCR-023'e dönülür ve UX-007'deki mesaj gösterilir.
+- Kullanıcı şikâyetinde içerik kartı, profil ekranının başlığıyla (`ProfileHeader`) çizilir.
+- Karar kaydedilirken seçilen karar değişmez ve ekran yenilenmez.
 
 | Tetikleyici | Ön koşul | Sistem | Başarı | Hata |
 |---|---|---|---|---|
@@ -314,7 +318,7 @@ Ekran test dosyaları `frontend/test/screens/moderation/moderation_screen_test.d
 
 ## 11. Kabul kontrolü
 
-Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını ayrı ayrı raporla.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -360,42 +364,3 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 40 | [FR-074 AC9] Askıya alınan kullanıcı yeni canlı mesaj veya profil fotoğrafı alamaz. Sohbet yeniden bağlanırken ya da dosya işlemi yetki nedeniyle reddedildiğinde denetim giriş ekranını askı metniyle açar. | elle, P-04, P-07 ve P-11 kabulü |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Şikâyet ve itiraz listeleri sayfalara bölünmez |
-| 3 | 2026-12-20 | D-010 | İçerik kaldırma ve askı birlikteyse tek onay; kural ekran tanımında |
-| 4 | 2026-12-22 | D-011 | Yinelenen şikâyette `alreadyExists` |
-| 5 | 2026-12-25 | — | Modül kimliği |
-| 6 | 2026-12-25 | D-27, D-30, D-31 | Askı bildirimi, itiraz sohbeti imleci ve karar onayı |
-| 7 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 10 | 2027-01-01 | D-112, D-113, D-114, D-115, D-116 | Şikâyet penceresinin açılışı, sayı ve ad biçimleri, değerlendirme kartında puan, kalkan içeriğin ve çözülmüş itirazın ekranı |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261231000100_moderation.sql`, `supabase/tests/100_moderation.sql`, `supabase/tests/101_suspension.sql`, `frontend/lib/` (`models/`, `services/`, `screens/moderation/`, `screens/chat/`, `screens/listings/listing_detail_screen.dart`, `screens/profile/`, `widgets/`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` on bir migration'ı hatasız uyguladı · pgTAP: 1296/1296 geçti (P-14 181) · `flutter analyze` temiz, `flutter test` 819/819. SQL 60, Dart kodu 53 ayrı yerde geçici olarak bozuldu; Dart'ta ilk denemede dört bozma kaçtı (kaydedilirken seçimin değişmesi, birden çok şikâyette hangi kimliğin gönderildiği, yoldaki yenilemenin iki denetimi), testler güçlendirildi ve hepsi yakalandı. SQL'de kaçanlar için test eklendi; kalanlar davranışı değiştirmeyen bozmalardı. Uygulama gerçek telefonda (Android 13, 360 birim genişlik) yerel Auth, Realtime, Storage ve geçici PostgREST (v16.6) ile denendi: dört yerden şikâyet, ikinci şikâyetin reddi, "Diğer"de zorunlu ayrıntı, iki sekme ve sayılar, 40'tan çok mesajlı itiraz sohbeti, kredinin aktarılması (27 ve 3), mesajın kaldırılması, başka moderatörün aynı anda verdiği karar, ilanı kaldırıp askıya alma (üç şikâyet birden kapandı, iki işin kredisi döndü), zaten askıdaki hesabın şikâyeti. Öykünücüde (Pixel 7, %130 yazı) admin hesabıyla: moderatörü askıya alma onayı, göndereni silmiş mesaj, duraklatılmış ilan, kalkmış ilan, kredinin iadesi. Deneme verisi silindi. Bulutla denenmedi; migration buluta gönderilmedi.
-- **Kabul kontrolü:** 40/40. Elle maddeler: 20. ve 21. telefonda (askıdaki hesabın girişi ve açık oturumdaki ilk isteği reddedildi, oturum kapandı); 40. telefonda ve öykünücüde (askıdan sonraki canlı mesaj gelmedi, sohbet yeniden bağlanırken giriş ekranı askı metniyle açıldı, fotoğraf yüklemesi 403 ile reddedildi; fotoğraf yüklemesi uygulama arayüzünden değil doğrudan istekle denendi).
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Beş eksik kodlamadan önce kullanıcıya soruldu (ne) → D-112…D-116. Test sırasında bulunan kusur düzeltildi (nasıl): gerekçe alanı ekranın altındayken "Gerekçe yaz." görünmüyor, düğme çalışmıyor sanılıyordu; liste artık alana kayar. Gövdeye işlenen teknik ekler (nasıl): iki yardımcı SQL fonksiyonu, `get_reported_message`'ın `sender_id` sütunu, `fetchDispute`, `fetchContent` ve `fetchAccount`, ekranların gerçek parametreleri, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): silinen ya da kaldırılan mesaja uzun basınca bir şey olmaz, çünkü şikâyet edilecek metin kalmamıştır; kullanıcı kartı profil ekranının başlığıyla çizilir; karar kaydedilirken seçim değişmez ve ekran yenilenmez; `UserProfileScreen` `AppState` alır.
-
-### 2027-01-01 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000100_moderation.sql` bulut projesine hatasız uygulandı. Migration yalnız fonksiyon ve izin ekler, buluttaki veriler değişmedi. Buluttaki sekiz fonksiyonun gövdesi, `security definer` ve `search_path` ayarları dosyadakiyle aynı; beşini yalnız oturumlu kullanıcı çağırabilir, üç özel fonksiyon istemciye kapalıdır. Ekranlar bulutla denenmedi.
-- **Kabul kontrolü:** 40/40
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

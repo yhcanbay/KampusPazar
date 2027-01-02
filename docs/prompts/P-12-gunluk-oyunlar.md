@@ -2,12 +2,12 @@
 id: P-12
 baslik: Günlük oyunlar ve Sudoku
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-130
+rev: 11
+kod_rev: 11
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -68,7 +68,7 @@ Tablolar P-03'tedir: `games`, `daily_puzzles`, `private.puzzle_solutions`, `game
 - `puzzle_data`: Sudoku'larda `{"givens": […]}`, Queensguard'da `{"size": n, "regions": […]}`. `solution` yalnız `private.puzzle_solutions`'a yazılır.
 - Kaydetmeden önce denetlenir: dizi uzunlukları (81, 36 ya da `size`²), `size` 5–12, `givens` rakamları 0–9 (mini 0–6), Sudoku'larda çözümün rakamları 1–9 (mini 1–6) ve `givens` ile uyumlu, Queensguard'da taç sütunları 0 ile `size` − 1 arası, `difficulty` Sudoku ve Mini Sudoku için `easy`, `medium` ya da `hard`, Queensguard için bu üç değerden biri ya da `expert`. Uymayan dosya, alınamamış sayılır.
 
-**Telefonda saklanan yarım tahta** (`shared_preferences`): anahtar `puzzle_{kullanıcı kimliği}_{bulmaca kimliği}`, değer JSON: `{"cells": […], "notes": [[…], …], "rejected": true}`. `rejected` yalnız sunucunun yanlış bulduğu, bir hücresi henüz değişmemiş tahtada bulunur.
+**Telefonda saklanan yarım tahta** (`shared_preferences`): anahtar `puzzle_{kullanıcı kimliği}_{bulmaca kimliği}`, değer JSON: `{"cells": […], "notes": [[…], …], "rejected": true}`. `rejected` yalnız sunucunun yanlış bulduğu, bir hücresi henüz değişmemiş tahtada bulunur. Kullanıcının hiçbir rakam ya da not koymadığı tahta saklanmaz. Çözülen bulmacanın tahtası yalnız o kullanıcının anahtarıyla silinir; aynı telefondaki öteki kullanıcının tahtası kalır. Gün değişince bugünün bulmacalarına ait olmayan bütün tahtalar silinir.
 
 ## 4. İş kuralları
 
@@ -152,13 +152,14 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 - Gün `turkeyToday()` ile hesaplanır; yalnız bugünün bulmacaları istenir.
 - Yarım tahta her değişiklikten sonra saklanır. Oyunlar ekranı açılınca bugünün bulmacalarına ait olmayan bütün `puzzle_` anahtarları silinir. Kazanılan bulmacanın anahtarı da silinir.
-- Gönderim herhangi bir hatayla başarısız olursa tahta korunur ve [Tekrar gönder] aynı çözümü gönderir.
+- Gönderim herhangi bir hatayla başarısız olursa tahta korunur ve [Tekrar gönder] aynı çözümü gönderir. Çözüm kabul edilince [Tekrar gönder] görünmez; kazanma penceresinin arkasında da yoktur.
 - Sunucu tahtayı yanlış bulursa `rejected` ile saklanır; bir hücrenin rakamı değişince bu bilgi silinir. Yeniden açılan dolu ve tekrarsız tahta `rejected` ise gönderilmez ve düğme görünmez, değilse [Tekrar gönder] görünür; kendiliğinden gönderilmez.
 
 ## 5. Ekranlar
 
 ### Oyunlar (SCR-015)
 
+- **Listelenen oyunlar:** Yalnız ekranı yazılmış oyunlar listelenir; `Game` yalnız bu oyunları içerir ve oyun sorgusu bu kodlarla süzülür. Queensguard'ı P-19 ekler.
 - **Ölçü ve hizalama:** Seri başlığı, açıklaması ve kareler blok halinde. Kareler 40 × 40 ve bitişiktir; ortak kenarları üst üste biner. Oyun satırları tam içerik genişliğinde, üstlerinde ve listenin sonunda 1 dp `color.divider` çizgi. Satırın solunda 44 × 44, `color.nav-border` zeminli ve `radius.sm` köşeli kutuda `color.primary` simge; ortada oyun adı (`text.item` `color.primary`) ve 2 dp altında durum (`text.secondary` `color.text-secondary`); sağında ok. Gün yenilenme metni (`text.secondary` `color.text-secondary`) liste bitiminin 16 dp altında ortalıdır.
 
 - **Yerleşim:** Üst çubuk "Günün bulmacaları" · seri başlığı (`text.title` `color.primary`) ve açıklaması · seri kareleri · Sudoku, Mini Sudoku, Queensguard satırları · "Yeni bulmacalar her gece 00.00'da gelir."
@@ -184,7 +185,7 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 
 **Sabit Sudoku girdileri.** Diziler satır sırasıyla, 0 boş. Sol üstten itibaren ilk boş seçili. 9 × 9 başlangıç `530070000 / 600195000 / 098000060 / 800060003 / 400803001 / 700020006 / 060000280 / 000419005 / 000080079`; çözüm `534678912 / 672195348 / 198342567 / 859761423 / 426853791 / 713924856 / 961537284 / 287419635 / 345286179`. 6 × 6 başlangıç `100406 / 050120 / 204060 / 060200 / 305010 / 012045`; çözüm `123456 / 456123 / 234561 / 561234 / 345612 / 612345`. Çözümler yalnız yerel veritabanı testi ve sahte servis girdisindedir.
 
-- **Ölçü ve hizalama:** Tahta ortalı ve kare. 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp. Rakam ortalı 20 dp. Notlar hücrede artan sıra ile eşit sütunlara yerleşir, en çok 10 dp. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada; 48 dp yüksek, `color.surface` zemin, 1 dp `color.divider` çerçeve, `radius.sm` köşe, rakam 20 dp 700 `color.primary`. Kazanma penceresi CMP-SHEET kullanır.
+- **Ölçü ve hizalama:** Tahta ortalı ve kare. Hücre ölçüsü kullanılabilir genişlikten tam sayı dp olarak hesaplanır ve geniş ekranda büyür; 360 dp’de 9 × 9 tahta hücreleri 35 dp; daha dar kullanılabilir alanda, dış çizgileri de alana sığdıracak biçimde hücreler eşit küçülür. 6 × 6 aynı dış tahta genişliğini paylaşır. Dış çizgi ve kutular arası çizgi 2 dp, diğer hücre çizgileri 1 dp; kalın çizgiler ince çizgilerle kesiştiği yerde kesintisizdir. Rakam ortalı 20 dp. Her notun hücrede rakamına göre sabit yeri vardır: üç sütunlu ızgarada 1–3 üst, 4–6 orta, 7–9 alt sırada. Not yazısı en çok 10 dp'dir, hücreyle birlikte küçülür ve sistem yazı ölçeğiyle büyümez. Tahta, mod seçici ve tuş takımı dikey 16 dp aralıklıdır. Tuşlar en çok beş sütunda, 8 dp aralıkla, sağa ve aşağı artan sırada; 48 dp yüksek, `color.surface` zemin, 1 dp `color.divider` çerçeve, `radius.sm` köşe, rakam 20 dp 700 `color.primary`. Kazanma penceresi CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk oyunun adı, sağda "Orta · 2 kredi" (`text.secondary` `color.text-secondary`; ödül alınmayacaksa Oyunlar'daki gibi yalnız "Orta") · tahta · CMP-SEGMENT: Rakam / Not · 1–9 ve silme tuşları (5 sütun) · "Her satırda, sütunda ve kutuda 1–9 birer kez bulunur."
 - **Tahta:** kutu çizgileri `color.primary` kalın, hücre çizgileri `color.divider`. Verilen rakamlar `color.text` 700 ve değişmez; kullanıcının rakamları `color.primary`. Seçili hücre `color.divider`, aynı satır, sütun ve kutu `color.grid` zemin.
@@ -205,7 +206,7 @@ Edge Function TypeScript'tir, paket kullanmaz (`fetch` yeter) ve veritabanına R
 - **Durumlar:** seri tamamlandıysa "7 günlük seri tamam! 50 kredi daha kazandın."; günlük ödül sınırı dolduysa "Bugünün ödül sınırı doldu, ama serin sürüyor." Serinin tamamlandığı gün sınır metni "Bugünün ödül sınırı doldu." olur ve o gün kazanılan sonraki bulmacalarda seri cümlesi yazmaz. Ödül yazılmadıysa kredi dairesi ve "hesabına geçti" cümlesi yoktur. `streak_bonus` 0 ise seri cümleleri "Serin 5 gün. 2 gün daha oyna, serini tamamla." ve "7 günlük seri tamam!" olur; kalan gün en az 1'dir.
 - **Gece yarısı geçtiyse** kazanma yerine: "Yeni gün başladı. Bu bulmacanın süresi doldu." ve [Yeni bulmacalar].
 
-- CMP-SHEET olarak açılır; geri tuşuyla kapatılırsa SCR-015'e dönülür. "+2" dairesi CMP-CREDIT'tir.
+- CMP-SHEET olarak açılır; geri tuşuyla kapatılırsa SCR-015'e dönülür. "+2" dairesi CMP-CREDIT'tir. Daireyi ekran okuyucu okumaz; tutarı "hesabına geçti" cümlesi söyler.
 - Ödül yazılmadıysa daire ve "hesabına geçti" cümlesi yoktur; `limit_reached` ise sınır cümlesi yazar: `streak_completed` true ya da `streak` 0 ise "Bugünün ödül sınırı doldu.", değilse "Bugünün ödül sınırı doldu, ama serin sürüyor." Seri tamamlandıysa seri cümlesinin yerine "7 günlük seri tamam! 50 kredi daha kazandın." yazar; yanıttaki `streak_bonus` 0 ise yalnız "7 günlük seri tamam!". Süren serinin kalan günü yanıttaki `streak_days` ve `streak` ile, bonus tutarı ekonomi ayarıyla yazılır. `streak_completed` false ve `streak` 0 ise seri o gün daha önce tamamlanmıştır; seri cümlesi yazmaz.
 - `puzzle_expired` gelirse ya da oyun açıkken gün değişip gönderim reddedilirse aynı pencerede gece yarısı metni ve [Yeni bulmacalar] görünür; düğme SCR-015'i yeniden yükler, eski tahta silinir.
 - Kazanınca `AppState` bakiyeyi ve profili yeniler.
@@ -321,42 +322,3 @@ Ekran test dosyaları `frontend/test/screens/games/games_screen_test.dart`, `fro
 | 37 | Ekran okuyucu hücreyi konumu ve içeriğiyle okur. %130 yazı boyutunda tahtadaki rakamlar büyümez, öteki metinler kesilmez | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Rakam tuşuna yeniden basma, yanlış tahtanın yeniden gönderilmemesi |
-| 3 | 2026-12-22 | D-013 | Serinin tamamlandığı gün sonraki bulmacada seri cümlesi yazmaz |
-| 4 | 2026-12-22 | D-020 | Serinin tamamlandığı gün ödül sınırı metni seriden söz etmez |
-| 5 | 2026-12-25 | — | Modül kimliği, onaylı zorluk sınırı ve ödül değişikliğinin kabul testi |
-| 6 | 2026-12-25 | D-29 | Etkin oyun sözleşmesi ve değişmez ilk kazanma yanıtı |
-| 7 | 2026-12-26 | D-033, D-035, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 10 | 2026-12-31 | D-098, D-099, D-100, D-101, D-102, D-103, D-104, D-105, D-106 | Saatlik yeniden deneme, bozuk çözüm denetimi, gün değişimi, seri ve ödül metinleri, dolu tahtaya dönüş, geri tuşu, erişilebilirlik ve çizim ölçüleri |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-31 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261230000200_games.sql`, `supabase/functions/fetch-daily-puzzles/index.ts`, `supabase/tests/090_games.sql`, `supabase/config.toml`, `frontend/lib/` (`models/`, `services/`, `screens/games/`, `widgets/format.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` on migration'ı hatasız uyguladı · pgTAP: 1115/1115 geçti (P-12 77) · `flutter analyze` temiz, `flutter test` 664/664. SQL 40, Dart kodu 35 ayrı yerde geçici olarak bozuldu; ilk denemede SQL'de dört, Dart'ta bir bozma kaçtı, testler güçlendirildi ve hepsi yakalandı. Edge Function yerelde gerçek kaynak dosyalarıyla ve sahte yanıtlarla denendi: 401 ve 400 yanıtları, ikinci çağrıda yeniden istek gitmemesi, bir adres bozukken ötekilerin kaydedilmesi, `expert` zorluk, çözümünde 0 bulunan ve `givens` ile uyuşmayan dosya, Vault ile `request_puzzles` üzerinden bütün zincir. `GameService` yerel Auth ve geçici PostgREST ile denendi: yanlış ve doğru çözüm, bağlantı kopunca yeniden gönderme, dünün bulmacası, ertesi günün ve çözümün görünmemesi, kapatılan oyun. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla oynandı: iki bulmacanın çözülmesi, not, tekrar eden rakam, uygulama kapatılıp yarım tahtaya dönüş, bağlantı kesikken gönderme, serinin tamamlandığı gün, eksik bulmaca, 360 birim genişlik ve %130 yazı ölçeği. Oyunlar ekranına Defter'den giriş P-13'te geldiğinden ekran geçici bir başlangıç dosyasıyla açıldı; dosya silindi. Deneme verisi silindi. Migration buluta gönderilmedi, Edge Function yayımlanmadı, gerçek telefonda denenmedi.
-- **Kabul kontrolü:** 37/37
-- **Sonuç:** başarılı
-- **Sapmalar ve düzeltmeler:** Öykünücüde ve görüntülerde bulunan üç kusur düzeltildi (nasıl): kutu çizgisi ince çizgilerle kesiştiği yerde çentikliydi; bulmaca çözülünce kazanma penceresinin arkasında [Tekrar gönder] beliriyordu; çözülen bulmaca saklanan tahtaların temizliğinde telefonu paylaşan öteki kullanıcının tahtasını da siliyordu. Promptta yazmayan teknik ayrıntılar (nasıl): uygulama yalnız ekranı olan oyunları listeler, Queensguard P-19'da eklenir; boş tahta saklanmaz, "Yarım kaldı" saklanan tahta varsa yazar; 9×9 hücresi tam sayı ölçüdedir ve geniş ekranda büyür, Mini Sudoku aynı dış ölçüyü paylaşır; notların hücredeki yeri sabittir; kazanma penceresindeki daireyi ekran okuyucu okumaz, tutarı cümle söyler. "Henüz doğru değil" mesajı, bulmacaların tek çözümü olduğu için gerçek bulmacalarla görülmez; widget testiyle doğrulandı. İstek sırasında kopan bağlantı (sunucuya ulaşıldıktan sonra kapanan) P-00'daki eşlemeye göre "Bir şeyler ters gitti. Tekrar dene." yazar; bağlantı hiç kurulamazsa bağlantı mesajı çıkar.
-
-### 2026-12-31 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları ve telefonda deneme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` ve `functions deploy` proje sahibinin isteğiyle çalıştırıldı; `20261230000200_games.sql` bulut projesine hatasız uygulandı. Buluttaki fonksiyonlar, çalıştırma izinleri, eklentiler, zamanlanmış görevler ve etkin oyunlar yereldekiyle aynı. Gizli değeri proje sahibi panelden girdi (`CRON_SECRET`, Vault `cron_secret`); proje adresi Vault'a `project_url` adıyla yazıldı. Gizli değer olmadan yapılan çağrı 401 döndü. `private.request_puzzles` ile 31 Aralık'ın Sudoku ve Mini Sudoku dosyaları indi, çözümleriyle kaydedildi. Uygulamanın yayın sürümü gerçek telefonda (Android 13, 360 birim genişlik) bulutla denendi: Oyunlar listesi, yarım bırakılan Mini Sudoku'nun uygulama kapatılıp açılınca aynen gelmesi, çözülünce kazanma penceresi; deftere 2 kredi `game_reward` yazıldı, bakiye 50'den 52'ye, seri 1'e çıktı. Zamanlanmış görevlerin kendiliğinden bulmaca getirmesi henüz görülmedi; ilki 23.00'te ertesi gün için çalışır.
-- **Kabul kontrolü:** 37/37
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

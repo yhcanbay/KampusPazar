@@ -16,7 +16,7 @@ Yazılım, yapay zekâya verilen rastgele komutlarla değil, önceden yazılmı�
 Üç ilke sistemi ayakta tutar:
 
 1. **Karar kullanıcınındır.** Ajan önerir; onaylanmamış öneri dokümana girmez.
-2. **Gövde güncel, tarihçe ayrı.** Doküman ve prompt her zaman güncel hâli anlatır. Tarihçe karar kayıtlarında ve promptların revizyon / çalıştırma günlüklerindedir.
+2. **Gövde güncel, tarihçe ayrı.** Doküman ve prompt her zaman güncel hâli anlatır. Tarihçe karar kayıtlarında ve `docs/calisma-gunlugu.md`'dedir; prompt dosyasında tarihçe bölümü yoktur. Kodlarken öğrenilen uygulama ayrıntısı promptun gövdesine yazılır.
 3. **Prompt nihai şartnamedir.** Dokümanlar kararların alındığı çalışma katmanıdır; prompt ise yapay zekâya verilen, sistemi en ince ayrıntısına kadar anlatan metindir: alanların geçerli değerleri, enum'lar, ekranların bileşen bileşen yerleşimi, renk / ölçü tokenları, bütün durumlar ve kullanıcıya gösterilen birebir metinler. Detay testi: iki farklı ajan aynı promptla aynı ekranı ve aynı davranışı üretmelidir. Dokümanlara referans yalnız izlenebilirlik için frontmatter'dadır.
 
 Hedeflenen detay seviyesini görmek için: [`ornekler/P-04-gorev-listesi.md`](../ornekler/P-04-gorev-listesi.md).
@@ -44,7 +44,7 @@ sohbet + /pdd-init taslak    dokümanları doldur (taslak: serbest değişir)
 /pdd-compile ilk             prompt planı → onay → kendine yeten promptlar
    │
    ▼
-/pdd-run P-01, P-02 …        kod → doğrulama → çalıştırma günlüğü
+/pdd-run P-01, P-02 …        kod → doğrulama → ayrıntıları gövdeye yaz → çalışma günlüğü
    │
    │   beğenmediğin bir şey var ya da fikrin değişti
    ▼
@@ -63,7 +63,7 @@ sohbet + /pdd-init taslak    dokümanları doldur (taslak: serbest değişir)
 |---|---|
 | Gereksinim eksik, yanlış ya da belirsiz ("ne") | `/pdd-decide` → (otomatik derleme) → `/pdd-run P-##` |
 | Prompt netti, ajan uymadı | `/pdd-run P-## düzeltme <ne>` |
-| Küçük uygulama ayrıntısı ("nasıl") | Kodu düzelt, günlüğe not düş |
+| Küçük uygulama ayrıntısı ("nasıl") | Kodu düzelt; davranışı etkiliyorsa promptun gövdesine yaz |
 | Aynı hata birden fazla modülde | `/pdd-decide` ile `ARCH-###` kuralı |
 | Kodu önce değiştirdim | `/pdd-decide kod` → karar + doküman + prompt; kod zaten uyumluysa bayat sayılmaz |
 
@@ -103,6 +103,7 @@ docs/
 ├── 06-authentication-authorization.md   ROLE-<AD>, SEC-### yetki matrisi, backend zorlaması
 ├── modules/_SABLON-modul.md
 ├── decisions/_SABLON-karar.md
+├── calisma-gunlugu.md                   revizyon satırları ve çalıştırma kayıtları (ilk derlemede açılır)
 └── prompts/
     ├── _SABLON-prompt.md
     └── P-00-temel.md                    bütün promptların önkoşulu
@@ -112,6 +113,7 @@ docs/
 .claude/commands/pdd-*.md
 AGENTS.pdd.md                            pdd-init'in kök AGENTS.md'ye eklediği bölüm
 ornekler/P-04-gorev-listesi.md           dolu örnek prompt (projeye kopyalanmaz)
+ornekler/calisma-gunlugu-ornegi.md       çalışma günlüğü örneği (projeye kopyalanmaz)
 ```
 
 ## Projeye uyarlama

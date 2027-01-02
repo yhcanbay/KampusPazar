@@ -2,12 +2,12 @@
 id: P-05
 baslik: Kayıt, giriş, şifre ve test hesapları
 durum: aktif
-rev: 7
-kod_rev: 7
-son_karar: D-130
+rev: 8
+kod_rev: 8
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -160,7 +160,7 @@ Askı backend erişimini derhal keser. Uygulama askıyı saptadığı ilk deneti
 
 **Oturumun sunucuda geçersiz olması.** `AppState`, Supabase'in `onAuthStateChange` akışını dinler. Oturumu yenileyemeyen SDK yerel oturumu siler ve `signOutReason` değeri `userInitiated` olmayan bir `signedOut` olayı yayar. Bu olayda bütün alanlar başlangıç değerine döner, `loginNotice` "Oturumun kapandı. Yeniden giriş yap." olur ve SCR-001 açılır; başka hiçbir ekran görünmez. Uygulama açılırken kayıtlı oturum yenilenemezse de aynısı olur. Uygulamanın kendi çağırdığı `signOut()` bu metni göstermez. Geçici oturum süresince (SCR-005'in altında tanımlıdır) bu olay işlenmez.
 
-`AppState`'e eklenenler: `SessionStatus status` (`loading`, `signedOut`, `signedIn`, `failed`), `Profile? profile`, `Set<String> roles`, `bool get isAdmin`, `bool get isStaff`, `String? loginNotice`, `openSession()`, `signOut()`, `refreshProfile()`. `signOut()` Supabase oturumunu kapatır ve bütün alanları başlangıç değerine döndürür.
+`AppState`'e eklenenler: `SessionStatus status` (`loading`, `signedOut`, `signedIn`, `failed`), `Profile? profile`, `Set<String> roles`, `bool get isAdmin`, `bool get isStaff`, `String? loginNotice`, `clearLoginNotice()`, `AppException? sessionError` (`failed` durumunun nedeni), `openSession()`, `signOut()`, `refreshProfile()`. Bağlantılı metin `TextLink(text, link, onTap, padding, icon)` (`lib/widgets/text_link.dart`), geri sayan düğme `ResendButton(onResend, startsCounting, enabled)` (`lib/widgets/resend_button.dart`) bileşenleridir. `signOut()` Supabase oturumunu kapatır ve bütün alanları başlangıç değerine döndürür.
 
 **E-posta gönderimi.** Kodlar proje için açılan Gmail hesabından gider. Uygulama şifresi yalnız Supabase paneline girilir. `supabase/config.toml` yerel ortam için, panel bulut projesi için aynı değerlerle ayarlanır:
 
@@ -231,6 +231,7 @@ Alan adları sırasıyla: "Ad soyad", "Üniversite", "Okul e-postası", "Bölüm
 - **Ölçü ve hizalama:** Üst çubuk altında zarf, başlık ve açıklama ortalanır. Bu grup güvenli gövdenin üstünden 110 dp sonra başlar. 14 dp dikey aralıkla devam eder. Kod alanı ve iki düğme tam içerik genişliğindedir. Yardım metni ortalıdır. İçerik klavye açıkken kayar.
 
 - **Yerleşim:** Üst çubuk "KampüsMentör" · ortada zarf simgesi · "E-postanı doğrula" (`text.title`) · "**{e-posta}** adresine 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · [Doğrula] · ikincil [Tekrar gönder] · "Gelmediyse istenmeyen klasörüne bak."
+- **Geri çıkış:** SCR-003 kayıt ekranının yerine açılır; geri dönülünce giriş ekranı gelir. İşlem sürerken ekrandan geri çıkılamaz.
 - **Davranış:** Doğru kodla oturum açılır ve Defter (SCR-028) gelir. Kayıttan gelindiyse Defter'den önce son formdaki bilgiler hesaba yazılır. Bilgiler yazılamazsa kod yeniden istenmez; [Doğrula] yalnız yazmayı yineler. Yazma bitmeden ekrandan çıkılır ya da uygulama kapanırsa giriş ekranı açılır.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · mesaj: "Çok sık denedin. Biraz bekleyip tekrar dene."
 - **Yeniden gönderme:** [Tekrar gönder] sonrası mesaj: "Yeni kod gönderildi." Düğme 60 saniye pasif kalır ve geri sayar: "Tekrar gönder (45)".
@@ -262,6 +263,7 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 - **Ölçü ve hizalama:** Üst çubuğun altında açıklama, kod, şifre, kural ve eylemler tek sütunda. Gruplar arasında 16 dp bulunur. Şifre kuralı alanın 4 dp altındadır. Kaydet ve Tekrar gönder içerik genişliğini doldurur.
 
 - **Yerleşim:** Üst çubuk "Yeni şifre" · "**{e-posta}** adresiyle bir hesap varsa 6 haneli bir kod gönderdik. Kod 1 saat geçerlidir." · Kod (sayı klavyesi) · Yeni şifren (göz simgesi; altında şifre kuralı) · [Kaydet] · ikincil [Tekrar gönder] (SCR-003'teki gibi) · "Gelmediyse istenmeyen klasörüne bak."
+- **Geri çıkış:** İşlem sürerken ekrandan geri çıkılamaz.
 - **Davranış:** Kaydedince SCR-001 açılır, mesaj: "Şifren değişti." Kod kabul edilip şifre kaydedilemezse kod yeniden istenmez. [Tekrar gönder], kod sık istendiği için gönderilemezse de gönderilmiş gibi davranır.
 - **Hatalar:** "6 haneli kodu yaz." · "Kod yanlış ya da süresi dolmuş." · SCR-002'deki şifre hatası · "Yeni şifren eskisinden farklı olmalı."
 
@@ -306,7 +308,7 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 |---|---|---|
 | `signUp(...)` | `auth.signUp(email, password, data)` | `identities` boş ya da `user_already_exists` → `emailTaken`; `over_email_send_rate_limit` → `tooManyRequests` |
 | `signIn(email, password)` | `auth.signInWithPassword` | `invalid_credentials` → `invalidCredentials`; `email_not_confirmed` → `emailNotConfirmed` |
-| `verifySignup(email, code)` | `auth.verifyOTP(type: OtpType.signup)` | `otp_expired` → `invalidCode` |
+| `verifySignup(email, code, temporary)` | `auth.verifyOTP(type: OtpType.signup)`; `temporary` kayıttan gelindiyse `true`, oturum `applySignupForm` bitene kadar telefona yazılmaz | `otp_expired` → `invalidCode` |
 | `resendSignup(email)` | `auth.resend(type: OtpType.signup)` | `over_email_send_rate_limit` → `tooManyRequests` |
 | `applySignupForm({password, fullName, departmentId, classYear})` | `auth.updateUser(password)`, ardından `profiles` güncelleme, kendi satırı (`full_name`, `department_id`, `class_year`) | `same_password` hata sayılmaz, profil güncellemesine geçilir |
 | `requestReset(email)` | `auth.resetPasswordForEmail` | `over_email_send_rate_limit` hata sayılmaz, çağrı başarılı döner |
@@ -316,7 +318,7 @@ Kayıttan gelindiyse geri sayım ekran açılınca başlar (kod az önce gönder
 | `fetchProfile()` · `fetchRoles()` | `profiles` (üniversite ve bölümle), `user_roles` → `roles.code` | — |
 | `checkSession()` | `rpc check_session`, etkin oturumu doğrular | `account_suspended` → ortak oturum kapatma |
 
-`AppErrorCode`'a eklenenler: `emailTaken`, `invalidCredentials`, `emailNotConfirmed`, `invalidCode`, `samePassword`, `tooManyRequests`. E-posta küçük harfe çevrilip kırpılarak gönderilir.
+`AppErrorCode`'a eklenenler: `emailTaken`, `invalidCredentials`, `emailNotConfirmed`, `invalidCode`, `samePassword`, `tooManyRequests`. E-posta küçük harfe çevrilip kırpılarak gönderilir. Adres başına istek sınırı (`over_request_rate_limit`) eşlenmez; UX-007'deki genel hata metni görünür. Supabase Auth 72 bayttan uzun şifreyi reddeder; bu ret de eşlenmez ve genel hata metni görünür.
 
 Türkçe sıralama için `widgets/format.dart`'a `compareTurkish(String a, String b)` eklenir (ç, ğ, ı, i, ö, ş, ü doğru yerlerinde).
 
@@ -362,7 +364,7 @@ Ekran test dosyaları `frontend/test/screens/auth/login_screen_test.dart`, `fron
 
 ## 11. Kabul kontrolü
 
-Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını çalıştırma günlüğünde ayrı ver.
+Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgili widget testlerini ve elle senaryoları tamamla. Her aşamanın sonuçlarını ayrı ayrı raporla.
 
 | # | Senaryo | Doğrulama |
 |---|---|---|
@@ -395,39 +397,3 @@ Backend kabul maddelerini pgTAP ile doğrula. Ardından Flutter analizini, ilgil
 | 27 | Kayıttan gelinen doğrulamada kod kabul edilip bilgiler yazılamazsa kod yeniden istenmez; yazılmadan uygulama kapatılıp açılırsa giriş ekranı açılır. | widget testi, birim testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-23 | — | Çıktı listesinde `format.dart`; T24 maddesinin doğrulama yöntemi |
-| 3 | 2026-12-25 | — | Modül kimliği |
-| 4 | 2026-12-25 | D-27 | Kurtarma oturumu kalıcılığı ve askı yaşam döngüsü |
-| 5 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 7 | 2026-12-28 | D-062, D-063, D-064, D-065 | Yeniden kayıtta son form, sık istek, geçersiz oturum; örnek veri tablosu ve çıkış maddesinin doğrulaması |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-28 — rev 7 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/` (`models/`, `screens/auth/`, `services/`, `state/`, `widgets/`, `app.dart`, `main.dart`), `frontend/test/`, `supabase/migrations/20261228000100_auth.sql`, `supabase/templates/`, `supabase/config.toml`, `supabase/tests/030_auth.sql`, `tool/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` dört migration'ı hatasız uyguladı · pgTAP: 438/438 geçti (P-05 31) · `flutter analyze` ve `dart analyze tool` temiz, `flutter test` 196/196. Kod 35 ayrı yerde geçici olarak bozuldu (12 SQL, 23 Dart); testler hepsinde düştü. Kurulum betiği yerelde art arda çalıştırıldı: dört hesap bir kez açıldı, eksik rolü tamamladı. Kayıt, doğrulama, giriş, oturum ve şifre akışları Android 13 telefonda (Redmi, 360 birim genişlik) denendi; deneme sürümü geçici bir giriş noktasıyla yerel Supabase'e ve yerel posta kutusuna bağlıydı, geçici dosya silindi. Bulut projesi ve Gmail'den gönderim denenmedi.
-- **Kabul kontrolü:** 27/27. 13. maddenin elle denemesi P-07'dedir; 25 ve 27. maddeler yalnız otomatik testle doğrulandı. Süresi dolmuş kod (10 ve 14. maddeler) telefonda değil, yerel sunucuya doğrudan istekle denendi.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Supabase Auth'un `500` yanıtı bağlantı hatası olarak gösteriliyordu (ne) → D-066. Adres başına istek sınırında (`over_request_rate_limit`) genel hata metni, zarf simgesinde 24 birim proje sahibinin kararıyla korundu. `verifySignup` ayrıca `temporary` alır; `AppState`'te `sessionError` ve `clearLoginNotice()` da vardır; bağlantılı metin ve geri sayan düğme `text_link.dart` ile `resend_button.dart` bileşenleridir (nasıl). `Profile.ratingAvg`, değerlendirme yokken 0'dır (nasıl). İşlem sürerken SCR-003 ve SCR-005'ten geri çıkılamaz; SCR-003, kayıt ekranının yerine açılır (nasıl). Supabase 72 bayttan uzun şifreyi reddeder ve genel hata metni görünür. Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımları geliştiricidedir.
-
-### 2026-12-28 — rev 7 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Dört migration da bulutta, kayıt trigger'ı etkin ve API rollerinin onu çalıştırma izni yok. Dört test hesabının bölümü, sınıfı ve rolleri tablodaki gibi. Proje sahibi telefondan gerçek okul e-postasıyla kayıt oldu; hesap kodla doğrulandı, profil, `student` rolü ve bakiyesi 0 olan cüzdan oluştu. Bulut 7 karakterli, yalnız harfli ve yalnız rakamlı şifreyi reddediyor; alan adı uymayan kayıtta kullanıcı oluşmuyor. Gmail'den gelen kodla şifre yenilemeyi proje sahibi denedi. Paneldeki kod süresi dışarıdan okunamadığı için denetlenmedi.
-- **Kabul kontrolü:** 27/27
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Panelde kod uzunluğu ile en kısa şifre uzunluğu karıştırılmış, kod 8 haneli gelmişti; kod uzunluğu 6, şifre uzunluğu 8 yapıldı.

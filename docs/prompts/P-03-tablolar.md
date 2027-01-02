@@ -4,10 +4,10 @@ baslik: Tablolar ve ilk veriler
 durum: aktif
 rev: 11
 kod_rev: 11
-son_karar: D-130
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
 kapsar: [DM-UNIVERSITIES, DM-DEPARTMENTS, DM-PROFILES, DM-ROLES, DM-USER-ROLES, DM-CATEGORIES, DM-LISTINGS, DM-BOOKINGS, DM-ESCROWS, DM-REVIEWS, DM-WALLETS, DM-POINT-LEDGER, DM-ECONOMY-SETTINGS, DM-GAMES, DM-DAILY-PUZZLES, DM-PUZZLE-SOLUTIONS, DM-GAME-PLAYS, DM-CONVERSATIONS, DM-MESSAGES, DM-REMOVED-MESSAGE-TEXTS, DM-NOTIFICATIONS, DM-REPORTS, DM-BLOCKS, DM-FAVORITES, FR-020, FR-023, FR-032, ARCH-006, ARCH-013]
@@ -583,61 +583,3 @@ Bu promptta istemci çağrısı yok.
 | 13 | Konumu yalnız boşluk olan `in_person` ilan, `held` iken `fee_amount` dolu emanet ve `resolved_by` dolu, gerekçesi boş emanet eklenemez | pgTAP |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-22 | D-016, D-018 | İtirazı admin de çözer; `avatar_url` dosya yoludur |
-| 3 | 2026-12-23 | D-024, D-025 | `games.is_active` ve `escrows.resolved_by` alanlarının açıklaması |
-| 4 | 2026-12-25 | — | Bildirim türleri ve payload alanları |
-| 5 | 2026-12-25 | D-26, D-29, D-30 | İlan bütünlüğü, oyun sonuç alanı ve mesaj okuma sınırı |
-| 6 | 2026-12-26 | D-034, D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 8 | 2026-12-26 | D-051, D-052, D-053 | Defter satırının saati; kategori benzersizliği; zorunlu metin ve emanet kısıtları |
-| 9 | 2026-12-26 | D-054, D-055 | Kredi tablolarının yazma izni; bildirim içeriğinin denetimi |
-| 10 | 2026-12-28 | D-071 | Fotoğraf yolunun biçimi |
-| 11 | 2026-12-30 | D-079 | Kapasitenin üst sınırı |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-26 — rev 8 (geri yazmadan sonra rev 9) — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261227000100_tables.sql`, `supabase/migrations/20261227000200_seed.sql`, `supabase/tests/010_tables.sql`
-- **Doğrulama:** `db reset` iki migration'ı hatasız uyguladı · pgTAP: 186/186 geçti · `frontend/` değişmediği için Flutter analizi ve testleri çalıştırılmadı. Alanların türü, zorunluluğu ve varsayılanı ile bölüm listesi prompttan okunup veritabanıyla karşılaştırıldı; fark yok (24 tablo, 126 alan, 70 bölüm). Kurallar 204 ayrı biçimde geçici olarak bozuldu; testler hepsinde düştü. İlk veri dosyası ikinci kez çalıştırıldı; satır eklenmedi.
-- **Kabul kontrolü:** 13/13
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Kredi tablolarının yazma izninin hangi adımda kapatılacağı yazmıyordu (ne) → D-054. Bildirim içeriğini kimin denetlediği açık değildi (ne) → D-055. `supabase start`, buluttaki PostgREST sürümünün imajı yayımlanmadığı için tamamlanmadı (ne) → D-056. Ondalıklı fiyat testte, API'deki gibi JSON'dan çevrilerek denenir; SQL içinde yazılan 10.5 değerini Postgres 11'e yuvarlar (nasıl). Queensguard testi, P-19'un `20261231000400` numaralı migration'ı uygulanana kadar oyunun pasif olmasını bekler (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-26 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; iki migration bulut projesine (Postgres 17.12) hatasız uygulandı. Buluttaki sütunlar, kısıtlar, indeksler ve ilk veriler yereldekiyle aynı. Kredi tablolarında bağlantı rollerinin yazma izni yok; herkese açık anahtarla hiçbir satır okunamıyor.
-- **Kabul kontrolü:** 13/13
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2026-12-28 — rev 10 — elle değişiklik
-
-- **Mod:** elle (günlük): P-07 çalıştırılırken yapılan değişiklik
-- **Değişen dosyalar:** yok; `avatar_url` kısıtı P-07'nin `20261228000300_profiles.sql` dosyasındadır.
-- **Doğrulama:** pgTAP 564/564 geçti; kısıt `050_profiles.sql` ile denetlenir (D-071).
-- **Kabul kontrolü:** etkilenmedi
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2026-12-30 — rev 11 — elle değişiklik
-
-- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
-- **Değişen dosyalar:** yok; kapasitenin üst sınırı P-09'un `20261229000200_listings.sql` dosyasındadır.
-- **Doğrulama:** pgTAP 957/957 geçti; kısıt `070_listings.sql` ile denetlenir (D-079).
-- **Kabul kontrolü:** etkilenmedi
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

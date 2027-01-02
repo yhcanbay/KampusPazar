@@ -2,12 +2,12 @@
 id: P-13
 baslik: Defter ekranı ve bildirimler
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-130
+rev: 10
+kod_rev: 10
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -125,7 +125,7 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - Bölüm, `department_id` eşitliğidir; başka üniversitedeki aynı adlı bölüm sayılmaz. Kullanıcının kendi ilanı listede yer almaz.
 - "Bu hafta", pazartesi 00.00'dan (Türkiye saati) başlar. Aynı kişiye tamamlanan iki iş bir kişi sayılır.
 - `AppState.unreadNotifications`, okunmamış bildirim sayısıdır; oturum açılınca, uygulama öne gelince, sekme değişince, Defter ve Bildirimler yenilenince, sohbetten ve bildirimlerden çıkınca yenilenir.
-- **[UX-008]** Bakiye ve iki okunmamış sayısı tek bir `AppState.refreshCounters()` ile birlikte yenilenir.
+- **[UX-008]** Bakiye ve iki okunmamış sayısı tek bir `AppState.refreshCounters()` ile birlikte yenilenir. Üçü aynı sınıfla okunur; geç gelen eski yanıt yenisinin üstüne yazılmaz. Sohbet ve Sudoku ekranları da yalnız bakiyeyi değil bütün sayıları yeniler.
 
 ## 5. Ekranlar
 
@@ -144,6 +144,7 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **Boş:** "Bölümünde henüz istek yok." ve [Bütün istekleri gör].
 - **Davranış:** Bu hafta yardım edilen kişi sayısı 0 ise satır görünmez.
 - **Gün değişimi:** Uygulama öne geldiğinde, ekran son yüklendiğinden beri Türkiye'de gün değişmişse ekran kendiliğinden yenilenir.
+- **Zil ve ekran okuyucu:** Defter'deki zil, öteki sekmelerin üst çubuğundaki zille aynı hizadadır. "Bölümünden istekler" ekran okuyucuda ayrı bir başlık olarak okunur; haftalık satırla ve düğmelerle birleşmez.
 
 - **Sınıf:** `HomeScreen` (1. sekme). Üst çubuk olmadığından içerik durum çubuğunun altından başlar.
 - Kenar notlarında yalnız ilk satırda bugünün tarihi vardır: "Bugün" yerine gün ve ay ("20 Ara"), `color.note`. İlan satırlarında kenar notu ilanın yayın tarihidir (CMP-MARGIN-ROW).
@@ -165,8 +166,8 @@ Kullanıcı kendisini ilgilendiren olayları uygulama içinde görür.
 - **Ölçü ve hizalama:** Kenar notu solda, başlık ve varsa alt satır içerik sütununda. Başlık ile alt satır arası 2 dp, satır çerçevesi 1 dp ayırıcı. Okundu ve okunmadı aynı satır ölçülerini kullanır.
 
 - **Yerleşim:** Üst çubuk "Bildirimler", sağda "Hepsini okundu işaretle" simgesi · liste; kenar notu bildirimin tarihidir. Metinler FR-070'tedir.
-- **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400.
-- **Davranış:** Dokununca ilgili ekran hemen açılır, bildirim aynı anda okundu işaretlenir; işaretlenemezse hata gösterilmez ve bildirim okunmamış kalır. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
+- **Satır:** okunmamış bildirimin başlığı `color.primary` 700, okunmuşunki `color.text` 400. Başlıktaki "★" karakteri simge olarak çizilir. 320 dp genişlikte ve %130 yazıda "Yeni değerlendirme: ★ 5" başlığında puan alt satıra geçebilir; metin kesilmez.
+- **Davranış:** Dokununca ilgili ekran hemen açılır, bildirim aynı anda okundu işaretlenir ve yanıt beklenmeden okunmuş görünür; işaretlenemezse hata gösterilmez ve bildirim yeniden okunmamış görünür. Yeni mesaj bildirimi sohbet açıldığında, FR-054 okuma sınırına göre işaretlenir. 20'şer yüklenir.
 - **Hepsini okundu işaretle:** Listede görünen en yeni bildirime kadar bütün bildirimler okundu olur, "Yeni mesaj" bildirimleri de dahildir. Sohbet sekmesindeki sayı değişmez. Okunmamış bildirim yokken simge pasiftir.
 - **Ekran okuyucu:** Zil "Bildirimler, 2 okunmamış", okunmamış bildirim yoksa "Bildirimler" diye okunur. Okunmamış satır "Okunmamış: Yeni mesaj, Selin Koç", okunmuş satır "Yeni mesaj, Selin Koç" diye okunur.
 - **Okunamayan kayıt:** İlgili kayıt artık okunamıyorsa (ör. kaldırılan değerlendirme) bildirimin alt satırı boş kalır.
@@ -262,41 +263,3 @@ Ekran test dosyaları `frontend/test/screens/home/home_screen_test.dart`, `front
 | 20 | Ekran okuyucu zili "Bildirimler, 2 okunmamış", okunmamış satırı "Okunmamış: Yeni mesaj, Selin Koç" diye okur | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-22 | D-014, D-019 | Değerlendirme bildiriminin açtığı görünüm, istekler açılınca filtrelerin temizlenmesi |
-| 3 | 2026-12-25 | — | Modül kimliği |
-| 4 | 2026-12-25 | D-29, D-30 | Defter etkin oyun kümesi ve mesaj bildirim sınırı |
-| 5 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 7 | 2026-12-30 | D-078 | `fetchDepartmentRequests` bölüm parametresini kullanır |
-| 8 | 2026-12-31 | D-102 | Seri bonusu 0 iken bulmaca satırının metni |
-| 9 | 2026-12-31 | D-107, D-108, D-109, D-110, D-111 | Bulmaca satırının bütün durumları, yeni günde yenileme, bildirimin beklemeden açılması, hepsini okundu işaretlemenin sınırı, ekran okuyucu |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-31 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/` (`models/`, `services/`, `state/app_state.dart`, `screens/home/`, `screens/notifications/`, `widgets/notification_bell.dart`, `format.dart`, `list_item.dart`, `margin_row.dart` ve zil eklenen dört sekme ekranı), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır. Veritabanı değişmedi.
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 729/729 · pgTAP: 1115/1115 geçti (SQL değişmedi). Dart kodu 49 ayrı yerde geçici olarak bozuldu; ilk denemede dört bozma kaçtı (profilin yenilenmesi, görünmeyen sekmenin yeni günde yenilenmesi, zilden çıkınca sayının yenilenmesi, zildeki sayının iki kez okunması), testler güçlendirildi ve hepsi yakalandı. `NotificationService` ve `HomeService` yerel Auth ve geçici PostgREST ile denendi: her bildirim, uygulamanın kullandığı fonksiyonlarla doğuruldu; alt satırlar, kaldırılan değerlendirme, okunma saatinin veritabanından gelmesi, görünen en yeni bildirimden bir mikrosaniye sonra gelenin okunmamış kalması, başkasının bildirimi, aynı saatli bildirimlerde sayfalama, haftanın pazartesi 00.00 sınırı. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla kullanıldı: Defter, bildirimden açılan ekranlar, sohbet okununca bildirimin kapanması, sohbetten çıkınca gelen mesajın yeni bildirimi, hepsini okundu işaretleme, bağlantı kesikken bildirime dokunma ve yenileme, 320 birim genişlik ve %130 yazı ölçeği. Yeni günde öne gelme yalnız widget testiyle doğrulandı. Deneme verisi silindi. Gerçek telefonda denenmedi.
-- **Kabul kontrolü:** 20/20
-- **Sonuç:** başarılı
-- **Sapmalar ve düzeltmeler:** Öykünücüde bulunan bir kusur düzeltildi (nasıl): ekran okuyucu "Bölümünden istekler" başlığını düğmelerden önce, haftalık satırla birlikte okuyordu. Promptta yazmayan teknik ayrıntılar (nasıl): `AppState` içindeki bakiye ve iki sayı aynı sınıfla okunur, geç gelen eski yanıt atılır; okunma saatini telefon değil Postgres verir; dokunulan bildirim, yanıt beklenmeden okunmuş görünür, istek başarısız olursa geri döner; Defter'deki zil, öteki sekmelerin üst çubuğundaki zille aynı hizadadır; liste satırının başlığı da "★" karakterini simge olarak çizer; sohbet ve Sudoku ekranları bakiye yerine bütün sayıları yeniler. Önceki promptların testleri, Defter açılışta veri okuduğu ve üst çubuklara zil geldiği için uyarlandı; doğruladıkları davranış değişmedi. 320 birim genişlikte ve %130 yazıda "Yeni değerlendirme: ★ 5" başlığında puan alt satıra geçebilir; metin kesilmez.
-
-### 2026-12-31 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): telefonda deneme ve düzeltme
-- **Değişen dosyalar:** `frontend/lib/theme/app_theme.dart`, `frontend/lib/screens/chat/chat_screen.dart`, `frontend/test/screens/notifications/notifications_screen_test.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 729/729. Uygulamanın yayın sürümü gerçek telefonda (Android 13, 360 birim genişlik) bulutla denendi: Defter'in boş bölüm görünümü ve bulmaca satırı, bulmaca çözülünce bakiyenin yenilenmesi, beş sekmedeki zil, Bildirimler'in boş görünümü, [Yardım iste] ve [İstekleri gör]. Bulutta başka kullanıcının ilanı ve bildirim olmadığından dolu listeler telefonda görülmedi; onlar öykünücüde yerel sunucuyla denenmiştir.
-- **Kabul kontrolü:** 20/20
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Telefonda bulunan bir kusur düzeltildi (nasıl): okunmamış bildirim yokken pasif olan "Hepsini okundu işaretle" simgesi etkin gibi görünüyordu. Pasif simge düğmesi artık öteki düğmeler ve sohbetteki gönder simgesi gibi %40 opaktır; kural ortak temaya alındı.

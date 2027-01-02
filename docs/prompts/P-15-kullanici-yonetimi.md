@@ -2,12 +2,12 @@
 id: P-15
 baslik: Kullanıcı yönetimi
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-130
+rev: 10
+kod_rev: 10
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -115,7 +115,8 @@ Doğrulanmamış hesaplar da listede görünür.
 - **Boş:** "Bu aramaya uyan kullanıcı yok." Arama yapılmamışken Moderatörler'de "Henüz moderatör yok.", Askıdakiler'de "Askıda kullanıcı yok."
 - **Kullanıcı penceresi (admin):** ad · e-posta, bölüm, sınıf, üniversite · Bakiye, Rol, Hesap ("Açık" ya da "Askıda") satırları · ikincil [Kredi düzelt] · ikincil [Moderatör yap] ya da [Moderatörlüğü geri al] · ikincil [Askıya al] ya da [Askıyı kaldır].
 - **Kullanıcı penceresi (moderatör):** ad, bölüm, sınıf, Hesap satırı ve askı düğmesi.
-- **Görünmeyen düğmeler:** kendi hesabında ve admin hesaplarında rol ve askı düğmeleri.
+- **Görünmeyen düğmeler:** kendi hesabında ve admin hesaplarında rol ve askı düğmeleri. Moderatörün açtığı pencerede hedef hesap bu arada moderatör olduysa moderatör penceredeki hiçbir düğmeyi görmez.
+- **Silinemeyen kayıt:** Uygulanmış düzeltmenin bekleyen kaydı silinememişse sonraki açılışta pencere sonucu sorgular, düzeltmenin uygulandığını öğrenir, kaydı siler ve kendiliğinden kapanır.
 - **Onaylar (UX-006):** "Can Demir moderatör yapılsın mı?" · "Moderatörlük geri alınsın mı?" (düğmesi [Geri al]) · "Askı kaldırılsın mı?" · askıya almada SCR-024'teki askı onayı.
 - **Mesajlar:** "Moderatör yapıldı." · "Moderatörlük geri alındı." · "Hesap askıya alındı." · "Askı kaldırıldı." · "Kredi düzeltildi." Kullanıcı penceresi açık kaldığı için mesaj pencerenin içinde, düğmelerin hemen üstünde yazar: solda 18 birimlik `color.primary` `check` simgesi, `space.xs` boşlukla sağında `text.note` `color.text` metin. Yeni işlem başlayınca kalkar.
 - **Kredi düzeltme penceresi (admin):** "Kredi düzelt: Can Demir" · CMP-SEGMENT: Ekle / Çıkar · Kredi, altında "Bakiyesi 85 krediden 110 krediye çıkar." (çıkarmada "Bakiyesi 85 krediden 60 krediye iner.") · Gerekçe, 0/200, altında "Kullanıcı kredi hareketlerinde görür." · ikincil [Geri dön], [Kaydet]. Hatalar: "Gerekçe yaz." · "1 ya da daha büyük bir tam sayı yaz." · "Bakiyesi 85 kredi; daha fazlası çıkarılamaz." Mesaj: "Kredi düzeltildi."
@@ -165,7 +166,7 @@ Kredi hareketleri P-00’daki aralığı ve `bigint` ara hesabı kullanır. `cre
 
 `AdminService` (`lib/services/admin_service.dart`): `searchUsers(query, filter, page)`, `setModerator(userId, value)`, `setSuspension(userId, value)`, `adjustBalance(userId, amount, note, requestId)` ve `getAdjustmentStatus(requestId, userId)`; aynı işi yapan RPC'leri çağırır. `adjustBalance` güncel bakiyeyi, `getAdjustmentStatus` düzeltme uygulandıysa güncel bakiyeyi, uygulanmadıysa `null` döner. `refreshUser(ManagedUser)`, kullanıcının `status`, rol ve bakiyesini tablolardan okur; okuma izinleri moderatörde rolü ve durumu, adminde bakiyeyi de verir. Pencere ilk gönderimden önce isteğin değişmez kopyasını bekleyen istek deposuna ve `AppState`'e koyar. Başarı ve kesin ret kaydı siler. Belirsiz sonuç kaydı tutar. Aynı hedef için pencere yeniden açılırsa önce `get_admin_adjustment_status` çağrılır; bu sorguda yalnız `state_changed` kesin rettir. `applied: false` sonucu anahtarı çözmez ve [Tekrar dene] eski isteği aynen gönderir.
 
-**Bekleyen istek deposu.** Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz. `PendingAdjustmentStore`, `com.kampusmentor.app/pending_adjustment` MethodChannel üzerinden `load(adminId)`, `save(adminId, userId, requestId, amount, note)`, `remove(adminId, userId)` çağrılarını kullanır. Java tarafı kayıtların tamamını tek bir atomik güncellemeyle düzenler ve çağrıları sıraya alır. Admin oturumu açıldığında ilgili kayıtlar `AppState`'e alınır. Kayıtlar okunamazsa oturum yine açılır; kredi düzeltme penceresi açılırken yeniden okunur ve okunamadığı sürece düzeltme gönderilmez, genel hata ve [Tekrar dene] gösterilir. Oturum kapanırken bellek temizlenir, tamamlanmamış kayıtlar cihazda kalır. Başarılı sonuç veya kesin ret işlem tamamlandıktan sonra kaydı kaldırır. Dosya silme başarısız olursa aynı anahtar korunur ve sonraki açılışta durum yeniden doğrulanır. Gönderim sürerken pencere kapanırsa sonuç yine işlenir. `AppState` kayıtları `pendingAdjustment(userId)`, `savePendingAdjustment(adjustment)` ve `removePendingAdjustment(adjustment)` ile verir; silme yalnız aynı işlem anahtarlı kayda uygulanır. Dosya yedeğe girmeyen klasördedir (`getNoBackupFilesDir()`).
+**Bekleyen istek deposu.** Bekleyen kayıtlar Android'in uygulamaya özel dosya alanında, Java `android.util.AtomicFile` ile tutulur. Yalnız aktif admin kimliğine ait kayıtlar yüklenir. Saklama anahtarı admin ve hedef kimliği çiftidir. Yazma işlemi tamamlanmadan RPC gönderilmez, yazma reddedilirse genel hata gösterilir. Kayıt ve gerekçesi loglanmaz. `PendingAdjustmentStore`, `com.kampusmentor.app/pending_adjustment` MethodChannel üzerinden `load(adminId)`, `save(adminId, userId, requestId, amount, note)`, `remove(adminId, userId)` çağrılarını kullanır. Java tarafı kayıtların tamamını tek bir atomik güncellemeyle düzenler ve çağrıları sıraya alır. `AtomicFile.finishWrite` yazma hatasını bildirmediği için dosya yazıldıktan sonra geri okunup karşılaştırılır; aynı değilse yazma reddedilmiş sayılır. Admin oturumu açıldığında ilgili kayıtlar `AppState`'e alınır. Kayıtlar okunamazsa oturum yine açılır; kredi düzeltme penceresi açılırken yeniden okunur ve okunamadığı sürece düzeltme gönderilmez, genel hata ve [Tekrar dene] gösterilir. Oturum kapanırken bellek temizlenir, tamamlanmamış kayıtlar cihazda kalır. Başarılı sonuç veya kesin ret işlem tamamlandıktan sonra kaydı kaldırır. Dosya silme başarısız olursa aynı anahtar korunur ve sonraki açılışta durum yeniden doğrulanır. Gönderim sürerken pencere kapanırsa sonuç yine işlenir. `AppState` kayıtları `pendingAdjustment(userId)`, `savePendingAdjustment(adjustment)` ve `removePendingAdjustment(adjustment)` ile verir; silme yalnız aynı işlem anahtarlı kayda uygulanır. Dosya yedeğe girmeyen klasördedir (`getNoBackupFilesDir()`).
 
 ## 8. Kısıtlar
 
@@ -233,41 +234,3 @@ Ekran test dosyaları `frontend/test/screens/admin/users_screen_test.dart`, `fro
 | 30 | [Kaydet] beklenmeyen hatayla biterse alanlar kilitlenir, "Önceki düzeltmenin sonucu doğrulanamadı." görünür ve [Tekrar dene] aynı anahtarı gönderir | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-010 | Moderatörlüğü geri alma onayının düğmesi |
-| 3 | 2026-12-23 | D-022 | Kredi düzeltmenin farklı içerikle yeniden gönderilmesi |
-| 4 | 2026-12-25 | — | Modül kimliği |
-| 5 | 2026-12-25 | D-27, D-28 | Kredi düzeltmesinin pencere kapanınca doğrulanması ve askı metni |
-| 6 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 9 | 2027-01-01 | D-117, D-118, D-119, D-120 | Pencere içinde başarı mesajı, admin hesabının rolü, kısa arama ve boş liste metinleri, düzeltmenin belirsiz sonucu |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-01 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261231000200_users.sql`, `supabase/tests/110_users.sql`, `frontend/lib/` (`models/`, `services/`, `screens/admin/`, `state/app_state.dart`, `widgets/`), `frontend/android/` (`PendingAdjustmentStore.java`, `MainActivity.java`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` on iki migration'ı hatasız uyguladı · pgTAP: 1358/1358 geçti (P-15 62) · `flutter analyze` temiz, `flutter test` 890/890 · yayın APK'sı derlendi. SQL 31, Dart kodu 50 ayrı yerde geçici olarak bozuldu. İlk denemede SQL'de bir (Türkçe ad sırası), Dart'ta bir (pencere kapanırken gelen yanıt) bozma kaçtı; testler güçlendirildi ve ikisi de yakalandı. Dart'ta kalan bir bozma davranışı değiştirmiyordu. Uygulama öykünücüde (Pixel 7) yerel Auth, Realtime, Storage ve geçici PostgREST (v16.6) ile denendi: iki admin ve bir moderatör hesabı, arama ve süzgeçler, e-postayla arama, tek harf, moderatör yapma, askıya alma, admin hesabının penceresi, %130 yazıda moderatör görünümü, kredi ekleme ve çıkarma. Bekleyen düzeltme üç durumda denendi: bağlantı kesikken gönderme, sunucunun zaman aşımı, gönderirken uygulamanın öldürülmesi (sunucu uyguladı, uygulama yanıtı almadı). Üçünde de bakiye bir kez değişti. Gerekçe, işlem anahtarı ve e-posta cihaz loglarında aranıp bulunmadı. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi; migration buluta gönderilmedi.
-- **Kabul kontrolü:** 30/30. Elle madde: 26. öykünücüde (uygulama öldürülüp açılınca düzeltme aynı anahtarla geldi; çıkıştan sonra kayıt cihazda kaldı, öteki adminin penceresi boş açıldı). Aynı maddenin "cihazda saklanamazsa fonksiyon çağrılmaz" bölümü yalnız widget testiyle denendi.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Dört eksik kodlamadan önce kullanıcıya soruldu (ne) → D-117…D-120. Gövdeye işlenen teknik ekler (nasıl): `removePendingAdjustment`'ın kaydın kendisini alması, kaydın yedeğe girmeyen klasörde durması, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): dosya yazıldıktan sonra geri okunup karşılaştırılır, çünkü `AtomicFile.finishWrite` hatayı bildirmez; uygulanmış düzeltmenin kaydı silinememişse sonraki açılışta pencere sonucu öğrenip kendiliğinden kapanır; pencere açıkken moderatör olan hesapta moderatör hiçbir düğme görmez.
-
-### 2027-01-01 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261231000200_users.sql` bulut projesine hatasız uygulandı. Migration yalnız fonksiyon ve izin ekler, buluttaki veriler değişmedi. Buluttaki iki fonksiyonun gövdesi, `security definer` ve `search_path` ayarları dosyadakiyle aynı; ikisini de yalnız oturumlu kullanıcı çağırabilir. Oturum açmadan yapılan `search_users` çağrısı 401 (`42501`) döndü. Ekranlar bulutla denenmedi.
-- **Kabul kontrolü:** 30/30
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

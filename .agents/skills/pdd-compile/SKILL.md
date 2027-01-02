@@ -43,7 +43,7 @@ Her hedef prompt için:
 1. **Topla:** İlgili modül dokümanı + `kapsar`'daki her kimliğin **tam tanımı** (02 ve sonraki numaralı dokümanlar) + modüle özgü ARCH kuralları (P-00'da olmayanlar) + önkoşul promptların ürettiği yapılar.
 2. **Yaz:** Şablon `docs/prompts/_SABLON-prompt.md`. Değişmez kurallar:
    - **Kendine yeter.** Tanımların içeriği gövdeye yazılır: alanlar, türler, kurallar, rol × işlem tablosu, ekran durumları, hata mesajları. Gövdede doküman yolu ya da "bkz." geçmez. Kimlikler köşeli parantez içinde izlenebilirlik için kalır: `**[FR-021]**`.
-   - **Uydurma yok.** Dokümanda olmayan davranış prompta yazılmaz. Gereken bir bilgi dokümanda yoksa (hata mesajı, sınır değeri, sıralama, bileşen yerleşimi, renk) boşluğu kendiniz doldurmayın; **açık soru** olarak raporlayın. Bu bir `pdd-decide` konusudur. Detay eksikliği promptun değil dokümanın sorunudur; prompt dokümandan daha ayrıntılı olamaz, ama dokümandaki hiçbir ayrıntıyı da atlamaz.
+   - **Uydurma yok.** Dokümanda olmayan davranış prompta yazılmaz. Gereken bir bilgi dokümanda yoksa (hata mesajı, sınır değeri, sıralama, bileşen yerleşimi, renk) boşluğu kendiniz doldurmayın; **açık soru** olarak raporlayın. Bu bir `pdd-decide` konusudur. Detay eksikliği promptun değil dokümanın sorunudur; prompt dokümandan daha ayrıntılı olamaz, ama dokümandaki hiçbir ayrıntıyı da atlamaz. Tek istisna, `pdd-run`'ın kodlarken öğrenip gövdeye yazdığı uygulama ayrıntılarıdır (`PDD.md` → 2, kural 10).
    - **Ölçü ve stil:** Tasarım tokenları ve `CMP-` bileşenleri P-00'da tam değerleriyle yazılıdır; modül promptları onları adlarıyla kullanır. Modüle özgü ölçü ve stil (ör. "kart yüksekliği 72") doğrudan yazılır.
    - **Karşılığı olmayan bölüm** silinmez; altına tek cümle yazılır ("Bu promptta ekran yok."). Böylece eksik mi, bilinçli mi belli olur.
    - **Kapsam dışı** bölümü doludur: modül dokümanı ve `01`'den ilgili maddeler, ayrıca komşu promptların işi.
@@ -51,6 +51,7 @@ Her hedef prompt için:
 3. **Güncellerken bütünlüğü koru** (mevcut prompt):
    - Gövde, kararın baştan beri böyle olduğu gibi okunmalıdır. Sona "ayrıca şunu da yap", "NOT: değişti" eklemesi yapılmaz; değişiklik ait olduğu bölümün içine işlenir.
    - "Artık", "eskiden", "yeni olarak", "D-014 gereği" gibi zaman / tarih bildiren ifadeler gövdeye girmez.
+   - Kodlarken öğrenilip gövdeye yazılmış uygulama ayrıntıları dokümanda yoktur; yeniden derlerken korunur, silinmez. Karar onlarla çelişiyorsa kararın gerektirdiği kadar değiştirilir.
    - Değişmeyen bölümlerin metnine dokunmayın. Fark (diff) yalnız kararın gerektirdiği satırları göstermelidir; böylece inceleyen kişi neyin değiştiğini görür.
    - Kaldırılan gereksinim gövdeden çıkarılır ve gerekiyorsa "Kapsam dışı"na eklenir; `kapsar`'dan da çıkar.
 4. **Frontmatter:**
@@ -58,8 +59,8 @@ Her hedef prompt için:
    - `kaynaklar`: başvurulan her dokümanın **şu anki** rev'i (`docs/…md@N`).
    - `son_karar`: derlemeye dahil edilen en son karar.
    - `kapsar`, `onkosul` güncel. `durum`, `PDD.md` → 2, kural 8'e göre belirlenir: yeni derlenen prompt `taslak`tır; gövdesi değişen `aktif` prompt, kullanıcı değişen satırları onaylarsa `aktif` kalır, onaylamazsa `taslak` olur.
-   - `kod_rev`'e **dokunmayın** (tek istisna: pdd-decide "kod zaten uyumlu" dediyse yeni rev'e çekin. Çağrı `pdd-run`'dan geliyorsa günlüğü o yazar; değilse günlüğe `### <tarih> — rev N — elle değişiklik` girişi ekleyin: "Kod, D-### ile kaydedilen elle değişikliği zaten içeriyor.").
-5. **Revizyonlar** tablosuna satır: rev, tarih, karar(lar), tek cümlelik değişiklik. `Çalıştırma günlüğü`ne (istisna dışında) dokunmayın.
+   - `kod_rev`'e **dokunmayın** (tek istisna: pdd-decide "kod zaten uyumlu" dediyse yeni rev'e çekin. Çağrı `pdd-run`'dan geliyorsa günlüğü o yazar; değilse `docs/calisma-gunlugu.md`'de promptun `### Çalıştırmalar` bölümüne `#### <tarih> — rev N — elle değişiklik` girişi ekleyin: "Kod, D-### ile kaydedilen elle değişikliği zaten içeriyor.").
+5. **Revizyon satırı:** `rev` arttıysa `docs/calisma-gunlugu.md`'de promptun `### Revizyonlar` tablosuna satır: rev, tarih, karar(lar), tek cümlelik değişiklik. Yeni promptta bölümü (`## P-## — <başlık>`, `### Revizyonlar`, `### Çalıştırmalar`) prompt sırasındaki yerine açın. Prompt dosyasına tarihçe bölümü yazılmaz; `### Çalıştırmalar`'a (istisna dışında) dokunmayın.
 
 **P-00 değiştiğinde:** P-00 kod üretmez, ama ona bağlı bütün promptların kodu yeni kurala uymayabilir. Bu promptların rev'ini artırmayın; raporda "P-00 kuralı değişti: <kural>. Şu promptların kodu gözden geçirilmeli: …" diye listeleyin.
 

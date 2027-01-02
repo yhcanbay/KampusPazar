@@ -134,31 +134,3 @@ Simge dokununca hemen değişir; istek sürerken ikinci dokunuş yok sayılır v
 | 7 | Favorilerin hiçbiri yayında değilken "Favori ilanların şu an yayında değil. Yeniden yayınlanınca burada görünür.", hiç favori yokken "Henüz favori ilanın yok…" metni görünür | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Favorilerin sırası ilanın yayın tarihine göredir |
-| 3 | 2026-12-20 | D-010 | Favoriden çıkarma yalnız ilan detayında; kural ekran tanımında |
-| 4 | 2026-12-22 | D-011 | Yinelenen favoride `alreadyExists` |
-| 5 | 2026-12-25 | — | Modül kimliği |
-| 6 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 8 | 2027-01-01 | D-125, D-126 | Boş görünümün hizası ve ikinci boş metin; kalbin göründüğü ilanlar; süren istek ve yenileme |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-01 — rev 8 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/` (`services/favorite_service.dart`, `screens/listings/favorites_screen.dart`, `screens/listings/listing_detail_screen.dart`, `screens/profile/profile_screen.dart`, `services/app_services.dart`, `main.dart`), `frontend/test/`, `supabase/tests/140_favorites.sql`. Migration yoktur. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** pgTAP: 1430/1430 geçti (P-18 19) · `flutter analyze` temiz, `flutter test` 982/982 · yayın APK'sı derlendi. Dart kodu 23 ayrı yerde geçici olarak bozuldu, hepsi yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth ve geçici PostgREST (v16.6) ile denendi: kalple ekleme, listenin sırası, detayda çıkarıp hemen dönme, duraklatılan ve yeniden yayınlanan ilan, iki boş metin, [İlanlara göz at], moderatörün kaldırdığı ilan, bağlantı yokken kalbin geri dönmesi ve hata mesajı, %130 yazı boyutu. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi.
-- **Kabul kontrolü:** 7/7
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Eksikler kodlamadan önce kullanıcıya soruldu (ne) → D-125, D-126. İlk sürümde liste yerel sunucuda açılmadı: birleştirilen `favorites` tablosuna konan kullanıcı süzgecini PostgREST reddetti. Gereksiz süzgeç kaldırıldı, sorgunun biçimi servis testine eklendi, kural 7. bölüme işlendi (nasıl). Gövdede yazmayan ayrıntılar (nasıl): kalbe dokunmadan önce gönderilmiş okumanın yanıtı simgeyi geri çevirmez; [İlanlara göz at] İlanlar sekmesindeki arama ve filtreleri değiştirmez. Oturum açmış deneme istemcisi fotoğraf testinden `signed_in_client.dart`'a taşındı.

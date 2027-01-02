@@ -26,7 +26,9 @@ veriler alan alan, hatalar mesaj mesaj aynı çıkar mı? Çıkmayacaksa prompt 
 - İçerik kopyalanır, referans verilmez: "bkz. 04-database-design.md" yasaktır.
 - Tasarım tokenları (renk, yazı, aralık) ve ortak bileşenler P-00'da tanımlıdır;
   burada adlarıyla kullanılır (color.primary, CMP-BUTTON-PRIMARY). Bu, prompt→prompt referansıdır, serbesttir.
-- Güncel karar, sanki baştan beri biliniyormuş gibi yazılır; tarihçe Revizyonlar bölümündedir.
+- Güncel karar, sanki baştan beri biliniyormuş gibi yazılır. Kodlarken öğrenilen ve davranışı etkileyen
+  uygulama ayrıntısı da ilgili bölüme yazılır. Tarihçe bu dosyada tutulmaz: karar kayıtlarında ve
+  docs/calisma-gunlugu.md'dedir.
 - Örnek dolu prompt: kitteki ornekler/ klasörü.
 -->
 
@@ -150,15 +152,3 @@ Her ekran için:
 | 2 | <Yetkisiz rol> backend'e doğrudan yazmayı denediğinde reddedilir | backend yetki testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | YYYY-MM-DD | — | İlk derleme |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->

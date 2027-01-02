@@ -4,10 +4,10 @@ baslik: Yetki kuralları ve askı kontrolü
 durum: aktif
 rev: 7
 kod_rev: 7
-son_karar: D-130
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/06-authentication-authorization.md@9
 kapsar: [FR-021, FR-022, FR-033, FR-061, SEC-001, SEC-005, SEC-006, SEC-007, SEC-011, SEC-013, SEC-015, SEC-016, SEC-017, SEC-018, SEC-019, SEC-020, SEC-021, SEC-022, SEC-023, SEC-025, SEC-027, SEC-029, SEC-030, SEC-031, SEC-100, SEC-101, ARCH-013]
@@ -245,39 +245,3 @@ Bu promptta istemci çağrısı yok.
 | 33 | [SEC-101] `check_session()` etkin hesapta `true`, askıdaki hesapta `account_suspended`, profili olmayan oturumlu hesapta `forbidden` döndürür. Oturumsuz çağrı reddedilir. | pgTAP |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Engelleme varken başvurunun reddi (FR-033) |
-| 3 | 2026-12-25 | — | FR-021 ve FR-022 sunucu rolü izinlerinde ve kabul testlerinde açıkça zorlanır |
-| 4 | 2026-12-25 | D-26, D-27 | Uygulama bağlantı rolleri ve oturum denetimi |
-| 5 | 2026-12-26 | D-035, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 7 | 2026-12-26 | D-057, D-058, D-059, D-060 | Türkiye günü ve emanet görünürlüğü yardımcıları; sunucu rolünün tablo izinleri; kalıcı test yardımcıları |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-26 — rev 6 (geri yazmadan sonra rev 7) — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261227000300_access.sql`, `supabase/tests/000_setup.sql`, `supabase/tests/020_access.sql`
-- **Doğrulama:** `db reset` üç migration'ı hatasız uyguladı · pgTAP: 407/407 geçti (yardımcılar 12, P-03 186, P-04 209) · `flutter analyze` temiz, `flutter test` 106/106. Kurallar 207 ayrı biçimde geçici olarak bozuldu; testler 203'ünde düştü, kalan 4 bozma sonucu değiştirmiyor. Askı kontrolü ayrıca PostgREST 16.6 ile gerçek isteklerle denendi: askıdaki hesabın açık oturumla okuması, yazması ve `check_session` çağrısı `account_suspended` ile reddedildi. Buluttaki PostgREST sürümünde henüz denenmedi.
-- **Kabul kontrolü:** 33/33 (32. maddedeki yetkili fonksiyon yolunun olumlu testi P-06'dadır)
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Politikanın Türkiye gününü nereden alacağı yazmıyordu (ne) → D-057. Emanetten rezervasyona bakan yardımcı tanımlı değildi (ne) → D-058. `service_role` izinleri varsayılana bırakılmıştı (ne) → D-059. Bütün test dosyaları verilerini geri alsaydı ortak yardımcılar öteki dosyalarda bulunmazdı (ne) → D-060. `tests.create_user` sınıfı 1, bölümü ada göre ilk bölüm yapar (nasıl). `check_session` çalıştırma izni `service_role` rolünden de geri alındı; `can_see_listing` oturumsuz çağrıda ilan göstermez (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-26 — rev 7 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımı
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `db push` proje sahibinin isteğiyle çalıştırıldı; `20261227000300_access.sql` bulut projesine hatasız uygulandı. Buluttaki 33 politika, 15 fonksiyon, tablo, sütun ve çalıştırma izinleri yereldekiyle aynı; `tests` şeması bulutta yok. Herkese açık anahtarla yalnız üniversite ve bölüm listesi okunuyor, öteki 20 tablo boş dönüyor, yazma reddediliyor. Buluttaki PostgREST'in (v17.2) isteklerden önce `check_request()` çalıştırdığı sorgu kayıtlarından görüldü. Bulutta hesap olmadığı için askıdaki hesabın reddi orada denenmedi.
-- **Kabul kontrolü:** 33/33
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

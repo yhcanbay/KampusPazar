@@ -13,7 +13,7 @@
 
 ## Şimdi neredeyiz?
 
-**3. aşama başladı: kodlama.** 15 doküman onaylı, 130 karar kaydı var (D-001…D-130). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-20 `aktif`; P-01…P-20 kodlandı ve kabul edildi. Bütün veritabanı testleri (1569), `flutter analyze` ve `flutter test` (1029) geçiyor.
+**3. aşama başladı: kodlama.** 15 doküman onaylı, 131 karar kaydı var (D-001…D-131). P-00…P-20, görsel ölçüler, ortak paket kilidi, veri sınırları, hata eşleme ve ortak kabul verisiyle derlendi. P-00…P-20 `aktif`; P-01…P-20 kodlandı ve kabul edildi. Bütün veritabanı testleri (1569), `flutter analyze` ve `flutter test` (1029) geçiyor.
 
 **Sıradaki iş, bu sırayla:**
 
@@ -253,7 +253,7 @@ Bir prompt derlenip denetimden geçince kutusu işaretlenir. Okunması ayrı bir
 
 ### Aşama 3: Kodlama
 
-Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUNBOOK.md](RUNBOOK.md) izlenir. Bir kutu şu beşi tamamsa işaretlenir: `flutter analyze` temiz, testler geçiyor, promptun "Geliştiricinin yapacakları" adımları yapıldı, sonuç telefonda denendi, çalıştırma günlüğü yazıldı.
+Her prompt `/pdd-run P-##` ile çalıştırılır; skill kullanılamıyorsa [RUNBOOK.md](RUNBOOK.md) izlenir. Bir kutu şu beşi tamamsa işaretlenir: `flutter analyze` temiz, testler geçiyor, promptun "Geliştiricinin yapacakları" adımları yapıldı, sonuç telefonda denendi, çalışma günlüğü yazıldı.
 
 **Gün 8 · 27 Aralık Pazar · Temel**
 

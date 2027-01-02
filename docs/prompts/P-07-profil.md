@@ -2,12 +2,12 @@
 id: P-07
 baslik: Profil
 durum: aktif
-rev: 11
-kod_rev: 11
-son_karar: D-130
+rev: 12
+kod_rev: 12
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -115,7 +115,7 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 
 ### Profil, kendi (SCR-018)
 
-- **Ölçü ve hizalama:** Kimlik sırası: 72 dp avatar solda, kimlik bloğu 12 dp sağında ve üstten hizalı. Hakkında yazısı kimlik alanının 16 dp altında. Kendi profilinde menü satırında sol simge ve etiket, varsa değer sağda; bölümler arası 16 dp ve satır ayırıcısı 1 dp. Başkasının profilinde değerlendirme satırında yıldız, yorum ve imza solda, varsa menü sağ üstte.
+- **Ölçü ve hizalama:** Yan boşluk ortak sayfa iskeletinin 16 dp'sidir. Kimlik sırası: 72 dp avatar solda, kimlik bloğu 12 dp sağında ve üstten hizalı. Hakkında yazısı kimlik alanının 16 dp altında. Kendi profilinde menü satırında sol simge ve etiket, varsa değer sağda; bölümler arası 16 dp ve satır ayırıcısı 1 dp. Başkasının profilinde değerlendirme satırında yıldız, yorum ve imza solda, varsa menü sağ üstte.
 - **Yazı biçimleri:** Ad `text.title` `color.primary`. Bölüm ve sınıf ile üniversite, ayrı satırlarda `text.secondary` `color.text-secondary`. Puan satırı `text.secondary` `color.text`; hiç değerlendirme yoksa metni `color.text-secondary`. Hakkında yazısı ve menü satırının adı `text.body` `color.text`. Bölüm başlıkları ("Moderasyon", "Yönetim", "Değerlendirmeler") `text.section` `color.text`, altında 6 dp boşluk. Puan ve değerlendirme yıldızları 16 birimdir; ekran okuyucu değerlendirmenin yıldızlarını "5 üzerinden 4 yıldız" diye okur.
 
 - **Yerleşim:** Üst çubuk "Profil" ve zil · CMP-AVATAR (72 × 72), yanında ad (`text.title`), "Bilgisayar Mühendisliği, 3. sınıf", üniversite ve "★ 4,7 (9)" · hakkında yazısı (varsa) · ikincil [Profili düzenle] (SCR-019) · menü satırları · alt menü.
@@ -158,7 +158,7 @@ Seçici Android'in kendi belge seçicisidir: `Intent.ACTION_OPEN_DOCUMENT`, `ima
 
 ### Profili düzenle (SCR-019)
 
-- **Ölçü ve hizalama:** Fotoğraf kutusu 72 dp ve işlem bağlantıları 12 dp sağında. Ardından 14 dp aralıklı bir sütunda düzenlenebilir alanlar, salt okunur hesap bilgileri ve geniş Kaydet düğmesi. Hakkında kutusu en az 96 dp ve sayaç sağ altındadır.
+- **Ölçü ve hizalama:** Yan boşluk ortak sayfa iskeletinin 16 dp'sidir. Fotoğraf kutusu 72 dp ve işlem bağlantıları 12 dp sağında. Ardından 14 dp aralıklı bir sütunda düzenlenebilir alanlar, salt okunur hesap bilgileri ve geniş Kaydet düğmesi. Hakkında kutusu en az 96 dp ve sayaç sağ altındadır.
 - **Yazı biçimleri:** Bağlantılar `text.body` `color.primary` ve altı çizili, dokunma alanı en az 48 dp; altlarındaki not `text.note` `color.text-secondary`. Hesap bilgileri `text.secondary` `color.text-secondary`, her biri ayrı satırda; üstlerinde 1 dp `color.divider` çizgi ve 12 dp boşluk.
 
 - **Yerleşim:** Üst çubuk "Profili düzenle" · CMP-AVATAR (72 × 72), yanında kamera simgeli "Fotoğraf seç" bağlantısı, altında "JPG ya da PNG, en çok 2 MB" · Ad soyad · Bölüm (seçim) · Sınıf (seçim) · Hakkında, 0/300 · ikincil metinle e-posta, üniversite ve "E-posta ve üniversite değiştirilemez." · [Kaydet].
@@ -206,7 +206,7 @@ Alan adları: "Ad soyad", "Bölüm", "Sınıf", "Hakkında". Sınıf seçenekler
 | `updateProfile(...)` → `Profile` | `profiles` güncelleme, kendi satırı; ad ve hakkında yazısı kırpılır, boş hakkında yazısı `null`. Dönen güncel satır `AppState`'e yazılır | — |
 | `fetchReviews(userId, offset)` | `reviews`, `reviewee_id = userId`, `removed_at` boş; yazanın adı | `created_at` ve `id` azalan, 20'şer |
 
-`PhotoService` (`lib/services/photo_service.dart`): `pick()` → `PickedPhoto(path, bytes, mimeType)` ya da `null`, `upload(photo)`, `load(path)`, `remove(paths)`, `clear()`. Dosya adı `lib/services/uuid.dart` içindeki `newUuid()` ile üretilir (`Random.secure()`, UUID v4). Yükleme 30, öteki dosya istekleri 10 saniyeyle sınırlıdır. Storage hataları `guard()` ile çevrilir. `onStorageAccessDenied` olarak P-05’teki `AuthService.checkSession()` çağrısı beklenir; 401, 403 veya 404 gelmeden bu geri çağrı çalıştırılmaz. Storage, okuma izni olmayan dosyaya 404 döner. Askı saptanırsa `guard()` oturumu kapatır. Hesap etkinse fotoğraf yükleme hatası UX-007'ye, görüntüleme hatası baş harflere döner. Askı reddinden sonra önbellekteki fotoğraflar oturum yeniden açılana kadar gösterilmez.
+`PhotoService` (`lib/services/photo_service.dart`): `pick()` → `PickedPhoto(path, bytes, mimeType)` ya da `null`, `upload(photo)`, `load(path)`, `remove(paths)`, `clear()`. Dosya adı `lib/services/uuid.dart` içindeki `newUuid()` ile üretilir (`Random.secure()`, UUID v4). Yükleme 30, öteki dosya istekleri 10 saniyeyle sınırlıdır. İndirmede Storage hatası HTTP 400 ile döner ve asıl kod yanıtın gövdesindedir; SDK bu gövdeyi mesaja yazdığı için `PhotoService` mesajı JSON olarak okuyup asıl kodu çıkarır. Storage hataları `guard()` ile çevrilir. `onStorageAccessDenied` olarak P-05’teki `AuthService.checkSession()` çağrısı beklenir; 401, 403 veya 404 gelmeden bu geri çağrı çalıştırılmaz. Storage, okuma izni olmayan dosyaya 404 döner. Askı saptanırsa `guard()` oturumu kapatır. Hesap etkinse fotoğraf yükleme hatası UX-007'ye, görüntüleme hatası baş harflere döner. Askı reddinden sonra önbellekteki fotoğraflar oturum yeniden açılana kadar gösterilmez.
 
 ## 8. Kısıtlar
 
@@ -263,43 +263,3 @@ Ekran test dosyaları `frontend/test/screens/profile/profile_screen_test.dart`, 
 | 19 | Bakiye hiç okunamadıysa Kredi hareketleri satırında kredi yazmaz; profil yenilenemezse eski bilgiler kalır ve mesaj görünür | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-22 | D-014, D-015 | Bildirimden açılan kendi profili, değerlendirme tarihinin saatsiz yazılması |
-| 3 | 2026-12-23 | D-024 | Kendi yazdığı değerlendirmede ve açık kayıt yokken görünmeyen bilgiler |
-| 4 | 2026-12-25 | — | Modül kimliği |
-| 5 | 2026-12-25 | D-27 | Storage yetki reddinden sonra askı denetimi |
-| 6 | 2026-12-25 | — | Profil giriş noktaları geçerli ekran sözleşmesiyle tanımlandı |
-| 7 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 10 | 2026-12-28 | D-067, D-070, D-071, D-072, D-073 | Fotoğraf kaydının belirsiz sonucu ve süresi, yol kısıtı, okunamayan dosyada askı denetimi, ekranların eksik görünüm ve durumları, kabul maddeleri |
-| 11 | 2026-12-28 | D-074, D-075 | Beklenmeyen hatada yeni fotoğrafın silinmemesi; askıda ayrıca hata mesajı çıkmaması |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-28 — rev 10 (geri yazmadan sonra rev 11) — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261228000300_profiles.sql`, `supabase/tests/050_profiles.sql`, `MainActivity.java`, `frontend/lib/` (`screens/profile/`, `services/`, `models/`, `widgets/`, `state/app_state.dart`, `home_shell.dart`, `register_screen.dart`, `main.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` altı migration'ı hatasız uyguladı · pgTAP: 564/564 geçti (P-07 42) · `flutter analyze` temiz, `flutter test` 313/313 · release APK derlendi. Kod 75 ayrı yerde geçici olarak bozuldu (22 SQL, 53 Dart). Testlerin kaçırdığı dört gerçek boşluğa test eklendi ve bozmalar yakalandı; beş bozma davranışı değiştirmiyor (ör. silmek için okuma politikası da gerekir), biri derlenmedi. Servisler yerel Auth, Storage ve geçici PostgREST (v16.6) ile uçtan uca denendi: yükleme, aynı dosyanın tekrarı, tam 2 MB, retler, silme, 45 değerlendirme, askı. Uygulama Android 15 öykünücüsünde yerel sunucuyla gezildi: seçicide vazgeçme, 2 MB + 1 bayt, uzantısı `.jpg` yapılmış GIF, yatay JPG, dikey PNG, tam 2 MB; değiştirme, kaldırma, bağlantısız kaydetme, askı, çıkış ve seçici açıkken uygulamanın ölmesi. Ekranlar 360 × 800'de ve %130 yazı boyutunda onaylı çizimle karşılaştırıldı. Deneme verisi silindi. Telefonda ve bulut projesinde denenmedi.
-- **Kabul kontrolü:** 19/19
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Profil güncellemesi beklenmeyen hatayla bittiğinde de kayıt sunucuda yapılmış olabilir; prompt yalnız bağlantı hatasını ve kesin reddi yazıyor. Kod bu durumda da yeni dosyayı silmez (ne) → D-074. Askı anlaşılınca giriş ekranındaki askı metninin yanında UX-007'nin "Bir şeyler ters gitti" mesajı da çıkıyordu; `showError` askı hatasında mesaj göstermez (ne) → D-075. `AppAvatar`, fotoğraf kalkınca eski görüntüyü tutuyordu; P-02'nin bileşeni düzeltildi ve büyük fotoğrafı bellekte küçük tutar (nasıl). Storage SDK'sı indirme hatasının asıl kodunu mesajın içinde veriyor; `PhotoService` bu kodu okur (nasıl). `TextLink` isteğe bağlı simge alır (nasıl). Yan boşluk çizimde 20, ortak sayfa iskeletinde 16 birimdir; iskelet uygulandı (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-29 — rev 11 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen iki migration (P-07 ve P-08) buluta uygulandı, yedi migration da bulutta. Bulutta (Postgres 17.12) fonksiyonların tanımı ve çalıştırma izinleri, politikalar, trigger'lar, fotoğraf yolu kısıtı, dosya kovası ve zamanlanmış görev salt okunur sorguyla yereldekiyle karşılaştırıldı: 87 tanımın hepsi aynı (satır sonu biçimi dışında). Telefonda ve bulutta fotoğraf yükleme denenmedi.
-- **Kabul kontrolü:** 19/19
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

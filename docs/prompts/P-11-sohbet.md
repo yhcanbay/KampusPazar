@@ -2,12 +2,12 @@
 id: P-11
 baslik: Sohbet
 durum: aktif
-rev: 12
-kod_rev: 12
-son_karar: D-130
+rev: 13
+kod_rev: 13
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -125,7 +125,7 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 | `public.get_unread_message_count()` → int | Bütün sohbetlerdeki okunmamış mesajların toplamı. Okunmamış: karşı tarafın yazdığı, `text` türünde ve çağıranın okuma ikilisinden sonraki mesaj. Sınır yoksa tüm uygun mesajlar sayılır. Silinen ve kaldırılan mesaj sayılmaz |
 | `public.mark_conversation_read(p_conversation_id, p_through_message_id)` | Katılımcı değilse `forbidden`. Mesaj yoksa veya başka sohbetteyse `invalid_input`. Sohbet satırı kilitlenir. Çağıranın okuma ikilisi ile verilen mesajın ikilisinden en büyüğü yazılır. Aynı transaction içinde bildirim, daha yeni okunmamış `text` mesajı kalmadıysa okundu yapılır. |
 | `public.is_conversation_blocked(p_conversation_id)` → bool | Katılımcı değilse `forbidden`. Arada engelleme olup olmadığını döner; kimin koyduğunu söylemez |
-| `public.delete_message(p_message_id)` | Yazan kendisi değilse ya da mesaj `system` ise `forbidden`; zaten silinmiş ya da kaldırılmışsa `state_changed`. Metni `private.removed_message_texts`'e taşır, `body`'yi boşaltır, `deleted_at` yazar |
+| `public.delete_message(p_message_id)` | Yazan kendisi değilse ya da mesaj `system` ise `forbidden`; zaten silinmiş ya da kaldırılmışsa `state_changed`. Metni `private.removed_message_texts`'e taşır, `body`'yi boşaltır, `deleted_at` yazar. Silmede engel koşulu yoktur; engelli sohbette de kullanıcı kendi eski mesajını silebilir |
 | Canlı yayın | `alter publication supabase_realtime add table public.messages;` Tablonun `replica identity` ayarı değiştirilmez; böylece silinen metin yayınla gitmez |
 
 **Canlı sohbetin istemcideki akışı**
@@ -133,8 +133,8 @@ Mesajlar yalnız metindir; gönderen kendi mesajını silebilir.
 1. Ekran açılınca `conversation_id` süzgeciyle ekleme ve güncelleme aboneliği kurulur; olaylar kuyruğa alınır. Aboneliğin hazır olması en çok 5 saniye beklenir. Abonelik, sunucunun `postgres_changes` uzantısı için `ok` durumlu sistem olayı gelince hazırdır; kanala katılmış olmak yetmez. Sonra en yeni 30 mesaj getirilir ve kuyruk, satır kimliğine göre ana listeyle birleştirilir. Abonelik sonradan hazır olursa 3. adımdaki eşitleme yapılır. Ekran kapanınca abonelik ve kuyruk temizlenir.
 2. Canlı ekleme ve güncellemeler mesaj kimliğine göre yerinde birleştirilir. Canlı olayda ilanın başlığı bulunmaz; sistem mesajında başlık ek sorguyla okunur. Aynı kimliğin birden çok olayı varsa son sunucu hâli kullanılır; silinmiş ya da kaldırılmış mesaj, geç gelen eski bir hâlle geri dönmez. Eşitleme sürerken canlı olaylar sırada bekler.
 3. Abonelik her yeniden hazır olduğunda ve uygulama öne geldiğinde önce P-05'teki `checkSession()` çağrılır; başarılıysa sohbet eşitlenir. Sunucudan son mesaj ikilisi alınır ve bu eşitlemenin üst sınırı olur. Daha önce ekrana alınan son mesaj ikilisinden sonra ve üst sınıra kadar olan sayfalar 30'ar ve eskiden yeniye getirilir. Üst sınırın ötesine gelen mesajlar canlı olay kuyruğundan birleşir. Ekranda zaten bulunan sunucu satırları kimlikleriyle de yenilenir; böylece kopuklukta yapılan silme ve kaldırmalar görünür. Bağlantı tekrar kesilirse ekrana alınmış liste korunur ve sonraki eşitleme son tamamlanmış sınırdan devam eder. Yarım kalan eşitleme, sonraki canlı olayda da yeniden başlatılır.
-4. Veriler ekrana yerleştirildikten sonra, sohbet ekranı öndeyse ve uygulama açıksa, arasında boşluk kalmadığı bilinen en yeni mesajın kimliğiyle `mark_conversation_read` çağrılır. Eşitleme bitmeden okuma sınırı ilerletilmez. Bekleyen ve gönderilemeyen mesajlar okuma sınırına dahil olmaz. Arkadaki sohbet öne gelince çağrı yapılır. Okundu işaretlenince Sohbet sekmesindeki sayı yenilenir.
-5. Kullanıcı listenin sonundaysa yeni mesajla birlikte liste aşağı kayar; yukarıda eski mesajları okuyorsa yeri değişmez. Kendi gönderdiği mesajda her zaman sona gidilir. Klavye açılınca listenin sonu görünür kalır.
+4. Veriler ekrana yerleştirildikten sonra, sohbet ekranı öndeyse ve uygulama açıksa, arasında boşluk kalmadığı bilinen en yeni mesajın kimliğiyle `mark_conversation_read` çağrılır. Eşitleme bitmeden okuma sınırı ilerletilmez. Bekleyen ve gönderilemeyen mesajlar okuma sınırına dahil olmaz. Arkadaki sohbet öne gelince çağrı yapılır. Okundu işaretlenince Sohbet sekmesindeki sayı yenilenir. İşaretleme başarısız olursa hata gösterilmez; sonraki mesaj gelince ya da ekrana dönülünce yeniden denenir.
+5. Kullanıcı listenin sonundaysa yeni mesajla birlikte liste aşağı kayar; yukarıda eski mesajları okuyorsa yeri değişmez. Kendi gönderdiği mesajda her zaman sona gidilir. Klavye açılınca listenin sonu görünür kalır. Başka ekrandan sohbete dönülünce klavye kendiliğinden açılmaz. Yukarıda okurken gelen ilk mesajın üstündeki aralık da öteki mesajlar arasındaki gibi 10 dp'dir.
 6. Gönderilen mesaj hemen listede görünür (`sending`); kimliği `newUuid()` ile istemcide üretilir. Art arda gönderilen mesajlar sunucuya sırayla gider. Gönderilemezse `failed` olur; dokununca aynı kimlikle yeniden gönderilir. `alreadyExists` başarı sayılır. Sunucuya ulaşmamış mesajlar listenin sonunda durur ve yalnız ekranın belleğindedir.
 
 ## 5. Ekranlar
@@ -285,71 +285,3 @@ Ekran test dosyaları `frontend/test/screens/chat/conversations_screen_test.dart
 | 27 | Ekran okuyucu mesajı yazanın adıyla okur; %130 yazı boyutunda metinler kesilmez | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Silinen ve kaldırılan mesajlar okunmamış sayısına girmez |
-| 3 | 2026-12-22 | D-011 | Yeniden gönderilen mesajda `alreadyExists` |
-| 4 | 2026-12-25 | — | Modül kimliği |
-| 5 | 2026-12-25 | D-27, D-30 | Askı denetimi, yeniden bağlanma ve iki alanlı okuma sınırı |
-| 6 | 2026-12-26 | D-033, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 8 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 9 | 2026-12-30 | D-091, D-092, D-093, D-094, D-095, D-096, D-097 | Sohbetin görünümü, gönderim durumu, okundu koşulu, 5 saniyelik bekleme, silme onayı ve mesajın saati |
-| 10 | 2026-12-31 | D-110 | Mesaj bildirimi, bütün bildirimler birden okundu işaretlenince de okundu olur |
-| 11 | 2027-01-01 | D-112 | Karşı tarafın mesajına uzun basınca şikâyet penceresi doğrudan açılır; P-14 ekler |
-| 12 | 2027-01-01 | D-121, D-122 | Engel metni ile [Engeli kaldır] yan yana; engelin yeniden denetlendiği anlar. Kodunu P-16 yazar |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-30 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261230000100_chat.sql`, `supabase/tests/080_chat.sql`, `frontend/lib/` (`models/`, `services/chat_service.dart`, `screens/chat/`, `screens/bookings/booking_detail_screen.dart`, `screens/home/home_shell.dart`, `state/app_state.dart`, `widgets/`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` dokuz migration'ı hatasız uyguladı · pgTAP: 1038/1038 geçti (P-11 81) · `flutter analyze` temiz, `flutter test` 590/590. SQL 25, Dart kodu 24 ayrı yerde geçici olarak bozuldu; Dart'ta ilk denemede kaçan iki bozma (5 saniyelik bekleme, arka planda okunmama) için testler düzeltildi ve hepsi yakalandı. `ChatService` ve `ChatMessages` yerel Auth, Realtime ve geçici PostgREST (v16.6) ile üç hesapla uçtan uca denendi: aynı mikrosaniyeli 70 mesajın sayfaları, okuma sınırı, canlı mesaj ve silme, katılımcı olmayana olay gitmemesi, bağlantı kesikken gelen 65 mesaj, aynı kimlikle yeniden gönderme, engel. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla Elif'in hesabında denendi; Selin'in mesajları veritabanından yazıldı: rozet, canlı mesaj, bağlantı kesikken gönderme ve yeniden bağlanma, silme, arka plana geçip dönme, karttan rezervasyona ve sohbete geçiş, 70'ten uzun liste, engel, boş liste, klavye, %130 yazı ölçeği. Deneme verisi silindi. Migration buluta gönderilmedi, gerçek telefonda denenmedi.
-- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** Abonelik, kütüphanenin "replication" olayıyla değil `postgres_changes` olayıyla hazır sayılır; yeni başlatılan yerel sunucuda ikisinin arasında 1,5 saniye ölçüldü (nasıl). Öykünücüde görülen iki kusur düzeltildi (nasıl): başka ekrandan dönünce klavye kendiliğinden açılıyordu; yukarıda okurken gelen ilk mesajın üstündeki aralık 10 yerine 14 birimdi. Mesaj listesi ayrı dosyaya alındı ve çıktı listesine eklendi. Promptta yazmayan teknik ayrıntılar (nasıl): gönderilen mesajlar sunucuya sırayla gider; gönderilemeyen mesajlar listenin sonunda durur; engelli sohbette kullanıcı kendi eski mesajını silebilir, çünkü silmede engel koşulu yoktur; okundu işaretlenemezse sonraki mesajda ya da ekrana dönünce yeniden denenir; mesaj saati trigger'ı sohbet satırını kilitler, aynı sohbete aynı anda yazılan iki mesaj sırayla kaydedilir.
-
-### 2026-12-30 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** `migration list` çıktısında dokuz migration da hem yerelde hem bulutta görünüyor; P-11'inki dahildir. Bulut tanımları yereldekiyle ayrıca karşılaştırılmadı, telefonda denenmedi.
-- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2026-12-31 — rev 10 — elle değişiklik
-
-- **Mod:** elle (günlük): karar D-110
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Kod, D-110 ile yazılan kurala zaten uygundur: bildirimi okundu yapma izni P-04'te vardır, yeni mesaj bildirimi yalnız okunmamış bildirim yoksa yazılır. İşlemin kendisi P-13'tedir.
-- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2027-01-01 — rev 11 — elle değişiklik
-
-- **Mod:** elle (günlük): karar D-112; kod P-14 ile yazıldı
-- **Değişen dosyalar:** `frontend/lib/screens/chat/` (`chat_screen.dart`, `chat_messages.dart`, `message_list.dart`, `message_bubble.dart`, `system_message_card.dart`, `message_source.dart`, `chat_bar.dart`), `frontend/lib/models/message.dart`, `frontend/test/screens/chat/chat_screen_test.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 819/819. Karşı tarafın mesajına uzun basınca pencerenin doğrudan açılması ve üç nokta menüsü telefonda yerel sunucuyla denendi. Gün ayırıcısı mesaj listesine taşındı; görünümü değişmedi.
-- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2027-01-01 — rev 12 — elle değişiklik
-
-- **Mod:** elle (günlük): karar D-121, D-122; kod P-16 ile yazıldı
-- **Değişen dosyalar:** `frontend/lib/screens/chat/` (`chat_screen.dart`, `chat_bar.dart`), `frontend/test/screens/chat/chat_screen_test.dart`, `frontend/test/support/fake_chat_service.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 930/930. Engel çubuğu ve engelin iki yeni denetim anı öykünücüde yerel sunucuyla denendi.
-- **Kabul kontrolü:** 26/27 (eksik: 4. iki telefonla elle denenecek)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** yok

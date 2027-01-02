@@ -2,12 +2,12 @@
 id: P-06
 baslik: Kredi ekonomisi
 durum: aktif
-rev: 8
-kod_rev: 8
-son_karar: D-130
+rev: 9
+kod_rev: 9
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
@@ -174,7 +174,7 @@ Admin, gerekçe yazarak bir kullanıcıya kredi ekler ya da ondan kredi çıkar�
 
 ### Ekonomi ayarları (SCR-025)
 
-- **Ölçü ve hizalama:** Açıklama ile ilk satır arasında 12 dp. Satır iki sütundadır; sol tarafta başlık, 2 dp altında açıklama, sağda değer. Arada 12 dp, üst ayırıcı 1 dp, dikey satır iç boşluğu 11 dp. Ayarı düzenleme CMP-SHEET kullanır.
+- **Ölçü ve hizalama:** Yan boşluk ortak sayfa iskeletinin 16 dp'sidir. Açıklama ile ilk satır arasında 12 dp. Satır iki sütundadır; sol tarafta başlık, 2 dp altında açıklama, sağda değer. Arada 12 dp, üst ayırıcı 1 dp, dikey satır iç boşluğu 11 dp. Ayarı düzenleme CMP-SHEET kullanır.
 
 - **Yerleşim:** Üst çubuk "Ekonomi ayarları" · "Değişiklik sonraki işlemlerde geçerli olur. Geçmiş işlemler değişmez." · yedi ayar satırı: ad (`text.item`), altında açıklama, sağda değer (700). Satır, ayar penceresini açar.
 
@@ -312,40 +312,3 @@ Cüzdan 2.147.483.646 iken +1 ile maksimuma çıkar. Sonraki +1 `credit_limit_ex
 | 30 | [FR-023] Bulmaca ödülü 3 olarak kaydedilince pencere kapanır, satırda "3 kredi" yazar ve "Ayar güncellendi." görünür | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-23 | D-022 | Aynı işlem anahtarı farklı içerikle gelince kredi düzeltmenin reddi |
-| 3 | 2026-12-25 | — | Modül kimliği, ayar testi kapsamı |
-| 4 | 2026-12-25 | D-26, D-28 | Kredi tabloları izinleri ve eşzamanlı düzeltme doğrulaması |
-| 5 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 7 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 8 | 2026-12-28 | D-067, D-068 | Bakiye hiç okunamayınca görünüm, kredi düzeltmede olmayan hedef; bonus mesajı, bonus hatası ve ayar kaydı için kabul maddeleri |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-28 — rev 8 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261228000200_economy.sql`, `supabase/tests/040_economy.sql`, `frontend/lib/` (`models/`, `screens/economy/`, `screens/home/home_shell.dart`, `services/`, `state/app_state.dart`, `main.dart`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` beş migration'ı hatasız uyguladı · pgTAP: 522/522 geçti (P-06 84) · `flutter analyze` temiz, `flutter test` 245/245. Kod 58 ayrı yerde geçici olarak bozuldu (30 SQL, 28 Dart). Biri dışında hepsi yakalandı; kaçan yer için teste denetim eklendi ve o da yakalandı. Eşzamanlılık iki veritabanı oturumuyla denendi: aynı istek, farklı tutar, farklı gerekçe, farklı hedef, aynı cüzdandan iki harcama, iki bonus çağrısı. Servislerin gerçek sorguları geçici bir yerel PostgREST (v16.6) ile uçtan uca denendi; deneme verisi silindi. Ekranlar 360 × 800'de onaylı çizimle karşılaştırıldı. Telefonda ve bulut projesinde denenmedi.
-- **Kabul kontrolü:** 30/30 (20. madde kod incelemesi ve eşzamanlı deneme, 24. madde eşzamanlı deneme, diğerleri otomatik test).
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** UX-007, düğmeyle başlatılan işlemin hatasını kısa mesajla gösterir; açık pencerede kısa mesaj pencerenin arkasında kalıp görünmüyor. Ayar penceresi bu hatayı kendi içinde, düğmelerin üstünde gösterir (ne) → D-069. `refreshBalance()` hatayı döndürür, böylece Kredi hareketleri nedenini gösterebilir; yüklenen bonusun tutarı `AppState.signupBonus`'tadır ve bonus, kabuk açılmadan önce istenir (nasıl). Ayarlar ekranının yan boşluğu çizimde 20, ortak sayfa iskeletinde 16 birimdir; iskelet uygulandı (nasıl). Sahte servislerin ortak bölümü `test/support/fake_calls.dart`'a alındı (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-28 — rev 8 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): "Bitince" adımı, bulut ve telefon denemesi
-- **Değişen dosyalar:** `frontend/test/screens/economy/economy_settings_screen_test.dart` (pencere hatasının yeri ve yeni denemede kalkması)
-- **Doğrulama:** Proje sahibi `db push` çalıştırdı; beş migration da bulutta, yedi fonksiyonun tanımı ve izinleri yereldekiyle aynı. Bulutta (Postgres 17.12) bonus, düzeltme, ayar, yetki ve doğrudan yazma 28 adımda denendi; hepsi beklenen sonucu verdi. Deneme sonunda geri alındı, bulutta iz kalmadı. Android 13 telefonda (Redmi, 360 birim genişlik) öğrenci hesabıyla: ilk açılışta "Hoş geldin! 50 kredi hesabına yüklendi." göründü, bulutta tek `signup_bonus` satırı oluştu, bakiye 50 oldu; ikinci açılışta bonus yinelenmedi. Kredi hareketleri ve Ekonomi ayarları geçici bir giriş noktasıyla açıldı; bakiye, hareket, yerel saat ve yedi ayar doğru. Pencere klavyenin üstüne çıkıyor, sınır dışı değer alanın altında, sunucunun reddi düğmelerin üstünde gösteriliyor. Sonra asıl sürüm geri kuruldu; bulutta hiçbir ayar değişmedi. `flutter analyze` temiz, `flutter test` 245/245.
-- **Kabul kontrolü:** 30/30
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Admin'in ayar kaydetmesi ve kredi düzeltmesi bulutta veritabanından denendi; uygulamadan admin hesabıyla denenmedi. Bağlantısız durum yalnız otomatik testle doğrulandı.

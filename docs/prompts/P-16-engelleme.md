@@ -2,9 +2,9 @@
 id: P-16
 baslik: Engelleme
 durum: aktif
-rev: 6
-kod_rev: 6
-son_karar: D-128
+rev: 7
+kod_rev: 7
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/04-database-design.md@31
@@ -89,9 +89,9 @@ Kullanıcı başka bir kullanıcıyı engeller.
 
 **Sohbet (SCR-014)**
 
-- Üç nokta menüsüne aynı seçenek, aynı onay ve mesajlarla eklenir; işlemden sonra yazma alanı hemen kapanır ya da açılır.
-- Engel varken yazma alanının yerinde "Bu sohbete mesaj yazılamıyor." yazar. Engeli koyan kişi metnin sağında ikincil [Engeli kaldır] düğmesini de görür; araları `space.sm`, ikisi dikey ortalıdır. Sığmayan metin alt satıra geçer. İki kişi birbirini engellediyse kullanıcı yalnız kendi engelini kaldırır ve sohbet kapalı kalır.
-- Engel sohbet açılınca, başka ekrandan dönülünce, uygulama öne gelince, mesaj gönderimi reddedilince ve sohbet kapalıyken yeni mesaj ya da sistem kartı gelince denetlenir. Engel kalktıysa yazma alanı kendiliğinden açılır. Uygulama öne gelince ve sohbet kapalıyken mesaj gelince yapılan denetimi bu prompt ekler; ötekiler P-11'de hazırdır.
+- Üç nokta menüsüne aynı seçenek, aynı onay ve mesajlarla eklenir; işlemden sonra yazma alanı hemen kapanır ya da açılır. Seçenek, engel durumu okunana kadar menüde görünmez.
+- Engel varken yazma alanının yerinde "Bu sohbete mesaj yazılamıyor." yazar. Engeli koyan kişi metnin sağında ikincil [Engeli kaldır] düğmesini de görür; araları `space.sm`, ikisi dikey ortalıdır. Sığmayan metin alt satıra geçer. Düğmeli engel çubuğu yazma çubuğuyla aynı yüksekliktedir. İki kişi birbirini engellediyse kullanıcı yalnız kendi engelini kaldırır ve sohbet kapalı kalır.
+- Engel sohbet açılınca, başka ekrandan dönülünce, uygulama öne gelince, mesaj gönderimi reddedilince ve sohbet kapalıyken yeni mesaj ya da sistem kartı gelince denetlenir. Engel kalktıysa yazma alanı kendiliğinden açılır. Kullanıcı kendi engelini kaldırdıktan sonra durum okunamazsa yazma alanı açılır; karşı taraftan engel sürüyorsa sunucu mesajı reddeder ve alan yeniden kapanır. Eski bir denetimin geç gelen yanıtı atılır. Uygulama öne gelince ve sohbet kapalıyken mesaj gelince yapılan denetimi bu prompt ekler; ötekiler P-11'de hazırdır.
 
 | Tetikleyici | Sistem | Hata |
 |---|---|---|
@@ -146,29 +146,3 @@ Kullanıcı başka bir kullanıcıyı engeller.
 | 9 | Sohbet kapalıyken yeni mesaj gelince ve uygulama öne gelince engel yeniden denetlenir; engel kalktıysa yazma alanı açılır, sürüyorsa kapalı kalır | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-22 | D-011 | Yinelenen engellemede `alreadyExists` |
-| 3 | 2026-12-25 | — | Modül kimliği |
-| 4 | 2026-12-26 | D-033, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 5 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 6 | 2027-01-01 | D-121, D-122 | Engel metni ile [Engeli kaldır] yan yana; engelin yeniden denetlendiği anlar |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-01 — rev 6 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/` (`services/block_service.dart`, `services/app_services.dart`, `main.dart`, `screens/moderation/`, `screens/profile/`, `screens/chat/`, `widgets/paged_list.dart`), `frontend/test/`, `supabase/tests/120_blocks.sql`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `db reset` on iki migration'ı hatasız uyguladı · pgTAP: 1395/1395 geçti (P-16 37) · `flutter analyze` temiz, `flutter test` 930/930 · yayın APK'sı derlendi. SQL 13, Dart kodu 26 ayrı yerde geçici olarak bozuldu. İlk denemede Dart'ta iki bozma kaçtı (kaldırma sürerken menüden ikinci istek, engel okunmadan menüde "Engelle"); iki test eklendi ve ikisi de yakalandı. Uygulama öykünücüde (Pixel 7) yerel Auth, Realtime ve geçici PostgREST (v16.6) ile Elif'in hesabında denendi, Selin'in istekleri kendi oturumuyla betikten gönderildi: boş liste, menüden engelleme, çubuktan kaldırma, iki tarafın da engellemesi, engel kalkınca gelen mesajla alanın açılması, arka plandayken konan ve kalkan engel, başka cihazdan zaten engellenmiş kişiyi engelleme, ilanların listeden çıkması, 24 kişilik listede sayfalama, satır kaldırma ve profilden dönünce yenilenme. Deneme verisi silindi. Gerçek telefonda ve bulutla denenmedi.
-- **Kabul kontrolü:** 9/9. Elle madde: 6. öykünücüde (Elif'te yazma alanı kapandı, eski mesajlar göründü; Selin'in mesajını sunucu 403 ile reddetti).
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** İki eksik kodlamadan önce kullanıcıya soruldu (ne) → D-121, D-122. Gövdeye işlenen teknik ekler (nasıl): `BlockedUser` kaydı, aynı anda konan engellerin sırası, ortak dosyalar. Gövdede yazmayan ayrıntılar (nasıl): düğmeli engel çubuğu yazma çubuğuyla aynı yüksekliktedir; menüdeki seçenek, engel okunana kadar görünmez; engel kalktıktan sonra durum okunamazsa yazma alanı açılır, karşı engel sürüyorsa sunucu mesajı reddeder ve alan yeniden kapanır; eski denetimin geç gelen yanıtı atılır.

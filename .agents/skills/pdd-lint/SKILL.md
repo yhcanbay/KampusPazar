@@ -27,7 +27,7 @@ Node yoksa aynı kontrolleri `grep` ile yapın; en azından bayat prompt, kendin
 4. **Kod ↔ prompt (örnekleme):** `kod_rev == rev` olan promptlardan birkaçını seçin; kabul kontrolündeki kritik maddeleri kodda arayın. **Backend yetki zorlaması** (`SEC-…`) her zaman kontrol edilir: güvenlik kuralları / sunucu kontrolleri matristeki rolleri gerçekten uyguluyor mu?
 5. **Kararsız değişiklik:** Kodda, dokümanda karşılığı olmayan davranış var mı (`git log` son değişiklikler)? Varsa `pdd-decide kod` önerin.
 6. **Açık uçlar:** Onaylı dokümanlarda "TBD", "sonra", "belki" gibi ifadeler.
-7. **Öneriler:** Bölünmesi gereken büyük promptlar, birleştirilebilecek küçük promptlar, ARCH kuralına dönüşmesi gereken tekrarlayan sapmalar (çalıştırma günlüklerindeki "Sapmalar").
+7. **Öneriler:** Bölünmesi gereken büyük promptlar, birleştirilebilecek küçük promptlar, ARCH kuralına dönüşmesi gereken tekrarlayan sapmalar (`docs/calisma-gunlugu.md`'deki "Sapmalar").
 
 ## 3. Rapor: `docs/lint-report.md`
 

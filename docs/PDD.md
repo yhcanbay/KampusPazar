@@ -24,6 +24,7 @@ Yazılım, yapay zekâya verilen rastgele komutlarla değil, önceden yazılmı�
 | **Dokümanlar** | `docs/01…06`, `docs/modules/` | Ne yapılacak? | Kullanıcı karar verir, ajan yazar |
 | **Kararlar** | `docs/decisions/` | Ne değişti, neden? | Kullanıcı karar verir, ajan kaydeder |
 | **Promptlar** | `docs/prompts/` | Yapay zekâya tam olarak ne verildi, ne çıktı? | Ajan dokümanlardan derler |
+| **Çalışma günlüğü** | `docs/calisma-gunlugu.md` | Hangi prompt ne zaman, hangi revizyonla çalıştırıldı? | Ajan yazar |
 
 Kod promptlardan üretilir ve her zaman incelenir, test edilir.
 
@@ -33,15 +34,15 @@ Kod promptlardan üretilir ve her zaman incelenir, test edilir.
 
 1. **Karar kullanıcınındır.** Ajan karar önerebilir; kararı kullanıcı verir. Onaylanmamış öneri dokümana "kesin" olarak yazılmaz.
 2. **Değişiklik yönü:** Bir karar önce dokümana, sonra prompta, en son koda yansır: `PDD.md` → onaylı dokümanlar → kararlar → promptlar → kod. Prompt ile doküman çelişirse prompt bayattır ve yeniden derlenir; ajan kendisi seçmez, çelişkiyi raporlar.
-3. **Gövde güncel, tarihçe ayrı.** Doküman ve prompt gövdesi her zaman güncel hâli, sanki baştan beri biliniyormuş gibi anlatır. "Eskiden şöyleydi" notu gövdeye yazılmaz; tarihçe `docs/decisions/` ve promptların `Revizyonlar` bölümündedir.
-4. **Prompt eksiksizdir ve kendine yeter.** Detay testi: iki farklı ajan aynı promptu ayrı ayrı uygulasa ekranlar görsel olarak, veriler alan alan, hatalar mesaj mesaj aynı çıkmalıdır. Bunun için prompt; alanların geçerli değerlerini ve enum'ları, ekranların bileşen bileşen yerleşimini, stil tokenlarını, bütün durumları ve kullanıcıya gösterilen **birebir metinleri** içerir. Dokümanda olmayan bir ayrıntı prompta uydurularak yazılmaz; önce dokümana karar olarak girer.
+3. **Gövde güncel, tarihçe ayrı.** Doküman ve prompt gövdesi her zaman güncel hâli, sanki baştan beri biliniyormuş gibi anlatır. "Eskiden şöyleydi" notu gövdeye yazılmaz; tarihçe `docs/decisions/` ve `docs/calisma-gunlugu.md`'dedir. Prompt dosyasında tarihçe bölümü yoktur: prompt, uygulama hiç yazılmamış gibi okunan ama bütün ayrıntıları hazır olan şartnamedir ve yalnız frontmatter ile gövdeden oluşur.
+4. **Prompt eksiksizdir ve kendine yeter.** Detay testi: iki farklı ajan aynı promptu ayrı ayrı uygulasa ekranlar görsel olarak, veriler alan alan, hatalar mesaj mesaj aynı çıkmalıdır. Bunun için prompt; alanların geçerli değerlerini ve enum'ları, ekranların bileşen bileşen yerleşimini, stil tokenlarını, bütün durumları ve kullanıcıya gösterilen **birebir metinleri** içerir. Dokümanda olmayan bir ayrıntı prompta uydurularak yazılmaz; önce dokümana karar olarak girer. Tek istisna, kodlarken öğrenilen uygulama ayrıntısıdır (kural 10).
    Prompt gövdesi uygulamak için gereken her bilgiyi **içerir**. "Bkz. 04-database-design.md" ya da "wiki/… kurallarına uy" gibi içerik yerine geçen dış referans yasaktır. Dokümanlara referans yalnız frontmatter'daki izlenebilirlik alanlarında bulunur. Promptlar arası referans (`onkosul`) serbesttir.
 5. **Onaylı doküman yalnız kararla değişir.** `durum: onayli` bir doküman `pdd-decide` olmadan değiştirilmez. Her değişiklik bir karar kaydı açar ve dokümanın `rev`'ini bir artırır.
 6. **Kod kendiliğinden yeniden üretilmez.** Prompt değişince ilgili kod "bayat" işaretlenir; ne zaman yeniden üretileceğine kullanıcı karar verir.
 7. **Hiçbir şey silinmez.** Geçersiz karar `durum: yerine-gecti`, kullanılmayan prompt `durum: arsiv` olur.
 8. **Hazır olmayan prompttan kod yazılmaz.** Onaylanmamış dokümandan derlenmiş, içinde şablon yer tutucusu kalmış, başka bir belgeye referans veren ya da önkoşulu hazır olmayan prompt için `pdd-kontrol.mjs --prompt P-##` "ENGEL" der; ajan durur. Derlenen veya gövdesi değişen prompt kullanıcı o revizyonu ayrıca okuyup onaylayıncaya kadar `taslak` kalır. Kaynak doküman onayı, prompt revizyonunun onayı yerine geçmez. `aktif` bir promptun gövdesi değiştiğinde değişen satırlar kullanıcıya gösterilir; kullanıcı onları onaylarsa revizyon onaylanmış sayılır ve prompt `aktif` kalır.
-9. **Her prompt çalıştırması kaydedilir.** Hangi rev, hangi tarih, hangi ajan, hangi dosyalar, sonuç ne oldu: promptun `Çalıştırma günlüğü` bölümüne.
-10. **Kodlarken öğrenilen geri yazılır.** Promptlar kod yazıldıkça olgunlaşır. Çalıştırma sırasında çıkan eksik ya da yanlış bilgi ve değişen karar, sonraki prompta geçilmeden dokümana ve prompta işlenir. Kararı kullanıcı verir (kural 1), gövde baştan beri öyleymiş gibi yazılır (kural 3); neyin ne zaman ve neden değiştiği karar kaydında, revizyon tablosunda ve çalıştırma günlüğünde kalır.
+9. **Her prompt çalıştırması kaydedilir.** Hangi rev, hangi tarih, hangi ajan, hangi dosyalar, sonuç ne oldu: `docs/calisma-gunlugu.md`'de promptun bölümüne. Promptun revizyon satırları da oradadır; prompt dosyasına kayıt yazılmaz.
+10. **Kodlarken öğrenilen geri yazılır.** Promptlar kod yazıldıkça olgunlaşır. Çalıştırma sırasında çıkan eksik ya da yanlış bilgi ve değişen karar, sonraki prompta geçilmeden dokümana ve prompta işlenir. Kodda uygulanan ve davranışı etkileyen uygulama ayrıntısı ("nasıl" düzeyi: sınır, sıra, zaman aşımı, ölçü, ekran okuyucu metni, yardımcı fonksiyon) karar gerektirmez, ama promptun gövdesine yazılır; yalnız davranışı değiştirmeyen kod ayrıntısı (değişken adı gibi) yazılmaz. Kararı kullanıcı verir (kural 1), gövde baştan beri öyleymiş gibi yazılır (kural 3); neyin ne zaman ve neden değiştiği karar kaydında ve çalışma günlüğünde kalır.
 
 ## 3. Kimlikler (ID)
 
@@ -88,6 +89,7 @@ docs/
 ├── design/                         ← görsel tasarım kaynağı (05 buradan beslenir)
 ├── decisions/D-###-<slug>.md
 ├── prompts/P-##-<slug>.md
+├── calisma-gunlugu.md              ← promptların revizyon satırları ve çalıştırma kayıtları
 └── lint-report.md                  ← pdd-lint çıktısı
 ```
 
@@ -144,8 +146,8 @@ onkosul: [P-00]
 | Çalıştırma sırasında çıkan eksik, yanlış ya da değişen karar | Kullanıcı karar verir → kod aynı çalıştırmada düzeltilir → `pdd-decide P-##` → `pdd-compile` (kod zaten uyumlu) |
 | Gereksinim eksik ya da yanlış ("ne" sorunu) | `pdd-decide` → doküman → `pdd-compile` → `pdd-run` |
 | Gereksinim vardı ama belirsiz yazılmıştı | `pdd-decide` (ifadeyi netleştir) → aynı yol |
-| Gereksinim netti, ajan uymadı | Doküman doğru. Düzeltme çalıştırması ya da elle düzeltme; günlüğe "sapma" olarak yaz |
-| Küçük uygulama ayrıntısı ("nasıl" sorunu) | Kodu düzelt; günlüğe not düş |
+| Gereksinim netti, ajan uymadı | Doküman doğru. Düzeltme çalıştırması ya da elle düzeltme; çalışma günlüğüne "sapma" olarak yaz |
+| Küçük uygulama ayrıntısı ("nasıl" sorunu) | Kodu düzelt; davranışı etkiliyorsa promptun gövdesine yaz (kural 10) |
 | Aynı hata birden fazla modülde | `ARCH-###` kuralı olarak `pdd-decide` → tüm promptlara yayılır |
 
 ## 7. Projeye özel ayarlar

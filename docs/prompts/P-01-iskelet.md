@@ -4,10 +4,10 @@ baslik: Proje iskeleti ve Supabase bağlantısı
 durum: aktif
 rev: 11
 kod_rev: 11
-son_karar: D-130
+son_karar: D-131
 kaynaklar:
   - docs/01-project-overview.md@5
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
 kapsar: [NFR-001, ARCH-004, ARCH-007, ARCH-009, ARCH-010, ARCH-011, ARCH-012, SEC-102, ARCH-013, UX-011]
@@ -210,61 +210,3 @@ class AppException implements Exception {
 | 15 | Storage’ın `401`, `403` ve `404` yanıtları oturum denetimini bir kez başlatır; `409` `alreadyExists`, `413` ve `415` `invalidInput` koduna çevrilir | birim testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Sekme durumunun açıklaması kısaldı; kural P-00'da |
-| 3 | 2026-12-22 | D-011 | `23505` hatası `alreadyExists` koduna çevrilir |
-| 4 | 2026-12-25 | D-32 | SDK ve bağımlılık çözümleme kabulü |
-| 5 | 2026-12-25 | — | İskelet, modül sahipliği ve arşiv kodu kısıtları doğrudan tanımlandı |
-| 6 | 2026-12-26 | D-034, D-036, D-038 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 8 | 2026-12-26 | D-044, D-045 | Deponun klasör yolu; Flutter'ın kendi metinlerinin tam listesi ve Cupertino yerelleştirmesi |
-| 9 | 2026-12-26 | D-046 | Metin menüsünde sığmayanları açan düğmenin adı |
-| 10 | 2026-12-28 | D-066 | Durum kodu taşıyan Auth hatası bağlantı hatası sayılmaz |
-| 11 | 2026-12-28 | D-070, D-072 | Çağrıya özel süre sınırı; Storage’ın `404` ve `409` yanıtları |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-26 — rev 8 (geri yazmadan sonra rev 9) — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/` (`flutter create` iskeleti, `lib/`, `test/`, Android ayarları), `supabase/config.toml`, `supabase/.gitignore`, kök `.gitignore`
-- **Doğrulama:** analiz: temiz · test: 43/43 geçti · `flutter build apk --release` tamamlandı (45,5 MB) · kilit özeti P-00 ile aynı · derleme JDK'sı JetBrains Runtime 25.0.3, Gradle 9.3.1, AGP 9.1.0
-- **Kabul kontrolü:** 13/13. Elle denenen 1, 4, 5 ve 9. maddeler Android 15 öykünücüsünde (Pixel 7) denendi; gerçek telefonda denenmedi. 9. maddede internet bağlantısı, kurulum dosyasının geçici bir giriş noktasıyla derlenen sürümünde Supabase'e sorgu gönderilerek görüldü; geçici dosya silindi.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Metin menüsünde sığmayanları açan düğmenin adı promptta yoktu (ne) → D-046. Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımları (`login`, `link`) geliştiricidedir.
-
-### 2026-12-26 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): geliştiricinin "Bitince" adımları ve telefonda deneme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Supabase CLI girişi yapıldı, depo bulut projesine bağlandı; Postgres ana sürümü 17 (17.12)
-- **Kabul kontrolü:** 1, 2, 4 ve 5. maddeler Android 13 telefonda (Redmi, 360 birim genişlik) release sürümüyle denendi ve karşılandı.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** 360 birim genişlikte alt menüdeki "Rezervasyon" adı, Flutter'ın varsayılan yazı biçimiyle iki satıra bölünüyor. Alt menünün yazısı P-02'nin işidir; P-02 çalıştırılırken telefonda denetlenir.
-
-### 2026-12-28 — rev 10 — elle değişiklik
-
-- **Mod:** elle (günlük): P-05 çalıştırılırken yapılan düzeltme
-- **Değişen dosyalar:** `frontend/lib/services/supabase_call.dart`, `frontend/test/services/supabase_call_test.dart`
-- **Doğrulama:** `flutter analyze` temiz; `flutter test` 196/196 geçti. Kod, D-066 ile kaydedilen değişikliği içeriyor.
-- **Kabul kontrolü:** 14. madde birim testiyle karşılandı; ötekiler etkilenmedi.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Supabase Auth'un `500` yanıtı bağlantı hatası olarak gösteriliyordu (ne) → D-066.
-
-### 2026-12-28 — rev 11 — elle değişiklik
-
-- **Mod:** elle (günlük): P-07 çalıştırılırken yapılan değişiklik
-- **Değişen dosyalar:** `frontend/lib/services/supabase_call.dart`, `frontend/test/services/supabase_call_test.dart`
-- **Doğrulama:** `flutter analyze` temiz; `flutter test` 313/313 geçti. `guard()` süre sınırını parametre olarak alır, Storage'ın `404` yanıtında da oturumu denetler ve `409` yanıtını `alreadyExists` koduna çevirir (D-070, D-072).
-- **Kabul kontrolü:** 6 ve 15. maddeler birim testiyle karşılandı; ötekiler etkilenmedi.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

@@ -2,9 +2,9 @@
 id: P-10
 baslik: Rezervasyon ekranları
 durum: aktif
-rev: 11
-kod_rev: 11
-son_karar: D-128
+rev: 12
+kod_rev: 12
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
   - docs/04-database-design.md@31
@@ -105,7 +105,7 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 - **Sınıf:** `BookingsScreen` (3. sekme) · **Erişim:** oturum açmış herkes, yalnız tarafı olduğu işler. Zil P-13'te eklenir.
 - Satırın sağında CMP-CREDIT ile rezervasyonun kredisi vardır; satır SCR-012'yi açar; "Değerlendir" yazan satır `openReview: true` ile açar. "Yardım alıyorsun" alıcıya, "Yardım ediyorsun" satıcıya yazılır.
-- Geçmişte "Tamamlandı · Değerlendir" biçiminde yazılır; "Değerlendir" 700 kalınlıktadır.
+- Geçmişte "Tamamlandı · Değerlendir" biçiminde yazılır; "Değerlendir" durum satırının ikincil metin rengindedir ve 700 kalınlıktadır.
 - [İlanlara göz at] İlanlar sekmesini açar.
 
 ### Rezervasyon detayı (SCR-012)
@@ -136,7 +136,7 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 - **Pasif [Kabul et]:** "Kontenjanın dolu. Önce süren işlerden biri bitmeli." · "Bakiyen yetmiyor. 10 kredin var, 20 kredi gerekiyor." Neden, düğmelerin üstünde hata simgesiyle `text.note` ve `color.error` ile yazar.
 - **Onay soruları (UX-006):** istek ilanında "Başvuru kabul edilsin mi? Bakiyenden 20 kredi ayrılır ve diğer başvurular reddedilir." · teklif ilanında "Başvuru kabul edilsin mi? 30 kredi iş bitene kadar emanette kalır." · "İşi tamamladığını bildiriyor musun? Bundan sonra işi iptal edemezsin; kredi, karşı taraf onaylayınca hesabına geçer." (düğmesi [Tamamlandı]) · "Yardımı aldığını onaylıyor musun? Yardım edene {net} kredi geçer, {kesinti} kredi kesilir. İşlem geri alınamaz." · "Başvuru reddedilsin mi?" · "Başvurudan vazgeçilsin mi?" (düğmesi [Vazgeç]) · "İş iptal edilsin mi? Kredi karşı tarafa geri döner."
 - **Mesajlar:** "Başvuru kabul edildi." · "Başvuru reddedildi." · "Başvurundan vazgeçtin." · "İş iptal edildi." · "Karşı tarafın onayı bekleniyor."
-- **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız (38 birim, `color.primary`; ekran okuyucu adları "1 yıldız" … "5 yıldız") · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır; bu açılışta sorunun üstünde "Kredi aktarıldı." (`text.body` `color.text`) yazar, ayrıca CMP-MESSAGE gösterilmez. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
+- **Değerlendirme penceresi:** "Selin Koç ile deneyimin nasıldı?" · 5 yıldız (38 birim, `color.primary`; ekran okuyucu adları "1 yıldız" … "5 yıldız"; her yıldızın adı ve seçili olup olmadığı tek öğe olarak okunur) · Yorum (isteğe bağlı), 0/500 · ikincil [Sonra], [Gönder]. [Yardımı aldım] onaylanınca kendiliğinden açılır; bu açılışta sorunun üstünde "Kredi aktarıldı." (`text.body` `color.text`) yazar, ayrıca CMP-MESSAGE gösterilmez. Yıldız seçilmeden [Gönder] pasiftir. Mesaj: "Değerlendirmen gönderildi."
 - **İtiraz penceresi:** "İtiraz et" · "Karar verilene kadar 30 kredi emanette kalır. Kararı veren moderatör, **bu kişiyle sohbetinin tamamını okuyabilir.**" · "Ne oldu?", 0/500 · [İtirazı gönder]. Hata: "Ne olduğunu yaz." Mesaj: "İtirazın alındı."
 - **İşlem sırasında durum değiştiyse** (`state_changed`; değerlendirmede `alreadyExists`) açık pencere kapanır, "Bu arada durum değişti. Ekran yenilendi." gösterilir, ekran ve bakiye yenilenir.
 
@@ -193,6 +193,8 @@ Tablolar ve durum geçişleri P-03 ve P-08'dedir: `bookings`, `escrows`, `review
 
 `auto_complete_hours` değeri `EconomyService.fetchSettings()`'ten gelir.
 
+`PagedList.pageSize` `null` verilebilir; o zaman `load` bütün satırları birden getirir ve sonraki sayfa istenmez (Süren böyle, Geçmiş 20'şer yüklenir). Detaydaki iki düğmenin yan yana sığıp sığmadığını `PrimaryButton.widthOf(context, label)` ölçer: adın o yazı ölçeğinde tek satıra sığdığı en küçük genişliği verir. Kredi hareketleri ekranı, açtığı rezervasyon detayından dönünce yenilenir (UX-008, `ReloadOnReturn`).
+
 **Rezervasyon detayı bağlantıları:** İlan detayında açık rezervasyonu olan başvurana [Başvurunu gör] (SCR-012); Kredi hareketlerinde `booking` satırına dokununca SCR-012.
 
 ## 8. Kısıtlar
@@ -201,7 +203,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 
 - **Kullanılacak paketler:** `supabase_flutter`. Yeni paket yok.
 - Düğmeleri ve metinleri durum ile role göre belirleyen mantık ekrandan ayrı, test edilebilir bir dosyadadır: `lib/models/booking_view.dart`.
-- Bu promptun çalıştırmasında migration yazılmaz. Rezervasyon fonksiyonu hatasını başarısız kabul maddesiyle P-08'e bildir. Migration gerektiren düzeltmeyi P-08 için ayrı çalıştırmada yeni dosyayla yap ve P-08 günlüğüne kaydet.
+- Bu promptun çalıştırmasında migration yazılmaz. Rezervasyon fonksiyonu hatasını başarısız kabul maddesiyle P-08'e bildir. Migration gerektiren düzeltmeyi P-08 için ayrı çalıştırmada yeni dosyayla yap.
 
 ## 9. Kapsam dışı
 
@@ -242,43 +244,3 @@ Ekran test dosyaları `frontend/test/screens/bookings/bookings_screen_test.dart`
 | 18 | İlan detayında açık rezervasyonu olan başvuran [Başvurunu gör] ile, Kredi hareketlerinde rezervasyona bağlı satır dokununca SCR-012 açılır; bonus satırı hiçbir şey açmaz | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | İtiraz nedeni ve gerekçe başlıkları |
-| 3 | 2026-12-20 | D-010 | Süren ve Geçmiş bölümlerinin yüklenmesi, adımların sonu, açıklaması olmayan durumlar, [Vazgeç] |
-| 4 | 2026-12-22 | D-011, D-012 | [Kabul et] ve [Tamamlandı] onayları; ikinci değerlendirmede `alreadyExists` |
-| 5 | 2026-12-25 | — | Modül kimliği |
-| 6 | 2026-12-25 | D-31 | Net ödeme ve kesintinin onayı |
-| 7 | 2026-12-25 | — | Rezervasyon bağlantılarının ve migration düzeltmesinin sahipliği açık yazıldı |
-| 8 | 2026-12-26 | D-033, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 9 | 2026-12-28 | — | Sabit görsel kabul tablosunda ekranların örnek verisi |
-| 10 | 2026-12-30 | D-086, D-087, D-088, D-089 | Adımlar, açıklamalar, düğme görünümleri, yıldızlar, değişen durum ve Geçmiş'ten değerlendirme; kapasite ve rezervasyon kimliği alanları, çıktı listesi, dört kabul maddesi |
-| 11 | 2026-12-30 | D-090 | "Kredi aktarıldı." değerlendirme penceresinin içinde |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-30 — rev 10 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/` (`models/`, `screens/bookings/`, `screens/listings/listing_detail_screen.dart`, `screens/economy/ledger_screen.dart`, `screens/home/home_shell.dart`, `services/booking_service.dart`, `state/app_state.dart`, `widgets/`), `frontend/test/`. Tam liste `cikti_dosyalari` alanındadır.
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 506/506. Dart kodu geçici kopyalarda 51 ayrı yerde bozuldu, testler hepsini yakaladı. `BookingService` yerel Auth ve geçici PostgREST (v16.6) ile üç hesapla uçtan uca denendi: başvuru, kabul, teslim, onay, ret, vazgeçme, itiraz ve moderatör kararı, iki tarafın değerlendirmesi, ikinci değerlendirmenin reddi, taraf olmayanın ve moderatörün okuması, ilanın kredisi ve kesinti oranı sonradan değişince rezervasyonunkinin korunması, sıralama. Uygulama Android öykünücüsünde (Pixel 7) yerel sunucuyla iki hesapta denendi: 50 kredilik bakiye başvuruda 20'ye indi, onayda 27 kredi geçti ve 3 kredi kesildi; kabul ederken başvuranın vazgeçmesi, Kredi hareketlerinden rezervasyona geçiş, itiraz ve karar, klavye açıkken iki pencere, %130 yazı ölçeği. Deneme verisi silindi. Gerçek telefonda denenmedi.
-- **Kabul kontrolü:** 17/18 (eksik: 10. "Kredi aktarıldı." mesajı çıkıyor, ama hemen açılan değerlendirme penceresinin arkasında kaldığı için görünmüyor)
-- **Sonuç:** kısmen
-- **Sapmalar ve düzeltmeler:** 10. maddedeki mesajın yeri kullanıcıya soruldu (ne). Ekran okuyucu yıldızın adını ve seçili olduğunu ayrı okuyordu; test yakaladı, birleştirildi (nasıl). Promptta yazmayan teknik ayrıntılar (nasıl): `PagedList.pageSize` boş olabilir, o zaman bütün satırlar birden yüklenir; Kredi hareketleri rezervasyondan dönünce yenilenir (UX-008); düğmelerin yan yana sığıp sığmadığını `PrimaryButton.widthOf` ölçer; Geçmiş'teki "Değerlendir" ikincil metin rengindedir. `wallet_service.dart` çıktı listesindedir ama değişmedi; `ref_type` ve `ref_id` zaten okunuyordu. `test/models/booking_test.dart` listede yoktu, eklendi. Bu promptun migration'ı yoktur.
-
-### 2026-12-30 — rev 10 (geri yazmadan sonra rev 11) — Claude Code / Claude Opus 5.6
-
-- **Mod:** düzeltme (bir önceki çalıştırmanın eksik kalan 10. maddesi)
-- **Değişen dosyalar:** `frontend/lib/screens/bookings/booking_detail_screen.dart`, `frontend/lib/screens/bookings/review_sheet.dart`, `frontend/test/screens/bookings/booking_detail_screen_test.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 506/506. Onaydan sonra açılan pencerenin görüntüsüne %100 ve %130 yazı ölçeğinde bakıldı; satır görünüyor, taşma yok. Bu değişiklikten sonra öykünücüde yeniden denenmedi, gerçek telefonda denenmedi.
-- **Kabul kontrolü:** 18/18
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** "Kredi aktarıldı." mesajını değerlendirme penceresi örtüyordu (ne) → D-090: satır pencerenin içinde, sorunun üstündedir.

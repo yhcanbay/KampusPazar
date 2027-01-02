@@ -15,7 +15,7 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|
 | [01-project-overview.md](01-project-overview.md) | onayli | 5 | D-129 |
 | [02-functional-requirements.md](02-functional-requirements.md) | onayli | 33 | D-123 |
-| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 26 | D-130 |
+| [03-technical-architecture.md](03-technical-architecture.md) | onayli | 27 | D-131 |
 | [04-database-design.md](04-database-design.md) | onayli | 31 | D-098 |
 | [05-ui-ux-guidelines.md](05-ui-ux-guidelines.md) | onayli | 85 | D-128 |
 | [06-authentication-authorization.md](06-authentication-authorization.md) | onayli | 9 | D-118 |
@@ -39,25 +39,25 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 |---|---|---|---|---|---|---|
 | [P-00](prompts/P-00-temel.md) | Temel bağlam ve kodlama kuralları | aktif | 17 | — | — |  |
 | [P-01](prompts/P-01-iskelet.md) | Proje iskeleti ve Supabase bağlantısı | aktif | 11 | 11 | P-00 |  |
-| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 9 | 9 | P-01 |  |
+| [P-02](prompts/P-02-tema-ve-bilesenler.md) | Tema ve ortak bileşenler | aktif | 10 | 10 | P-01 |  |
 | [P-03](prompts/P-03-tablolar.md) | Tablolar ve ilk veriler | aktif | 11 | 11 | P-01 |  |
 | [P-04](prompts/P-04-yetki-kurallari.md) | Yetki kuralları ve askı kontrolü | aktif | 7 | 7 | P-03 |  |
-| [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 7 | 7 | P-02, P-04 |  |
-| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 8 | 8 | P-05 |  |
-| [P-07](prompts/P-07-profil.md) | Profil | aktif | 11 | 11 | P-06 |  |
-| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 10 | 10 | P-06 |  |
-| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 15 | 15 | P-07, P-08 |  |
-| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 11 | 11 | P-09 |  |
-| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 12 | 12 | P-10 |  |
-| [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 10 | 10 | P-06 |  |
-| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 9 | 9 | P-11, P-12 |  |
-| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 10 | 10 | P-11 |  |
-| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | aktif | 9 | 9 | P-14 |  |
-| [P-16](prompts/P-16-engelleme.md) | Engelleme | aktif | 6 | 6 | P-11 |  |
-| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | aktif | 6 | 6 | P-15 |  |
+| [P-05](prompts/P-05-kimlik-dogrulama.md) | Kayıt, giriş, şifre ve test hesapları | aktif | 8 | 8 | P-02, P-04 |  |
+| [P-06](prompts/P-06-kredi-ekonomisi.md) | Kredi ekonomisi | aktif | 9 | 9 | P-05 |  |
+| [P-07](prompts/P-07-profil.md) | Profil | aktif | 12 | 12 | P-06 |  |
+| [P-08](prompts/P-08-rezervasyon-fonksiyonlari.md) | Rezervasyon ve emanet fonksiyonları | aktif | 11 | 11 | P-06 |  |
+| [P-09](prompts/P-09-ilanlar.md) | İlanlar ve başvuru | aktif | 16 | 16 | P-07, P-08 |  |
+| [P-10](prompts/P-10-rezervasyon-ekranlari.md) | Rezervasyon ekranları | aktif | 12 | 12 | P-09 |  |
+| [P-11](prompts/P-11-sohbet.md) | Sohbet | aktif | 13 | 13 | P-10 |  |
+| [P-12](prompts/P-12-gunluk-oyunlar.md) | Günlük oyunlar ve Sudoku | aktif | 11 | 11 | P-06 |  |
+| [P-13](prompts/P-13-defter-ve-bildirimler.md) | Defter ekranı ve bildirimler | aktif | 10 | 10 | P-11, P-12 |  |
+| [P-14](prompts/P-14-moderasyon.md) | Şikâyet, itiraz ve askıya alma | aktif | 11 | 11 | P-11 |  |
+| [P-15](prompts/P-15-kullanici-yonetimi.md) | Kullanıcı yönetimi | aktif | 10 | 10 | P-14 |  |
+| [P-16](prompts/P-16-engelleme.md) | Engelleme | aktif | 7 | 7 | P-11 |  |
+| [P-17](prompts/P-17-istatistikler.md) | İstatistikler | aktif | 7 | 7 | P-15 |  |
 | [P-18](prompts/P-18-favoriler.md) | Favoriler | aktif | 8 | 8 | P-09 |  |
-| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | aktif | 10 | 10 | P-12 |  |
-| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | aktif | 9 | 9 | P-13, P-16, P-17, P-18, P-19 |  |
+| [P-19](prompts/P-19-queensguard.md) | Queensguard ekranı | aktif | 11 | 11 | P-12 |  |
+| [P-20](prompts/P-20-uctan-uca.md) | Uçtan uca senaryolar ve yetki testleri | aktif | 10 | 10 | P-13, P-16, P-17, P-18, P-19 |  |
 <!-- PDD:PROMPTLAR:BITIS -->
 
 ## Kararlar
@@ -194,7 +194,8 @@ Kurallar: [`PDD.md`](PDD.md) · Promptları `pdd-run` olmadan çalıştırma: [`
 | [D-127](decisions/D-127-queensguard-tahtasinin-cizgileri.md) | Queensguard'da en koyu bölgenin çizgileri beyazdır, hatalı tacın altı çizilir | 2027-01-01 | kabul | SCR-017 |
 | [D-128](decisions/D-128-queensguard-karelerinin-okunmasi.md) | Queensguard karesi ekran okuyucuda bölgesiyle okunur | 2027-01-01 | kabul | SCR-017 |
 | [D-129](decisions/D-129-elle-denemelerin-duzeni.md) | Teslimdeki elle denemeler bir telefon ve bir öykünücüyle yapılır, kayıt adımı tekrarlanmaz | 2027-01-02 | kabul | ARCH-013 |
-| [D-130](decisions/D-130-ekran-karsilastirmasinin-kaydi.md) | Teslimdeki ekran karşılaştırması P-20'nin çalıştırma günlüğüne yazılır | 2027-01-02 | kabul | NFR-002, ARCH-013 |
+| [D-130](decisions/D-130-ekran-karsilastirmasinin-kaydi.md) | Teslimdeki ekran karşılaştırması P-20'nin çalıştırma günlüğüne yazılır | 2027-01-02 | yerine-gecti | NFR-002, ARCH-013 |
+| [D-131](decisions/D-131-promptlarda-tarihce-yok.md) | Promptlarda tarihçe bölümü yoktur; çalıştırma kaydı ayrı dosyadadır | 2027-01-02 | kabul | ARCH-013, NFR-002 |
 <!-- PDD:KARARLAR:BITIS -->
 
 ## Kapsama

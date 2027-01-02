@@ -2,11 +2,11 @@
 id: P-20
 baslik: Uçtan uca senaryolar ve yetki testleri
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-130
+rev: 10
+kod_rev: 10
+son_karar: D-131
 kaynaklar:
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/05-ui-ux-guidelines.md@85
   - docs/01-project-overview.md@5
   - docs/02-functional-requirements.md@33
@@ -62,7 +62,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 8. Kesinti oranı %10'dan %20'ye çıkarılır; önce açılmış iş %10, sonra açılan iş %20 kesintiyle biter.
 9. Admin bir kullanıcıya 25 kredi ekler, birinden 5 kredi çıkarır.
 
-**Elle denenecek adımlar** (iki Android cihaz: bir telefon ve bir Android öykünücüsü (Pixel 7); ikisine de bulut projesine bağlanan aynı yayın APK'sı kurulur. Test hesapları Selin ve Kerem; cihazlarda bu hesaplara geliştirici giriş yapar, şifre yazılmaz, girişten sonraki adımlar sürülür. Sonuç raporda adım adım yazılır. Kayıt, kodla doğrulama ve başlangıç bonusu P-05'te denendiği için burada tekrarlanmaz; raporda bu adımın neden yapılmadığı yazılır):
+**Elle denenecek adımlar** (iki Android cihaz: bir telefon ve bir Android öykünücüsü (Pixel 7); ikisine de bulut projesine bağlanan aynı yayın APK'sı kurulur. Öykünücünün saat dilimi `Europe/Istanbul` yapılır. Test hesapları Selin ve Kerem; cihazlarda bu hesaplara geliştirici giriş yapar, şifre yazılmaz, girişten sonraki adımlar sürülür. Sonuç raporda adım adım yazılır. Kayıt, kodla doğrulama ve başlangıç bonusu P-05'te denendiği için burada tekrarlanmaz; raporda bu adımın neden yapılmadığı yazılır):
 
 1. Selin teklif ilanı açar; Kerem arar, filtreler, başvurur; bakiyesi düşer.
 2. Selin bildirimi görür, kabul eder; iki cihazda canlı mesajlaşırlar; okunmamış sayısı sohbet açılınca kalkar.
@@ -71,7 +71,7 @@ Sistemdeki toplam kredi her zaman hesaplanabilir ve tutarlıdır.
 5. Bir ilan şikâyet edilir; moderatör kaldırır; ilan listeden düşer.
 6. Moderatör Kerem'i askıya alır; Kerem'in açık oturumu ilk işlemde kapanır; askı kaldırılınca yeniden girer.
 7. Günün Sudoku'su çözülür; uçak kipinde bitirilen Mini Sudoku bağlantı gelince gönderilir.
-8. P-00'daki 360 × 800, `tr_TR` ve sabit tarih düzeninde aynı örnek veriyle yerleşimler, metinler ve durumlar karşılaştırılır. %130 yazı ölçeğinde bütün ekranlar gezilir. Karşılaştırılan çalıştırmalarda aynı SDK ve kilit dosyası kullanılır. Sonuç, ekran kimliği (SCR-###), yazı ölçeği ve sonuçla bu promptun çalıştırma günlüğüne yazılır; ekran görüntüleri depoya eklenmez.
+8. P-00'daki 360 × 800, `tr_TR` ve sabit tarih düzeninde aynı örnek veriyle yerleşimler, metinler ve durumlar karşılaştırılır. %130 yazı ölçeğinde bütün ekranlar gezilir. Karşılaştırılan çalıştırmalarda aynı SDK ve kilit dosyası kullanılır. Sonuç, ekran kimliği (SCR-###), yazı ölçeği ve sonuçla raporda verilir; ekran görüntüleri depoya eklenmez.
 
 ## 5. Ekranlar
 
@@ -137,6 +137,7 @@ Yeni çağrı yok.
 - Kabul testleri gevşetilmez. Farklı uygulama çıktıları karşılaştırılırken aynı test verisini, onaylı prompt revizyonlarını, P-00’daki araç zincirini ve SHA-256 ile çözülmüş kilidi doğrula. Ekranları, kullanıcıya gösterilen metin ve durumları, davranışı, veri sözleşmelerini ve yetki sonuçlarını karşılaştır. Kaynak metninin birebir eşleşmesi kabul ölçütü değildir.
 - Bu promptun çıktı listesinin dışında dosya düzenlenmez. Kapsam dışındaki hatayı dosya, başarısız kabul maddesi ve sorumlu promptla raporla. Veritabanı düzeltmesi sorumlu promptun düzeltme çalıştırmasında yeni bir migration dosyasıyla yapılır.
 - Bulut projesindeki veriyi silen komut çalıştırılmaz.
+- pgTAP senaryoları birbirinin verisini görmez: her T senaryosu kurulumunu bir istisna bloğunda yapar, sonucu değişkenlerde tutar ve bloğu geri alır; doğrulamalar geri almadan sonra yapılır, pgTAP sayacı korunur. Kurulumdan sonraki veriyi görmesi gereken test yardımcıları `volatile` yazılır; `stable` yardımcı planlama sırasında kurulumdan önceki veriyi görür. `reports.id` istemciye açık olmadığından şikâyetin kimliği, şikâyet yazıldıktan sonra test rolüyle okunur. Askı, kabul edilmiş işi `cancelled` yapar ve emaneti iade eder; kredi denetimi bunu emanet durumuyla doğrular.
 
 ## 9. Kapsam dışı
 
@@ -211,76 +212,7 @@ Yeni çağrı yok.
 | 42 | `flutter analyze` uyarısız, `flutter test` ve `npx --yes supabase@2.122.1 test db` hatasızdır | komut çıktısı |
 | 43 | Kurulum dosyası telefona ve öykünücüye kurulur ve iki cihaz sekiz adımı tamamlar | elle |
 | 44 | En az 15 ekran ve en az 15 uygulama tablosu çalışır. Açılıp beklenen içeriği gösteren ekranları SCR kimliğine göre birer kez say. Veritabanı testinde P-03'te tanımlı uygulama tablolarının varlığını şema ve tablo adıyla doğrula, Supabase'in hazır tablolarını sayıya katma. Geçen ekran ve tablo kimliklerini ve toplamlarını raporla. | elle, pgTAP |
-| 45 | Tam teslimde P-16–P-19 kodları üretilmiş ve doğrulanmıştır. `900_access_matrix.sql` T1–T39 senaryolarının tamamını, T27 dahil, başarılı olarak raporlar. | çalıştırma günlüğü, pgTAP |
-| 46 | [NFR-002] Sabit örnek veriyle %100 ve %130 yazı ölçeğinde ekran karşılaştırması, ekran kimliği, yazı ölçeği ve sonuçla çalıştırma günlüğüne kaydedilir. Kök kurulum kılavuzu ve APK `Çıktı` maddelerine uyar. | elle |
+| 45 | Tam teslimde P-16–P-19 kodları üretilmiş ve doğrulanmıştır. `900_access_matrix.sql` T1–T39 senaryolarının tamamını, T27 dahil, başarılı olarak raporlar. | rapor, pgTAP |
+| 46 | [NFR-002] Sabit örnek veriyle %100 ve %130 yazı ölçeğinde ekran karşılaştırması, ekran kimliği, yazı ölçeği ve sonuçla raporda verilir. Kök kurulum kılavuzu ve APK `Çıktı` maddelerine uyar. | elle |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-25 | — | 15 ekran ve 15 tablo başarı ölçütünün açık kabul maddesi |
-| 3 | 2026-12-25 | D-27, D-31, D-32 | Tam teslim zinciri, görsel kabul ve kök kurulum kılavuzu |
-| 4 | 2026-12-25 | — | Çıktı eşdeğerliği ölçütleri ve düzeltme sahipliği açık yazıldı |
-| 5 | 2026-12-26 | D-033, D-034, D-036, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 6 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 7 | 2026-12-26 | D-044 | Kurulum kılavuzunda klasör yolu şartı |
-| 8 | 2026-12-29 | D-076 | T16'nın beklenen hata kodu |
-| 9 | 2027-01-02 | D-129, D-130 | Elle denemeler telefon ve öykünücüyle, kayıt adımı tekrarlanmaz; ekran karşılaştırması çalıştırma günlüğüne |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2027-01-02 — rev 9 — Claude Code / Opus 5.5
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/tests/900_access_matrix.sql`, `supabase/tests/910_credit_audit.sql`, `README.md`. APK `frontend/build/app/outputs/flutter-apk/app-release.apk` olarak derlendi, depoya eklenmedi. Migration ve uygulama kodu değişmedi.
-- **Doğrulama:** `flutter analyze` temiz · `flutter test` 1029/1029 · `npx --yes supabase@2.122.1 test db` 22 dosya, 1569/1569. `900_access_matrix.sql` T1–T39'u (T27 dahil) 92 testle, `910_credit_audit.sql` dokuz adımı 41 testle geçer; karma senaryo 267 dolaşımda, 0 emanette, 289 üretilen, 22 yakılanla biter.
-- **Elle adımlar:** Telefon (Android 13, 720 × 1650, 320 dpi) ve Pixel 7 öykünücüsü, aynı yayın APK'sı, bulut projesi. Telefonda Selin, öykünücüde Kerem; moderatör ve admin adımlarında telefona geliştirici yeniden giriş yaptı. Kayıt, kodla doğrulama ve başlangıç bonusu P-05'te denendiği için tekrarlanmadı (D-129).
-  1. Selin "Lineer cebir tekrar dersi" teklifini açtı (20 kredi, uzaktan). Kerem Matematik + Uzaktan filtresi ve "lineer" aramasıyla buldu, notla başvurdu; 20 kredi emanete geçti. "DETERMINANT" araması sonuç vermez: büyük I Türkçe küçültmede ı olur. — geçti
-  2. Selin'e başvuru bildirimi geldi, kabul etti. İki cihaz arasında mesajlar canlı geldi; Kerem sohbeti açınca okunmamış mesaj 2 → 1, zil 8 → 7. Zil rozeti yenileme anlarında değişir, canlı değil. — geçti
-  3. Selin "Tamamlandı", Kerem "Yardımı aldım" dedi ve 5 yıldız verdi. Kerem 82 → 62, Selin 50 → 68; Selin'in puanı 5,0 (1). — geçti
-  4. Kerem "Olasilik odevine yardim" talebini açtı (15 kredi); Selin Defter'den başvurdu, Kerem kabul etti (15 kredi emanette), Selin teslim etti, Kerem itiraz etti. Moderatör sohbetin tamamını salt okunur gördü, "yardım alana iade" kararı verdi; Kerem 47 → 62. — geçti
-  5. Selin, Kerem'in "Kerem Flutter ders veriyor" ilanını spam diye şikâyet etti; moderatör ilanı kaldırdı, ilan listeden düştü, kuyruk boşaldı. — geçti
-  6. Moderatör Kerem'i askıya aldı; Kerem'in açık oturumu ilk dokunuşta kapandı, giriş ekranı "Hesabın askıya alındı. Giriş yapamazsın." ile açıldı. Askı kaldırılınca Kerem yeniden girdi. — geçti
-  7. Moderatör hesabında günün Sudoku'su çevrimiçi çözüldü (+2, seri 1). Mini Sudoku uçak kipinde dolduruldu, [Tekrar gönder] göründü; bağlantı gelince bu düğmeyle gönderildi ve kabul edildi (+2). — geçti
-  8. Ekran karşılaştırması aşağıdaki tabloda. — geçti
-- **Ekran karşılaştırması (NFR-002):** 360 × 800 dp: telefon `wm size 720x1600` (320 dpi), öykünücü `wm size 945x2100` (420 dpi); yazı ölçeği `font_scale` 1.0 ve 1.3, açık tema. Telefon `tr-TR`, öykünücü `en-US` (yalnız giriş ekranları; tarih ve sayı içermez). Aynı SDK (Flutter 3.47.5) ve `pubspec.lock`. Veri bulut projesinin o anki verisidir; P-00'daki sabit örnek veri ve 20 Aralık 14.30 saatiyle karşılaştırma `flutter test` içindeki widget testlerindedir. Her satır iki ölçekte de geçti: %100'de yerleşim, metin ve durumlar önkoşul promptundaki tanıma uyar; %130'da metin kırpılmaz, düğmelere kaydırmayla ulaşılır. Ekran görüntüleri depoya eklenmedi.
-
-| Ekran | Cihaz ve hesap | %100 | %130 | Not |
-|---|---|---|---|---|
-| SCR-001 Giriş | öykünücü, oturumsuz | geçti | geçti | Askı metniyle |
-| SCR-002 Kayıt | öykünücü, oturumsuz | geçti | geçti | %130'da alt düğmeler kaydırmayla |
-| SCR-004 Şifremi unuttum | öykünücü, oturumsuz | geçti | geçti | Kod gönderilmedi |
-| SCR-006 İlanlar | telefon, moderatör | geçti | geçti | Boş arama durumu da |
-| SCR-007 İlan detayı | telefon, moderatör | geçti | geçti | |
-| SCR-008 İlan ver | telefon, moderatör | geçti | geçti | |
-| SCR-009 İlanlarım | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-010 Favoriler | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-011 Rezervasyonlarım | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-012 Rezervasyon detayı | öykünücü, Kerem | geçti | geçti | Tamamlandı |
-| SCR-013 Sohbetler | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-014 Sohbet | öykünücü, Kerem | geçti | geçti | İtiraz incelemesi adım 4'te |
-| SCR-015 Oyunlar ve seri | telefon, moderatör | geçti | geçti | İki oyun çözüldü |
-| SCR-016 Sudoku (6×6) | öykünücü, Kerem | geçti | geçti | 9×9 adım 7'de |
-| SCR-017 Queensguard | telefon, moderatör | geçti | geçti | |
-| SCR-018 Profil | telefon, moderatör | geçti | geçti | Kendi ve Selin'in profili |
-| SCR-019 Profili düzenle | telefon, moderatör | geçti | geçti | |
-| SCR-020 Kredi hareketleri | telefon, moderatör | geçti | geçti | |
-| SCR-021 Engellenenler | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-022 Bildirimler | telefon, moderatör | geçti | geçti | Boş durum |
-| SCR-023 Şikâyetler ve itirazlar | telefon, moderatör | geçti | geçti | Boş kuyruk |
-| SCR-024 İnceleme | telefon, admin | geçti | geçti | Kerem'in deneme şikâyeti; sonra reddedildi |
-| SCR-025 Ekonomi ayarları | telefon, admin | geçti | geçti | |
-| SCR-026 İstatistikler | telefon, admin | geçti | geçti | "Krediler eşit" |
-| SCR-027 Kullanıcılar | telefon, moderatör | geçti | geçti | |
-| SCR-028 Defter | telefon, moderatör | geçti | geçti | %130'da iki düğme alt alta |
-
-- **Kabul kontrolü:** 46/46. 1–40 pgTAP. 41: bulutta `get_admin_stats()` 253 dolaşımda + 0 emanette = 268 üretilen − 15 yakılan; panel sorgusu geliştirici adımıdır. 44: 26 ekran (SCR-001, 002, 004, 006–028; SCR-003 ve 005 e-posta gerektirdiği için cihazda açılmadı, widget testlerinde) ve 24 uygulama tablosu (`public` 22, `private` 2) şema ve adla doğrulandı. 46: yukarıdaki tablo; sabit örnek veri widget testlerinde.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Senaryolar birbirinin verisini görmesin diye her T senaryosu kurulumunu bir istisna bloğunda yapar, sonucu değişkenlerde tutar ve bloğu geri alır; doğrulamalar geri almadan sonra yapılır, pgTAP sayacı korunur (nasıl). `stable` işaretli yardımcılar planlama sırasında kurulumdan önceki veriyi gördüğü için `volatile` yazıldı (nasıl). `reports.id` istemciye açık olmadığından şikâyet kimliği yazıldıktan sonra test rolüyle okunur (nasıl). Askı, kabul edilmiş işi `cancelled` yapar ve emaneti iade eder; kredi denetimi bunu emanet durumuyla doğrular (nasıl). Öykünücünün saat dilimi GMT'ydi; `Europe/Istanbul` yapıldı (nasıl). Uygulamada hata bulunmadı. Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımları (panel sorgusu, şifrelerin hocaya verilmesi) geliştiricidedir.

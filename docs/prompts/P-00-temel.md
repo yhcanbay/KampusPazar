@@ -5,10 +5,10 @@ durum: aktif
 rev: 17
 kod_uretir: hayir
 kod_rev: 0
-son_karar: D-130
+son_karar: D-131
 kaynaklar:
   - docs/01-project-overview.md@5
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/05-ui-ux-guidelines.md@85
   - docs/06-authentication-authorization.md@9
 kapsar: [ARCH-001, ARCH-002, ARCH-003, ARCH-004, ARCH-005, ARCH-006, ARCH-007, ARCH-008, ARCH-009, ARCH-010, ARCH-011, ARCH-012, NFR-001, NFR-002, NFR-003, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, ROLE-ADMIN, ROLE-MODERATOR, ROLE-STUDENT, SEC-100, SEC-102, CMP-PAGE-SCAFFOLD, SEC-101, ARCH-013]
@@ -617,31 +617,3 @@ Admin ve test hesaplarının şifreleri de depoya ve README'ye yazılmaz; kurulu
 - "elle" yazan kabul maddelerini çalışan uygulamada dene; deneyemediğini raporla.
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Metin, saat ve puan biçimi (UX-010), geri tuşu, kısa mesajın süresi |
-| 3 | 2026-12-22 | D-011, D-015, D-019 | `alreadyExists` hata kodu, değerlendirme tarihinin saatsiz yazılması, Defter'den istekler açılınca filtrelerin temizlenmesi |
-| 4 | 2026-12-23 | D-022 | İşlem anahtarının üretildiği an; içerik değişince ilanın güncellenmesi ve kredi düzeltmenin reddi |
-| 5 | 2026-12-25 | D-26, D-27, D-28, D-31, D-32 | Yetki, oturum, yeniden deneme, görsel kabul ve yazma kapsamı |
-| 6 | 2026-12-26 | D-033, D-034, D-036, D-037, D-038, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-040 | Geliştiricinin elle yaptığı adımların kuralı (ARCH-013) |
-| 8 | 2026-12-26 | D-044 | Deponun klasör yolu; ARCH-009 maddeleri tek listede |
-| 9 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; bileşenlerin yazı biçimleri ve pasif düğmenin opaklığı |
-| 10 | 2026-12-26 | D-049, D-050 | Listede yenileme hatası; kenar notu, kredi, avatar ve yükleme hatasının görünümü |
-| 11 | 2026-12-26 | D-056 | Yerel Supabase'i başlatma komutu |
-| 12 | 2026-12-28 | D-066 | Durum kodu taşıyan Auth hatası bağlantı hatası sayılmaz |
-| 13 | 2026-12-28 | D-069 | Açık pencerede işlem hatasının yeri |
-| 14 | 2026-12-28 | D-070, D-072 | Fotoğraf yüklemenin süresi ve belirsiz sonucu; okunamayan dosyada askı denetimi |
-| 15 | 2026-12-28 | D-074, D-075 | Profil güncellemesinin beklenmeyen hatasında fotoğraf; askıda ayrıca hata gösterilmemesi |
-| 16 | 2026-12-30 | D-085 | Yan yana seçim düğmelerinin pasif görünümü; üç nokta menüsünün adı ve pasif seçeneği |
-| 17 | 2027-01-01 | D-120 | Kredi düzeltmede beklenmeyen hatanın belirsiz sonuç sayılması |
-
-## Çalıştırma günlüğü
-
-Bu prompt tek başına çalıştırılmaz.

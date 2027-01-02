@@ -2,14 +2,14 @@
 id: D-130
 baslik: Teslimdeki ekran karşılaştırması P-20'nin çalıştırma günlüğüne yazılır
 tarih: 2027-01-02
-durum: kabul
+durum: yerine-gecti
 karar_veren: proje sahibi
 kaynak: sohbet 2027-01-02, P-20'nin okunması
 etkilenen_idler: [NFR-002, ARCH-013]
 etkilenen_dokumanlar:
   - docs/03-technical-architecture.md: 25 -> 26
 yerine_gectigi: null
-yerine_gecen: null
+yerine_gecen: D-131
 ---
 
 # D-130 — Teslimdeki ekran karşılaştırması P-20'nin çalıştırma günlüğüne yazılır

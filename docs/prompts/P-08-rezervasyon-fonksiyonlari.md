@@ -2,12 +2,12 @@
 id: P-08
 baslik: Rezervasyon ve emanet fonksiyonları
 durum: aktif
-rev: 10
-kod_rev: 10
-son_karar: D-130
+rev: 11
+kod_rev: 11
+son_karar: D-131
 kaynaklar:
   - docs/02-functional-requirements.md@33
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/04-database-design.md@31
   - docs/06-authentication-authorization.md@9
   - docs/modules/bookings.md@5
@@ -183,8 +183,10 @@ Rezervasyon olayları sohbete sistem mesajı olarak düşer ve ilgili rezervasyo
 | `post_booking_message(booking, text)` | iki taraf arasındaki sohbeti bulur, yoksa açar (küçük kimlik `user_a_id`); `system` mesajı ekler |
 | `notify(user, type, payload)` | `notifications` satırı ekler |
 | `reject_pending(listing, except)` | ilanın `requested` rezervasyonlarını `rejected` yapar; emaneti iade eder, sistem mesajı ve `booking_rejected` bildirimi yazar |
+| `active_booking_count(listing)` → int | ilanın `accepted` ve `delivered` rezervasyonlarının sayısı (dolu yer) |
+| `complete_booking(booking, text)` → int | çağıran rezervasyonu kilitlemiş ve durumunu denetlemiştir; rezervasyonu `completed` yapar, `release_escrow` ile krediyi aktarır, verilen sistem mesajını yazar ve satıcıya geçen tutarı döner. `confirm_received` ve otomatik tamamlama bunu kullanır |
 
-**İstemcinin çağırdığı fonksiyonlar.** Kayıt yoksa ya da çağıran yanlış kişiyse `forbidden`, kayıt beklenen durumda değilse `state_changed`. Hata olursa hiçbir satır değişmez.
+**İstemcinin çağırdığı fonksiyonlar.** Kayıt yoksa ya da çağıran yanlış kişiyse `forbidden`, kayıt beklenen durumda değilse `state_changed`. Hata olursa hiçbir satır değişmez. Ret sırası ayrıca yazılmayan fonksiyonlarda önce yetki, sonra metin ve değer, en son durum denetlenir.
 
 | Fonksiyon | Çağıran | Önce durum | Sonuç | Sistem mesajı | Bildirim |
 |---|---|---|---|---|---|
@@ -248,7 +250,7 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 
 - **Kullanılacak paketler:** yok. Postgres eklentisi: `pg_cron` (otomatik tamamlama).
 - Migration dosyası: `20261229000100_bookings.sql`.
-- Kilit sırası: ilan → rezervasyon → cüzdan. `accept_booking`, rezervasyondan ilanın kimliğini kilitsiz okur, önce ilanı sonra rezervasyonu kilitler ve durumu yeniden denetler.
+- Kilit sırası: ilan → rezervasyon → cüzdan. `accept_booking`, rezervasyondan ilanın kimliğini kilitsiz okur, önce ilanı sonra rezervasyonu kilitler ve durumu yeniden denetler. Birden çok cüzdana dokunan işlemde satırlar kullanıcı kimliği sırasıyla kilitlenir (`reject_pending` başvuranları `applicant_id`, otomatik tamamlama satıcıları `seller_id` sırasıyla işler); aynı kişilerin iki işlemi birbirini kilitlemez. Otomatik tamamlama, o anda başka bir işlemin elindeki rezervasyonu beklemez (`for update skip locked`), sonraki çalışmaya bırakır; her iş kendi alt işlemindedir, hata alan iş ötekileri durdurmaz.
 - Aynı migration'da `private.check_listing_capacity()` adlı `SECURITY DEFINER` ve boş `search_path` kullanan `before update of capacity` tetikleyicisi yazılır. `offer` için kapasite değiştiğinde güncellenen ilan satırının kilidi altında `accepted` ve `delivered` sayısını okur. Yeni değer sayıdan küçükse `capacity_full`, aksi halde `new` döner. `request` için P-03'teki kapasite 1 kısıtı uygulanır.
 - Türkçe metinler yukarıdaki tablodakilerin aynısıdır. Adlar `profiles.full_name` değeridir.
 
@@ -334,51 +336,3 @@ Uzunluk, kırpma ve yapıştırma P-00 Unicode kod noktası sözleşmesini kulla
 | 52 | [FR-043 AC4] Süresi dolan iki işten birinin aktarımı hata alınca o iş `delivered`, emaneti `held` kalır; öteki iş aynı çalışmada tamamlanır. Hatanın nedeni kalkınca ilk iş sonraki çalışmada tamamlanır. | pgTAP |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Engelleme varken başvurunun reddi (FR-033) |
-| 3 | 2026-12-22 | D-017 | Duraklatılmış talep ilanının kabulle kapanması |
-| 4 | 2026-12-23 | D-023 | Süren işi olan talep ilanının yeniden açılamaması için kabul maddesi |
-| 5 | 2026-12-25 | — | Modül kimliği |
-| 6 | 2026-12-25 | D-26 | Kapasite değişikliği ve kabul aynı ilan kilidinde |
-| 7 | 2026-12-26 | D-035, D-036, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 8 | 2026-12-26 | D-040 | Geliştiricinin yapacakları |
-| 9 | 2026-12-29 | D-076, D-077 | İptalde dönen hata kodları, otomatik tamamlamada hata alan iş |
-| 10 | 2026-12-30 | D-079 | Kapasitenin sınırları |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-29 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `supabase/migrations/20261229000100_bookings.sql`, `supabase/tests/060_bookings.sql`, `supabase/tests/061_disputes.sql`, `supabase/tests/062_listing_status.sql`, `supabase/tests/063_reviews.sql`
-- **Doğrulama:** `db reset` yedi migration'ı hatasız uyguladı · pgTAP: 894/894 geçti (P-08 330) · `flutter analyze` temiz, `flutter test` 313/313 (Dart kodu değişmedi). Fonksiyonlar 110 ayrı yerde geçici olarak bozuldu. İlk denemede kaçan dokuz bozmadan yedisi için teste denetim eklendi ve hepsi yakalandı; ikisi davranışı değiştirmiyor (aynı koşul ikinci bir yerde de denetleniyor). Eşzamanlılık iki veritabanı oturumuyla denendi: kabul ile kapasite düzenleme (iki sırayla), tek yere iki kabul, talepte iki kabul, çift başvuru, vazgeçme ile kabul, kapatma ile başvuru, fiyat değişikliği ile başvuru, aynı cüzdandan iki başvuru, onay ile otomatik tamamlama, ilk sohbetin iki yönden açılması, aynı kişiye iki değerlendirme ve ortak başvuranları olan iki ilanın birlikte kapatılması (12 tur). Hepsi beklenen sonucu verdi, kilitlenme olmadı. Zamanlanmış görev yerelde `pg_cron` ile kendiliğinden çalıştı ve süresi dolan işi tamamladı. Deneme verisi silindi. Bulut projesinde denenmedi.
-- **Kabul kontrolü:** 52/52 (7. maddede görünmezlik RLS ile denendi; arama fonksiyonu P-09'dadır).
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Prompttaki yardımcılara iki iç fonksiyon eklendi: dolu yer sayısı `private.active_booking_count`, tamamlama adımı `private.complete_booking` (nasıl). Ret sırası yazılmayan fonksiyonlarda önce yetki, sonra metin ve değer, en son durum denetlenir (nasıl). Cüzdanlar toplu işlemlerde kullanıcı kimliği sırasıyla kilitlenir; otomatik tamamlama, o anda başka bir işlemin elindeki rezervasyonu beklemez ve sonraki çalışmaya bırakır (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. "Bitince" adımı (`db push`) geliştiricidedir.
-
-### 2026-12-29 — rev 9 — Claude Code / Claude Opus 5.6
-
-- **Mod:** elle (günlük): "Bitince" adımı, buluta gönderme
-- **Değişen dosyalar:** yok
-- **Doğrulama:** Proje sahibinin isteğiyle `db push --linked` çalıştırıldı; bekleyen iki migration (P-07 ve P-08) buluta uygulandı, yedi migration da bulutta. Bulutta (Postgres 17.12) fonksiyonların tanımı ve çalıştırma izinleri, politikalar, trigger'lar, fotoğraf yolu kısıtı, dosya kovası ve zamanlanmış görev salt okunur sorguyla yereldekiyle karşılaştırıldı: 87 tanımın hepsi aynı (satır sonu biçimi dışında). Mevcut beş profil ve denetim eşitliği korundu. Otomatik tamamlama görevi bulutta etkin; ilk saat başı çalışması henüz görülmedi. Fonksiyonlar bulutta çağrılarak denenmedi.
-- **Kabul kontrolü:** 52/52
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
-
-### 2026-12-30 — rev 10 — elle değişiklik
-
-- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
-- **Değişen dosyalar:** yok; fonksiyonlar aynıdır, kapasitenin üst sınırı P-09'un `20261229000200_listings.sql` dosyasındadır.
-- **Doğrulama:** pgTAP 957/957 geçti; kısıt `070_listings.sql` ile denetlenir (D-079).
-- **Kabul kontrolü:** etkilenmedi
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok

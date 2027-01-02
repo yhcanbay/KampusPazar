@@ -2,11 +2,11 @@
 id: P-02
 baslik: Tema ve ortak bileşenler
 durum: aktif
-rev: 9
-kod_rev: 9
-son_karar: D-130
+rev: 10
+kod_rev: 10
+son_karar: D-131
 kaynaklar:
-  - docs/03-technical-architecture.md@26
+  - docs/03-technical-architecture.md@27
   - docs/05-ui-ux-guidelines.md@85
 kapsar: [CMP-PAPER, CMP-MARGIN-ROW, CMP-LIST-ITEM, CMP-CREDIT, CMP-BUTTON-PRIMARY, CMP-BUTTON-SECONDARY, CMP-BOTTOM-NAV, CMP-BADGE, CMP-TOP-BAR, CMP-INPUT, CMP-SELECT, CMP-SEGMENT, CMP-OPTION-LIST, CMP-AVATAR, CMP-SHEET, CMP-MESSAGE, UX-001, UX-002, UX-003, UX-004, UX-005, UX-006, UX-007, UX-008, UX-009, UX-010, NFR-002, CMP-PAGE-SCAFFOLD]
 onkosul: [P-01]
@@ -94,8 +94,8 @@ Bu promptta tablo yok.
 `turkeyNow()`, `turkeyToday()` ve göreli tarih biçimleyicileri ortak saat girdisini kullanır. Üretimde varsayılan `DateTime.now`; widget testinde verilen `DateTime Function() now` üzerinden P-00’daki an. Aynı gösterim içinde saat tek kez okunur.
 
 1. **Tokenlar:** `theme/app_colors.dart` (`AppColors.primary`…), `theme/app_text.dart` (`AppText.item`…), `theme/app_sizes.dart` (`AppSpace.lg`, `AppRadius.sm`, `AppSize.grid`…). Token adındaki nokta sınıfa, tire büyük harfe dönüşür: `color.text-secondary` → `AppColors.textSecondary`.
-2. **Tema:** `theme/app_theme.dart`, `buildTheme()`. Material 3; `ColorScheme`'in bütün renkleri tokenlardan gelir, `ColorScheme.fromSeed` kullanılmaz. Dokunma dalgası `color.grid`, imleç ve metin seçimi `color.primary` tonundadır. Bileşenlerde gölge ve yükseklik tonu (`surfaceTint`) yoktur.
-3. **Yazı tipi:** `AtkinsonHyperlegibleNext-Regular.ttf` (400) ve `AtkinsonHyperlegibleNext-Bold.ttf` (700), googlefonts/atkinson-hyperlegible-next deposunun `7925f50f649b3813257faf2f4c0b381011f434f1` revizyonundaki `fonts/ttf` klasöründen indirilir ve `frontend/assets/fonts/` altına, lisans metni `OFL.txt` ile birlikte konur. Aile adı `AtkinsonHyperlegibleNext`.
+2. **Tema:** `theme/app_theme.dart`, `buildTheme()`. Material 3; `ColorScheme`'in bütün renkleri tokenlardan gelir, `ColorScheme.fromSeed` kullanılmaz. Dokunma dalgası `color.grid`, imleç ve metin seçimi `color.primary` tonundadır. Bileşenlerde gölge ve yükseklik tonu (`surfaceTint`) yoktur. Pasif simge düğmesi de öteki düğmeler gibi %40 opaktır (`color.primary`).
+3. **Yazı tipi:** `AtkinsonHyperlegibleNext-Regular.ttf` (400) ve `AtkinsonHyperlegibleNext-Bold.ttf` (700), googlefonts/atkinson-hyperlegible-next deposunun `7925f50f649b3813257faf2f4c0b381011f434f1` revizyonundaki `fonts/ttf` klasöründen indirilir ve `frontend/assets/fonts/` altına, lisans metni `OFL.txt` ile birlikte konur. Aile adı `AtkinsonHyperlegibleNext`. Her yazı stilinde satır yüksekliği 1,3 (yazı tipinin doğal değeri), harf aralığı 0 açıkça verilir ve satır aralığı üste ve alta eşit dağıtılır; Material'ın kendi değerleri karışmaz.
 4. **Tarih yazımı** (`theme` değil, `widgets/format.dart`): aylar "Oca, Şub, Mar, Nis, May, Haz, Tem, Ağu, Eyl, Eki, Kas, Ara"; saat "14.30".
 
 | Fonksiyon | Örnek sonuç |
@@ -130,12 +130,12 @@ Yeni ekran yok. `HomeShell` CMP-BOTTOM-NAV'ı ve CMP-PAPER zeminini kullanır.
 | CMP-BOTTOM-NAV | `AppBottomNav(index, onSelected, unreadMessages)` | `NavigationBar` üzerine kurulur; seçim göstergesi (hap) yoktur |
 | CMP-BADGE | `CountBadge(count)`; `CountBadge.over(count, child)` | |
 | CMP-TOP-BAR | `TopBar(title, actions)`; geri simgesi kendiliğinden gelir | sekme ekranlarında geri simgesi yoktur |
-| CMP-INPUT | `AppInput(label, controller, hint, helper, maxLength, error, obscure, enabled, keyboardType, textInputAction, inputFormatters, maxLines, onChanged, onSubmitted)` | `maxLength` verilince sayaç görünür ve fazlası yazılamaz; `obscure` verilince göz simgesi |
+| CMP-INPUT | `AppInput(label, controller, hint, helper, maxLength, error, obscure, enabled, keyboardType, textInputAction, inputFormatters, maxLines, onChanged, onSubmitted)` | `maxLength` verilince sayaç görünür ve fazlası yazılamaz; `obscure` verilince göz simgesi. Çerçevenin `gapPadding` değeri 0'dır, Flutter iç boşluğa 4 dp eklemez; iç boşluk yatayda `space.md`, dikeyde tek satırlı alanda `space.sm`, çok satırlıda `space.md` |
 | CMP-SELECT | `AppSelect<T>(label, options, value, onChanged, enabled, error, sheetTitle)` | seçenek: `SelectOption(value, label, indent)`; `indent` alt kategori girintisi (`space.xl`) |
 | CMP-SEGMENT | `AppSegment<T>(options, value, onChanged, enabled)` | dar ekranda metin sığmazsa küçülür, kesilmez; pasif görünüş %40 opaklık |
 | CMP-OPTION-LIST | `OptionList<T>(title, options, value, onChanged)` | seçenek: `ListOption(value, label, description, enabled)`; pasif seçenek `color.text-secondary` |
-| CMP-AVATAR | `AppAvatar(name, photo, size)` | `photo`: `Future<Uint8List?>?`; yüklenirken ve hata olursa baş harfler. Baş harfler ad ve soyadın ilk harfleridir (en çok iki) |
-| CMP-SHEET | `showAppSheet<T>(context, builder, scrollable)`; `confirmAction(context, question, confirmLabel, detail)` → `Future<bool>` | `confirmAction` UX-006 onayıdır; klavye açılınca pencere yukarı kayar; en çok ekranın %90'ı kadar yükselir. Kendi listesini kaydıran içerik `scrollable: false` verir |
+| CMP-AVATAR | `AppAvatar(name, photo, size)` | `photo`: `Future<Uint8List?>?`; yüklenirken ve hata olursa baş harfler. Fotoğraf değişince ya da kalkınca önceki görüntü kalmaz. Fotoğraf bellekte ekrandaki boyunun iki katı genişlikte çözülür (`cacheWidth`). Baş harfler ad ve soyadın ilk harfleridir (en çok iki) |
+| CMP-SHEET | `showAppSheet<T>(context, builder, scrollable)`; `confirmAction(context, question, confirmLabel, detail)` → `Future<bool>` | `confirmAction` UX-006 onayıdır; klavye açılınca pencere yukarı kayar, klavye yüksekliği pencerenin alt boşluğuna bir kez eklenir; en çok ekranın %90'ı kadar yükselir. Kendi listesini kaydıran içerik `scrollable: false` verir |
 | CMP-MESSAGE | `showMessage(context, text)`; `showError(context, AppException)` | `showError` UX-007 metinlerini kullanır |
 | UX-001 | `LoadingView()`, `EmptyView(icon, text, actionLabel, onAction)`, `ErrorView(error, onRetry)` | `ErrorView` metni UX-007'den, simgesi `error_outline` |
 | UX-008 | `PagedList<T>(load, idOf, itemBuilder, empty, header, pageSize)`; `ReloadOnReturn` | `load(int offset)` sayfa döner; sayfa boyutundan az satır gelince son sayfadır; sona 300 birim kala sonraki sayfa yüklenir; `idOf(T)` satırın kimliğini verir ve aynı kimlik iki kez gösterilmez. `pageSize` verilmezse 20'dir. `header` her durumda görünür. Ekran listeyi `GlobalKey<PagedListState<T>>` üzerinden `reload()` ile yeniler. `ReloadOnReturn` ekran geçişlerini `app.dart`'a eklenen `screenObserver` ile izler; alttan açılan pencere ekran sayılmaz |
@@ -195,41 +195,3 @@ Ortak dosyalar `frontend/lib/widgets/` altında `paper_background.dart`, `page_s
 | 13 | Yenileme hata verirse listedeki satırlar kalır ve hata kısa mesajla gösterilir | widget testi |
 
 <!-- PROMPT:BITIS -->
-
----
-
-## Revizyonlar
-
-| Rev | Tarih | Karar | Değişiklik |
-|---|---|---|---|
-| 1 | 2026-12-20 | — | İlk derleme |
-| 2 | 2026-12-20 | D-009 | Tam sayı puanın yazımı; kısa mesajın süresi P-00'da |
-| 3 | 2026-12-22 | D-015 | Tarihi saatsiz yazan `dayText` |
-| 4 | 2026-12-25 | D-31 | Ortak sayfa ölçüleri ve görsel kabul |
-| 5 | 2026-12-25 | — | Tema ve ortak bileşenlerin kullanım sözleşmesi doğrudan yazıldı |
-| 6 | 2026-12-26 | D-033, D-037, D-039 | Onaylı uygulama, ortam veya kabul sözleşmesi derlendi |
-| 7 | 2026-12-26 | D-047, D-048 | Alt menü adları tek satır; pasif düğmenin opaklığı; `PagedList` satır kimliği |
-| 8 | 2026-12-26 | D-049, D-050 | Bileşen kurucularının tam değerleri; listede yenileme hatası |
-| 9 | 2026-12-30 | D-085 | Yan yana seçim düğmelerinin pasif durumu |
-
-## Çalıştırma günlüğü
-
-<!-- pdd-run her çalıştırmada en alta yeni bir giriş ekler. -->
-
-### 2026-12-26 — rev 7 (geri yazmadan sonra rev 8) — Claude Code / Claude Opus 5.6
-
-- **Mod:** ilk çalıştırma
-- **Değişen dosyalar:** `frontend/lib/theme/`, `frontend/lib/widgets/`, `frontend/lib/app.dart`, `frontend/lib/screens/home/home_shell.dart`, `frontend/assets/fonts/`, `frontend/pubspec.yaml`, `frontend/tool/render_launcher_icon.dart`, `frontend/test/`, Android simge ve açılış kaynakları. Kullanılmayan iki `launch_background.xml` silindi; açılış zemini doğrudan renkten gelir.
-- **Doğrulama:** analiz: temiz · test: 106/106 geçti · `flutter build apk --release` tamamlandı (45,6 MB) · paket kilidinin özeti değişmedi
-- **Kabul kontrolü:** 13/13. Bileşenler, geçici bir deneme ekranıyla Android 15 öykünücüsünde 360 × 800 birimde ve %130 yazı boyutunda görüldü; deneme ekranı silindi. Uygulama Android 13 telefonda (Redmi, 360 birim genişlik) açıldı: alt menü adları %100 ve %130'da tek satır, geri tuşu ve dikey kilit doğru. Simgeyi telefonda proje sahibi onayladı.
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** Promptta olmayan görünüm ayrıntıları onaylı çizimlerden alındı (ne) → D-050. Listede yenileme hatasının sonucu yazmıyordu (ne) → D-049. Giriş alanında Flutter'ın eklediği 4 birimlik gizli pay ve klavye boşluğunun içeriğe ikinci kez bildirilmesi çalıştırma sırasında düzeltildi (nasıl). Satır yüksekliği yazı tipinin doğal değeri olan 1,3'tür (nasıl). Uygulama, alt ajan yerine ana oturumda yapıldı. Karanlık kipteki Android 15 öykünücüsünde sistemin gezinme düğmeleri, uygulama koyu simge istediği hâlde soluk görünüyor; neden Android tarafındadır.
-
-### 2026-12-30 — rev 9 — elle değişiklik
-
-- **Mod:** elle (günlük): P-09 çalıştırılırken yapılan değişiklik
-- **Değişen dosyalar:** `frontend/lib/widgets/app_segment.dart`, `frontend/lib/theme/app_theme.dart`
-- **Doğrulama:** `flutter analyze` temiz, `flutter test` 416/416. Pasif düğmelerin opaklığı ve seçilmemesi `app_components_test.dart`, menüdeki pasif seçeneğin rengi `listing_detail_screen_test.dart` ile denetlenir (D-085).
-- **Kabul kontrolü:** etkilenmedi
-- **Sonuç:** kabul
-- **Sapmalar ve düzeltmeler:** yok
